@@ -825,8 +825,9 @@ function DatabaseForm({ props, onBack, initialEngine }: { props: Props; onBack: 
                 name: name || info.label.toLowerCase(),
                 engine,
                 version,
-                username: username || undefined,
-                database: database || undefined,
+                // Hidden fields keep the engine's defaults (Redis: database "0"): only shown ones are sent.
+                username: (info.hasUser && username) || undefined,
+                database: (info.hasDatabase && database) || undefined,
               },
         )
       }

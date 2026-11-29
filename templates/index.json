@@ -10520,6 +10520,28 @@
    "logo": "<svg fill=\"#fff\" role=\"img\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Roundcube</title><path d=\"M12.002.072a8.302 8.302 0 0 0-8.266 7.512L.498 9.454l4.682 2.704A7.8 7.8 0 0 1 12.002.572a7.802 7.802 0 0 1 6.824 11.582l4.676-2.7-3.236-1.87A8.302 8.302 0 0 0 12.002.072zM0 9.742v7.399l11.75 6.787v-7.399L0 9.742zm24 0l-5.777 3.338-5.248 3.031h-.002l-.108.063-.615.355v7.399L24 17.14V9.744z\"/></svg>"
   },
   {
+   "id": "rspamd",
+   "name": "Rspamd",
+   "description": "Spam filter for mail servers, with a web UI to see scores and train it.",
+   "category": "Communication",
+   "website": "https://rspamd.com",
+   "color": "#E8590C",
+   "note": "Log in to the web UI with the controller password shown here. Mail servers reach the milter at <stack>-rspamd:11332 and the scan API at <stack>-rspamd:11333 on the private network. Learned data is kept in Redis.",
+   "expose": {
+    "service": "rspamd",
+    "port": 11334
+   },
+   "vars": [
+    {
+     "key": "CONTROLLER_PASSWORD",
+     "generate": "password",
+     "label": "Controller password"
+    }
+   ],
+   "compose": "services:\n  rspamd:\n    image: rspamd/rspamd:latest\n    restart: unless-stopped\n    environment:\n      # Read by the controller config below as env.CONTROLLER_PASSWORD.\n      RSPAMD_CONTROLLER_PASSWORD: ${CONTROLLER_PASSWORD}\n    configs:\n      - source: controller\n        target: /etc/rspamd/local.d/worker-controller.inc\n      - source: redis\n        target: /etc/rspamd/local.d/redis.conf\n    volumes:\n      - rspamd-data:/var/lib/rspamd\n    depends_on:\n      - redis\n  redis:\n    image: redis:7-alpine\n    restart: unless-stopped\n    command: redis-server --save 60 1\n    volumes:\n      - redis-data:/data\nconfigs:\n  controller:\n    content: |\n      password = \"{= env.CONTROLLER_PASSWORD =}\";\n      enable_password = \"{= env.CONTROLLER_PASSWORD =}\";\n  redis:\n    content: |\n      servers = \"redis:6379\";\nvolumes:\n  rspamd-data:\n  redis-data:\n",
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 260 260\" fill=\"#fff\"><path d=\"M0 16v16h199.5L169 62.5 138.5 93l14.3 14.2 14.2 14.3L197.5 91 228 60.5V178h32V0H0v16zM0 170.5V260h260v-33H61.5L92 196.5l30.5-30.5-14.3-14.2L94 137.5 63.5 168 33 198.5V81H0v89.5z\"/></svg>"
+  },
+  {
    "id": "rundeck",
    "name": "Rundeck",
    "description": "Run jobs and runbooks on your servers from a web interface.",

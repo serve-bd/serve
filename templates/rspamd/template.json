@@ -1,0 +1,19 @@
+{
+  "name": "Rspamd",
+  "description": "Spam filter for mail servers, with a web UI to see scores and train it.",
+  "category": "Communication",
+  "website": "https://rspamd.com",
+  "color": "#E8590C",
+  "note": "Log in to the web UI with the controller password shown here. Mail servers reach the milter at <stack>-rspamd:11332 and the scan API at <stack>-rspamd:11333 on the private network. Learned data is kept in Redis.",
+  "expose": {
+    "service": "rspamd",
+    "port": 11334
+  },
+  "vars": [
+    {
+      "key": "CONTROLLER_PASSWORD",
+      "generate": "password",
+      "label": "Controller password"
+    }
+  ]
+}

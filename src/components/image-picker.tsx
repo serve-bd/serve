@@ -59,6 +59,8 @@ export function ImagePicker({
     setImages(null);
     setImagesError(null);
     setTypeName(false);
+    // A request still out for the previous registry is dropped: it no longer ends the spinner.
+    setLoadingImages(false);
     if (!savedId) return;
     let live = true;
     setLoadingImages(true);
@@ -83,6 +85,8 @@ export function ImagePicker({
   React.useEffect(() => {
     setTags(null);
     setTagsError(null);
+    // A request still out for the previous image is dropped: it no longer ends the spinner.
+    setLoadingTags(false);
     if (tagRepo.length < 2) return;
     let live = true;
     setLoadingTags(true);

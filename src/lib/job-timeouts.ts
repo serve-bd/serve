@@ -28,6 +28,8 @@ const LIMITS: Record<string, number> = {
   "service.start": HOUR,
   "service.restart": HOUR,
   "service.delete": HOUR,
+  // A database without containers is deployed again on start, image pull included.
+  "environment.control": 2 * HOUR,
   "proxy.switch": 30,
   "proxy.sync": 30,
   "certificate.issue": 30,

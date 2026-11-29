@@ -170,6 +170,18 @@ export async function redeployEnvironment(environmentId: string) {
   });
 }
 
+/** Stop or start every service in an environment. Databases start first and stop last. */
+export async function controlEnvironment(environmentId: string, command: "stop" | "start") {
+  return act(async () => {
+    const ctx = await requirePermission("services.deploy");
+    const [env] = await db.select().from(schema.environment).where(eq(schema.environment.id, environmentId));
+    if (!env) throw new UserError("Environment not found.");
+    await projectInOrg(env.projectId, ctx.org.id);
+    const { requestEnvironmentControl } = await import("@/server/services/control");
+    return requestEnvironmentControl(env.id, env.projectId, command, ctx.user.id);
+  });
+}
+
 const canvasPositions = z.record(z.string().max(32), z.object({ x: z.number().finite().min(-1e5).max(1e5), y: z.number().finite().min(-1e5).max(1e5) }));
 
 /** Remember where services sit on an environment's canvas (merged: only moved services are sent). */

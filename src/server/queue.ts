@@ -51,6 +51,7 @@ export type JobType =
   | "instance.update"
   | "notification.deliver"
   | "environment.copy-data"
+  | "environment.control"
   | "stack.advance"
   | "preview.database"
   | "database.branch"
@@ -116,6 +117,8 @@ export type JobPayloads = {
   "instance.update": { to: string };
   "notification.deliver": { deliveryId: string };
   "environment.copy-data": { environmentId: string; pairs: { from: string; to: string }[]; userId?: string | null };
+  /** Stop or start every service of an environment, group after group (databases start first, stop last). */
+  "environment.control": { environmentId: string; command: "stop" | "start"; groups: string[][]; userId?: string | null };
   /** One look at a serve compose up run: follows its deployments, starts the next ones. */
   "stack.advance": { runId: string; trigger: import("@/server/db/schema").DeploymentTrigger };
   "database.branch": {

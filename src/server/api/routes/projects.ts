@@ -277,6 +277,24 @@ export const projectRoutes: ApiRoute[] = [
       return unwrap(environments.deployEnvironment(params.environmentId));
     },
   }),
+  ...(["stop", "start"] as const).map((command) =>
+    route({
+      method: "POST",
+      path: `/environments/{environmentId}/${command}`,
+      tag: "Environments",
+      summary: `${command === "stop" ? "Stop" : "Start"} every service in an environment`,
+      description:
+        command === "stop"
+          ? "Apps and Docker Compose services stop first, then databases. Stopped services are left alone."
+          : "Databases start first, then apps and Docker Compose services. Running services are left alone. An app never deployed gets its first deployment.",
+      needs: ["services.deploy"],
+      status: 202,
+      handler: async ({ auth, params }) => {
+        await loadEnvironment(auth, params.environmentId);
+        return unwrap(projects.controlEnvironment(params.environmentId, command));
+      },
+    }),
+  ),
   route({
     method: "GET",
     path: "/environments/{environmentId}/variables",

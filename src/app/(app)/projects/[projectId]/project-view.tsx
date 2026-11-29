@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "@/hooks/use-router";
 import useSWR from "swr";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, Plus, Settings } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, MoreHorizontal, Play, Plus, Settings, Square } from "lucide-react";
 import { ServersChip } from "./servers-chip";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -17,7 +17,9 @@ import { Input } from "@/components/ui/input";
 import { ServiceIcon } from "@/components/service-icon";
 import { projectColor } from "@/components/shell/project-color";
 import { useAction } from "@/hooks/use-action";
-import { createEnvironment } from "@/server/actions/projects";
+import { controlEnvironment, createEnvironment } from "@/server/actions/projects";
+import { controlGroups } from "@/lib/service-control";
+import { useConfirm } from "@/components/ui/confirm";
 import type { ServiceCardData } from "@/server/project-data";
 import type { KeptData } from "@/server/services/kept-data";
 import { CloneEnvironmentDialog } from "./clone-environment";
@@ -39,6 +41,42 @@ type Props = {
   /** Saved canvas positions of this environment. */
   positions: Record<string, { x: number; y: number }>;
 };
+
+/** Stop or start every service of the environment shown. */
+function PowerMenu({ environment, services, onDone }: { environment: Props["environment"]; services: ServiceCardData[]; onDone: () => void }) {
+  const confirm = useConfirm();
+  const { run } = useAction((command: "stop" | "start") => controlEnvironment(environment.id, command), { onSuccess: onDone });
+  const toStop = controlGroups(services, "stop").flat().length;
+  const toStart = controlGroups(services, "start").flat().length;
+  const plural = (n: number) => `${n} service${n === 1 ? "" : "s"}`;
+  return (
+    <Menu>
+      <MenuTrigger render={<Button variant="secondary" size="icon" title="More" aria-label="More" />}>
+        <MoreHorizontal />
+      </MenuTrigger>
+      <MenuContent align="end">
+        <MenuItem disabled={!toStart} onClick={() => void run("start")}>
+          <Play /> Start all{toStart ? ` (${toStart})` : ""}
+        </MenuItem>
+        <MenuItem
+          danger
+          disabled={!toStop}
+          onClick={async () => {
+            const ok = await confirm({
+              title: `Stop ${plural(toStop)} in ${environment.name}?`,
+              description: "Their sites and APIs go offline until you start them again. Data stays. Apps stop first, then databases.",
+              confirmLabel: "Stop all",
+              danger: true,
+            });
+            if (ok) await run("stop");
+          }}
+        >
+          <Square /> Stop all{toStop ? ` (${toStop})` : ""}
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  );
+}
 
 function EnvironmentSwitcher({ project, environments, environment, view }: Pick<Props, "project" | "environments" | "environment" | "view">) {
   const suffix = view === "grid" ? "" : `&view=${view}`;
@@ -291,6 +329,7 @@ export function ProjectView({ project, environments, environment, initialService
             </div>
             {/* Phones: the view toggle on the left, these on the right. */}
             <div className="ml-auto flex items-center gap-2 sm:ml-0">
+              {can("services.deploy") && services.length > 0 && <PowerMenu environment={environment} services={services} onDone={() => void mutate()} />}
               {can("projects.manage") && (
                 <Link href={`/projects/${project.id}/settings?env=${environment.name}`} className={buttonVariants({ variant: "secondary", size: "sm" })} aria-label="Settings">
                   <Settings /> <span className="hidden sm:inline">Settings</span>

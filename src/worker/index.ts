@@ -84,6 +84,17 @@ async function handle(job: Job, signal: AbortSignal) {
       return restartService(p.serviceId);
     case "service.delete":
       return destroyService(job.payload as never);
+    case "environment.control": {
+      // ponytail: calls the lifecycle directly, outside each service's own job key; a single stop or start clicked meanwhile may race it.
+      const c = job.payload as JobPayloads["environment.control"];
+      for (const group of c.groups)
+        await Promise.allSettled(
+          group.map(async (id) =>
+            c.command === "stop" ? stopService(id) : (await startService(id)) === "needs-deploy" ? queueDeployment(id, "manual", { userId: c.userId ?? null }) : null,
+          ),
+        );
+      return;
+    }
     case "environment.copy-data":
       return copyEnvironmentData(job.payload as JobPayloads["environment.copy-data"]);
     case "stack.advance": {

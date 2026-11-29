@@ -108,16 +108,27 @@ async function githubList<T>(path: string, token: string): Promise<T[] | null> {
 }
 
 /** Package paths for an owner: the token's own account, else an organization, else another user. */
-function githubOwnerPaths(owner: string, username: string) {
-  return owner.toLowerCase() === username.toLowerCase() ? ["/user"] : [`/orgs/${encodeURIComponent(owner)}`, `/users/${encodeURIComponent(owner)}`];
+function githubOwnerPaths(owner: string, login: string) {
+  return owner.toLowerCase() === login.toLowerCase() ? ["/user"] : [`/orgs/${encodeURIComponent(owner)}`, `/users/${encodeURIComponent(owner)}`];
+}
+
+/**
+ * The account the token belongs to. The registry's username may be an organization's name (ghcr
+ * accepts any username with a token), so it does not say whose "/user" packages the token lists.
+ */
+async function githubLogin(token: string, fallback: string) {
+  const res = await github("/user", token).catch(() => null);
+  if (!res?.ok) return fallback;
+  return (await json<{ login?: string }>(res)).login ?? fallback;
 }
 
 async function githubImages(row: RegistryRow): Promise<ImageEntry[]> {
   const token = decrypt(row.password);
+  const login = await githubLogin(token, row.username);
   const owners = [...new Set([row.username, row.namespace].filter((o): o is string => !!o).map((o) => o.toLowerCase()))];
   const out = new Map<string, ImageEntry>();
   for (const owner of owners) {
-    for (const base of githubOwnerPaths(owner, row.username)) {
+    for (const base of githubOwnerPaths(owner, login)) {
       const list = await githubList<GhPackage>(`${base}/packages?package_type=container`, token);
       if (!list) continue;
       for (const p of list) {
@@ -136,7 +147,7 @@ async function githubTags(row: RegistryRow, repo: string): Promise<TagEntry[] | 
   if (!owner || !rest.length) return null;
   const token = decrypt(row.password);
   const name = encodeURIComponent(rest.join("/"));
-  for (const base of githubOwnerPaths(owner, row.username)) {
+  for (const base of githubOwnerPaths(owner, await githubLogin(token, row.username))) {
     const versions = await githubList<GhVersion>(`${base}/packages/container/${name}/versions`, token);
     if (!versions) continue;
     const tags: TagEntry[] = [];

@@ -67,3 +67,24 @@ describe("listTags", () => {
     expect(seen.every((s) => !s.auth)).toBe(true);
   });
 });
+
+describe("listImages on GitHub", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("lists an organization's images when the username names the organization, not the token's owner", async () => {
+    const { listImages } = await import("@/server/registries/browse");
+    const paths: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      const path = new URL(url).pathname;
+      paths.push(path);
+      if (path === "/user") return Response.json({ login: "shahriyardx" });
+      if (path === "/orgs/weirdsoftltd/packages") return Response.json([{ name: "mails", owner: { login: "weirdsoftltd" }, updated_at: "2026-11-01T00:00:00Z" }]);
+      if (path === "/user/packages") return Response.json([{ name: "personal", owner: { login: "shahriyardx" } }]);
+      return new Response("", { status: 404 });
+    });
+    const row = { kind: "ghcr", host: "ghcr.io", username: "weirdsoftltd", password: "token", namespace: "weirdsoftltd" } as unknown as RegistryRow;
+    const list = await listImages(row, true);
+    expect(list.images.map((i) => i.name)).toEqual(["weirdsoftltd/mails"]);
+    expect(paths).not.toContain("/user/packages");
+  });
+});

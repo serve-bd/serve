@@ -236,6 +236,8 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
           : (preferred?.id ?? "public"),
   );
   const missing = access === "key" || access === "account" ? !usable.length : false;
+  // No login of that kind yet: the server looks for one with access, else clones it as public.
+  const sentLogin = missing ? undefined : credentialId === "public" ? null : credentialId;
   const [query, setQuery] = React.useState("");
   const [repository, setRepository] = React.useState(initial?.repository ?? "");
   const [branch, setBranch] = React.useState(initial?.branch ?? "main");
@@ -321,7 +323,7 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
               name: name || repoName(repository) || "stack",
               mode: "git",
               path: composePath.trim().replace(/^\/+/, "") || "docker-compose.yml",
-              source: { repository, branch, credentialId: credentialId === "public" ? null : credentialId },
+              source: { repository, branch, credentialId: sentLogin },
               envVars: parseEnv(env),
             })
           : run({
@@ -329,14 +331,14 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
               environmentId: props.environmentId,
               serverId: props.serverId,
               name: name || repoName(repository) || "app",
-              source: { type: "git", repository, branch, credentialId: credentialId === "public" ? null : credentialId },
+              source: { type: "git", repository, branch, credentialId: sentLogin },
               build: { builder: builder as "auto", rootDir, buildCommand: buildCommand || null, startCommand: startCommand || null },
               port: port ? Number(port) : null,
               envVars: parseEnv(env),
             })
       }
       footer={
-        <Button type="submit" variant="primary" size="sm" loading={pending || stack.pending} disabled={!repository.trim() || missing || !credentialId}>
+        <Button type="submit" variant="primary" size="sm" loading={pending || stack.pending} disabled={!repository.trim() || (!missing && !credentialId)}>
           {compose ? "Create stack" : "Create service"}
         </Button>
       }
@@ -375,7 +377,7 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
             <span className="text-xs text-muted">
               {access === "key"
                 ? "In Git providers, create an SSH key and add its public key to the repository as a deploy key."
-                : "In Git providers, connect GitHub, GitLab, Gitea or Bitbucket to browse your repositories."}
+                : "A public repository works without one. Connect GitHub, GitLab, Gitea or Bitbucket for private repositories and deploys on push."}
             </span>
           </span>
           <ChevronRight className="size-4 text-faint" />

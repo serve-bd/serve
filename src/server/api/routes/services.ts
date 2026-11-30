@@ -255,6 +255,7 @@ export const serviceRoutes: ApiRoute[] = [
     path: "/services/{serviceId}/deploy/upload",
     tag: "Deployments",
     summary: "Deploy uploaded files",
+    consumes: "application/gzip",
     description: [
       "The body is the project folder as a .tar.gz (Content-Type: application/gzip), streamed to disk. This is what `serve deploy` sends.",
       "Serve unpacks it where a repository would be cloned and builds it like a checkout: the Dockerfile, the detected builder and the build settings all apply.",
@@ -1210,6 +1211,7 @@ export const serviceRoutes: ApiRoute[] = [
     path: "/services/{serviceId}/backups/import",
     tag: "Backups",
     summary: "Import a backup file",
+    consumes: "application/octet-stream",
     description: [
       "The body is the file, streamed to disk (up to 20 GB), then restored: a dump for a database service, or for one backup of a compose stack (target).",
       "Query: filename (its extension says the format), target (db:…, volume:…, dir:…), backupFirst=1, users=1, database (restore the file's one database into this database of the server, merged). An encrypted file's passphrase goes in the X-Backup-Passphrase header.",

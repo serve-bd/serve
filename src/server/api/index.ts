@@ -58,7 +58,7 @@ const TAGS = [
   ["Instance", "Updates and backups of this Serve instance (Root admins)."],
 ] as const;
 
-function jsonSchema(schema: z.ZodType) {
+export function jsonSchema(schema: z.ZodType) {
   try {
     return z.toJSONSchema(schema, { io: "input", unrepresentable: "any" });
   } catch {
@@ -86,6 +86,7 @@ export function openApiDocument(baseUrl: string) {
       "x-permissions": r.needs,
       parameters: [...params, ...query],
       ...(r.body ? { requestBody: { required: true, content: { "application/json": { schema: jsonSchema(r.body) } } } } : {}),
+      ...(r.consumes ? { requestBody: { required: true, content: { [r.consumes]: { schema: { type: "string", format: "binary" } } } } } : {}),
       responses: {
         [String(r.status ?? 200)]: {
           description: "Success",

@@ -1351,6 +1351,37 @@ export const apiToken = pgTable("api_token", {
   expiresAt: timestamp("expires_at", { withTimezone: true }),
   lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
   lastUsedIp: text("last_used_ip"),
+  /** Made by connecting an app (an AI tool) with OAuth: revoking the token disconnects it. */
+  oauthClientId: text("oauth_client_id").references(() => oauthClient.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+});
+
+/** An app that registered itself to connect with OAuth (RFC 7591), like Claude or ChatGPT. Public: no secret, PKCE instead. */
+export const oauthClient = pgTable("oauth_client", {
+  id: id(),
+  name: text("name").notNull(),
+  redirectUris: text("redirect_uris").array().notNull(),
+  createdAt: createdAt(),
+});
+
+/** An authorization code a person approved: exchanged once, within minutes, for an API token. */
+export const oauthCode = pgTable("oauth_code", {
+  /** SHA-256 of the code. */
+  id: id(),
+  clientId: text("client_id")
+    .notNull()
+    .references(() => oauthClient.id, { onDelete: "cascade" }),
+  organizationId: orgRef(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  scopes: text("scopes").array().notNull(),
+  projectIds: text("project_ids").array(),
+  /** The token's lifetime; null never expires. */
+  tokenDays: integer("token_days"),
+  redirectUri: text("redirect_uri").notNull(),
+  codeChallenge: text("code_challenge").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: createdAt(),
 });
 

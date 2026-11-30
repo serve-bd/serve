@@ -83,6 +83,7 @@ function filesRoutes(
       path: `${base}/files/content`,
       tag: "Files",
       summary: `Upload a file ${what}`,
+      consumes: "application/octet-stream",
       description: `The request body becomes the file at ?path= (absolute, in an existing folder), streamed to it. An existing file is kept unless ?replace=1; then it is replaced, keeping its owner and mode. A new file gets the folder's owner. With ?extract=1 the body is a .tar.gz unpacked into the existing folder at ?path= (one request for a whole folder): an entry that exists already stops it before anything is written, unless ?replace=1 merges it in (files overwritten, the others kept).${which}`,
       needs,
       query: z.object({ path: z.string().min(1).max(4096), replace: yesNo, extract: yesNo, ...q }),

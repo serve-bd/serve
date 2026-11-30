@@ -694,6 +694,13 @@
       "when": 1794611134680,
       "tag": "0098_stacks",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1796055676357,
+      "tag": "0099_oauth_apps",
+      "breakpoints": true
     }
   ]
 }

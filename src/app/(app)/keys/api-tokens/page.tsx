@@ -17,6 +17,7 @@ export default async function TokensPage() {
         prefix: schema.apiToken.prefix,
         scopes: schema.apiToken.scopes,
         projectIds: schema.apiToken.projectIds,
+        oauthClientId: schema.apiToken.oauthClientId,
         expiresAt: schema.apiToken.expiresAt,
         lastUsedAt: schema.apiToken.lastUsedAt,
         lastUsedIp: schema.apiToken.lastUsedIp,

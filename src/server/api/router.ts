@@ -41,6 +41,8 @@ export type ApiRoute = {
   status?: number;
   /** Media type of a successful answer when it is not JSON (the handler returns a Response). */
   produces?: string;
+  /** The request body is a file (streamed by the handler), not JSON. */
+  consumes?: string;
   /**
    * Not counted against the token's requests per minute: keystrokes of an open terminal, which
    * arrive as one small request each and are bounded by the typing. Opening the terminal counts.
@@ -149,7 +151,8 @@ function setHeaders(res: Response, headers: Record<string, string>) {
 export function createRouter(routes: ApiRoute[], publicRoutes: Record<string, (request: Request) => Promise<Response>> = {}) {
   const compiled = compile(routes);
 
-  return async function handle(request: Request, path: string): Promise<Response> {
+  /** `as.tokenId`: run as that token without its bearer header (a link Serve signed for it). */
+  return async function handle(request: Request, path: string, as: { tokenId?: string } = {}): Promise<Response> {
     const method = request.method.toUpperCase() as Method;
     const normalized = `/${path.replace(/^\/+|\/+$/g, "")}`;
     if (method === "GET" && publicRoutes[normalized]) return publicRoutes[normalized](request);
@@ -172,7 +175,7 @@ export function createRouter(routes: ApiRoute[], publicRoutes: Record<string, (r
     const { getSettings } = await import("@/server/settings");
     const { apiEnabled, apiRateLimit } = await getSettings();
     if (!apiEnabled) return error(503, "The API is turned off. An admin of this Serve instance can turn it on in Settings → Security.");
-    const { auth, error: authError } = await authenticateToken(request);
+    const { auth, error: authError } = await authenticateToken(request, as);
     if (authError) return authError;
     const { takeRequest } = await import("./rate-limit");
     const rate = r.unmetered ? { allowed: true, headers: {} } : takeRequest(auth.tokenId, apiRateLimit);

@@ -14,6 +14,10 @@ const PUBLIC = [
   "/api/deploy-hooks",
   "/api/health",
   "/api/v1",
+  // AI tools: the API token decides, as for /api/v1. OAuth: how they connect, and the token exchange.
+  "/api/mcp",
+  "/api/oauth",
+  "/.well-known",
   "/api/branding",
   "/api/servers/join",
   "/api/agent",
@@ -26,7 +30,19 @@ const PUBLIC = [
 ];
 
 /** Routes that go by a token or a signature, never the session cookie (better-auth checks its own origins). */
-const NOT_SESSION = ["/api/v1", "/api/webhooks", "/api/deploy-hooks", "/api/servers/join", "/api/agent", "/api/auth", "/api/github", "/api/cli/login", "/api/gate"];
+const NOT_SESSION = [
+  "/api/v1",
+  "/api/mcp",
+  "/api/oauth",
+  "/api/webhooks",
+  "/api/deploy-hooks",
+  "/api/servers/join",
+  "/api/agent",
+  "/api/auth",
+  "/api/github",
+  "/api/cli/login",
+  "/api/gate",
+];
 
 /**
  * A status page's own domain shows that page and nothing else: every path goes under
@@ -62,6 +78,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Backup, file and CLI uploads skip the proxy: it would buffer (and cut off) large bodies. The routes check the session or token themselves.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/services/[^/]+/backups/import|api/v1/services/[^/]+/deploy/upload|api/v1/services/[^/]+/backups/import|api/servers/[^/]+/files|api/services/[^/]+/files|api/v1/servers/[^/]+/files/content|api/v1/services/[^/]+/files/content|.*\\.(?:svg|png|jpg|ico|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/services/[^/]+/backups/import|api/v1/services/[^/]+/deploy/upload|api/mcp/link/|api/v1/services/[^/]+/backups/import|api/servers/[^/]+/files|api/services/[^/]+/files|api/v1/servers/[^/]+/files/content|api/v1/services/[^/]+/files/content|.*\\.(?:svg|png|jpg|ico|webp)$).*)",
   ],
 };

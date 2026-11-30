@@ -21,14 +21,15 @@ const json = (status: number, error: string) => Response.json({ error }, { statu
  * role still has right now: a role change or removal applies at once. Returns the auth context
  * or a ready error response.
  */
-export async function authenticateToken(request: Request): Promise<{ auth: ApiAuth; error?: never } | { auth?: never; error: Response }> {
+export async function authenticateToken(request: Request, opts: { tokenId?: string } = {}): Promise<{ auth: ApiAuth; error?: never } | { auth?: never; error: Response }> {
   const header = request.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!token.startsWith("srv_")) return { error: json(401, "Invalid or missing API token") };
+  // tokenId: a request Serve signed for the token (an MCP file link), checked by the caller.
+  if (!opts.tokenId && !token.startsWith("srv_")) return { error: json(401, "Invalid or missing API token") };
   const [row] = await db
     .select()
     .from(schema.apiToken)
-    .where(eq(schema.apiToken.tokenHash, sha256(token)));
+    .where(opts.tokenId ? eq(schema.apiToken.id, opts.tokenId) : eq(schema.apiToken.tokenHash, sha256(token)));
   if (!row) return { error: json(401, "Invalid or missing API token") };
   if (row.expiresAt && row.expiresAt.getTime() <= Date.now()) return { error: json(401, "Token expired") };
 

@@ -6,7 +6,6 @@ import { getSettings } from "@/server/settings";
 import { memberAccess } from "@/server/permissions";
 import { allowedGrants } from "@/lib/api-scopes";
 import { getClient, redirectBack, validRedirect } from "@/server/oauth";
-import { AuthCard } from "../../_components/auth-card";
 import { OAuthApproval } from "./oauth-approval";
 
 export const metadata = { title: "Connect an app" };
@@ -23,7 +22,12 @@ export default async function AuthorizePage(props: PageProps<"/oauth/authorize">
   }
   const clientId = one(params.client_id);
   const client = await getClient(clientId);
-  const problem = (title: string, description: string) => <AuthCard eyebrow="Connect an app" title={title} description={description} />;
+  const problem = (title: string, description: string) => (
+    <div className="rounded-[18px] border border-line bg-surface p-6 text-center shadow-sm">
+      <h1 className="font-display text-[19px] font-semibold text-fg">{title}</h1>
+      <p className="mt-2 text-[13px] leading-relaxed text-muted">{description}</p>
+    </div>
+  );
   if (!client) return problem("Unknown app", "This app is not registered with Serve, or it was removed. Start connecting again from the app.");
   // Without a valid return address the answer cannot go back: shown here, never sent anywhere.
   const redirectUri = one(params.redirect_uri) || (client.redirectUris.length === 1 ? client.redirectUris[0] : "");
@@ -59,28 +63,18 @@ export default async function AuthorizePage(props: PageProps<"/oauth/authorize">
   );
   const active = session.session.activeOrganizationId as string | null | undefined;
   const back = new URL(redirectUri);
-  const backShown = `${back.protocol}//${back.host}${back.pathname}`;
   const { apiEnabled } = await getSettings();
 
   return (
-    <AuthCard
-      eyebrow="Connect an app"
-      title={`Allow ${client.name} to use Serve?`}
-      description={
-        <>
-          It will act as <span className="text-fg-2">{session.user.email}</span>, with only what you choose here. The name &ldquo;{client.name}&rdquo; was given by the app itself.
-          After you answer, you go to <span className="break-all font-mono text-[12.5px] text-fg-2">{backShown}</span>. Only allow an app you are connecting yourself right now, and
-          only if that address belongs to it.
-        </>
-      }
-      className="max-w-xl"
-    >
-      <OAuthApproval
-        request={{ clientId: client.id, redirectUri, state, codeChallenge: challenge }}
-        organizations={organizations}
-        defaultOrganization={organizations.find((o) => o.id === active)?.id ?? organizations[0]?.id ?? null}
-        apiEnabled={apiEnabled}
-      />
-    </AuthCard>
+    <OAuthApproval
+      appName={client.name}
+      email={session.user.email}
+      // Where the answer goes, without its query: shown so a look-alike app stands out.
+      returnTo={`${back.host || `${back.protocol}//`}${back.pathname === "/" ? "" : back.pathname}`}
+      request={{ clientId: client.id, redirectUri, state, codeChallenge: challenge }}
+      organizations={organizations}
+      defaultOrganization={organizations.find((o) => o.id === active)?.id ?? organizations[0]?.id ?? null}
+      apiEnabled={apiEnabled}
+    />
   );
 }

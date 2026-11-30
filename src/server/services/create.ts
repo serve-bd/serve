@@ -180,6 +180,7 @@ export async function recordSkipped(
   trigger: DeploymentTrigger,
   reason: string,
   commit: { commitSha?: string | null; commitMessage?: string | null; branch?: string | null; upload?: DeploymentUpload | null } = {},
+  opts: { report?: boolean } = {},
 ) {
   const id = newId();
   await db.insert(schema.deployment).values({
@@ -195,6 +196,7 @@ export async function recordSkipped(
     upload: commit.upload ?? null,
     finishedAt: new Date(),
   });
+  if (opts.report === false) return id;
   const { queueCommitStatus } = await import("@/server/git/commit-status");
   await queueCommitStatus(id);
   return id;

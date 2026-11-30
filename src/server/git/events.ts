@@ -222,8 +222,15 @@ export async function applyPush(service: Service, push: PushInfo): Promise<Event
     return { skipped: "No changed file matches the watch paths" };
   }
   if (push.skip) {
-    // Left in the deployments list, so a push that did not deploy is not a mystery.
-    const id = await recordSkipped(service.id, "webhook", `The commit message has ${push.skip}`, { commitSha: push.sha, commitMessage: push.message, branch: push.branch });
+    // Left in the deployments list, so a push that did not deploy is not a mystery. No commit
+    // status: GitHub, Gitea and Forgejo have no "skipped" and would show the commit as failed.
+    const id = await recordSkipped(
+      service.id,
+      "webhook",
+      `The commit message has ${push.skip}`,
+      { commitSha: push.sha, commitMessage: push.message, branch: push.branch },
+      { report: false },
+    );
     return { skipped: `The commit message has ${push.skip}`, deploymentId: id };
   }
   const id = await queueDeployment(service.id, "webhook", { commitSha: push.sha, commitMessage: push.message, branch: push.branch });

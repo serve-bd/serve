@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   Bell,
   Blocks,
+  Bot,
   BookOpen,
   ChartLine,
   Cloud,
@@ -115,6 +116,7 @@ const orgNav: NavItem[] = [
   { href: "/tags", label: "Tags", icon: Tag },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/keys/api-tokens", section: "/keys", label: "Keys & tokens", icon: KeyRound },
+  { href: "/ai-tools", label: "AI tools", icon: Bot },
 ];
 
 function isActive(pathname: string, item: NavItem) {

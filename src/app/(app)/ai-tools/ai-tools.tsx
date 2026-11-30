@@ -23,7 +23,7 @@ type App = {
   userName: string;
 };
 
-type Client = { id: string; label: string; steps: React.ReactNode[]; command?: string; commandLabel?: string };
+type Client = { id: string; label: string; steps: React.ReactNode[]; command?: string };
 
 /** Setup per AI tool: every one signs in with the Allow page, none needs a pasted token. */
 function clients(url: string): Client[] {
@@ -32,7 +32,6 @@ function clients(url: string): Client[] {
       id: "claude-code",
       label: "Claude Code",
       command: `claude mcp add --transport http serve ${url}`,
-      commandLabel: "Terminal",
       steps: [
         "Run this in a terminal.",
         <>
@@ -62,7 +61,6 @@ function clients(url: string): Client[] {
       id: "cursor",
       label: "Cursor",
       command: JSON.stringify({ mcpServers: { serve: { url } } }, null, 2),
-      commandLabel: "~/.cursor/mcp.json",
       steps: [
         <>
           Add this to <code className="font-mono text-fg-2">~/.cursor/mcp.json</code>, or under Settings → MCP.
@@ -74,7 +72,6 @@ function clients(url: string): Client[] {
       id: "vscode",
       label: "VS Code",
       command: `code --add-mcp '${JSON.stringify({ name: "serve", type: "http", url })}'`,
-      commandLabel: "Terminal",
       steps: ["Run this in a terminal, or use the MCP: Add Server command with the address above.", "Start the server in VS Code, then Allow on the page Serve opens."],
     },
   ];
@@ -115,7 +112,7 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
 
         <Card className="overflow-hidden">
           <CardHeader title="Connect an AI tool" description="Add Serve to the tool with this address. The tool opens Serve, where you choose what it may do." />
-          <div className="flex flex-col gap-5 px-5 pb-5">
+          <div className="flex flex-col gap-4 px-5 py-4">
             <CopyField value={mcpUrl} />
             {local && (
               <p className="text-[12.5px] text-muted">
@@ -142,12 +139,9 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
             </div>
             <div className="flex flex-col gap-3" role="tabpanel">
               {client.command && (
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-muted">{client.commandLabel}</span>
-                    <CopyButton value={client.command} />
-                  </div>
-                  <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 font-mono text-[12px] leading-relaxed text-log-fg">{client.command}</pre>
+                <div className="relative">
+                  <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 pr-14 font-mono text-[12px] leading-relaxed text-log-fg">{client.command}</pre>
+                  <CopyButton value={client.command} className="absolute top-2 right-2" />
                 </div>
               )}
               <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] text-fg-2">
@@ -171,7 +165,7 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
           {apps.length === 0 ? (
             <EmptyState icon={<Bot />} title="No apps connected" description="Connect an AI tool above. It shows here once you allow it." />
           ) : (
-            <div className="divide-y divide-line border-t border-line">
+            <div className="divide-y divide-line">
               {apps.map((a) => (
                 <div key={a.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-4">
                   <div className="flex min-w-0 flex-1 flex-col gap-1">

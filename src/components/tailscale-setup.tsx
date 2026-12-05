@@ -1,6 +1,9 @@
 "use client";
 
-import { Copyable } from "@/components/ui/misc";
+import * as React from "react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { copyText } from "@/components/ui/clipboard";
+import { toast } from "@/components/ui/toast";
 
 /** The policy lines that let Serve tag devices; the owner may be any admin group of the tailnet. */
 export const tagOwnersSnippet = (tag: string) => `"tagOwners": {
@@ -12,46 +15,80 @@ export const grantsSnippet = (tag: string) => `"grants": [
   { "src": ["${tag}"], "dst": ["${tag}"], "ip": ["*"] }
 ]`;
 
-function Snippet({ value }: { value: string }) {
+const adminUrl = "https://console.tailscale.com/admin";
+
+const linkClass = "inline-flex items-center gap-1 text-accent hover:underline";
+const chip = "rounded-md border border-line bg-surface-2 px-1.5 py-px font-mono text-[11.5px] text-fg";
+
+function CopyLink({ value, children }: { value: string; children: React.ReactNode }) {
+  const [copied, setCopied] = React.useState(false);
   return (
-    <Copyable value={value}>
-      <pre className="overflow-x-auto rounded-lg bg-sunken py-2.5 pr-10 pl-3 font-mono text-[11.5px] leading-relaxed text-fg">{value}</pre>
-    </Copyable>
+    <button
+      type="button"
+      className={linkClass}
+      onClick={async () => {
+        if (!(await copyText(value))) {
+          toast.error("Could not copy. Select the text and copy it by hand.");
+          return;
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+    >
+      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+      {copied ? "Copied" : children}
+    </button>
   );
 }
 
-/** What to set up in the Tailscale admin console before connecting, in order. */
+function Open({ path, children }: { path: string; children: React.ReactNode }) {
+  return (
+    <a href={`${adminUrl}/${path}`} target="_blank" rel="noreferrer" className={linkClass}>
+      {children} <ArrowUpRight className="size-3.5" />
+    </a>
+  );
+}
+
+function Step({ n, title, children }: { n: number; title: string; children?: React.ReactNode }) {
+  return (
+    <li className="flex gap-3 px-3.5 py-3">
+      <span className="mt-px flex size-5 flex-none items-center justify-center rounded-full border border-line-strong text-[11px] text-muted tabular-nums">{n}</span>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <span className="font-medium text-fg">{title}</span>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+/** What to set up in the Tailscale admin console before connecting, as a short checklist. */
 export function TailscaleSetupSteps({ tag = "tag:serve", authType = "oauth" }: { tag?: string; authType?: "oauth" | "apikey" }) {
   return (
-    <ol className="flex flex-col gap-3 text-[13px] leading-relaxed text-fg-2">
-      <li className="flex flex-col gap-1.5">
-        <span>
-          <span className="font-medium text-fg">1. A tag for Serve&apos;s devices.</span> In the admin console, open Access controls and add the tag&apos;s owner to the tailnet
-          policy (merge it into an existing <span className="font-mono">tagOwners</span>):
+    <ol className="flex flex-col divide-y divide-line rounded-xl border border-line text-[13px] leading-relaxed text-fg-2">
+      <Step n={1} title="Add the tag to your policy">
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          <CopyLink value={`${tagOwnersSnippet(tag)},\n${grantsSnippet(tag)}`}>Copy policy lines</CopyLink>
+          <Open path="acls">Open Access controls</Open>
         </span>
-        <Snippet value={tagOwnersSnippet(tag)} />
         <span className="text-xs text-muted">
-          The default policy allows all traffic. If yours does not, also let the tag reach itself (SSH, and UDP for the private network; the dashboard&apos;s machine joins with the
-          same tag):
+          Merge them into your <span className={chip}>tagOwners</span> and <span className={chip}>grants</span>. The grants line lets servers reach each other; skip it if your
+          policy allows all traffic.
         </span>
-        <Snippet value={grantsSnippet(tag)} />
-      </li>
+      </Step>
       {authType === "oauth" ? (
-        <li>
-          <span className="font-medium text-fg">2. An OAuth client.</span> Under Settings, Trust credentials (OAuth clients), create one with the scopes{" "}
-          <span className="font-mono">auth_keys</span> (write: Serve makes a single-use key for each server) and <span className="font-mono">devices:core</span> (write: Serve finds
-          the server&apos;s device, and removes it when you ask). Select the tag <span className="font-mono">{tag}</span> for both. An OAuth client does not expire.
-        </li>
+        <Step n={2} title="Create an OAuth client">
+          <Open path="settings/trust-credentials">Open Trust credentials</Open>
+          <span className="text-xs text-muted">
+            Scopes <span className={chip}>auth_keys</span> and <span className={chip}>devices:core</span>, both write, both with the tag <span className={chip}>{tag}</span>.
+          </span>
+        </Step>
       ) : (
-        <li>
-          <span className="font-medium text-fg">2. An API access key.</span> Under Settings, Keys, generate an API access key. It works with your own permissions and expires after
-          at most 90 days: Serve then shows the error here and you paste a new one. An OAuth client avoids that.
-        </li>
+        <Step n={2} title="Generate an API access key">
+          <Open path="settings/keys">Open Keys</Open>
+          <span className="text-xs text-muted">It expires after at most 90 days. Serve then shows an error here, and you paste a new key.</span>
+        </Step>
       )}
-      <li>
-        <span className="font-medium text-fg">3. Paste it below</span> with the tailnet&apos;s name (Settings, General), or <span className="font-mono">-</span> for the tailnet of
-        the credentials.
-      </li>
+      <Step n={3} title={authType === "oauth" ? "Paste the client id and secret below" : "Paste the key below"} />
     </ol>
   );
 }

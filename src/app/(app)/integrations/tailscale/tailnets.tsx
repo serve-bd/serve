@@ -295,8 +295,18 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
     name: tailnet?.name ?? "",
   });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const save = useAction(() => (tailnet ? updateTailnet(tailnet.id, form) : connectTailnet(form)), { onSuccess: onClose });
+  // Tailnet and tag sit under "More options"; an emptied one falls back to its default instead of
+  // blocking the submit on a field the user cannot see.
+  const save = useAction(
+    () => {
+      const sent = { ...form, tailnet: form.tailnet.trim() || "-", tag: form.tag.trim() || "tag:serve" };
+      return tailnet ? updateTailnet(tailnet.id, sent) : connectTailnet(sent);
+    },
+    { onSuccess: onClose },
+  );
   const keepSecret = !!tailnet && tailnet.authType === form.authType;
+  // Editing a tailnet set up with other than the defaults opens the options, so they are not hidden.
+  const [moreOpen] = React.useState(!!tailnet && (tailnet.authType !== "oauth" || tailnet.tailnet !== "-" || tailnet.tag !== "tag:serve"));
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -310,37 +320,14 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
         >
           <DialogHeader
             title={tailnet ? `Edit ${tailnet.name}` : "Connect a tailnet"}
-            description="Checked before saving: Serve lists the tailnet's devices and makes (then removes) an auth key with the tag."
+            description={
+              tailnet
+                ? "Checked before saving: Serve lists the tailnet's devices and makes (then removes) a test key with the tag."
+                : `Do these 3 things in Tailscale, then paste the ${form.authType === "oauth" ? "client" : "key"} here.`
+            }
           />
           <DialogBody>
-            {!tailnet && (
-              <div className="rounded-xl bg-surface-2 px-4 py-3.5">
-                <TailscaleSetupSteps tag={form.tag || "tag:serve"} authType={form.authType} />
-              </div>
-            )}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Credentials">
-              {(
-                [
-                  ["oauth", "OAuth client", "Recommended: it does not expire"],
-                  ["apikey", "API access key", "Expires after at most 90 days"],
-                ] as const
-              ).map(([value, label, hint]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={form.authType === value}
-                  onClick={() => setForm((f) => ({ ...f, authType: value }))}
-                  className={cn(
-                    "flex flex-col rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow]",
-                    form.authType === value ? "border-accent bg-accent-soft/50 ring-3 ring-[var(--ring)]/25" : "border-line bg-surface hover:bg-surface-2",
-                  )}
-                >
-                  <span className="text-[13px] font-medium text-fg">{label}</span>
-                  <span className="text-[11.5px] text-muted">{hint}</span>
-                </button>
-              ))}
-            </div>
+            {!tailnet && <TailscaleSetupSteps tag={form.tag.trim() || "tag:serve"} authType={form.authType} />}
             {form.authType === "oauth" ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Client id">
@@ -371,17 +358,49 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
                 />
               </Field>
             )}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Tailnet" description="Its name from Settings, General, or - for the tailnet of these credentials.">
-                <Input value={form.tailnet} onChange={set("tailnet")} required spellCheck={false} className="font-mono text-[13px]" />
-              </Field>
-              <Field label="Tag" description="Every server Serve adds gets it. Its owner must be set in the policy.">
-                <Input value={form.tag} onChange={set("tag")} required spellCheck={false} className="font-mono text-[13px]" />
-              </Field>
-            </div>
-            <Field label="Name" optional description="Shown in Serve. Defaults to the tailnet's name.">
+            <Field label="Name" optional description="Defaults to the tailnet's name.">
               <Input value={form.name} onChange={set("name")} placeholder="Home lab" />
             </Field>
+            <details className="group text-[13px]" open={moreOpen}>
+              <summary className="flex cursor-pointer list-none items-center gap-1.5 text-muted select-none hover:text-fg [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" /> More options: tailnet, tag, API key instead
+              </summary>
+              <div className="mt-4 flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <span className="text-[13px] font-medium text-fg-2">Credentials</span>
+                  <div className="flex w-fit rounded-full border border-line-strong p-0.5" role="radiogroup" aria-label="Credentials">
+                    {(
+                      [
+                        ["oauth", "OAuth client"],
+                        ["apikey", "API access key"],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={form.authType === value}
+                        onClick={() => setForm((f) => ({ ...f, authType: value }))}
+                        className={cn(
+                          "rounded-full px-3 py-1 text-[12.5px] transition-colors",
+                          form.authType === value ? "bg-surface-2 text-fg shadow-sm ring-1 ring-line-strong" : "text-muted hover:text-fg",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field label="Tailnet" description="Its name from Settings, General. Leave - for the tailnet the credentials belong to.">
+                    <Input value={form.tailnet} onChange={set("tailnet")} placeholder="-" spellCheck={false} className="font-mono text-[13px]" />
+                  </Field>
+                  <Field label="Tag" description="Every server Serve adds gets it. Its owner must be in the policy.">
+                    <Input value={form.tag} onChange={set("tag")} placeholder="tag:serve" spellCheck={false} className="font-mono text-[13px]" />
+                  </Field>
+                </div>
+              </div>
+            </details>
           </DialogBody>
           <DialogFooter>
             <DialogClose render={<Button variant="ghost" size="sm" />}>Cancel</DialogClose>

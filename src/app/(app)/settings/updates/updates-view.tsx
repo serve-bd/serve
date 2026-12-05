@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight, Check, CircleAlert, CircleCheck, Download, Info, Loader2, Package, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, CircleAlert, CircleCheck, Download, Info, Loader2, Package, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardBody, CardHeader, Copyable, CopyButton, TimeAgo } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import { useRouter } from "@/hooks/use-router";
 import { checkUpdatesNow, startSelfUpdate, updateStatus } from "@/server/actions/instance";
 import { UpdateSchedule, type UpdateScheduleSettings } from "./update-schedule";
 import type { UpdateCheck, UpdateRun } from "@/server/settings";
+import { noteBlocks, noteSpans } from "@/lib/release-notes";
 
 const runLabel: Record<UpdateRun["state"], { label: string; tone: "info" | "ok" | "bad" }> = {
   "backing-up": { label: "Backing up", tone: "info" },
@@ -105,22 +106,24 @@ export function UpdatesView({
           <span
             className={cn(
               "flex size-8 flex-none items-center justify-center rounded-lg [&_svg]:size-4",
-              available ? "bg-accent-soft text-accent" : check?.error ? "bg-warn-soft text-warn" : check?.latest ? "bg-ok-soft text-ok" : "bg-fg/[0.05] text-muted",
+              available || busy ? "bg-accent-soft text-accent" : check?.error ? "bg-warn-soft text-warn" : check?.latest ? "bg-ok-soft text-ok" : "bg-fg/[0.05] text-muted",
             )}
           >
-            {available ? <Sparkles /> : check?.error ? <CircleAlert /> : check?.latest ? <CircleCheck /> : <Package />}
+            {busy ? <Loader2 className="animate-spin" /> : available ? <Download /> : check?.error ? <CircleAlert /> : check?.latest ? <CircleCheck /> : <Package />}
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <p className="text-[15px] font-semibold text-fg">
-              {available && check?.latest
-                ? `v${check.latest} is available`
-                : check?.error
-                  ? "Could not check for updates"
-                  : check?.latest
-                    ? "Up to date"
-                    : check
-                      ? "No releases published yet"
-                      : "Not checked yet"}
+              {busy && (run?.to ?? check?.latest)
+                ? `Updating to v${run?.to ?? check?.latest}`
+                : available && check?.latest
+                  ? `v${check.latest} is available`
+                  : check?.error
+                    ? "Could not check for updates"
+                    : check?.latest
+                      ? "Up to date"
+                      : check
+                        ? "No releases published yet"
+                        : "Not checked yet"}
             </p>
             {/* The versions show in the facts below; the line only explains what they cannot. */}
             {(check?.error || !check?.latest) && (
@@ -169,22 +172,18 @@ export function UpdatesView({
         </div>
         <CardBody className="flex flex-col gap-4 py-5">
           {available && check?.latest ? (
-            <div className="flex flex-col gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Sparkles className="size-4 text-accent" />
-                <span className="text-[14px] font-medium text-fg">
-                  Update available: v{version} → v{check.latest}
-                </span>
+            <div className="flex flex-col gap-3 border-b border-line pb-5">
+              {busy && <UpdateProgress state={starting && !active ? "backing-up" : (run?.state ?? "backing-up")} unreachable={unreachable} lastLine={lastLine} />}
+              <div className="flex items-center gap-2 text-[13px]">
+                <span className="text-muted">What changed in v{check.latest}</span>
                 {check.url && (
-                  <a href={check.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[13px] text-accent hover:underline">
-                    What changed <ArrowUpRight className="size-3.5" />
+                  <a href={check.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-0.5 text-accent hover:underline">
+                    On GitHub <ArrowUpRight className="size-3.5" />
                   </a>
                 )}
               </div>
-              {check.notes && <pre className="max-h-48 overflow-auto rounded-lg bg-surface px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap text-fg-2">{check.notes}</pre>}
-              {busy ? (
-                <UpdateProgress state={starting && !active ? "backing-up" : (run?.state ?? "backing-up")} unreachable={unreachable} lastLine={lastLine} />
-              ) : mode === "compose" ? (
+              {check.notes && <ReleaseNotes markdown={check.notes} />}
+              {busy ? null : mode === "compose" ? (
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
                     variant="primary"
@@ -202,7 +201,7 @@ export function UpdatesView({
                         start.run();
                     }}
                   >
-                    <Download /> Update now
+                    <Download /> Update to v{check.latest}
                   </Button>
                   <span className="text-xs text-muted">A backup of this instance is taken before anything changes.</span>
                 </div>
@@ -289,7 +288,7 @@ const STEPS = [
 function UpdateProgress({ state, unreachable, lastLine }: { state: UpdateRun["state"]; unreachable: boolean; lastLine: string }) {
   const at = state === "backing-up" ? 0 : state === "running" ? 1 : 2;
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-surface px-4 py-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-line px-4 py-3">
       <ol className="flex flex-col gap-2">
         {STEPS.map((step, i) => (
           <li key={step.id} className={cn("flex items-center gap-2.5 text-[13px]", i === at ? "text-fg" : i < at ? "text-fg-2" : "text-faint")}>
@@ -309,6 +308,47 @@ function UpdateProgress({ state, unreachable, lastLine }: { state: UpdateRun["st
       <p className="truncate font-mono text-[11.5px] text-muted" title={lastLine}>
         {unreachable ? "The dashboard is restarting on the new version. This page reloads when it is back." : lastLine || "Starting…"}
       </p>
+    </div>
+  );
+}
+
+/** Release notes as headings, lists and paragraphs instead of raw Markdown. */
+function ReleaseNotes({ markdown }: { markdown: string }) {
+  const inline = (text: string) =>
+    noteSpans(text).map((span, i) =>
+      span.kind === "link" ? (
+        <a key={i} href={span.href} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+          {span.text}
+        </a>
+      ) : span.kind === "code" ? (
+        <code key={i} className="font-mono text-[12px] text-fg">
+          {span.text}
+        </code>
+      ) : span.kind === "bold" ? (
+        <strong key={i} className="font-semibold text-fg">
+          {span.text}
+        </strong>
+      ) : (
+        span.text
+      ),
+    );
+  return (
+    <div className="flex max-h-64 flex-col gap-2 overflow-auto rounded-xl border border-line px-4 py-3 text-[13px] leading-relaxed text-fg-2">
+      {noteBlocks(markdown).map((block, i) =>
+        block.kind === "heading" ? (
+          <h4 key={i} className="mt-1 font-semibold text-fg first:mt-0">
+            {inline(block.text)}
+          </h4>
+        ) : block.kind === "list" ? (
+          <ul key={i} className="flex list-disc flex-col gap-0.5 pl-5">
+            {block.items.map((item, j) => (
+              <li key={j}>{inline(item)}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>{inline(block.text)}</p>
+        ),
+      )}
     </div>
   );
 }

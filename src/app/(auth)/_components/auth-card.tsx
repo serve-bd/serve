@@ -20,7 +20,7 @@ export function AuthCard({
   return (
     <section className={cn("w-full", className)}>
       <header data-auth-greeting={greeting || undefined} className="mb-7 flex flex-col gap-1.5">
-        {eyebrow && <p className="text-[11px] font-medium tracking-[0.08em] text-faint uppercase">{eyebrow}</p>}
+        {eyebrow && <p className="text-[11px] font-medium text-faint">{eyebrow}</p>}
         <h1 className="font-display text-[26px] leading-tight font-semibold tracking-tight text-fg">{title}</h1>
         {description && <p className="text-[14px] leading-relaxed text-muted">{description}</p>}
       </header>

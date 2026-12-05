@@ -488,7 +488,7 @@ const PERMISSIONS: [string, string, string, string?][] = [
 function TokenPermissions() {
   return (
     <div className="-mt-2 overflow-hidden rounded-xl border border-line text-[12.5px]">
-      <div className="grid grid-cols-[5rem_1fr_4rem] gap-3 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium tracking-wide text-faint uppercase">
+      <div className="grid grid-cols-[5rem_1fr_4rem] gap-3 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-faint">
         <span>Type</span>
         <span>Permission</span>
         <span>Access</span>

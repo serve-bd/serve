@@ -293,6 +293,7 @@ export function SharedVariables({
                 return (
                   <div key={r.id} className="grid grid-cols-1 items-center gap-2 px-5 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_32px] sm:gap-3">
                     <Input
+                      aria-label="Variable name"
                       value={r.key}
                       onChange={(e) =>
                         update(r.id, {
@@ -309,6 +310,7 @@ export function SharedVariables({
                         value={canEdit ? r.value : "••••••••"}
                         type={shown || !canEdit ? "text" : "password"}
                         onChange={(e) => update(r.id, { value: e.target.value })}
+                        aria-label={r.key ? `Value of ${r.key}` : "Variable value"}
                         placeholder="value"
                         className="pr-9 font-mono text-[12.5px]"
                         autoComplete="off"

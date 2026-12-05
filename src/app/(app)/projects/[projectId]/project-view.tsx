@@ -148,10 +148,29 @@ function EnvironmentSwitcher({ project, environments, environment, view }: Pick<
 
 const sourceKind = (s: ServiceCardData) => (s.source && s.type === "app" ? (s.source.includes("/") && !s.source.includes(":") ? "git" : "image") : null);
 
-function openDomain(e: React.MouseEvent, s: ServiceCardData) {
+function openDomain(e: React.SyntheticEvent, s: ServiceCardData) {
   e.preventDefault();
   window.open(`${s.domainHttps ? "https" : "http"}://${s.domain}`, "_blank", "noopener");
 }
+
+/**
+ * A link inside the card's own link: HTML allows no <a> in an <a>, so a span that Tab reaches and
+ * Enter opens, like a link.
+ */
+function innerLink(open: (e: React.SyntheticEvent) => void) {
+  return {
+    role: "link",
+    tabIndex: 0,
+    onClick: open,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key !== "Enter") return;
+      e.stopPropagation();
+      open(e);
+    },
+  } as const;
+}
+
+const innerFocus = "outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 function ServiceCard({ projectId, s }: { projectId: string; s: ServiceCardData }) {
   const router = useRouter();
@@ -179,7 +198,10 @@ function ServiceCard({ projectId, s }: { projectId: string; s: ServiceCardData }
       </div>
       <div className="flex flex-1 flex-col gap-2 px-4 pb-4">
         {s.domain ? (
-          <span role="link" onClick={(e) => openDomain(e, s)} className="inline-flex w-fit max-w-full items-center gap-1 truncate text-[13px] text-accent hover:underline">
+          <span
+            {...innerLink((e) => openDomain(e, s))}
+            className={cn("inline-flex w-fit max-w-full items-center gap-1 truncate rounded text-[13px] text-accent hover:underline", innerFocus)}
+          >
             <span className="truncate">{s.domain}</span>
             <ArrowUpRight className="size-3 shrink-0" />
           </span>
@@ -189,14 +211,14 @@ function ServiceCard({ projectId, s }: { projectId: string; s: ServiceCardData }
       </div>
       {s.issues.length > 0 && (
         <span
-          role="link"
           title={s.issues.map((i) => i.text).join("\n")}
-          onClick={(e) => {
+          {...innerLink((e) => {
             e.preventDefault();
             router.push(`/projects/${projectId}/services/${s.id}${s.issues[0].tab === "overview" ? "" : `/${s.issues[0].tab}`}`);
-          }}
+          })}
           className={cn(
             "mx-4 mb-3 flex items-start gap-2 rounded-lg px-2.5 py-2 text-xs leading-snug",
+            innerFocus,
             s.issues[0].tone === "bad" ? "bg-bad-soft text-bad" : "bg-warn-soft text-warn",
           )}
         >
@@ -246,7 +268,7 @@ function ServiceRow({ projectId, s }: { projectId: string; s: ServiceCardData })
       </span>
       <span className="hidden w-56 min-w-0 @2xl/list:block">
         {s.domain ? (
-          <span role="link" onClick={(e) => openDomain(e, s)} className="inline-flex max-w-full items-center gap-1 text-[13px] text-accent hover:underline">
+          <span {...innerLink((e) => openDomain(e, s))} className={cn("inline-flex max-w-full items-center gap-1 rounded text-[13px] text-accent hover:underline", innerFocus)}>
             <span className="truncate">{s.domain}</span>
             <ArrowUpRight className="size-3 shrink-0" />
           </span>

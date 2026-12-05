@@ -58,7 +58,7 @@ export function TunnelCard({ serverId, user, sshPort, tunnel }: { serverId: stri
         )}
         <dl className="grid gap-x-6 gap-y-4 @xl/page:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-[11px] font-medium tracking-wide text-faint uppercase">Status</dt>
+            <dt className="text-[11px] font-medium text-faint">Status</dt>
             <dd className="flex items-center gap-2 text-[13px] text-fg">
               <span className={cn("size-2 rounded-full", connected ? "bg-ok" : tunnel.joined ? "bg-bad" : "animate-led bg-warn")} />
               {connected ? (
@@ -73,11 +73,11 @@ export function TunnelCard({ serverId, user, sshPort, tunnel }: { serverId: stri
             </dd>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-[11px] font-medium tracking-wide text-faint uppercase">Connects to</dt>
+            <dt className="text-[11px] font-medium text-faint">Connects to</dt>
             <dd className="truncate font-mono text-[13px] text-fg">{`${tunnel.address}:${tunnel.port}`}</dd>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-[11px] font-medium tracking-wide text-faint uppercase">Signs in as</dt>
+            <dt className="text-[11px] font-medium text-faint">Signs in as</dt>
             <dd className="truncate font-mono text-[13px] text-fg">{`${user} · port ${sshPort}`}</dd>
           </div>
         </dl>

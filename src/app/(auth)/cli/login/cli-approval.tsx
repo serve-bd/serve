@@ -58,7 +58,7 @@ export function CliApproval({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-1 rounded-xl border border-line bg-surface-2 px-4 py-4">
-        <span className="text-[11px] font-medium tracking-[0.08em] text-faint uppercase">Code</span>
+        <span className="text-[11px] font-medium text-faint">Code</span>
         <span className="font-mono text-[26px] font-semibold tracking-[0.12em] text-fg">{code}</span>
       </div>
       {organizations.length > 1 && (

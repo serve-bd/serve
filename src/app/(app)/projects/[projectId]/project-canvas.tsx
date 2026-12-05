@@ -176,7 +176,7 @@ function ServerFrames({
             onPointerCancel={() => cancel()}
             onLostPointerCapture={() => cancel()}
           >
-            <span className="flex items-center gap-1.5 px-4 pt-3 text-[11px] font-medium tracking-wide text-muted uppercase">
+            <span className="flex items-center gap-1.5 px-4 pt-3 text-[11px] font-medium text-muted">
               <ServerIcon className="size-3" /> {list[0].data.copy?.serverName || list[0].data.s.serverName || "Server"}
             </span>
           </div>

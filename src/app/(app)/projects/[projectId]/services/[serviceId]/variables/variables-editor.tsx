@@ -252,6 +252,7 @@ export function VariablesEditor({
                   <Textarea
                     value={raw}
                     onChange={(e) => setRaw(e.target.value)}
+                    aria-label="Variables as KEY=value lines"
                     rows={Math.max(10, raw.split("\n").length + 2)}
                     className="font-mono text-[12.5px] leading-relaxed"
                     spellCheck={false}
@@ -305,6 +306,7 @@ export function VariablesEditor({
                             value={v.key}
                             onChange={(e) => update(v.id!, { key: e.target.value.replace(/\s/g, "_") })}
                             placeholder="KEY"
+                            aria-label="Variable name"
                             className={cn("font-mono text-[12.5px]", fromFile && (fromFile.values.includes(v.key) || fromFile.generated.includes(v.key)) && "pr-24")}
                             disabled={!canEdit}
                           />
@@ -327,6 +329,7 @@ export function VariablesEditor({
                             <Textarea
                               value={v.value}
                               onChange={(e) => update(v.id!, { value: e.target.value, hidden: false })}
+                              aria-label={v.key ? `Value of ${v.key}` : "Variable value"}
                               placeholder={v.hidden ? (canEdit ? "Hidden. Type to replace it." : "Hidden") : canEdit ? "value, over several lines" : ""}
                               rows={Math.min(10, Math.max(3, lines + 1))}
                               className={cn("min-h-0 pr-9 font-mono text-[12.5px]", isRef && "text-accent", v.literal && "pr-20")}
@@ -348,6 +351,7 @@ export function VariablesEditor({
                               value={v.value}
                               type={shown || isRef ? "text" : "password"}
                               onChange={(e) => update(v.id!, { value: e.target.value, hidden: false })}
+                              aria-label={v.key ? `Value of ${v.key}` : "Variable value"}
                               placeholder={v.hidden ? (canEdit ? "Hidden. Type to replace it." : "Hidden") : canEdit ? "value" : ""}
                               className={cn("pr-9 font-mono text-[12.5px]", isRef && "text-accent", v.literal && "pr-20")}
                               autoComplete="off"

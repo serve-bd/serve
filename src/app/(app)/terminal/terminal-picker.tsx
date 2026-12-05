@@ -43,7 +43,7 @@ function Row({ href, icon, name, detail, status, kind }: { href: string; icon: R
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-[12px] font-semibold tracking-wide text-muted uppercase">{title}</h2>
+      <h2 className="text-[12px] font-semibold text-muted">{title}</h2>
       <Card className="divide-y divide-line overflow-hidden">{children}</Card>
     </section>
   );
@@ -80,7 +80,14 @@ export function TerminalPicker({ servers, services, canConsole, files }: { serve
     <div className="flex flex-col gap-6">
       <div className="relative sm:max-w-sm">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search servers, projects and services" className="pl-9" autoFocus />
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search servers, projects and services"
+          placeholder="Search servers, projects and services"
+          className="pl-9"
+          autoFocus
+        />
       </div>
       {shownServers.length > 0 && (
         <Group title="Servers">

@@ -69,7 +69,7 @@ export function ComponentsTab({ data, canManage }: { data: EditorData; canManage
             const groupStart = c.group && data.components[i - 1]?.group !== c.group;
             return (
               <React.Fragment key={c.id}>
-                {groupStart && <p className="bg-surface-2 px-5 py-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase">{c.group}</p>}
+                {groupStart && <p className="bg-surface-2 px-5 py-1.5 text-[11px] font-semibold text-muted">{c.group}</p>}
                 <div className="flex items-center gap-3 px-5 py-3">
                   <span className={cn("size-2 flex-none rounded-full", levelDot[level])} title={LEVEL_TEXT[level]} />
                   <div className="min-w-0 flex-1">

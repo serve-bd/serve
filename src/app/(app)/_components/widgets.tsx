@@ -10,6 +10,7 @@ import { type Widget, widgetLimit, widgetTitle } from "@/lib/dashboard";
 import type { DeployBucket } from "@/server/dashboard";
 import { DeployTimeline, type DeploymentTableRow } from "./deploy-timeline";
 import type { ProjectSummary } from "./project-card";
+import { navIconFor } from "@/components/shell/nav-items";
 import { ProjectRow, ROW_PAD, type ServerCardData, ServerRow } from "./racks";
 import { ActivityCalendar, Greeting, ServerUsage } from "./widgets-client";
 
@@ -113,7 +114,7 @@ function Glance({ data }: { data: DashboardData }) {
     <dl className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-x-6 gap-y-5">
       {tiles.map(([label, value, note]) => (
         <div key={label} className="flex min-w-0 flex-col gap-1">
-          <dt className="text-[11px] font-medium tracking-wide text-faint uppercase">{label}</dt>
+          <dt className="text-[11px] font-medium text-faint">{label}</dt>
           <dd className="font-display text-[26px] leading-none font-semibold text-fg tabular-nums">{value}</dd>
           <dd className="truncate text-xs text-muted">{note}</dd>
         </div>
@@ -286,11 +287,10 @@ export function renderWidget(widget: Widget, data: DashboardData): React.ReactNo
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
               {links.map((l, i) => {
                 const external = !l.href.startsWith("/");
+                const Icon = navIconFor(l.href);
                 const inner = (
                   <>
-                    <span className="flex size-7 flex-none items-center justify-center rounded-lg bg-sunken font-display text-[13px] font-semibold text-fg-2 uppercase">
-                      {l.label.slice(0, 1)}
-                    </span>
+                    <Icon className="size-4 flex-none text-muted" />
                     <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-fg">{l.label}</span>
                     {external && <ArrowUpRight className="size-3.5 flex-none text-faint" />}
                   </>

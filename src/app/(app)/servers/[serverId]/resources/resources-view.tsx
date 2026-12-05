@@ -135,7 +135,7 @@ export function ResourcesView({
           </div>
           <div className="relative sm:w-64">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search containers" className="h-8 pl-8 text-[13px]" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search containers" placeholder="Search containers" className="h-8 pl-8 text-[13px]" />
           </div>
         </div>
 
@@ -143,7 +143,7 @@ export function ResourcesView({
           <EmptyState icon={<Boxes />} title="No containers" description={q ? "Nothing matches your search." : "No containers in this view."} />
         ) : (
           <>
-            <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_140px_100px_32px] gap-4 border-b border-line bg-surface-2/50 px-5 py-2 text-[11px] font-medium tracking-wide text-faint uppercase @2xl/page:grid">
+            <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_140px_100px_32px] gap-4 border-b border-line bg-surface-2/50 px-5 py-2 text-[11px] font-medium text-faint @2xl/page:grid">
               <span>Container</span>
               <span>Image</span>
               <span>Usage</span>

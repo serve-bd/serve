@@ -239,7 +239,7 @@ export function TunnelRow({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[11px] font-medium tracking-wide text-faint uppercase">{title}</p>
+      <p className="text-[11px] font-medium text-faint">{title}</p>
       <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">{children}</div>
     </div>
   );

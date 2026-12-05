@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { AlertTriangle, Check, ChevronsUpDown } from "lucide-react";
 import { Menu, MenuContent, MenuLabel, MenuLinkItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,16 @@ export type SectionPickerItem = { href: string; label: string; active: boolean; 
 export type SectionPickerGroup = { title?: string; items: SectionPickerItem[] };
 
 /** Section navigation on small screens: one button with the current section that opens the full list. */
+/** Marks a section that needs a look: a shape and a name, not a colored dot alone. */
+export function NeedsAttention() {
+  return (
+    <span className="flex flex-none text-warn" title="Needs attention">
+      <AlertTriangle className="size-3.5" aria-hidden />
+      <span className="sr-only">Needs attention</span>
+    </span>
+  );
+}
+
 export function SectionPicker({ groups, className }: { groups: SectionPickerGroup[]; className?: string }) {
   const current = groups.flatMap((g) => g.items).find((i) => i.active);
   const warn = groups.some((g) => g.items.some((i) => i.warn));
@@ -22,7 +32,7 @@ export function SectionPicker({ groups, className }: { groups: SectionPickerGrou
       >
         <span className="text-[13px] font-normal text-muted">Section</span>
         <span className={cn("min-w-0 flex-1 truncate", current?.danger && "text-bad")}>{current?.label ?? "Choose a section"}</span>
-        {warn && !current?.warn && <span className="size-1.5 flex-none rounded-full bg-warn" />}
+        {warn && !current?.warn && <NeedsAttention />}
         <ChevronsUpDown className="size-4 flex-none text-muted" />
       </MenuTrigger>
       <MenuContent align="start" className="max-h-[min(70vh,28rem)] w-[var(--anchor-width)] overflow-y-auto">
@@ -38,7 +48,7 @@ export function SectionPicker({ groups, className }: { groups: SectionPickerGrou
                 className={cn("h-9 text-[14px]", item.active && "text-fg", item.danger && "text-bad data-[highlighted]:text-bad")}
               >
                 <span className="flex-1 truncate">{item.label}</span>
-                {item.warn && <span className="size-1.5 rounded-full bg-warn" />}
+                {item.warn && <NeedsAttention />}
                 {item.active && <Check className="text-accent!" />}
               </MenuLinkItem>
             ))}

@@ -478,7 +478,7 @@ function Joined({ mesh, serverId, serverName, onEdit, refresh }: { mesh: MeshOve
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-[11px] font-medium tracking-wide text-faint uppercase">{label}</dt>
+      <dt className="text-[11px] font-medium text-faint">{label}</dt>
       <dd className="text-[13px] text-fg">{children}</dd>
     </div>
   );
@@ -572,7 +572,7 @@ function Addresses({ mesh, services }: { mesh: MeshOverview; services: number })
       <CardHeader title="Services" description="Containers use the same names as on a single server. Only services of the same environment reach each other." />
       <div className="grid divide-y divide-line @3xl/page:grid-cols-2 @3xl/page:divide-x @3xl/page:divide-y-0">
         <section className="flex min-w-0 flex-col">
-          <h4 className="px-5 pt-4 pb-2 text-[11px] font-medium tracking-wide text-faint uppercase">Reachable from other servers</h4>
+          <h4 className="px-5 pt-4 pb-2 text-[11px] font-medium text-faint">Reachable from other servers</h4>
           {exposed.length === 0 ? (
             <p className="px-5 pb-5 text-[13px] text-muted">
               {services === 0 ? "No services run on this server yet." : "None: no environment here also runs on a server that shares a network with this one."}
@@ -598,7 +598,7 @@ function Addresses({ mesh, services }: { mesh: MeshOverview; services: number })
           )}
         </section>
         <section className="flex min-w-0 flex-col">
-          <h4 className="px-5 pt-4 pb-2 text-[11px] font-medium tracking-wide text-faint uppercase">Used here, running elsewhere</h4>
+          <h4 className="px-5 pt-4 pb-2 text-[11px] font-medium text-faint">Used here, running elsewhere</h4>
           {mesh.reachable.length === 0 ? (
             <p className="px-5 pb-5 text-[13px] text-muted">None: services here only use services on this server.</p>
           ) : (

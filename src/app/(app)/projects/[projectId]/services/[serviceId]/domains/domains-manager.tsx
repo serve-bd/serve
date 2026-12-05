@@ -2,24 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Cloud,
-  Globe,
-  Lock,
-  LockOpen,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Sparkles,
-  Star,
-  Trash2,
-  CornerDownRight,
-  TriangleAlert,
-  Users,
-  Waypoints,
-} from "lucide-react";
+import { ArrowUpRight, Cloud, Globe, Lock, LockOpen, MoreHorizontal, Pencil, Plus, RefreshCw, Star, Trash2, CornerDownRight, TriangleAlert, Users, Waypoints } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, CardHeader, CopyButton, EmptyState } from "@/components/ui/misc";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
@@ -455,7 +438,7 @@ function DnsRecordTable({ hostname, ip }: { hostname: string; ip: string }) {
     <div className="flex flex-col gap-2">
       <p className="text-[13px] font-medium text-fg">Add this record at your DNS provider</p>
       <div className="overflow-hidden rounded-xl border border-line text-[13px]">
-        <div className="grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_4rem] bg-surface-2 text-[11px] font-medium tracking-wide text-muted uppercase">
+        <div className="grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_4rem] bg-surface-2 text-[11px] font-medium text-muted">
           <span className="px-3 py-2">Type</span>
           <span className="px-3 py-2">Name</span>
           <span className="px-3 py-2">Value</span>
@@ -666,7 +649,7 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
             }
           />
           <DialogBody>
-            <p className="-mt-1 text-[11px] font-medium tracking-wide text-faint uppercase">
+            <p className="-mt-1 text-[11px] font-medium text-faint">
               Step {step} of 2 · {step === 1 ? "Domain" : "Connection"}
             </p>
             {step === 1 ? (
@@ -1152,7 +1135,7 @@ export function DomainsManager(props: Props) {
           <>
             {props.canGenerate && canManage && (
               <Button size="sm" onClick={() => generate.run()} loading={generate.pending}>
-                <Sparkles /> Generate
+                <Globe /> Generate
               </Button>
             )}
             <Button size="sm" variant="primary" onClick={() => setOpen(true)} disabled={!canManage} title={canManage ? undefined : cannotMessage("domains.manage")}>

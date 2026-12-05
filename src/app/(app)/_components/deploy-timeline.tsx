@@ -60,7 +60,7 @@ export function DeployTimeline({ rows }: { rows: DeploymentTableRow[] }) {
     <div className="flex flex-col gap-5">
       {groups.map((g) => (
         <section key={g.label} className="flex flex-col">
-          <h3 className="mb-1 text-[11px] font-medium tracking-wide text-faint uppercase">{g.label}</h3>
+          <h3 className="mb-1 text-[11px] font-medium text-faint">{g.label}</h3>
           <ol>
             {g.rows.map((d, i) => {
               const duration = d.startedAt && d.finishedAt ? formatDuration(new Date(d.finishedAt).getTime() - new Date(d.startedAt).getTime()) : null;

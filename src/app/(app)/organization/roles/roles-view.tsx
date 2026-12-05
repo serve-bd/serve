@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Eye, Lock, Minus, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, Eye, Lock, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader } from "@/components/ui/misc";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -42,9 +42,6 @@ export function RolesView({ roles, canEdit }: { roles: Role[]; canEdit: boolean 
         <div className="divide-y divide-line">
           {roles.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5 sm:flex-nowrap">
-              <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-fg/[0.05] text-muted [&_svg]:size-4">
-                <ShieldCheck />
-              </span>
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-2 text-[14px] font-medium text-fg">
                   {r.name}
@@ -116,7 +113,7 @@ function PermissionMatrix({ roles }: { roles: Role[] }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-[13px]">
           <thead>
-            <tr className="border-b border-line bg-surface-2 text-left text-[11px] font-medium tracking-wide text-faint uppercase">
+            <tr className="border-b border-line bg-surface-2 text-left text-[11px] font-medium text-faint">
               <th className="px-5 py-2.5 font-medium">Permission</th>
               {roles.map((r) => (
                 <th key={r.id} className="px-3 py-2.5 text-center font-medium">
@@ -187,7 +184,7 @@ function RoleDialog({ role, readOnly, onClose }: { role: Role | null; readOnly: 
           )}
           {PERMISSION_GROUPS.map((g) => (
             <section key={g.title} className="flex flex-col gap-2">
-              <h3 className="text-[12px] font-medium tracking-wide text-faint uppercase">{g.title}</h3>
+              <h3 className="text-[12px] font-medium text-faint">{g.title}</h3>
               <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                 {g.permissions.map((p) => {
                   const fixed = p === "projects.view";

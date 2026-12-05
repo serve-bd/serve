@@ -227,7 +227,7 @@ export function PortsCard({
             {ports.length > 0 && (
               <div
                 className={cn(
-                  "hidden gap-2 px-0.5 text-[11px] font-medium tracking-wide text-faint uppercase sm:grid",
+                  "hidden gap-2 px-0.5 text-[11px] font-medium text-faint sm:grid",
                   pickService ? "grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_78px_150px_32px]" : "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_78px_150px_32px]",
                 )}
               >

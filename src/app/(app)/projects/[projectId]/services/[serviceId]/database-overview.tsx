@@ -178,7 +178,7 @@ export function DatabaseOverview(props: {
             )}
             {!!props.branches?.length && (
               <div className="flex flex-col py-2">
-                <span className="px-5 pt-1 pb-1.5 text-[11px] font-medium tracking-wide text-faint uppercase">Branches in this container</span>
+                <span className="px-5 pt-1 pb-1.5 text-[11px] font-medium text-faint">Branches in this container</span>
                 {props.branches.map((b) => (
                   <Link
                     key={b.id}

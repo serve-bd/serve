@@ -164,7 +164,7 @@ export function ZoneManager({
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search records" className="h-8 w-56 pl-8 text-[13px]" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search records" placeholder="Search records" className="h-8 w-56 pl-8 text-[13px]" />
           </div>
           <Select
             size="sm"

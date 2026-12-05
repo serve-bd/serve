@@ -315,7 +315,7 @@ function TableBrowser({
         <nav className="scrollbar-thin flex-1 overflow-y-auto p-1.5">
           {schemas.map((schema) => (
             <div key={schema ?? ""} className="mb-1">
-              {schema !== null && overview.schemas.length > 1 && <p className="px-2 pt-2 pb-1 text-[11px] font-medium tracking-wide text-faint uppercase">{schema}</p>}
+              {schema !== null && overview.schemas.length > 1 && <p className="px-2 pt-2 pb-1 text-[11px] font-medium text-faint">{schema}</p>}
               {shown
                 .filter((t) => t.schema === schema)
                 .map((t) => {

@@ -30,7 +30,7 @@ import {
   Waypoints,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SectionPicker } from "./section-picker";
+import { NeedsAttention, SectionPicker } from "./section-picker";
 
 /** Icons by name, so server layouts can describe navigation without passing components. */
 const icons = {
@@ -88,7 +88,7 @@ export function SectionNav({ groups }: { groups: SectionNavGroup[] }) {
       <nav className="sticky top-6 hidden w-[208px] flex-none flex-col gap-5 self-start lg:flex">
         {groups.map((g, gi) => (
           <div key={g.title ?? gi} className="flex flex-col gap-0.5">
-            {g.title && <p className="px-2.5 pb-1 text-[11px] font-medium tracking-wide text-faint uppercase">{g.title}</p>}
+            {g.title && <p className="px-2.5 pb-1 text-[11px] font-medium text-faint">{g.title}</p>}
             {g.items.map((item) => {
               const active = isActive(item);
               const Icon = icons[item.icon];
@@ -109,7 +109,7 @@ export function SectionNav({ groups }: { groups: SectionNavGroup[] }) {
                 >
                   <Icon className={cn("size-4 shrink-0", item.danger ? "text-bad" : active ? "text-accent" : "text-muted group-hover:text-fg-2")} />
                   <span className="flex-1">{item.label}</span>
-                  {item.warn && <span className="size-1.5 rounded-full bg-warn" />}
+                  {item.warn && <NeedsAttention />}
                 </Link>
               );
             })}

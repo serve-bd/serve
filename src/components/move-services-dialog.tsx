@@ -134,7 +134,7 @@ export function MoveServicesDialog({
               )}
 
               <section className="flex flex-col gap-2">
-                <h3 className="text-[12px] font-medium tracking-wide text-faint uppercase">
+                <h3 className="text-[12px] font-medium text-faint">
                   {count} service{count === 1 ? "" : "s"} to {plan.target.projectName} · {plan.target.environmentName}
                 </h3>
                 <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
@@ -163,7 +163,7 @@ export function MoveServicesDialog({
 
               {plan.suggestions.length > 0 && (
                 <section className="flex flex-col gap-2">
-                  <h3 className="text-[12px] font-medium tracking-wide text-faint uppercase">Move along</h3>
+                  <h3 className="text-[12px] font-medium text-faint">Move along</h3>
                   <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                     {plan.suggestions.map((s) => (
                       <li key={s.id}>
@@ -182,7 +182,7 @@ export function MoveServicesDialog({
 
               {broken.length > 0 && (
                 <section className="flex flex-col gap-2">
-                  <h3 className="flex items-center gap-1.5 text-[12px] font-medium tracking-wide text-warn uppercase">
+                  <h3 className="flex items-center gap-1.5 text-[12px] font-medium text-warn">
                     <Link2Off className="size-3.5" /> {broken.length} reference{broken.length === 1 ? "" : "s"} will stop working
                   </h3>
                   <ul className="divide-y divide-line overflow-hidden rounded-xl border border-warn/25">

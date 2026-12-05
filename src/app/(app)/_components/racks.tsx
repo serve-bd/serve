@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Tooltip } from "@/components/ui/tooltip";
 import { StatusDot, statusText } from "@/components/ui/status";
 import { serverReachable } from "@/lib/server-services";
 import { cn } from "@/lib/utils";
-import type { ProjectSummary } from "./project-card";
+import { Health, type ProjectSummary } from "./project-card";
 
 export type ServerCardData = {
   id: string;
@@ -28,14 +27,9 @@ export function ProjectRow({ project }: { project: ProjectSummary }) {
   return (
     <Link href={`/projects/${project.id}`} className={cn("flex items-center gap-3 py-3 transition-colors hover:bg-hover/60", ROW_PAD)}>
       <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-fg">{project.name}</span>
-      <span className="flex max-w-[45%] flex-wrap justify-end gap-x-2 gap-y-1.5" aria-hidden>
-        {project.services.map((s) => (
-          <Tooltip key={s.id} content={`${s.name}: ${statusText(s.status)}`} delay={0}>
-            <span className="flex">
-              <StatusDot status={s.status} />
-            </span>
-          </Tooltip>
-        ))}
+      {/* The health in words: a row of colored dots told it by color alone. */}
+      <span className="flex-none text-[12px] text-muted">
+        <Health services={project.services} />
       </span>
       <span className="w-9 flex-none text-right font-mono text-[12px] text-faint tabular-nums">{total ? `${running}/${total}` : "0"}</span>
     </Link>

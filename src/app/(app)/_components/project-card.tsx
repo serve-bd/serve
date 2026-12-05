@@ -42,7 +42,7 @@ function Counts({ counts }: { counts: ReturnType<typeof summary>["counts"] }) {
  * The project's health in words, by its most important state: something failing, then something
  * deploying, then states Serve cannot tell, then stopped services, else all running.
  */
-function Health({ services }: { services: ProjectSummary["services"] }) {
+export function Health({ services }: { services: ProjectSummary["services"] }) {
   const total = services.length;
   if (!total) return <span className="text-faint">Empty</span>;
   const count = (states: string[]) => services.filter((s) => states.includes(s.status)).length;

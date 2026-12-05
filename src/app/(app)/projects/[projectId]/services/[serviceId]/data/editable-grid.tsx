@@ -226,8 +226,11 @@ export function EditableGrid({
     if (editing || !active || panel) return;
     const moves: Record<string, Parameters<typeof step>[1]> = { ArrowDown: "down", ArrowUp: "up", ArrowLeft: "left", ArrowRight: "right", Tab: e.shiftKey ? "prev" : "next" };
     if (moves[e.key]) {
+      const next = step(active, moves[e.key]);
+      // Tab at the first or last cell leaves the table, so the keyboard is never stuck in it.
+      if (e.key === "Tab" && next.kind === active.kind && next.index === active.index && next.column === active.column) return;
       e.preventDefault();
-      setActive(step(active, moves[e.key]));
+      setActive(next);
     } else if (e.key === "Enter" || e.key === "F2") {
       e.preventDefault();
       startEdit(active);
@@ -339,8 +342,13 @@ export function EditableGrid({
       )}
       <div
         ref={box}
-        tabIndex={-1}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the table takes arrow keys and typing, like a spreadsheet; Tab must reach it.
+        tabIndex={0}
         onKeyDown={onKey}
+        // Tabbing in starts on the first cell, as a click would.
+        onFocus={(e) => {
+          if (e.target === e.currentTarget && !active && rows.length) setActive({ kind: "row", index: 0, column: 0 });
+        }}
         className={cn("scrollbar-thin max-h-[36rem] overflow-auto rounded-lg border border-line outline-none transition-opacity", loading && "opacity-60")}
       >
         <table className="w-max min-w-full border-separate border-spacing-0 text-[12.5px]">

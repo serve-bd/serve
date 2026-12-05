@@ -228,7 +228,7 @@ function Tile({ label, value, tone }: { label: string; value: React.ReactNode; t
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-[12px] font-medium tracking-wide text-faint uppercase">{title}</h3>
+      <h3 className="text-[12px] font-medium text-faint">{title}</h3>
       <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">{children}</div>
     </section>
   );

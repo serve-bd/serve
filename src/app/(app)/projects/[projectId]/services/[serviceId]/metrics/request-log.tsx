@@ -204,7 +204,7 @@ export function RequestLog({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-[12.5px]">
             <thead>
-              <tr className="text-left text-[11px] font-medium text-faint uppercase">
+              <tr className="text-left text-[11px] font-medium text-faint">
                 <th className="w-6 py-2 pl-5" />
                 <th className="py-2 pr-3 font-medium">Time</th>
                 <th className="py-2 pr-3 font-medium">Status</th>
@@ -216,12 +216,22 @@ export function RequestLog({
             <tbody>
               {rows.map((r) => (
                 <React.Fragment key={r.id}>
-                  <tr
-                    onClick={() => setOpen((o) => (o === r.id ? null : r.id))}
-                    className={cn("cursor-pointer border-t border-line hover:bg-hover", open === r.id && "bg-hover")}
-                    aria-expanded={open === r.id}
-                  >
-                    <td className="py-2 pl-5 text-faint">{open === r.id ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</td>
+                  <tr onClick={() => setOpen((o) => (o === r.id ? null : r.id))} className={cn("cursor-pointer border-t border-line hover:bg-hover", open === r.id && "bg-hover")}>
+                    <td className="py-2 pl-4 text-faint">
+                      {/* The row opens on a click anywhere; this button is the way in for the keyboard. */}
+                      <button
+                        type="button"
+                        aria-expanded={open === r.id}
+                        aria-label={`Details of ${r.method ? `${r.method} ` : ""}${r.path}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpen((o) => (o === r.id ? null : r.id));
+                        }}
+                        className="flex size-5 items-center justify-center rounded outline-none hover:text-fg focus-visible:text-fg focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        {open === r.id ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                      </button>
+                    </td>
                     <td className="py-2 pr-3 whitespace-nowrap text-muted tabular-nums" title={new Date(r.time).toLocaleString()}>
                       {new Date(r.time).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                     </td>

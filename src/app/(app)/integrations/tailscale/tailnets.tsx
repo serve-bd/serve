@@ -163,7 +163,7 @@ function TailnetCard({ tailnet: t, local, root, onEdit }: { tailnet: TailnetItem
       )}
       <div className="border-t border-line">
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5 pb-1.5">
-          <span className="text-[11px] font-medium tracking-wide text-faint uppercase">Machines</span>
+          <span className="text-[11px] font-medium text-faint">Machines</span>
           {root && (
             <Link href="/servers/new" className="text-xs text-accent hover:underline">
               Add a server

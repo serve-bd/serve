@@ -24,7 +24,7 @@ type Props = {
 function Item({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-[11px] font-medium tracking-wide text-faint uppercase">{label}</dt>
+      <dt className="text-[11px] font-medium text-faint">{label}</dt>
       <dd className="min-w-0 truncate text-[13px] text-fg">{children}</dd>
     </div>
   );

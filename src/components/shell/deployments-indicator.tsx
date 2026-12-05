@@ -96,7 +96,7 @@ export function DeploymentsIndicator() {
         </PopoverTrigger>
         <PopoverContent side="top" align="end" className="w-[min(22rem,calc(100vw-2rem))] p-1">
           <div className="flex items-center justify-between px-2.5 pt-1.5 pb-1">
-            <span className="text-[11px] font-medium tracking-wide text-faint uppercase">Deployments</span>
+            <span className="text-[11px] font-medium text-faint">Deployments</span>
             {done.length > 0 && (
               <button
                 type="button"

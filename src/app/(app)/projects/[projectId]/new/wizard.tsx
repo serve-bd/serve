@@ -22,7 +22,6 @@ import {
   Search,
   Server,
   ShieldAlert,
-  Sparkles,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
@@ -431,11 +430,12 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
             </div>
           ) : (
             <div className="overflow-hidden rounded-xl border border-line">
-              <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-3">
+              <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-3 focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-inset">
                 <Search className="size-3.5 text-faint" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Search repositories"
                   placeholder="Search repositories"
                   className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
                 />
@@ -1395,7 +1395,7 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
           <CardFooter className="justify-between gap-3">
             <span className="hidden text-xs text-muted sm:inline">Nothing runs until you deploy.</span>
             <Button type="submit" variant="primary" size="sm" loading={pending}>
-              <Sparkles /> Create service
+              <Plus /> Create service
             </Button>
           </CardFooter>
         </Card>

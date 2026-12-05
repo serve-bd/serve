@@ -43,7 +43,7 @@ export function NoticesTab({ data, canManage }: { data: EditorData; canManage: b
   const list = (title: string, items: Notice[]) =>
     items.length > 0 && (
       <div>
-        <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase">{title}</p>
+        <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold text-muted">{title}</p>
         <div className="divide-y divide-line">
           {items.map((n) => (
             <NoticeRow key={n.id} notice={n} data={data} canManage={canManage} mounted={mounted} onEdit={() => setEditing(n)} onUpdate={() => setUpdating(n)} />
@@ -190,7 +190,7 @@ function NotifyPicker({ data, value, onChange }: { data: EditorData; value: Audi
       <div className="flex flex-col gap-3 rounded-lg border border-line p-3">
         {kinds.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">Subscribers</span>
+            <span className="text-[11px] font-semibold text-muted">Subscribers</span>
             <div className="flex flex-wrap gap-x-5 gap-y-1.5">
               {kinds.map(([k, n]) => (
                 <label key={k} className="flex items-center gap-2 text-[13px] text-fg-2">
@@ -203,7 +203,7 @@ function NotifyPicker({ data, value, onChange }: { data: EditorData; value: Audi
         )}
         {enabled.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">Team channels</span>
+            <span className="text-[11px] font-semibold text-muted">Team channels</span>
             <div className="grid gap-1.5 sm:grid-cols-2">
               {enabled.map((c) => (
                 <label key={c.id} className="flex min-w-0 items-center gap-2 text-[13px] text-fg-2">
@@ -486,7 +486,7 @@ function Templates({ data, canManage }: { data: EditorData; canManage: boolean }
   const remove = useAction((id: string) => deleteStatusTemplate(data.page.id, id));
   return (
     <div className="border-t border-line">
-      <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase">Templates</p>
+      <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold text-muted">Templates</p>
       <div className="divide-y divide-line">
         {data.templates.map((t) => (
           <div key={t.id} className="flex items-center gap-3 px-5 py-2.5">

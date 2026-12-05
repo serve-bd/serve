@@ -154,7 +154,7 @@ export function StatusView({ view, design, base, live, note, poweredBy, subscrib
           )}
           {view.upcoming.length > 0 && (
             <section className="sp-upcoming mt-6 flex flex-col gap-3" aria-label="Planned maintenance">
-              <h2 className="text-[13px] font-semibold tracking-wide text-[var(--sp-muted)] uppercase">{words.w.planned}</h2>
+              <h2 className="text-[13px] font-semibold text-[var(--sp-muted)]">{words.w.planned}</h2>
               {view.upcoming.map((n) => (
                 <NoticeCard key={n.id} notice={n} open />
               ))}
@@ -258,7 +258,7 @@ function NoticeCard({ notice, open }: { notice: NoticeView; open?: boolean }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             <h3 className="text-[15px] font-semibold">{notice.title}</h3>
-            <span className="text-[12px] font-medium tracking-wide uppercase" style={{ color: LEVEL_COLOR[level] }}>
+            <span className="text-[12px] font-medium" style={{ color: LEVEL_COLOR[level] }}>
               {notice.state}
             </span>
           </div>
@@ -314,7 +314,7 @@ function Components({ view, design }: { view: View; design: StatusDesign }) {
     <section className="sp-components mt-8 flex flex-col gap-5" aria-label="Components">
       {view.groups.map((g, i) => (
         <div key={g.name ?? `ungrouped-${i}`} className="sp-group">
-          {g.name && <h2 className="mb-2.5 text-[13px] font-semibold tracking-wide text-[var(--sp-muted)] uppercase">{g.name}</h2>}
+          {g.name && <h2 className="mb-2.5 text-[13px] font-semibold text-[var(--sp-muted)]">{g.name}</h2>}
           <div className="divide-y divide-[var(--sp-line)] overflow-hidden rounded-[var(--sp-radius)] border border-[var(--sp-line)] bg-[var(--sp-surface)]">
             {g.components.map((c) => (
               <ComponentRow key={c.id} c={c} design={design} />
@@ -446,14 +446,40 @@ function Bars({ c, days, square }: { c: ComponentView; days: number; square: boo
   const [hover, setHover] = React.useState<{ i: number; x: number } | null>(null);
   const bar = hover === null ? null : c.bars[hover.i];
   const pick = (i: number, el: HTMLElement) => setHover({ i, x: el.offsetLeft + el.offsetWidth / 2 });
+  // The keyboard walks the days with the arrows: the bars a narrow screen hides are skipped.
+  const shown = (row: HTMLElement) => [...row.children].map((el, i) => ({ el: el as HTMLElement, i })).filter((b) => b.el.offsetWidth > 0);
+  const step = (row: HTMLElement, by: number | "first" | "last") => {
+    const list = shown(row);
+    if (!list.length) return;
+    const at = list.findIndex((b) => b.i === hover?.i);
+    const to = by === "first" ? 0 : by === "last" || at < 0 ? list.length - 1 : Math.max(0, Math.min(list.length - 1, at + by));
+    pick(list[to].i, list[to].el);
+  };
   return (
     <div className="relative mt-3">
       <div
-        className="sp-bars flex h-8 items-stretch"
+        className="sp-bars flex h-8 items-stretch rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sp-bg)]"
         style={{ gap: days > 60 ? 2 : 3 }}
-        role="img"
+        role="slider"
+        tabIndex={0}
         aria-label={`${c.name}: ${c.monitored ? `${formatPercent(c.uptime)} uptime over the last ${days} days` : `status over the last ${days} days`}`}
+        aria-valuemin={1}
+        aria-valuemax={c.bars.length}
+        aria-valuenow={(hover?.i ?? c.bars.length - 1) + 1}
+        aria-valuetext={
+          bar
+            ? `${dayName(bar.day, locale)}: ${bar.uptime !== null ? `${formatPercent(bar.uptime)} ${w.uptime}` : bar.level === "unknown" ? w.noData : w[`level.${bar.level}`]}`
+            : undefined
+        }
         onMouseLeave={() => setHover(null)}
+        onFocus={(e) => e.target === e.currentTarget && hover === null && step(e.currentTarget, "last")}
+        onBlur={() => setHover(null)}
+        onKeyDown={(e) => {
+          const by = { ArrowLeft: -1, ArrowRight: 1, Home: "first", End: "last" }[e.key] as number | "first" | "last" | undefined;
+          if (by === undefined) return;
+          e.preventDefault();
+          step(e.currentTarget, by);
+        }}
       >
         {c.bars.map((b, i) => (
           <span
@@ -472,6 +498,7 @@ function Bars({ c, days, square }: { c: ComponentView; days: number; square: boo
       </div>
       {bar && hover && (
         <div
+          aria-live="polite"
           className="pointer-events-none absolute bottom-full z-10 mb-2 w-max max-w-[260px] -translate-x-1/2 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface)] px-3 py-2 text-[12px] shadow-lg"
           style={{ left: `clamp(110px, ${hover.x}px, calc(100% - 110px))` }}
         >

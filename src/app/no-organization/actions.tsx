@@ -27,7 +27,7 @@ export function NoOrgActions({ canCreate }: { canCreate: boolean }) {
             router.refresh();
           }}
         >
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Organization name" required />
+          <Input value={name} onChange={(e) => setName(e.target.value)} aria-label="Organization name" placeholder="Organization name" required />
           <Button type="submit" variant="primary" loading={pending}>
             Create
           </Button>

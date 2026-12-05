@@ -66,5 +66,5 @@ export function MenuSeparator() {
 }
 
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <div className="px-2 pt-1.5 pb-1 text-[11px] font-medium tracking-wide text-faint uppercase">{children}</div>;
+  return <div className="px-2 pt-1.5 pb-1 text-[11px] font-medium text-faint">{children}</div>;
 }

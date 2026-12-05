@@ -2,49 +2,13 @@
 
 import { DeploymentsIndicator } from "./deployments-indicator";
 import { LiveUpdates } from "./live-updates";
+import { integrationNav, mainNav, type NavItem, orgNav } from "./nav-items";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRouter } from "@/hooks/use-router";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import {
-  Activity,
-  AlertTriangle,
-  Bell,
-  Blocks,
-  Bot,
-  BookOpen,
-  ChartLine,
-  Cloud,
-  Container,
-  FolderGit2,
-  FolderOpen,
-  Gauge,
-  Globe,
-  HardDriveUpload,
-  HeartPulse,
-  KeyRound,
-  LayoutGrid,
-  LayoutTemplate,
-  LogOut,
-  Menu as MenuIcon,
-  Moon,
-  Network,
-  RadioTower,
-  ScrollText,
-  Search,
-  Server,
-  Settings,
-  ShieldCheck,
-  SquareTerminal,
-  Sun,
-  Tag,
-  User,
-  Users,
-  Variable,
-  Vault,
-  Waypoints,
-} from "lucide-react";
+import { AlertTriangle, BookOpen, FolderOpen, LogOut, Menu as MenuIcon, Moon, Search, Server, Settings, SquareTerminal, Sun, User, Waypoints } from "lucide-react";
 import { Logo, useBrand } from "@/components/brand";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Avatar, Kbd } from "@/components/ui/misc";
@@ -75,49 +39,6 @@ type ShellProps = {
   updateTo?: string | null;
   children: React.ReactNode;
 };
-
-type NavItem = {
-  href: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  exact?: boolean;
-  /** Lit for every page under this path (href is its first page). */
-  section?: string;
-};
-
-const mainNav: NavItem[] = [
-  { href: "/", label: "Overview", icon: LayoutGrid, exact: true },
-  { href: "/projects", label: "Projects", icon: Blocks },
-  { href: "/domains", label: "Domains", icon: Globe },
-  { href: "/certificates", label: "Certificates", icon: ShieldCheck },
-  { href: "/monitoring", label: "Monitoring", icon: HeartPulse },
-  { href: "/status-pages", label: "Status pages", icon: RadioTower },
-  { href: "/activity", label: "Activity", icon: Activity },
-];
-
-const integrationNav: NavItem[] = [
-  { href: "/integrations/cloudflare", label: "Cloudflare", icon: Cloud },
-  { href: "/integrations/git", label: "Git providers", icon: FolderGit2 },
-  { href: "/integrations/storage", label: "S3 storage", icon: HardDriveUpload },
-  { href: "/integrations/registries", label: "Registries", icon: Container },
-  { href: "/integrations/secrets", label: "Secret managers", icon: Vault },
-  { href: "/integrations/notifications", label: "Notifications", icon: Bell },
-  { href: "/integrations/log-drains", label: "Log drains", icon: ScrollText },
-  { href: "/integrations/metrics", label: "Metrics", icon: ChartLine },
-  // Servers are the instance's: their tailnet is managed by Root admins only.
-  { href: "/integrations/tailscale", label: "Tailscale", icon: Network },
-];
-
-const orgNav: NavItem[] = [
-  { href: "/organization/members", label: "Members", icon: Users },
-  { href: "/organization/usage", label: "Usage", icon: Gauge },
-  { href: "/organization/roles", label: "Roles", icon: ShieldCheck },
-  { href: "/shared-variables", label: "Shared variables", icon: Variable },
-  { href: "/tags", label: "Tags", icon: Tag },
-  { href: "/templates", label: "Templates", icon: LayoutTemplate },
-  { href: "/keys/api-tokens", section: "/keys", label: "Keys & tokens", icon: KeyRound },
-  { href: "/ai-tools", label: "AI tools", icon: Bot },
-];
 
 function isActive(pathname: string, item: NavItem) {
   const base = item.section ?? item.href;

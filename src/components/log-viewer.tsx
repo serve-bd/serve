@@ -225,6 +225,7 @@ export function LogViewer({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Filter logs"
             placeholder="Filter logs"
             className="h-7 w-full rounded-md sm:max-w-64 bg-white/[0.06] pr-2 pl-7 text-xs text-log-fg outline-none placeholder:text-white/30 focus:bg-white/[0.09]"
           />

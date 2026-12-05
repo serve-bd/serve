@@ -117,7 +117,7 @@ export function PermissionList({
         )}
         {PERMISSION_GROUPS.map((group) => (
           <div key={group.title} className="flex flex-col py-1.5">
-            <span className="px-3.5 pt-1.5 pb-1 text-[11px] font-medium tracking-wide text-faint uppercase">{group.title}</span>
+            <span className="px-3.5 pt-1.5 pb-1 text-[11px] font-medium text-faint">{group.title}</span>
             {group.permissions.map((p) => {
               const denied = !allowed.includes(p);
               const checked = admin || (!denied && grants.includes(p));

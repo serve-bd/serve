@@ -62,6 +62,7 @@ export function TagsSection({ serviceId, tags, all, canEdit }: { serviceId: stri
                 <Input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
+                  aria-label="New tag"
                   onKeyDown={(e) => {
                     // Enter adds the tag instead of submitting the form.
                     if (e.key === "Enter" || e.key === ",") {

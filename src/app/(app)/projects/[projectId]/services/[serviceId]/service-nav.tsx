@@ -51,7 +51,7 @@ function DrillDown({ item, back }: { item: ServiceNavItem; back: Back }) {
       </p>
       {groups.map((g) => (
         <div key={g || "rest"} className="flex flex-col gap-0.5 pb-3">
-          {g && <p className="px-2.5 pt-1 pb-1 text-[11px] font-medium tracking-wide text-faint uppercase">{g}</p>}
+          {g && <p className="px-2.5 pt-1 pb-1 text-[11px] font-medium text-faint">{g}</p>}
           {sub
             .filter((s) => (s.group ?? "") === g)
             .map((s) => (
@@ -83,7 +83,7 @@ export function ServiceSidebar({ items, back }: { items: ServiceNavItem[]; back:
           if (!list.length) return null;
           return (
             <div key={group} className="flex flex-col gap-0.5 pb-4">
-              <p className="px-2.5 pb-1.5 text-[11px] font-medium tracking-wide text-faint uppercase">{group}</p>
+              <p className="px-2.5 pb-1.5 text-[11px] font-medium text-faint">{group}</p>
               {list.map((item) => (
                 <div key={item.href}>
                   <Link

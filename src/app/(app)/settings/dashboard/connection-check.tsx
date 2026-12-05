@@ -156,7 +156,7 @@ function StepRow({ step, onFixed }: { step: ConnectionStep; onFixed: () => void 
           {step.detail && <p className="text-[13px] leading-relaxed text-fg-2">{step.detail}</p>}
           {step.records && step.records.length > 0 && (
             <div className="overflow-hidden rounded-xl border border-line">
-              <div className="hidden grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.4fr)] gap-3 bg-surface-2 px-3.5 py-2 text-[11px] font-medium tracking-wide text-faint uppercase sm:grid">
+              <div className="hidden grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.4fr)] gap-3 bg-surface-2 px-3.5 py-2 text-[11px] font-medium text-faint sm:grid">
                 <span>Type</span>
                 <span>Name</span>
                 <span>Value</span>
@@ -167,16 +167,16 @@ function StepRow({ step, onFixed }: { step: ConnectionStep; onFixed: () => void 
                   className="flex flex-col gap-1.5 border-line px-3.5 py-2.5 font-mono text-[12.5px] text-fg-2 not-first:border-t sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.4fr)] sm:items-center sm:gap-3 sm:border-t"
                 >
                   <span>
-                    <span className="mr-2 font-sans text-[11px] text-faint uppercase sm:hidden">Type</span>
+                    <span className="mr-2 font-sans text-[11px] text-faint sm:hidden">Type</span>
                     {r.type}
                   </span>
                   <span className="flex min-w-0 items-center gap-1">
-                    <span className="mr-1 font-sans text-[11px] text-faint uppercase sm:hidden">Name</span>
+                    <span className="mr-1 font-sans text-[11px] text-faint sm:hidden">Name</span>
                     <span className="truncate">{r.name}</span>
                     <CopyButton value={r.name} />
                   </span>
                   <span className="flex min-w-0 items-center gap-1">
-                    <span className="mr-1 font-sans text-[11px] text-faint uppercase sm:hidden">Value</span>
+                    <span className="mr-1 font-sans text-[11px] text-faint sm:hidden">Value</span>
                     <span className="truncate">{r.value}</span>
                     <CopyButton value={r.value} />
                   </span>

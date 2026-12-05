@@ -1,0 +1,18 @@
+{
+  "name": "SiteWatcher",
+  "description": "Watch websites, TLS certificates and domain expiry, with public status pages and Telegram alerts.",
+  "category": "Monitoring",
+  "website": "https://github.com/NikKurkov/sitewatcher",
+  "color": "#15202C",
+  "note": "Create the first owner before you sign in: open the web service's Terminal and run sitewatcher setup. It asks for a username and password. Checks run in the worker service.",
+  "expose": {
+    "service": "web",
+    "port": 8080
+  },
+  "vars": [
+    {
+      "key": "PUBLIC_HOST",
+      "publicHost": true
+    }
+  ]
+}

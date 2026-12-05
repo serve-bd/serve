@@ -59,6 +59,7 @@ export function MetricsExport({
   return (
     <>
       <PageHeader
+        column="max-w-4xl"
         title="Metrics"
         description="Scrape your services' CPU, memory, network, requests and deployments with your own Prometheus, and chart them in Grafana."
         actions={

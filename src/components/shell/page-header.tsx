@@ -38,6 +38,7 @@ export function PageHeader({
   stackActions,
   back,
   className,
+  column,
   children,
 }: {
   /** Omit for pages whose content starts right away; the breadcrumb then needs `crumb`. */
@@ -54,6 +55,8 @@ export function PageHeader({
   /** A link above the title back to the list this page belongs to. */
   back?: { href: string; label: string };
   className?: string;
+  /** The width of the page's content column (PageBody's `className`, e.g. max-w-4xl), so the actions end where the content ends. */
+  column?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -68,23 +71,27 @@ export function PageHeader({
         </div>
       </header>
       {(title || description || actions || children) && (
-        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-1 px-4 pt-7 pb-2 sm:px-8">
-          {back && (
-            <Link href={back.href} className="-mt-2 mb-1.5 inline-flex w-fit items-center gap-1 text-[13px] text-muted transition-colors hover:text-fg">
-              <ArrowLeft className="size-3.5" /> {back.label}
-            </Link>
-          )}
-          {/* Actions sit beside the title (under it on phones with stackActions); the description runs full width under both. */}
-          <div className={cn("flex min-w-0 justify-between gap-3", stackActions ? "flex-col sm:flex-row sm:items-center" : "items-center")}>
-            {title && <h1 className="min-w-0 truncate text-[22px] leading-tight font-semibold text-fg">{title}</h1>}
-            {actions && (
-              <div className={cn("flex flex-wrap items-center gap-2", stackActions ? "w-full sm:ml-auto sm:w-auto sm:flex-none sm:justify-end" : "ml-auto flex-none justify-end")}>
-                {actions}
-              </div>
+        <div className="mx-auto w-full max-w-[1200px] px-4 pt-7 pb-2 sm:px-8">
+          <div className={cn("flex flex-col gap-1", column)}>
+            {back && (
+              <Link href={back.href} className="-mt-2 mb-1.5 inline-flex w-fit items-center gap-1 text-[13px] text-muted transition-colors hover:text-fg">
+                <ArrowLeft className="size-3.5" /> {back.label}
+              </Link>
             )}
+            {/* Actions sit beside the title (under it on phones with stackActions); the description runs full width under both. */}
+            <div className={cn("flex min-w-0 justify-between gap-3", stackActions ? "flex-col sm:flex-row sm:items-center" : "items-center")}>
+              {title && <h1 className="min-w-0 truncate text-[22px] leading-tight font-semibold text-fg">{title}</h1>}
+              {actions && (
+                <div
+                  className={cn("flex flex-wrap items-center gap-2", stackActions ? "w-full sm:ml-auto sm:w-auto sm:flex-none sm:justify-end" : "ml-auto flex-none justify-end")}
+                >
+                  {actions}
+                </div>
+              )}
+            </div>
+            {description && <p className="max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p>}
+            {children}
           </div>
-          {description && <p className="max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p>}
-          {children}
         </div>
       )}
     </>

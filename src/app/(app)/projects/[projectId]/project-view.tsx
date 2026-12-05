@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "@/hooks/use-router";
 import useSWR from "swr";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, MoreHorizontal, Play, Plus, Settings, Square } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, Play, Plus, Settings, Square } from "lucide-react";
 import { ServersChip } from "./servers-chip";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import { ProjectCanvas } from "./project-canvas";
 import { KeptList, useKeptActions } from "./kept-data";
 import { WaitingMark } from "./waiting-mark";
 import { ViewToggle } from "@/components/view-toggle";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useCan } from "@/components/permissions";
 
@@ -42,46 +43,23 @@ type Props = {
   positions: Record<string, { x: number; y: number }>;
 };
 
-/** Stop or start every service of the environment shown. */
-function PowerMenu({ environment, services, onDone }: { environment: Props["environment"]; services: ServiceCardData[]; onDone: () => void }) {
-  const confirm = useConfirm();
-  const { run } = useAction((command: "stop" | "start") => controlEnvironment(environment.id, command), { onSuccess: onDone });
-  const toStop = controlGroups(services, "stop").flat().length;
-  const toStart = controlGroups(services, "start").flat().length;
-  const plural = (n: number) => `${n} service${n === 1 ? "" : "s"}`;
-  return (
-    <Menu>
-      <MenuTrigger render={<Button variant="secondary" size="icon" title="More" aria-label="More" />}>
-        <MoreHorizontal />
-      </MenuTrigger>
-      <MenuContent align="end">
-        <MenuItem disabled={!toStart} onClick={() => void run("start")}>
-          <Play /> Start all{toStart ? ` (${toStart})` : ""}
-        </MenuItem>
-        <MenuItem
-          danger
-          disabled={!toStop}
-          onClick={async () => {
-            const ok = await confirm({
-              title: `Stop ${plural(toStop)} in ${environment.name}?`,
-              description: "Their sites and APIs go offline until you start them again. Data stays. Apps stop first, then databases.",
-              confirmLabel: "Stop all",
-              danger: true,
-            });
-            if (ok) await run("stop");
-          }}
-        >
-          <Square /> Stop all{toStop ? ` (${toStop})` : ""}
-        </MenuItem>
-      </MenuContent>
-    </Menu>
-  );
-}
-
-function EnvironmentSwitcher({ project, environments, environment, view }: Pick<Props, "project" | "environments" | "environment" | "view">) {
+/** Picks the environment, and holds what acts on all of it: new, clone, start all and stop all. */
+function EnvironmentSwitcher({
+  project,
+  environments,
+  environment,
+  view,
+  services,
+  onDone,
+}: Pick<Props, "project" | "environments" | "environment" | "view"> & { services: ServiceCardData[]; onDone: () => void }) {
   const suffix = view === "grid" ? "" : `&view=${view}`;
   const can = useCan();
   const router = useRouter();
+  const confirm = useConfirm();
+  const power = useAction((command: "stop" | "start") => controlEnvironment(environment.id, command), { onSuccess: onDone });
+  const toStop = controlGroups(services, "stop").flat().length;
+  const toStart = controlGroups(services, "start").flat().length;
+  const plural = (n: number) => `${n} service${n === 1 ? "" : "s"}`;
   const [open, setOpen] = React.useState(false);
   const [cloning, setCloning] = React.useState(false);
   const { run, pending } = useAction((name: string) => createEnvironment(project.id, name), {
@@ -111,6 +89,31 @@ function EnvironmentSwitcher({ project, environments, environment, view }: Pick<
               </MenuItem>
               <MenuItem onClick={() => setCloning(true)}>
                 <Copy /> Clone {environment.name}…
+              </MenuItem>
+            </>
+          )}
+          {can("services.deploy") && services.length > 0 && (
+            <>
+              <MenuSeparator />
+              <MenuItem disabled={!toStart} onClick={() => void power.run("start")}>
+                <Play /> <span className="flex-1">Start all</span>
+                {toStart > 0 && <span className="text-xs text-faint tabular-nums">{toStart}</span>}
+              </MenuItem>
+              <MenuItem
+                danger
+                disabled={!toStop}
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: `Stop ${plural(toStop)} in ${environment.name}?`,
+                    description: "Their sites and APIs go offline until you start them again. Data stays. Apps stop first, then databases.",
+                    confirmLabel: "Stop all",
+                    danger: true,
+                  });
+                  if (ok) await power.run("stop");
+                }}
+              >
+                <Square /> <span className="flex-1">Stop all</span>
+                {toStop > 0 && <span className="text-xs tabular-nums opacity-70">{toStop}</span>}
               </MenuItem>
             </>
           )}
@@ -339,7 +342,7 @@ export function ProjectView({ project, environments, environment, initialService
         // Phones: the environment sits in the breadcrumb bar, leaving one row of actions.
         crumbActions={
           <div className="sm:hidden">
-            <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} />
+            <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} services={services} onDone={() => void mutate()} />
           </div>
         }
         actions={
@@ -347,15 +350,16 @@ export function ProjectView({ project, environments, environment, initialService
             {/* Shown with no services too, so the row keeps its shape; an empty project shows its empty state in any view. */}
             <ViewToggle view={view} views={["grid", "list", "canvas"]} onChange={setView} />
             <div className="hidden sm:block">
-              <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} />
+              <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} services={services} onDone={() => void mutate()} />
             </div>
             {/* Phones: the view toggle on the left, these on the right. */}
             <div className="ml-auto flex items-center gap-2 sm:ml-0">
-              {can("services.deploy") && services.length > 0 && <PowerMenu environment={environment} services={services} onDone={() => void mutate()} />}
               {can("projects.manage") && (
-                <Link href={`/projects/${project.id}/settings?env=${environment.name}`} className={buttonVariants({ variant: "secondary", size: "sm" })} aria-label="Settings">
-                  <Settings /> <span className="hidden sm:inline">Settings</span>
-                </Link>
+                <Tooltip content="Settings">
+                  <Link href={`/projects/${project.id}/settings?env=${environment.name}`} className={buttonVariants({ variant: "secondary", size: "icon" })} aria-label="Settings">
+                    <Settings />
+                  </Link>
+                </Tooltip>
               )}
               {can("services.manage") && (
                 <Link href={newHref} className={buttonVariants({ variant: "primary", size: "sm" })}>

@@ -23,14 +23,37 @@ export function verifyWebhookSignature(headers: Headers, raw: string, secret: st
   );
 }
 
+export type DeliveryAnswer = { status: number; body: Record<string, unknown> };
+
+const HOUR = 3_600_000;
+
 /** Deliveries seen lately, so a captured signed request cannot be replayed to deploy again. */
-const seenDeliveries = new Map<string, number>();
-export function deliveryReplayed(headers: Headers) {
+const deliveries = new Map<string, { at: number; answer: Promise<DeliveryAnswer> }>();
+
+/**
+ * Handles each webhook delivery once. A copy seen within the hour (a proxy that sent the request
+ * twice, the provider's Redeliver, or a captured request replayed) does not deploy again: it gets
+ * the first copy's answer, so the provider still shows why the push did or did not deploy. A
+ * delivery whose handling failed is forgotten, so a redelivery handles it again.
+ */
+export async function onceDelivery(headers: Headers, handle: () => Promise<DeliveryAnswer>): Promise<DeliveryAnswer> {
   const id = headers.get("x-github-delivery") ?? headers.get("x-gitlab-event-uuid") ?? headers.get("x-gitea-delivery") ?? headers.get("x-request-id");
-  if (!id) return false;
+  if (!id) return handle();
   const now = Date.now();
-  if (seenDeliveries.size > 5000) for (const [k, t] of seenDeliveries) if (t < now - 3_600_000) seenDeliveries.delete(k);
-  if ((seenDeliveries.get(id) ?? 0) > now - 3_600_000) return true;
-  seenDeliveries.set(id, now);
-  return false;
+  if (deliveries.size > 5000) for (const [k, d] of deliveries) if (d.at < now - HOUR) deliveries.delete(k);
+  const seen = deliveries.get(id);
+  if (seen && seen.at > now - HOUR) {
+    const first = await seen.answer;
+    return { status: first.status, body: { ...first.body, duplicate: true } };
+  }
+  const answer = handle();
+  deliveries.set(id, { at: now, answer });
+  try {
+    const result = await answer;
+    if (result.status >= 500) deliveries.delete(id);
+    return result;
+  } catch (error) {
+    deliveries.delete(id);
+    throw error;
+  }
 }

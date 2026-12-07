@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/webhook
   const signature = request.headers.get("x-hub-signature-256") ?? "";
   const expected = `sha256=${crypto.createHmac("sha256", secret.webhookSecret).update(raw).digest("hex")}`;
   if (!timingSafeEqual(signature, expected)) return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
-  const { status, body } = await onceDelivery(request.headers, () => handleDelivery(request.headers, raw, cred, secret));
+  const { status, body } = await onceDelivery(`app:${cred.id}`, raw, () => handleDelivery(request.headers, raw, cred, secret));
   return NextResponse.json(body, { status });
 }
 
@@ -64,12 +64,15 @@ async function handleDelivery(headers: Headers, raw: string, cred: typeof schema
   const services = linked.filter((s) => s.source?.type === "git" && repoFullName(s.source.repository) === repo);
 
   const results: Record<string, unknown>[] = [];
+  // One service failing is its own result: failing the whole delivery would make a redelivery
+  // deploy the services that already deployed a second time.
+  const failed = (error: Error) => ({ error: error.message });
   if (event === "pull_request") {
     const pr = parsePullRequest(headers, body);
-    if (pr) for (const s of services) results.push({ service: s.id, ...(await applyPullRequest(s, pr)) });
+    if (pr) for (const s of services) results.push({ service: s.id, ...(await applyPullRequest(s, pr).catch(failed)) });
   } else {
     const push = parsePush(headers, body);
-    if (push && push !== "ping") for (const s of services) results.push({ service: s.id, ...(await applyPush(s, push)) });
+    if (push && push !== "ping") for (const s of services) results.push({ service: s.id, ...(await applyPush(s, push).catch(failed)) });
   }
   return { status: 200, body: { ok: true, repository: repo, results } };
 }

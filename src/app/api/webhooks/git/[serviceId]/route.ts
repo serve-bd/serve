@@ -15,7 +15,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/webhook
 
   const valid = verifyWebhookSignature(request.headers, raw, service.webhookSecret, request.nextUrl.searchParams.get("secret"));
   if (!valid) return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
-  const { status, body } = await onceDelivery(request.headers, () => handleDelivery(request.headers, raw, service));
+  const { status, body } = await onceDelivery(`service:${service.id}`, raw, () => handleDelivery(request.headers, raw, service));
   return NextResponse.json(body, { status });
 }
 

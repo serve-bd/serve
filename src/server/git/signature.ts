@@ -26,6 +26,7 @@ export function verifyWebhookSignature(headers: Headers, raw: string, secret: st
 export type DeliveryAnswer = { status: number; body: Record<string, unknown> };
 
 const HOUR = 3_600_000;
+const MAX_DELIVERIES = 5000;
 
 /** Deliveries seen lately, so a captured signed request cannot be replayed to deploy again. */
 const deliveries = new Map<string, { at: number; answer: Promise<DeliveryAnswer> }>();
@@ -35,25 +36,41 @@ const deliveries = new Map<string, { at: number; answer: Promise<DeliveryAnswer>
  * twice, the provider's Redeliver, or a captured request replayed) does not deploy again: it gets
  * the first copy's answer, so the provider still shows why the push did or did not deploy. A
  * delivery whose handling failed is forgotten, so a redelivery handles it again.
+ *
+ * A copy is recognized by its signed body, not by a delivery id header: headers are not signed, so a
+ * replay could carry a new id. `endpoint` names the webhook that verified the delivery (a GitHub
+ * App's credential, or a service), so one sender never sees, or blocks, another's answer.
  */
-export async function onceDelivery(headers: Headers, handle: () => Promise<DeliveryAnswer>): Promise<DeliveryAnswer> {
-  const id = headers.get("x-github-delivery") ?? headers.get("x-gitlab-event-uuid") ?? headers.get("x-gitea-delivery") ?? headers.get("x-request-id");
-  if (!id) return handle();
+export async function onceDelivery(endpoint: string, raw: string, handle: () => Promise<DeliveryAnswer>): Promise<DeliveryAnswer> {
+  const id = crypto.createHash("sha256").update(endpoint).update("\0").update(raw).digest("base64url");
   const now = Date.now();
-  if (deliveries.size > 5000) for (const [k, d] of deliveries) if (d.at < now - HOUR) deliveries.delete(k);
   const seen = deliveries.get(id);
   if (seen && seen.at > now - HOUR) {
     const first = await seen.answer;
     return { status: first.status, body: { ...first.body, duplicate: true } };
   }
+  if (deliveries.size >= MAX_DELIVERIES) {
+    for (const [k, d] of deliveries) if (d.at < now - HOUR) deliveries.delete(k);
+    // Still full: drop the oldest. That only shortens how long their copies are recognized.
+    for (const k of deliveries.keys()) {
+      if (deliveries.size < MAX_DELIVERIES) break;
+      deliveries.delete(k);
+    }
+  }
   const answer = handle();
+  // Deleted first, so a re-entry goes to the end and the oldest stay first.
+  deliveries.delete(id);
   deliveries.set(id, { at: now, answer });
+  // A newer copy may have replaced this entry after the hour: only this delivery's own entry goes.
+  const forget = () => {
+    if (deliveries.get(id)?.answer === answer) deliveries.delete(id);
+  };
   try {
     const result = await answer;
-    if (result.status >= 500) deliveries.delete(id);
+    if (result.status >= 500) forget();
     return result;
   } catch (error) {
-    deliveries.delete(id);
+    forget();
     throw error;
   }
 }

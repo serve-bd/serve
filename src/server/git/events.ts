@@ -234,6 +234,12 @@ export async function applyPush(service: Service, push: PushInfo): Promise<Event
     return { skipped: `The commit message has ${push.skip}`, deploymentId: id };
   }
   const id = await queueDeployment(service.id, "webhook", { commitSha: push.sha, commitMessage: push.message, branch: push.branch });
-  if (push.author) await db.update(schema.deployment).set({ commitAuthor: push.author }).where(eq(schema.deployment.id, id));
+  // Only shown in the list: failing here must not fail a delivery whose deploy is already queued.
+  if (push.author)
+    await db
+      .update(schema.deployment)
+      .set({ commitAuthor: push.author })
+      .where(eq(schema.deployment.id, id))
+      .catch(() => {});
   return { deploymentId: id };
 }

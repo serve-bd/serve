@@ -73,7 +73,7 @@ export function DatabaseDomainCard({ serviceId, info, hideSecrets, canManage }: 
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-                cert?.status === "active" ? "bg-ok/10 text-ok" : cert?.status === "failed" ? "bg-bad/10 text-bad" : "bg-hover text-muted",
+                cert?.status === "active" ? "bg-ok/10 text-ok" : cert?.status === "failed" ? "bg-bad/10 text-bad" : "bg-hover text-muted-foreground",
               )}
             >
               <Lock className="size-3" />
@@ -96,11 +96,11 @@ export function DatabaseDomainCard({ serviceId, info, hideSecrets, canManage }: 
       />
       <CardBody className="flex flex-col gap-4">
         {!info.directSupported && !info.hostname ? (
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Serve cannot turn on TLS for {info.engineLabel}, so it cannot take a domain. Use the public port above to reach it from outside.
           </p>
         ) : noPublicIp && !info.hostname ? (
-          <p className="flex items-start gap-2 text-[13px] leading-relaxed text-muted">
+          <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
             <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
             <span>
               This server has no public IP, so a domain cannot reach the database from outside. Services in this project still connect over the private network. If the server has a
@@ -121,14 +121,14 @@ export function DatabaseDomainCard({ serviceId, info, hideSecrets, canManage }: 
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
                   placeholder="db.example.com"
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                   spellCheck={false}
                   disabled={canManage === false || !canAdd}
                 />
               </Field>
               {!legacyTunnel && (
                 // One port, one list: the domain leads to the public port, so its allowlist is the port's.
-                <p className="text-xs leading-relaxed text-muted">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   The domain leads to the public port, so the same addresses can connect:{" "}
                   {info.allow.length ? `${info.allow.length} allowed address${info.allow.length === 1 ? "" : "es"}` : "everyone, with the password"}. Change who can connect on
                   Public port above.
@@ -158,20 +158,20 @@ export function DatabaseDomainCard({ serviceId, info, hideSecrets, canManage }: 
               </div>
             </form>
             {notice.error && (
-              <p role="alert" className="flex items-start gap-2 text-[12.5px] leading-relaxed text-bad">
+              <p role="alert" className="flex items-start gap-2 text-xs leading-relaxed text-bad">
                 <TriangleAlert className="mt-0.5 size-3.5 flex-none" />
                 <span>{notice.error}</span>
               </p>
             )}
             {notice.warnings.map((w) => (
-              <p key={w} className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+              <p key={w} className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
                 <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
                 <span>{w}</span>
               </p>
             ))}
             {legacyTunnel && (
               <div className="flex flex-col gap-3">
-                <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+                <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
                   <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
                   <span>
                     {info.hostname} goes through a Cloudflare Tunnel, which database domains no longer use: every computer that connects must run cloudflared. It keeps working.
@@ -207,13 +207,13 @@ export function DatabaseDomainCard({ serviceId, info, hideSecrets, canManage }: 
             {info.hostname && !legacyTunnel && (
               <>
                 {noPublicIp && (
-                  <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+                  <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
                     <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
                     <span>This server has no public IP, so {info.hostname} cannot reach the database from outside.</span>
                   </p>
                 )}
                 {cert?.status === "failed" && (
-                  <div className="flex items-start gap-2 text-[12.5px] leading-relaxed text-bad">
+                  <div className="flex items-start gap-2 text-xs leading-relaxed text-bad">
                     <TriangleAlert className="mt-0.5 size-3.5 flex-none" />
                     <span className="min-w-0 flex-1">
                       Certificate failed{cert.error ? `: ${cert.error.split("\n")[0].slice(0, 160)}` : "."} Serve asks again by itself once the domain points at this server.
@@ -224,7 +224,7 @@ export function DatabaseDomainCard({ serviceId, info, hideSecrets, canManage }: 
                   </div>
                 )}
                 {info.unreachable && (
-                  <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+                  <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
                     <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
                     <span>Public access or TLS was turned off, so the domain does not answer. Save the domain again to open its port with TLS.</span>
                   </p>

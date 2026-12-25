@@ -77,17 +77,17 @@ export function MaintenanceSection({
                   : "IP addresses or CIDR ranges, one per line. Use this to check the app before you turn maintenance off."
               }
             >
-              <Textarea value={v.allow} onChange={(e) => set({ allow: e.target.value })} rows={2} placeholder={"203.0.113.7\n10.0.0.0/8"} className="font-mono text-[13px]" />
+              <Textarea value={v.allow} onChange={(e) => set({ allow: e.target.value })} rows={2} placeholder={"203.0.113.7\n10.0.0.0/8"} className="font-mono text-sm" />
             </Field>
             <Field label="Retry after" description="Minutes.">
               <Input value={v.retryAfterMinutes} onChange={(e) => set({ retryAfterMinutes: e.target.value.replace(/\D/g, "") })} inputMode="numeric" />
             </Field>
           </div>
           {domains.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               <span>Shown on</span>
               {domains.slice(0, 6).map((d) => (
-                <a key={d} href={`//${d}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-fg-2 hover:text-accent">
+                <a key={d} href={`//${d}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-fg-2 hover:text-primary">
                   {d} <ExternalLink className="size-3" />
                 </a>
               ))}

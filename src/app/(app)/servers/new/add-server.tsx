@@ -46,15 +46,15 @@ function Stepper({ step, steps: STEPS }: { step: Step; steps: { id: Step; label:
         <li key={s.id} className={cn("flex min-w-0 items-center gap-2", i < STEPS.length - 1 && "flex-1")}>
           <span
             className={cn(
-              "flex size-6 flex-none items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
-              i < index ? "bg-accent text-accent-fg" : i === index ? "bg-fg text-bg" : "bg-surface-2 text-muted ring-1 ring-line",
+              "flex size-6 flex-none items-center justify-center rounded-full text-xs font-medium transition-colors",
+              i < index ? "bg-primary text-primary-foreground" : i === index ? "bg-fg text-bg" : "bg-surface-2 text-muted-foreground ring-1 ring-line",
             )}
             aria-current={i === index ? "step" : undefined}
           >
             {i < index ? <Check className="size-3.5" /> : i + 1}
           </span>
-          <span className={cn("truncate text-[13px] font-medium", i === index ? "text-fg" : "hidden text-muted sm:inline")}>{s.label}</span>
-          {i < STEPS.length - 1 && <span className={cn("h-px min-w-3 flex-1", i < index ? "bg-accent/60" : "bg-line")} />}
+          <span className={cn("truncate text-sm font-medium", i === index ? "text-fg" : "hidden text-muted-foreground sm:inline")}>{s.label}</span>
+          {i < STEPS.length - 1 && <span className={cn("h-px min-w-3 flex-1", i < index ? "bg-primary/60" : "bg-line")} />}
         </li>
       ))}
     </ol>
@@ -214,13 +214,13 @@ export function AddServer({
                     onClick={() => setReach(value)}
                     className={cn(
                       "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow]",
-                      reach === value ? "border-accent bg-accent-soft/50 ring-3 ring-[var(--ring)]/25" : "border-line bg-surface hover:bg-surface-2",
+                      reach === value ? "border-primary bg-primary-soft/50 ring-3 ring-[var(--ring)]/25" : "border-line bg-surface hover:bg-surface-2",
                     )}
                   >
-                    <Icon className={cn("size-4 flex-none", reach === value ? "text-accent" : "text-muted")} />
+                    <Icon className={cn("size-4 flex-none", reach === value ? "text-primary" : "text-muted-foreground")} />
                     <span className="flex min-w-0 flex-col">
-                      <span className="text-[13px] font-medium text-fg">{label}</span>
-                      <span className="truncate text-[11.5px] text-muted">{hint}</span>
+                      <span className="text-sm font-medium text-fg">{label}</span>
+                      <span className="truncate text-xs text-muted-foreground">{hint}</span>
                     </span>
                   </button>
                 ))}
@@ -276,9 +276,9 @@ export function AddServer({
                     </Field>
                   </div>
                 ) : (
-                  <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] leading-relaxed text-muted">
+                  <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
                     Connect a tailnet first in{" "}
-                    <Link href="/integrations/tailscale" className="text-accent hover:underline">
+                    <Link href="/integrations/tailscale" className="text-primary hover:underline">
                       Integrations, Tailscale
                     </Link>
                     . It takes an OAuth client and a tag for Serve&apos;s devices.
@@ -345,13 +345,13 @@ export function AddServer({
                   onClick={() => setKeyMode(value)}
                   className={cn(
                     "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] disabled:opacity-40",
-                    keyMode === value ? "border-accent bg-accent-soft/50 ring-3 ring-[var(--ring)]/25" : "border-line bg-surface hover:bg-surface-2",
+                    keyMode === value ? "border-primary bg-primary-soft/50 ring-3 ring-[var(--ring)]/25" : "border-line bg-surface hover:bg-surface-2",
                   )}
                 >
-                  <Icon className={cn("size-4 flex-none", keyMode === value ? "text-accent" : "text-muted")} />
+                  <Icon className={cn("size-4 flex-none", keyMode === value ? "text-primary" : "text-muted-foreground")} />
                   <span className="flex min-w-0 flex-col">
-                    <span className="text-[13px] font-medium text-fg">{label}</span>
-                    <span className="truncate text-[11.5px] text-muted">{hint}</span>
+                    <span className="text-sm font-medium text-fg">{label}</span>
+                    <span className="truncate text-xs text-muted-foreground">{hint}</span>
                   </span>
                 </button>
               ))}
@@ -363,12 +363,12 @@ export function AddServer({
                   {keys.map((k) => (
                     <label
                       key={k.id}
-                      className={cn("flex cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors", keyId === k.id ? "bg-accent-soft/40" : "hover:bg-surface-2")}
+                      className={cn("flex cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors", keyId === k.id ? "bg-primary-soft/40" : "hover:bg-surface-2")}
                     >
-                      <input type="radio" name="key" className="accent-[var(--accent)]" checked={keyId === k.id} onChange={() => setKeyId(k.id)} />
+                      <input type="radio" name="key" className="accent-[var(--primary)]" checked={keyId === k.id} onChange={() => setKeyId(k.id)} />
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-[13px] font-medium text-fg">{k.name}</span>
-                        <span className="truncate font-mono text-[11px] text-muted">{k.fingerprint}</span>
+                        <span className="truncate text-sm font-medium text-fg">{k.name}</span>
+                        <span className="truncate font-mono text-xs text-muted-foreground">{k.fingerprint}</span>
                       </span>
                     </label>
                   ))}
@@ -377,7 +377,7 @@ export function AddServer({
               </>
             )}
             {keyMode === "generate" && (
-              <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] leading-relaxed text-muted">
+              <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
                 A new key pair is created for this server. Next, you copy its public key to the server. The private key is encrypted and never leaves the dashboard.
               </p>
             )}
@@ -388,7 +388,7 @@ export function AddServer({
                   onChange={(e) => setPem(e.target.value)}
                   rows={6}
                   placeholder={"-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----"}
-                  className="font-mono text-[12px]"
+                  className="font-mono text-xs"
                   spellCheck={false}
                 />
               </Field>
@@ -533,7 +533,7 @@ export function ServerSetupProgress({
             <XCircle className="mt-0.5 size-4 flex-none text-bad" />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p className="text-[13px] font-medium text-fg">
+            <p className="text-sm font-medium text-fg">
               {warning
                 ? "Connected. The server is ready, but its proxy is not running."
                 : status === "ready"
@@ -549,7 +549,7 @@ export function ServerSetupProgress({
                       : "Could not finish the setup"}
             </p>
             {warning && (
-              <p className="text-[12.5px] leading-relaxed break-words text-fg-2">
+              <p className="text-xs leading-relaxed break-words text-fg-2">
                 {warning}{" "}
                 <Link href={`/servers/${serverId}/proxy`} className="font-medium text-fg underline underline-offset-2">
                   Change the proxy ports
@@ -557,7 +557,7 @@ export function ServerSetupProgress({
               </p>
             )}
             {status !== "validating" && status !== "ready" && progress?.statusMessage && (
-              <p className="text-[12.5px] leading-relaxed break-words text-fg-2">
+              <p className="text-xs leading-relaxed break-words text-fg-2">
                 {noDocker ? "Docker can be installed with the official script from get.docker.com. It takes a few minutes." : progress.statusMessage}
               </p>
             )}
@@ -594,7 +594,7 @@ export function ServerSetupProgress({
       </div>
       {rejoin && joinCommand && status !== "validating" && status !== "ready" && (
         <div className="rounded-xl border border-line p-4">
-          <p className="mb-3 text-[13px] leading-relaxed text-fg-2">
+          <p className="mb-3 text-sm leading-relaxed text-fg-2">
             Run this on the server. Log in to it another way first, like SSH at its public address or your provider&apos;s console. It joins the tailnet again and Serve reconnects
             by itself.
           </p>
@@ -689,7 +689,7 @@ function JoinStep(props: { serverId: string; name: string; command: string; expi
           <>
             <JoinCommand command={join.command} expiresAt={join.expiresAt} user={props.user} address={props.address} port={props.port} />
             {expired ? (
-              <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 This command expired.
                 <Button
                   size="sm"
@@ -706,7 +706,7 @@ function JoinStep(props: { serverId: string; name: string; command: string; expi
                 </Button>
               </div>
             ) : (
-              <p className="flex items-center gap-2 text-[13px] text-muted">
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="size-4 animate-spin text-info" /> Waiting for {props.name} to connect…
               </p>
             )}
@@ -776,7 +776,7 @@ function TailscaleJoinStep(props: {
           <>
             <TailscaleJoinCommand command={join.command} expiresAt={join.expiresAt} user={props.user} tailnet={props.tailnet.name} />
             {expired ? (
-              <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 This command expired.
                 <Button
                   size="sm"
@@ -793,7 +793,7 @@ function TailscaleJoinStep(props: {
                 </Button>
               </div>
             ) : (
-              <p className="flex items-center gap-2 text-[13px] text-muted">
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="size-4 animate-spin text-info" /> Waiting for {props.name} to join the tailnet…
               </p>
             )}

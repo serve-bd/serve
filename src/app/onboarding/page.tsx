@@ -35,10 +35,10 @@ export default async function OnboardingPage() {
 
   return (
     <div className="relative min-h-screen">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--accent-soft),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--primary-soft),transparent)]" />
       <header className="relative flex h-16 items-center justify-between px-6">
         <Logo />
-        <span className="hidden text-[13px] text-muted sm:inline">Signed in as {ctx.user.email}</span>
+        <span className="hidden text-sm text-muted-foreground sm:inline">Signed in as {ctx.user.email}</span>
       </header>
       <main className="relative mx-auto w-full max-w-4xl px-4 pt-6 pb-20">
         <OnboardingWizard

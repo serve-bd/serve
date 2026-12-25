@@ -167,33 +167,33 @@ export function DistributionSection(props: {
             </div>
           )}
           {apartTicked.length > 0 && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-2.5 text-[13px] text-fg-2">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-2.5 text-sm text-fg-2">
               <TriangleAlert className="size-4 flex-none text-bad" />
               <span className="min-w-0 flex-1">
                 {apartList} {apartNames.length === 1 ? "is" : "are"} not in a private network with {props.primary.name}, so load balancing cannot send{" "}
                 {apartNames.length === 1 ? "it" : "them"} any visitors. Add {apartNames.length === 1 ? "it" : "them"} to the same private network first, or turn load balancing off.
               </span>
-              <Link href="/private-networks" className="flex-none text-[13px] font-medium text-accent hover:underline">
+              <Link href="/private-networks" className="flex-none text-sm font-medium text-primary hover:underline">
                 Private networks
               </Link>
             </div>
           )}
           {apartSaved.length > 0 && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-[13px] text-fg-2">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-sm text-fg-2">
               <TriangleAlert className="size-4 flex-none text-warn" />
               <span className="min-w-0 flex-1">
                 {apartSaved.map((s) => s.name).join(", ")} left the private network with {props.primary.name}, so every visitor goes to {props.primary.name}. Put{" "}
                 {apartSaved.length === 1 ? "it" : "them"} back in the same private network to share the visitors again.
               </span>
-              <Link href="/private-networks" className="flex-none text-[13px] font-medium text-accent hover:underline">
+              <Link href="/private-networks" className="flex-none text-sm font-medium text-primary hover:underline">
                 Private networks
               </Link>
             </div>
           )}
           {others.length === 0 && (
-            <p className="flex items-center gap-2 py-2 text-[13px] text-muted">
+            <p className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
               <Server className="size-4 text-faint" /> Add another server in{" "}
-              <Link href="/servers" className="text-accent hover:underline">
+              <Link href="/servers" className="text-primary hover:underline">
                 Servers
               </Link>{" "}
               to run this app on more than one machine.
@@ -245,7 +245,7 @@ export function DistributionSection(props: {
               ) : (
                 <>
                   No registries yet.{" "}
-                  <Link href="/integrations/registries" className="text-accent hover:underline">
+                  <Link href="/integrations/registries" className="text-primary hover:underline">
                     Add one
                   </Link>
                   .
@@ -267,7 +267,7 @@ export function DistributionSection(props: {
                   value={value.repository ?? ""}
                   onChange={(e) => set({ repository: e.target.value || null })}
                   placeholder={repoPlaceholder}
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                   disabled={!props.canEdit}
                 />
               </Field>
@@ -276,7 +276,7 @@ export function DistributionSection(props: {
                   value={value.tag ?? ""}
                   onChange={(e) => set({ tag: e.target.value || null })}
                   placeholder={DEFAULT_TAG}
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                   disabled={!props.canEdit}
                 />
               </Field>
@@ -290,7 +290,7 @@ export function DistributionSection(props: {
             </>
           )}
           {props.last?.registryImage && (
-            <p className="truncate font-mono text-[12px] text-muted" title={props.last.registryImage}>
+            <p className="truncate font-mono text-xs text-muted-foreground" title={props.last.registryImage}>
               Running: {props.last.registryImage}
             </p>
           )}
@@ -300,7 +300,7 @@ export function DistributionSection(props: {
       {/* One save for the three cards above: they describe a single setup. */}
       <Card className={cn("sticky bottom-4 z-10 transition-shadow", dirty && "shadow-lg")}>
         <CardFooter className="border-t-0">
-          <span className="truncate text-xs text-muted">
+          <span className="truncate text-xs text-muted-foreground">
             {dirty ? "Unsaved changes" : "Changes apply on the next deployment. Servers you untick stop running this app when you save."}
           </span>
           <div className="flex flex-none gap-2">
@@ -321,7 +321,7 @@ export function DistributionSection(props: {
 
       {balancing && props.entry && props.entry.domains > 0 && !props.entry.publicIp && props.entry.tunneled < props.entry.domains && (
         <Card className="border-warn/30">
-          <div className="flex gap-3 px-5 py-4 text-[13px] leading-5 text-fg-2">
+          <div className="flex gap-3 px-5 py-4 text-sm leading-5 text-fg-2">
             <TriangleAlert className="mt-0.5 size-4 flex-none text-warn" />
             <p>
               <span className="font-medium text-fg">{props.primary.name} has no public address.</span> Visitors reach this app through {props.primary.name} only, so give its
@@ -333,7 +333,7 @@ export function DistributionSection(props: {
 
       {value.extraServerIds.length > 0 && (
         <Card className="border-info/25">
-          <div className="flex gap-3 px-5 py-4 text-[13px] leading-5 text-fg-2">
+          <div className="flex gap-3 px-5 py-4 text-sm leading-5 text-fg-2">
             <Info className="mt-0.5 size-4 flex-none text-info" />
             <div className="flex flex-col gap-2">
               <p className="font-medium text-fg">How several servers work</p>
@@ -433,8 +433,8 @@ function ServerRow({
       <label className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 transition-colors", !disabled && "cursor-pointer hover:bg-fg/[0.03]")}>
         <Checkbox checked={checked} disabled={disabled} onCheckedChange={(c) => onChange?.(!!c)} />
         <Server className="size-4 flex-none text-faint" />
-        <span className="min-w-0 flex-1 truncate text-[14px] text-fg">{name}</span>
-        {note && <span className="flex-none text-xs text-muted">{note}</span>}
+        <span className="min-w-0 flex-1 truncate text-sm text-fg">{name}</span>
+        {note && <span className="flex-none text-xs text-muted-foreground">{note}</span>}
         {traffic && (
           <Tooltip content={why}>
             <Badge tone={traffic.problem === null ? (traffic.standby ? "info" : traffic.up < traffic.total ? "warn" : "ok") : traffic.problem === "address" ? "info" : "warn"}>
@@ -494,12 +494,12 @@ function ClosestServerCard({ serviceId, primaryName, closest, canEdit }: { servi
       <CardBody className="flex flex-col gap-4 py-5">
         {tunnel ? (
           <>
-            <div className="flex flex-col gap-1.5 text-[13px] text-fg-2">
+            <div className="flex flex-col gap-1.5 text-sm text-fg-2">
               <p>
                 On, through <span className="font-medium text-fg">{tunnel.accountName}</span>
-                {tunnel.statusMessage ? <span className="text-muted"> · {tunnel.statusMessage}</span> : null}.
+                {tunnel.statusMessage ? <span className="text-muted-foreground"> · {tunnel.statusMessage}</span> : null}.
               </p>
-              <p className="text-muted">{tunnel.hostnames.length ? `Domains: ${tunnel.hostnames.join(", ")}` : "No domain goes through it."}</p>
+              <p className="text-muted-foreground">{tunnel.hostnames.length ? `Domains: ${tunnel.hostnames.join(", ")}` : "No domain goes through it."}</p>
             </div>
             {canEdit && (
               <div>
@@ -523,9 +523,9 @@ function ClosestServerCard({ serviceId, primaryName, closest, canEdit }: { servi
             )}
           </>
         ) : !closest.accounts.length ? (
-          <p className="text-[13px] text-muted">
+          <p className="text-sm text-muted-foreground">
             Connect a Cloudflare account in{" "}
-            <Link href="/integrations/cloudflare" className="text-accent hover:underline">
+            <Link href="/integrations/cloudflare" className="text-primary hover:underline">
               Integrations → Cloudflare
             </Link>{" "}
             first. The app's domains must be in its zones.

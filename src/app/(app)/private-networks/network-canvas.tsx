@@ -67,14 +67,14 @@ function NetworkNodeView({ id, data }: NodeProps<NetworkNode>) {
         width: NET_W,
         height: NET_H,
         borderColor: data.color,
-        background: `color-mix(in oklab, ${data.color} ${target ? 30 : 14}%, var(--surface))`,
+        background: `color-mix(in oklab, ${data.color} ${target ? 30 : 14}%, var(--card))`,
         boxShadow: target ? `0 0 0 4px color-mix(in oklab, ${data.color} 35%, transparent)` : undefined,
       }}
-      className={cn("flex items-center gap-2 rounded-full border-2 px-4 shadow-sm transition-[box-shadow,background-color,transform] duration-150", data.dropTarget && "scale-105")}
+      className={cn("flex items-center gap-2 rounded-full border-2 px-4 transition-[box-shadow,background-color,transform] duration-150", data.dropTarget && "scale-105")}
     >
       <Network className="size-4 flex-none" style={{ color: data.color }} />
-      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-fg">{data.name}</span>
-      <span className="flex-none text-[11px] text-muted tabular-nums">{data.count}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{data.name}</span>
+      <span className="flex-none text-xs text-muted-foreground tabular-nums">{data.count}</span>
       <Handle
         type="source"
         position={Position.Bottom}
@@ -101,25 +101,25 @@ function ServerNodeView({ data, selected, dragging }: NodeProps<ServerNode>) {
     <div
       style={{ width: SERVER_W, height: SERVER_H }}
       className={cn(
-        "flex cursor-pointer flex-col justify-center gap-1 rounded-2xl border bg-surface px-3.5 shadow-sm transition-[border-color,box-shadow] hover:shadow-md",
+        "flex cursor-pointer flex-col justify-center gap-1 rounded-xl border bg-surface px-3.5 transition-[border-color,box-shadow] hover:shadow-md",
         !s.joined && "border-dashed opacity-70",
         // See-through while dragged, so the network under it shows it is the drop target.
         dragging && "opacity-60 shadow-lg",
-        target ? "border-accent ring-4 ring-accent/25" : s.state === "error" ? "border-bad/50" : selected ? "border-accent" : "border-line hover:border-line-strong",
+        target ? "border-primary ring-4 ring-primary/25" : s.state === "error" ? "border-bad/50" : selected ? "border-primary" : "border-line hover:border-line-strong",
       )}
       title={s.message ?? undefined}
     >
       <Handle
         type="target"
         position={Position.Top}
-        className="!size-3 !rounded-full !border-2 !border-line-strong !bg-surface transition-transform hover:scale-125 hover:!border-accent"
+        className="!size-3 !rounded-full !border-2 !border-line-strong !bg-surface transition-transform hover:scale-125 hover:!border-primary"
         title="Drag to a network to add this server"
       />
       <span className="flex items-center gap-2">
-        <ServerIcon className="size-3.5 flex-none text-muted" />
-        <span className="truncate text-[13px] font-semibold text-fg">{s.name}</span>
+        <ServerIcon className="size-3.5 flex-none text-muted-foreground" />
+        <span className="truncate text-sm font-medium text-fg">{s.name}</span>
       </span>
-      <span className="flex items-center gap-1.5 text-[11px] text-muted">
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <span className={cn("size-1.5 flex-none rounded-full", tone.dot)} />
         <span className="truncate">
           {tone.text}
@@ -145,7 +145,7 @@ function MemberEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePosition
             data?.onRemove();
           }}
           style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}
-          className="nodrag nopan pointer-events-auto absolute flex size-5 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-sm transition-colors hover:border-bad/50 hover:text-bad"
+          className="nodrag nopan pointer-events-auto absolute flex size-5 items-center justify-center rounded-full border border-line bg-surface text-muted-foreground transition-colors hover:border-bad/50 hover:text-bad"
         >
           <X className="size-3" />
         </button>
@@ -320,7 +320,7 @@ function Canvas({ networks, servers, saved, canArrange }: Props) {
         }}
         connectionMode={ConnectionMode.Loose}
         connectionRadius={36}
-        connectionLineStyle={{ stroke: "var(--accent)", strokeWidth: 2, strokeDasharray: "6 4" }}
+        connectionLineStyle={{ stroke: "var(--primary)", strokeWidth: 2, strokeDasharray: "6 4" }}
         onConnectEnd={(event, state) => {
           // Dropped anywhere on the other card counts, not only on its dot.
           const from = state.fromNode;
@@ -350,9 +350,9 @@ function Canvas({ networks, servers, saved, canArrange }: Props) {
         maxZoom={1.75}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="var(--line-strong)" />
+        <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="var(--input)" />
       </ReactFlow>
-      <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 shadow-sm backdrop-blur">
+      <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 backdrop-blur">
         <ToolButton label="Zoom out" onClick={() => void flow.zoomOut({ duration: 200 })}>
           <Minus />
         </ToolButton>
@@ -376,7 +376,7 @@ function Canvas({ networks, servers, saved, canArrange }: Props) {
           </ToolButton>
         )}
       </div>
-      <p className="absolute right-4 bottom-4 hidden max-w-xs rounded-xl border border-line bg-surface/95 px-3 py-2 text-[11px] leading-relaxed text-muted shadow-sm backdrop-blur sm:block">
+      <p className="absolute right-4 bottom-4 hidden max-w-xs rounded-xl border border-line bg-surface/95 px-3 py-2 text-xs leading-relaxed text-muted-foreground backdrop-blur sm:block">
         Draw a line from a network to a server (or drop the server on the network) to add it. Press × on a line to take it out.
       </p>
     </div>
@@ -390,7 +390,7 @@ function ToolButton({ label, onClick, children }: { label: string; onClick: () =
         type="button"
         aria-label={label}
         onClick={onClick}
-        className="flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-fg [&_svg]:size-4"
+        className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-fg [&_svg]:size-4"
       >
         {children}
       </button>

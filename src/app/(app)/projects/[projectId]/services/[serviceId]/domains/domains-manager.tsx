@@ -185,14 +185,14 @@ function HttpsState({ d, hasAcme, undeployed, proxyKind = "nginx" }: { d: Domain
     );
   if (!d.https)
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
         <LockOpen className="size-3.5" /> HTTP only
       </span>
     );
   const c = d.certificate;
   if (proxyKind === "none")
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
         <LockOpen className="size-3.5" /> No proxy
       </span>
     );
@@ -207,7 +207,7 @@ function HttpsState({ d, hasAcme, undeployed, proxyKind = "nginx" }: { d: Domain
   if (!c && undeployed && hasAcme) {
     return (
       <Tooltip content="Serve asks for the certificate when the service is deployed for the first time.">
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <Lock className="size-3.5" /> Certificate on first deploy
         </span>
       </Tooltip>
@@ -376,7 +376,7 @@ function TlsChoice({
   const current = options.find((o) => o.id === value) ?? options[0];
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-medium text-fg">HTTPS</span>
+      <span className="text-sm font-medium text-fg">HTTPS</span>
       <div role="radiogroup" aria-label="HTTPS" className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-sunken p-1">
         {options.map((o) => (
           <button
@@ -388,13 +388,13 @@ function TlsChoice({
               onChange(o.id);
               if (o.id === "custom" && !certificateId && own[0]) onCertificate(own[0].id);
             }}
-            className={cn("h-8 rounded-lg text-[13px] font-medium transition-all", value === o.id ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+            className={cn("h-8 rounded-lg text-sm font-medium transition-all", value === o.id ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
           >
             {o.title}
           </button>
         ))}
       </div>
-      <p className="text-xs leading-relaxed text-muted">{current.body}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{current.body}</p>
       {value === "custom" && own.length > 0 && (
         <Select
           value={certificateId}
@@ -407,7 +407,7 @@ function TlsChoice({
         />
       )}
       {value === "none" && (
-        <p className="text-xs leading-relaxed text-muted">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Point your proxy at this server&apos;s HTTP port and pass <span className="font-mono">X-Forwarded-Proto: https</span>; the app then sees the request as HTTPS.
         </p>
       )}
@@ -436,15 +436,15 @@ function DnsRecordTable({ hostname, ip }: { hostname: string; ip: string }) {
   const cell = "flex min-w-0 items-center gap-1.5 px-3 py-2.5";
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px] font-medium text-fg">Add this record at your DNS provider</p>
-      <div className="overflow-hidden rounded-xl border border-line text-[13px]">
-        <div className="grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_4rem] bg-surface-2 text-[11px] font-medium text-muted">
+      <p className="text-sm font-medium text-fg">Add this record at your DNS provider</p>
+      <div className="overflow-hidden rounded-xl border border-line text-sm">
+        <div className="grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_4rem] bg-surface-2 text-xs font-medium text-muted-foreground">
           <span className="px-3 py-2">Type</span>
           <span className="px-3 py-2">Name</span>
           <span className="px-3 py-2">Value</span>
           <span className="px-3 py-2">TTL</span>
         </div>
-        <div className="grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_4rem] border-t border-line font-mono text-[12.5px]">
+        <div className="grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_4rem] border-t border-line font-mono text-xs">
           <span className={cell}>A</span>
           <span className={cell}>
             <span className="truncate" title={hostname}>
@@ -456,10 +456,10 @@ function DnsRecordTable({ hostname, ip }: { hostname: string; ip: string }) {
             <span className="truncate">{ip}</span>
             <CopyButton value={ip} />
           </span>
-          <span className={cn(cell, "font-sans text-muted")}>Auto</span>
+          <span className={cn(cell, "font-sans text-muted-foreground")}>Auto</span>
         </div>
       </div>
-      <p className="text-xs leading-relaxed text-muted">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         Name is relative to your domain{relative !== "@" ? ` (${hostname})` : ""}; some providers want the full name instead. Changes can take a few minutes.
       </p>
     </div>
@@ -500,19 +500,19 @@ function RouteCard({
       onClick={onSelect}
       className={cn(
         "flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors",
-        selected ? "border-accent bg-accent-soft/40 ring-1 ring-accent/30" : "border-line bg-surface hover:border-line-strong",
+        selected ? "border-primary bg-primary-soft/40 ring-1 ring-primary/30" : "border-line bg-surface hover:border-line-strong",
       )}
     >
-      <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", selected ? "border-accent" : "border-line-strong")}>
-        {selected && <span className="size-2 rounded-full bg-accent" />}
+      <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", selected ? "border-primary" : "border-line-strong")}>
+        {selected && <span className="size-2 rounded-full bg-primary" />}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
-          {kind === "tunnel" ? <Waypoints className="size-3.5 text-[#f38020]" /> : <Globe className="size-3.5 text-muted" />}
+        <span className="flex items-center gap-1.5 text-sm font-medium text-fg">
+          {kind === "tunnel" ? <Waypoints className="size-3.5 text-[#f38020]" /> : <Globe className="size-3.5 text-muted-foreground" />}
           {kind === "tunnel" ? (shared ? "Closest server" : "Cloudflare Tunnel") : "Server IP"}
           {kind === "tunnel" && <Badge tone="info">{shared ? "On for this app" : "Recommended"}</Badge>}
         </span>
-        <span className="text-xs leading-relaxed text-muted">
+        <span className="text-xs leading-relaxed text-muted-foreground">
           {kind === "tunnel"
             ? shared
               ? `Through the app's shared tunnel in ${tunnelAccount}: each visitor reaches the nearest of its servers.`
@@ -649,7 +649,7 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
             }
           />
           <DialogBody>
-            <p className="-mt-1 text-[11px] font-medium text-faint">
+            <p className="-mt-1 text-xs font-medium text-faint">
               Step {step} of 2 · {step === 1 ? "Domain" : "Connection"}
             </p>
             {step === 1 ? (
@@ -664,7 +664,7 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                     placeholder="app.example.com"
                     autoFocus
                     required
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                   />
                 </Field>
                 <div className="grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
@@ -673,7 +673,7 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                       key={m}
                       type="button"
                       onClick={() => setMode(m)}
-                      className={`h-8 rounded-lg text-[13px] font-medium transition-all ${mode === m ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg"}`}
+                      className={`h-8 rounded-lg text-sm font-medium transition-all ${mode === m ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg"}`}
                     >
                       {m === "route" ? "Route to this service" : "Redirect to a URL"}
                     </button>
@@ -715,12 +715,12 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                 {entries.length > 1 && (
                   <div className="flex flex-col gap-2">
                     {/* Usually the main server: the other servers fold away until asked for. */}
-                    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[13px]">
+                    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm">
                       <span className="min-w-0 flex-1 truncate text-fg-2">
                         Visitors enter through <span className="font-medium text-fg">{(entry ?? mainEntry)?.name}</span>
-                        <span className="text-muted">{switching ? " · becomes the main server" : " · main server"}</span>
+                        <span className="text-muted-foreground">{switching ? " · becomes the main server" : " · main server"}</span>
                       </span>
-                      <button type="button" onClick={() => setShowServers((v) => !v)} className="flex-none text-[13px] font-medium text-accent hover:underline">
+                      <button type="button" onClick={() => setShowServers((v) => !v)} className="flex-none text-sm font-medium text-primary hover:underline">
                         {showServers ? "Done" : "Change"}
                       </button>
                     </div>
@@ -743,10 +743,10 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                     {entry && switching && !entryBlocked && <ApartNotice server={entry} servers={entries} />}
                   </div>
                 )}
-                {zoneLoading && !zoneData && <p className="text-xs text-muted">Looking for {hostname} in your Cloudflare accounts…</p>}
+                {zoneLoading && !zoneData && <p className="text-xs text-muted-foreground">Looking for {hostname} in your Cloudflare accounts…</p>}
                 {tunnel && <div className="grid grid-cols-1 gap-2">{(["tunnel", "ip"] as const).map(routeCard)}</div>}
                 {viaTunnel ? (
-                  <p className="flex items-center gap-2 rounded-xl border border-ok/25 bg-ok-soft px-3.5 py-2.5 text-[13px] text-fg-2">
+                  <p className="flex items-center gap-2 rounded-xl border border-ok/25 bg-ok-soft px-3.5 py-2.5 text-sm text-fg-2">
                     <Lock className="size-3.5 flex-none text-ok" />
                     HTTPS by Cloudflare. No certificate or open port needed.
                   </p>
@@ -784,7 +784,9 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                   />
                 )}
                 {!zone && hostname && p.isAdmin && p.tunnels.length > 0 && (
-                  <p className="text-xs leading-relaxed text-muted">Domains in {p.tunnels.map((t) => t.accountName).join(" or ")} can use the Cloudflare Tunnel of this server.</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Domains in {p.tunnels.map((t) => t.accountName).join(" or ")} can use the Cloudflare Tunnel of this server.
+                  </p>
                 )}
                 {!zone && hostname && p.serverIp && !viaTunnel && <DnsRecordTable hostname={hostname} ip={p.serverIp} />}
               </>
@@ -956,7 +958,7 @@ function EditDomainDialog({ props, domain, onClose }: { props: Props; domain: Do
                   }}
                   disabled={domain.generated}
                   required
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                 />
               </Field>
               {mode === "route" && (
@@ -969,7 +971,7 @@ function EditDomainDialog({ props, domain, onClose }: { props: Props; domain: Do
                     title={!compose && props.defaultPort ? `Empty uses the service port (${props.defaultPort}).` : undefined}
                     inputMode="numeric"
                     required={compose}
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                   />
                 </Field>
               )}
@@ -985,8 +987,8 @@ function EditDomainDialog({ props, domain, onClose }: { props: Props; domain: Do
                   disabled={m === "redirect" && domain.primary}
                   title={m === "redirect" && domain.primary ? "Make another domain primary first." : undefined}
                   className={cn(
-                    "h-8 rounded-lg text-[13px] font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50",
-                    mode === m ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
+                    "h-8 rounded-lg text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50",
+                    mode === m ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg",
                   )}
                 >
                   {m === "route" ? "Route to this service" : "Redirect to a URL"}
@@ -1016,7 +1018,7 @@ function EditDomainDialog({ props, domain, onClose }: { props: Props; domain: Do
                 </Field>
               )
             )}
-            {zoneLoading && !zoneData && renamed && <p className="text-xs text-muted">Looking for {hostname} in your Cloudflare accounts…</p>}
+            {zoneLoading && !zoneData && renamed && <p className="text-xs text-muted-foreground">Looking for {hostname} in your Cloudflare accounts…</p>}
             {(tunnel || (domain.wantsTunnel && !renamed)) && props.isAdmin && (
               <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Route">
                 {(["tunnel", "ip"] as const).map((r) => (
@@ -1036,7 +1038,7 @@ function EditDomainDialog({ props, domain, onClose }: { props: Props; domain: Do
               </div>
             )}
             {viaTunnel ? (
-              <div className="flex gap-2.5 rounded-xl border border-line bg-surface-2 p-4 text-[13px] leading-relaxed text-fg-2">
+              <div className="flex gap-2.5 rounded-xl border border-line bg-surface-2 p-4 text-sm leading-relaxed text-fg-2">
                 <Waypoints className="mt-0.5 size-4 flex-none text-[#f38020]" />
                 <p>
                   <span className="font-mono text-fg">{hostname}</span> points at the tunnel{tunnel ? ` in ${tunnel.accountName}` : ""}. Cloudflare serves it over HTTPS, so no
@@ -1145,7 +1147,7 @@ export function DomainsManager(props: Props) {
         }
       />
       {notServed(props) && props.domains.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warn/25 bg-warn-soft px-4 py-2.5 text-[13px] text-fg-2 sm:px-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warn/25 bg-warn-soft px-4 py-2.5 text-sm text-fg-2 sm:px-5">
           <TriangleAlert className="size-4 flex-none text-warn" />
           <span className="min-w-0 flex-1">{notServed(props)}</span>
           {props.isAdmin && props.serverId && (
@@ -1156,7 +1158,7 @@ export function DomainsManager(props: Props) {
         </div>
       )}
       {props.balanceWarning && props.domains.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warn/25 bg-warn-soft px-4 py-2.5 text-[13px] text-fg-2 sm:px-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-warn/25 bg-warn-soft px-4 py-2.5 text-sm text-fg-2 sm:px-5">
           <TriangleAlert className="size-4 flex-none text-warn" />
           <span className="min-w-0 flex-1">{props.balanceWarning}</span>
           {props.isAdmin && (
@@ -1167,8 +1169,8 @@ export function DomainsManager(props: Props) {
         </div>
       )}
       {mainEntry && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface-2/60 px-4 py-2.5 text-[13px] sm:px-5">
-          <span className="text-muted">Visitors enter through</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface-2/60 px-4 py-2.5 text-sm sm:px-5">
+          <span className="text-muted-foreground">Visitors enter through</span>
           <span className="font-medium text-fg">{mainEntry.name}</span>
           <span className="text-xs text-faint">{entryWays(mainEntry, props.entryDomains)}</span>
           {entryProblem(mainEntry) && (
@@ -1201,7 +1203,7 @@ export function DomainsManager(props: Props) {
                     href={`${d.https || d.tunnel ? "https" : "http"}://${d.hostname}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-w-0 max-w-full items-center gap-1 text-[14px] font-medium text-fg hover:text-accent"
+                    className="inline-flex min-w-0 max-w-full items-center gap-1 text-sm font-medium text-fg hover:text-primary"
                   >
                     <span className="truncate">{d.hostname}</span>
                     <ArrowUpRight className="size-3.5 shrink-0 text-faint" />
@@ -1232,7 +1234,7 @@ export function DomainsManager(props: Props) {
                     )
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   {d.redirectTo ? (
                     <span className="inline-flex items-center gap-1">
                       <CornerDownRight className="size-3" /> Redirects to {d.redirectTo}
@@ -1251,7 +1253,7 @@ export function DomainsManager(props: Props) {
                 <DnsBadge domainId={d.id} canFix={canManage && d.cloudflare && !d.tunnel} />
                 <Menu>
                   <MenuTrigger
-                    className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg disabled:opacity-40"
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg disabled:opacity-40"
                     aria-label="Domain actions"
                     disabled={!canManage}
                     title={canManage ? undefined : cannotMessage("domains.manage")}
@@ -1344,7 +1346,7 @@ function CloudflareDnsBox({
   note?: string;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-[13px]">
+    <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-sm">
       <div className="flex min-w-0 items-center gap-2 text-fg-2" title={`Cloudflare account: ${zone.accountName}`}>
         <Cloud className="size-4 flex-none text-[#f38020]" />
         <span className="truncate">
@@ -1356,15 +1358,15 @@ function CloudflareDnsBox({
           <Checkbox checked={record} disabled={readOnly || !ip} onCheckedChange={(c) => onRecord(!!c)} />
           {ip ? (
             <span>
-              A record → <span className="font-mono text-[12px]">{ip}</span>
+              A record → <span className="font-mono text-xs">{ip}</span>
             </span>
           ) : (
-            <span className="text-muted">A record (set the server IP first)</span>
+            <span className="text-muted-foreground">A record (set the server IP first)</span>
           )}
         </label>
         {record && (
           // Cloudflare's own "Proxy status" control.
-          <div role="radiogroup" aria-label="Proxy status" className="flex items-center rounded-lg border border-line bg-surface p-0.5 text-[12px] font-medium">
+          <div role="radiogroup" aria-label="Proxy status" className="flex items-center rounded-lg border border-line bg-surface p-0.5 text-xs font-medium">
             {(
               [
                 [true, "Proxied", "Visitors reach Cloudflare, which forwards them to the server: hides its IP, adds CDN and DDoS protection."],
@@ -1380,7 +1382,7 @@ function CloudflareDnsBox({
                   onClick={() => onProxied(value)}
                   className={cn(
                     "flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors disabled:opacity-60",
-                    proxied === value ? "bg-surface-2 text-fg shadow-sm" : "text-muted hover:text-fg",
+                    proxied === value ? "bg-surface-2 text-fg" : "text-muted-foreground hover:text-fg",
                   )}
                 >
                   <Cloud className={cn("size-3.5", value ? "text-[#f38020]" : "text-faint")} />
@@ -1391,7 +1393,7 @@ function CloudflareDnsBox({
           </div>
         )}
       </div>
-      {note && <p className="text-xs text-muted">{note}</p>}
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </div>
   );
 }

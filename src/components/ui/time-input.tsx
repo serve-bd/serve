@@ -43,7 +43,7 @@ export function TimeInput({ value, onChange, className, disabled }: { value: str
         }}
         options={(h12 ? Array.from({ length: 12 }, (_, i) => i + 1) : Array.from({ length: 24 }, (_, i) => i)).map((n) => ({ value: String(n), label: h12 ? String(n) : pad(n) }))}
       />
-      <span className="text-muted">:</span>
+      <span className="text-muted-foreground">:</span>
       <Select
         aria-label="Minute"
         className="w-[4.5rem] font-mono"

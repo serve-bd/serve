@@ -24,7 +24,7 @@ export type SubPage = { href: string; label: string; active: boolean; danger?: b
 
 const subLinkClass = (s: SubPage) =>
   cn(
-    "rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
+    "rounded-lg px-2.5 py-1.5 text-sm transition-colors",
     s.active ? "bg-fg/[0.06] font-medium text-fg" : "text-fg-2/80 hover:bg-fg/[0.04] hover:text-fg",
     s.danger && (s.active ? "text-bad" : "text-bad/80 hover:text-bad"),
   );
@@ -39,19 +39,19 @@ function DrillDown({ item, back }: { item: ServiceNavItem; back: Back }) {
     <>
       <Link
         href={back.href}
-        className="group mb-4 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-fg-2/80 transition-colors hover:bg-fg/[0.04] hover:text-fg"
+        className="group mb-4 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-fg-2/80 transition-colors hover:bg-fg/[0.04] hover:text-fg"
       >
         <span className="grid size-6 flex-none place-items-center rounded-md border border-line bg-surface transition-colors group-hover:border-line-strong">
           <ChevronLeft className="size-3.5 transition-transform group-hover:-translate-x-px" />
         </span>
         All pages
       </Link>
-      <p className="flex items-center gap-2 px-2.5 pb-3 text-[15px] font-semibold text-fg">
-        <item.icon className="size-[18px] text-muted" /> {item.label}
+      <p className="flex items-center gap-2 px-2.5 pb-3 text-base font-medium text-fg">
+        <item.icon className="size-[18px] text-muted-foreground" /> {item.label}
       </p>
       {groups.map((g) => (
         <div key={g || "rest"} className="flex flex-col gap-0.5 pb-3">
-          {g && <p className="px-2.5 pt-1 pb-1 text-[11px] font-medium text-faint">{g}</p>}
+          {g && <p className="px-2.5 pt-1 pb-1 text-xs font-medium text-faint">{g}</p>}
           {sub
             .filter((s) => (s.group ?? "") === g)
             .map((s) => (
@@ -74,7 +74,7 @@ const GROUPS = ["Monitor", "Work with it", "Configure"] as const;
 export function ServiceSidebar({ items, back }: { items: ServiceNavItem[]; back: Back }) {
   const drilled = items.find((i) => i.active && i.sub?.some((s) => s.group));
   return (
-    <nav aria-label="Service" className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] w-52 flex-none flex-col self-start overflow-y-auto pt-6 pr-2 pb-8 lg:flex">
+    <nav aria-label="Service" className="sticky top-12 hidden max-h-[calc(100dvh-3rem)] w-52 flex-none flex-col self-start overflow-y-auto pt-6 pr-2 pb-8 lg:flex">
       {drilled ? (
         <DrillDown item={drilled} back={back} />
       ) : (
@@ -83,7 +83,7 @@ export function ServiceSidebar({ items, back }: { items: ServiceNavItem[]; back:
           if (!list.length) return null;
           return (
             <div key={group} className="flex flex-col gap-0.5 pb-4">
-              <p className="px-2.5 pb-1.5 text-[11px] font-medium text-faint">{group}</p>
+              <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">{group}</p>
               {list.map((item) => (
                 <div key={item.href}>
                   <Link
@@ -91,16 +91,14 @@ export function ServiceSidebar({ items, back }: { items: ServiceNavItem[]; back:
                     prefetch
                     aria-current={item.active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors",
-                      item.active ? "bg-fg/[0.06] text-fg" : "text-fg-2/80 hover:bg-fg/[0.04] hover:text-fg",
+                      "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
+                      item.active ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
-                    <item.icon className={cn("size-4 flex-none", item.active ? "text-fg" : "text-muted")} />
+                    <item.icon className="size-4 flex-none" />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     {!!item.count && (
-                      <span className="min-w-[18px] rounded-full bg-fg/[0.08] px-1.5 py-px text-center text-[11px] leading-4 font-semibold text-fg-2 tabular-nums">
-                        {item.count}
-                      </span>
+                      <span className="min-w-[18px] rounded-full bg-fg/[0.08] px-1.5 py-px text-center text-xs leading-4 font-medium text-fg-2 tabular-nums">{item.count}</span>
                     )}
                     {item.issue && <AlertTriangle className={cn("size-3.5 flex-none", item.issue === "bad" ? "text-bad" : "text-warn")} aria-label="Needs attention" />}
                   </Link>

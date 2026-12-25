@@ -39,7 +39,7 @@ export function ServiceSwitcher({ projectId, environment, current, services }: {
   if (services.length < 2 && !canCreate) return <span className="truncate text-fg-2">{current.name}</span>;
   return (
     <Menu>
-      <MenuTrigger className="-mx-1.5 flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-fg-2 outline-none transition-colors hover:bg-hover hover:text-fg data-[popup-open]:bg-hover data-[popup-open]:text-fg focus-visible:ring-2 focus-visible:ring-accent/40">
+      <MenuTrigger className="-mx-1.5 flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-fg-2 outline-none transition-colors hover:bg-hover hover:text-fg data-[popup-open]:bg-hover data-[popup-open]:text-fg focus-visible:ring-2 focus-visible:ring-primary/40">
         <span className="truncate">{current.name}</span>
         <ChevronsUpDown className="size-3.5 flex-none text-faint" />
       </MenuTrigger>
@@ -49,7 +49,7 @@ export function ServiceSwitcher({ projectId, environment, current, services }: {
           <MenuLinkItem key={s.id} render={<Link href={hrefOf(s)} />} className="gap-2.5">
             <ServiceIcon type={s.type} engine={s.engine} icon={s.icon} source={s.sourceType} size="sm" />
             <span className="min-w-0 flex-1 truncate">{s.name}</span>
-            {s.id === current.id ? <Check className="flex-none text-accent!" /> : <StatusDot status={s.status} className="flex-none" />}
+            {s.id === current.id ? <Check className="flex-none text-primary!" /> : <StatusDot status={s.status} className="flex-none" />}
           </MenuLinkItem>
         ))}
         {canCreate && (

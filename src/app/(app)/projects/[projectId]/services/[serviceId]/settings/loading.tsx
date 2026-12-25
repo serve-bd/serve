@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/misc";
 /** A section loading inside the settings layout: the section list stays, one card fills the rest. */
 export default function Loading() {
   return (
-    <div className="flex animate-fade-in flex-col rounded-2xl border border-line bg-surface">
+    <div className="flex animate-fade-in flex-col rounded-xl border border-line bg-surface">
       <div className="border-b border-line p-5">
         <Skeleton className="h-4 w-28" />
       </div>

@@ -98,26 +98,26 @@ export function VisitorIpCard({ serverId, kind, initial, disabled }: { serverId:
                 rows={4}
                 spellCheck={false}
                 placeholder={"203.0.113.0/24\n10.0.0.5"}
-                className="font-mono text-[12.5px]"
+                className="font-mono text-xs"
                 disabled={disabled}
               />
             </Field>
-            <label className="flex items-start gap-2 text-[13px] text-fg-2">
+            <label className="flex items-start gap-2 text-sm text-fg-2">
               <Checkbox checked={value.machine} onCheckedChange={(c) => set({ machine: !!c })} disabled={disabled} className="mt-0.5" />
               <span>
                 The proxy runs on this machine
-                <span className="block text-xs text-muted">
+                <span className="block text-xs text-muted-foreground">
                   A system nginx or HAProxy that owns ports 80 and 443 and passes them on to this proxy&apos;s ports. Serve trusts the address it connects from, and this
                   proxy&apos;s ports then answer on 127.0.0.1 only, so visitors cannot skip the proxy in front.
                 </span>
               </span>
             </label>
             {!proxyProtocol && (
-              <label className="flex items-start gap-2 text-[13px] text-fg-2">
+              <label className="flex items-start gap-2 text-sm text-fg-2">
                 <Checkbox checked={value.cloudflare} onCheckedChange={(c) => set({ cloudflare: !!c })} disabled={disabled} className="mt-0.5" />
                 <span>
                   I use Cloudflare&apos;s proxy (orange cloud)
-                  <span className="block text-xs text-muted">
+                  <span className="block text-xs text-muted-foreground">
                     Trusts Cloudflare&apos;s published addresses, kept up to date. Not needed without Cloudflare, for DNS-only records or for a tunnel.
                   </span>
                 </span>
@@ -137,16 +137,18 @@ export function VisitorIpCard({ serverId, kind, initial, disabled }: { serverId:
               />
             </Field>
             {proxyProtocol && (
-              <p className="text-xs leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {kind === "nginx"
                   ? "This server's HTTP and HTTPS ports then accept only connections that start with PROXY protocol. Custom server blocks also need listen 81 proxy_protocol; and listen 444 ssl proxy_protocol; to answer there."
                   : "Connections from the addresses above may start with PROXY protocol; other connections work as before."}
               </p>
             )}
             {kind === "caddy" && (value.header === "x-real-ip" || value.header === "true-client-ip") && (
-              <p className="text-xs leading-relaxed text-muted">Caddy reads one header for all traffic, so Cloudflare Tunnel visitors then show the tunnel&apos;s address.</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Caddy reads one header for all traffic, so Cloudflare Tunnel visitors then show the tunnel&apos;s address.
+              </p>
             )}
-            <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+            <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
               <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
               <span>
                 Every host in these ranges can set any visitor IP. List only proxies you control.
@@ -158,7 +160,7 @@ export function VisitorIpCard({ serverId, kind, initial, disabled }: { serverId:
         {error && <ErrorBox message={error} />}
       </CardBody>
       <CardFooter>
-        <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : "Validated by the proxy before it applies"}</span>
+        <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : "Validated by the proxy before it applies"}</span>
         <div className="flex flex-none gap-2">
           {dirty && (
             <Button variant="ghost" size="sm" onClick={() => (setValue(formOf(initial)), setError(null))}>

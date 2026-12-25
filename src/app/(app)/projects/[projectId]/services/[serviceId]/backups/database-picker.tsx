@@ -40,7 +40,7 @@ export function DatabasePicker({
   const setSkip = (next: string[]) => onChange([ALL_DATABASES, ...next.map((d) => `${SKIP_PREFIX}${d}`)]);
   return (
     <div className="flex flex-col gap-1.5 rounded-lg border border-line px-3 py-2.5">
-      <div className={`flex flex-col gap-1 text-[12.5px] text-muted ${all && !skipping ? "" : "border-b border-line pb-2"}`}>
+      <div className={`flex flex-col gap-1 text-xs text-muted-foreground ${all && !skipping ? "" : "border-b border-line pb-2"}`}>
         <label className="flex cursor-pointer items-start gap-2.5">
           <Checkbox
             checked={all}
@@ -52,24 +52,24 @@ export function DatabasePicker({
           />
           <span className="flex flex-col gap-0.5">
             Every database
-            {all && scheduled && <span className="text-[11.5px] text-faint">Databases created later are included too.</span>}
+            {all && scheduled && <span className="text-xs text-faint">Databases created later are included too.</span>}
           </span>
         </label>
         {all && !skipping && !disabled && (
-          <button type="button" onClick={() => setSkipping(true)} className="ml-[26px] w-fit text-[12px] text-accent hover:underline">
+          <button type="button" onClick={() => setSkipping(true)} className="ml-[26px] w-fit text-xs text-primary hover:underline">
             Leave some out
           </button>
         )}
       </div>
       {all && skipping && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11.5px] text-faint">Leave out</span>
+          <span className="text-xs text-faint">Leave out</span>
           <div className="scrollbar-thin flex max-h-44 flex-col gap-1.5 overflow-y-auto">
             {choices.databases.map((d) => (
               <label key={d} className="flex cursor-pointer items-center gap-2.5">
                 <Checkbox checked={skip.includes(d)} disabled={disabled} onCheckedChange={(on) => setSkip(on ? [...skip, d] : skip.filter((x) => x !== d))} />
-                <span className={`min-w-0 truncate font-mono text-[12.5px] ${skip.includes(d) ? "text-faint line-through" : "text-fg-2"}`}>{d}</span>
-                {d === choices.main && <span className="text-[11px] text-faint">main</span>}
+                <span className={`min-w-0 truncate font-mono text-xs ${skip.includes(d) ? "text-faint line-through" : "text-fg-2"}`}>{d}</span>
+                {d === choices.main && <span className="text-xs text-faint">main</span>}
               </label>
             ))}
           </div>
@@ -80,8 +80,8 @@ export function DatabasePicker({
           {choices.databases.map((d) => (
             <label key={d} className="flex cursor-pointer items-center gap-2.5">
               <Checkbox checked={value.includes(d)} disabled={disabled} onCheckedChange={(on) => onChange(on ? [...value, d] : value.filter((x) => x !== d))} />
-              <span className="min-w-0 truncate font-mono text-[12.5px] text-fg-2">{d}</span>
-              {d === choices.main && <span className="text-[11px] text-faint">main</span>}
+              <span className="min-w-0 truncate font-mono text-xs text-fg-2">{d}</span>
+              {d === choices.main && <span className="text-xs text-faint">main</span>}
             </label>
           ))}
         </div>

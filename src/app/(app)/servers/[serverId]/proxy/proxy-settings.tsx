@@ -76,13 +76,13 @@ function FormCard({
             <Copyable value={form.error}>
               <div className="flex items-start gap-2.5 rounded-xl border border-bad/15 bg-bad-soft/60 py-3 pr-10 pl-3.5">
                 <TriangleAlert className="mt-0.5 size-4 flex-none text-bad" />
-                <pre className="min-w-0 flex-1 font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap text-fg-2">{form.error}</pre>
+                <pre className="min-w-0 flex-1 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg-2">{form.error}</pre>
               </div>
             </Copyable>
           )}
         </CardBody>
         <CardFooter>
-          <span className="truncate text-xs text-muted">{form.dirty ? "Unsaved changes" : "Validated by the proxy before it applies"}</span>
+          <span className="truncate text-xs text-muted-foreground">{form.dirty ? "Unsaved changes" : "Validated by the proxy before it applies"}</span>
           <div className="flex flex-none gap-2">
             {form.dirty && (
               <Button type="button" variant="ghost" size="sm" onClick={form.reset}>

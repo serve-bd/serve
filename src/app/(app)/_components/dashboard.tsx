@@ -211,7 +211,7 @@ function ViewItem({ item, nodes }: { item: Item; nodes: Record<string, React.Rea
   if (item.kind === "widget") return <div className={cn("min-w-0", item.fill && "flex flex-1 flex-col [&>*]:flex-1")}>{nodes[item.id]}</div>;
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      {item.title && <h3 className="text-[13px] font-semibold text-fg-2">{item.title}</h3>}
+      {item.title && <h3 className="text-sm font-medium text-fg-2">{item.title}</h3>}
       <ViewColumns columns={item.columns} nodes={nodes} inner />
     </section>
   );
@@ -408,7 +408,7 @@ export function Dashboard({ initial, nodes, projects, servers }: { initial: Dash
       {ghost && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 flex items-center gap-1.5 rounded-lg border border-accent bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-fg shadow-lg"
+          className="pointer-events-none fixed z-50 flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-2.5 py-1.5 text-xs font-medium text-fg shadow-lg"
           style={{ left: ghost.x + 14, top: ghost.y + 10 }}
         >
           <GripVertical className="size-3.5 text-faint" /> {ghost.label}
@@ -421,7 +421,7 @@ export function Dashboard({ initial, nodes, projects, servers }: { initial: Dash
             <EditRow row={row} index={rowIndex} total={layout.rows.length} api={api} />
           ) : (
             <section className="flex flex-col gap-3">
-              {row.title && <h2 className="font-display text-[15px] font-semibold text-fg">{row.title}</h2>}
+              {row.title && <h2 className="font-display text-base font-medium text-fg">{row.title}</h2>}
               <ViewColumns columns={row.columns} nodes={nodes} />
             </section>
           )}
@@ -430,8 +430,8 @@ export function Dashboard({ initial, nodes, projects, servers }: { initial: Dash
       ))}
 
       {!editing && !visibleRows.length && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
-          <p className="text-[13.5px] text-muted">Your overview is empty.</p>
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line-strong px-6 py-14 text-center">
+          <p className="text-sm text-muted-foreground">Your overview is empty.</p>
           <Button size="sm" onClick={() => setEditing(true)}>
             <LayoutDashboard /> Add widgets
           </Button>
@@ -494,7 +494,7 @@ function ColsPicker({ value, max, onChange }: { value: number; max: number; onCh
           aria-checked={value === n}
           title={`${n} ${n === 1 ? "column" : "columns"}`}
           onClick={() => onChange(n)}
-          className={cn("flex h-6 items-center gap-[2px] rounded-md px-1.5 transition-colors", value === n ? "bg-surface-2 text-fg shadow-sm" : "text-faint hover:text-fg")}
+          className={cn("flex h-6 items-center gap-[2px] rounded-md px-1.5 transition-colors", value === n ? "bg-surface-2 text-fg" : "text-faint hover:text-fg")}
         >
           {Array.from({ length: n }, (_, j) => (
             <span key={j} className="h-3 w-[5px] rounded-[2px] bg-current" />
@@ -515,17 +515,17 @@ function EditRow({ row, index, total, api }: { row: DashboardRow; index: number;
       aria-label={`Row ${index + 1}`}
       data-row-index={index}
       className={cn(
-        "relative flex flex-col gap-2 rounded-2xl border border-dashed border-line-strong bg-surface-2/40 p-2 transition-[box-shadow,opacity] sm:p-3",
+        "relative flex flex-col gap-2 rounded-xl border border-dashed border-line-strong bg-surface-2/40 p-2 transition-[box-shadow,opacity] sm:p-3",
         drag?.kind === "row" && drag.id === row.id && "opacity-50",
-        rowDrop === "before" && "shadow-[0_-3px_0_0_var(--accent)]",
-        rowDrop === "after" && "shadow-[0_3px_0_0_var(--accent)]",
+        rowDrop === "before" && "shadow-[0_-3px_0_0_var(--primary)]",
+        rowDrop === "after" && "shadow-[0_3px_0_0_var(--primary)]",
       )}
     >
       <header className="flex flex-wrap items-center gap-2">
         <span
           onPointerDown={(e) => api.startDrag(e, "row", row.id, row.title || `Row ${index + 1}`)}
           title="Drag to move this row"
-          className="flex h-7 flex-none cursor-grab touch-none items-center gap-1 rounded-md px-1 text-[12px] font-medium text-muted hover:bg-hover active:cursor-grabbing"
+          className="flex h-7 flex-none cursor-grab touch-none items-center gap-1 rounded-md px-1 text-xs font-medium text-muted-foreground hover:bg-hover active:cursor-grabbing"
         >
           <GripVertical className="size-3.5" /> Row {index + 1}
         </span>
@@ -597,9 +597,9 @@ function EditColumn({ column, siblings, resizable, api, inner }: { column: Colum
       data-inner={inner ? "1" : undefined}
       className={cn(
         "relative flex min-w-0 flex-col gap-3 rounded-xl p-1.5",
-        preview !== null && "ring-2 ring-accent",
+        preview !== null && "ring-2 ring-primary",
         inner ? "sm:basis-0" : "lg:basis-0",
-        "bg-[repeating-linear-gradient(135deg,transparent_0_6px,color-mix(in_oklab,var(--line)_55%,transparent)_6px_7px)]",
+        "bg-[repeating-linear-gradient(135deg,transparent_0_6px,color-mix(in_oklab,var(--border)_55%,transparent)_6px_7px)]",
       )}
     >
       {resizable && (
@@ -610,11 +610,11 @@ function EditColumn({ column, siblings, resizable, api, inner }: { column: Colum
           onPointerDown={startResize}
           className={cn("group/handle absolute top-0 -right-3 bottom-0 z-10 w-3 cursor-col-resize items-center justify-center", inner ? "hidden sm:flex" : "hidden lg:flex")}
         >
-          <span className={cn("h-10 w-1 rounded-full bg-line-strong transition-colors group-hover/handle:bg-accent", preview !== null && "bg-accent")} />
+          <span className={cn("h-10 w-1 rounded-full bg-line-strong transition-colors group-hover/handle:bg-primary", preview !== null && "bg-primary")} />
         </span>
       )}
       {siblings > 1 && (
-        <div className={cn("items-center justify-between gap-2 px-1 text-[11px] text-faint", inner ? "hidden sm:flex" : "hidden lg:flex")}>
+        <div className={cn("items-center justify-between gap-2 px-1 text-xs text-faint", inner ? "hidden sm:flex" : "hidden lg:flex")}>
           <span>Width</span>
           <span className="flex items-center gap-0.5 rounded-md border border-line bg-surface">
             <button
@@ -622,7 +622,7 @@ function EditColumn({ column, siblings, resizable, api, inner }: { column: Colum
               title="Narrower"
               disabled={column.width <= 1}
               onClick={() => change((l) => patchColumn(l, column.id, { width: column.width - 1 }))}
-              className="flex size-5 items-center justify-center rounded text-muted hover:bg-hover hover:text-fg disabled:opacity-30"
+              className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-fg disabled:opacity-30"
             >
               <Minus className="size-3" />
             </button>
@@ -632,7 +632,7 @@ function EditColumn({ column, siblings, resizable, api, inner }: { column: Colum
               title="Wider"
               disabled={column.width >= MAX_WIDTH}
               onClick={() => change((l) => patchColumn(l, column.id, { width: column.width + 1 }))}
-              className="flex size-5 items-center justify-center rounded text-muted hover:bg-hover hover:text-fg disabled:opacity-30"
+              className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-fg disabled:opacity-30"
             >
               <Plus className="size-3" />
             </button>
@@ -656,8 +656,8 @@ function EditColumn({ column, siblings, resizable, api, inner }: { column: Colum
         type="button"
         onClick={() => api.openAdd(column.id, Boolean(inner))}
         className={cn(
-          "flex min-h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong bg-bg/40 text-[12.5px] font-medium text-muted transition-colors hover:border-fg/30 hover:bg-hover/50 hover:text-fg",
-          target === column.items.length && column.items.length === 0 && "border-accent bg-accent/5 text-fg",
+          "flex min-h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong bg-bg/40 text-xs font-medium text-muted-foreground transition-colors hover:border-fg/30 hover:bg-hover/50 hover:text-fg",
+          target === column.items.length && column.items.length === 0 && "border-primary bg-primary/5 text-fg",
         )}
       >
         <Plus className="size-3.5" /> {accepts ? "Drop here" : "Add"}
@@ -668,7 +668,7 @@ function EditColumn({ column, siblings, resizable, api, inner }: { column: Colum
 
 type Moves = { up?: () => void; down?: () => void };
 
-const sideClass = (side: "before" | "after" | null) => (side === "before" ? "shadow-[0_-3px_0_0_var(--accent)]" : side === "after" ? "shadow-[0_3px_0_0_var(--accent)]" : "");
+const sideClass = (side: "before" | "after" | null) => (side === "before" ? "shadow-[0_-3px_0_0_var(--primary)]" : side === "after" ? "shadow-[0_3px_0_0_var(--primary)]" : "");
 
 function ItemMenu({ item, moves, api, onSettings }: { item: Item; moves: Moves; api: EditApi; onSettings?: () => void }) {
   return (
@@ -728,7 +728,7 @@ function EditInnerRow({ row, api, side, place, moves }: { row: InnerRow; api: Ed
             api.startDrag(e, "inner", row.id, row.title || "Row");
           }}
           title="Drag to move"
-          className="flex h-7 flex-none cursor-grab touch-none items-center gap-1 rounded-md px-1 text-[12px] font-medium text-muted hover:bg-hover active:cursor-grabbing"
+          className="flex h-7 flex-none cursor-grab touch-none items-center gap-1 rounded-md px-1 text-xs font-medium text-muted-foreground hover:bg-hover active:cursor-grabbing"
         >
           <GripVertical className="size-3.5" /> <Columns2 className="size-3.5" />
         </span>
@@ -760,12 +760,12 @@ function EditWidget({ widget: w, api, side, place, moves }: { widget: Widget; ap
     >
       <div
         onPointerDown={(e) => api.startDrag(e, "widget", w.id, widgetTitle(w))}
-        className="flex h-8 cursor-grab touch-none items-center gap-1.5 rounded-lg border border-line bg-surface-2 pr-0.5 pl-2 shadow-sm transition-colors group-hover/edit:border-line-strong active:cursor-grabbing"
+        className="flex h-8 cursor-grab touch-none items-center gap-1.5 rounded-lg border border-line bg-surface-2 pr-0.5 pl-2 transition-colors group-hover/edit:border-line-strong active:cursor-grabbing"
         title="Drag to move"
       >
         <GripVertical className="size-3.5 flex-none text-faint" />
-        <WidgetIcon type={w.type} className="size-3.5 flex-none text-muted" />
-        <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-fg-2">{widgetTitle(w)}</span>
+        <WidgetIcon type={w.type} className="size-3.5 flex-none text-muted-foreground" />
+        <span className="min-w-0 flex-1 truncate text-xs font-medium text-fg-2">{widgetTitle(w)}</span>
         <Button variant="ghost" size="icon-sm" title="Widget settings" onClick={() => api.openSettings(w.id)}>
           <Settings2 />
         </Button>
@@ -777,7 +777,7 @@ function EditWidget({ widget: w, api, side, place, moves }: { widget: Widget; ap
             <Loader2 className="size-3.5 animate-spin" /> Loading…
           </div>
         ) : node == null ? (
-          <div className="flex min-h-20 flex-1 items-center justify-center rounded-lg border border-dashed border-line px-4 py-5 text-center text-xs leading-relaxed text-muted">
+          <div className="flex min-h-20 flex-1 items-center justify-center rounded-lg border border-dashed border-line px-4 py-5 text-center text-xs leading-relaxed text-muted-foreground">
             {WIDGETS[w.type].emptyHint ?? "Nothing to show right now."}
           </div>
         ) : (
@@ -810,7 +810,7 @@ function RowTitle({ row, onChange }: { row: { title?: string }; onChange: (title
           e.currentTarget.blur();
         }
       }}
-      className="h-7 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 font-display text-[14px] font-semibold text-fg outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-normal placeholder:text-faint hover:border-line focus:border-accent focus:bg-surface sm:max-w-xs"
+      className="h-7 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 font-display text-sm font-medium text-fg outline-none placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-faint hover:border-line focus:border-primary focus:bg-surface sm:max-w-xs"
     />
   );
 }
@@ -822,8 +822,8 @@ function NewRowDrop({ index, active, over }: { index: number; active: boolean; o
       data-new-row={active ? index : undefined}
       aria-hidden
       className={cn(
-        "-my-1.5 flex h-6 items-center justify-center rounded-lg border border-dashed text-[11px] font-medium transition-colors",
-        over ? "border-accent bg-accent/5 text-fg" : active ? "border-line-strong text-faint" : "border-transparent text-transparent",
+        "-my-1.5 flex h-6 items-center justify-center rounded-lg border border-dashed text-xs font-medium transition-colors",
+        over ? "border-primary bg-primary/5 text-fg" : active ? "border-line-strong text-faint" : "border-transparent text-transparent",
       )}
     >
       New row
@@ -838,7 +838,7 @@ function AddRowMenu({ onAdd }: { onAdd: (cols: number) => void }) {
         render={
           <button
             type="button"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong text-[13px] font-medium text-muted transition-colors hover:border-fg/30 hover:bg-hover/50 hover:text-fg"
+            className="flex h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-sm font-medium text-muted-foreground transition-colors hover:border-fg/30 hover:bg-hover/50 hover:text-fg"
           />
         }
       >
@@ -863,9 +863,9 @@ function AddRowMenu({ onAdd }: { onAdd: (cols: number) => void }) {
 function EditBar({ saving, onReset, onDone }: { saving: "idle" | "saving" | "saved" | "error"; onReset: () => void; onDone: () => void }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
-      <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-line bg-surface/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur-xl">
-        <span className="hidden text-[13px] font-medium text-fg sm:inline">Customizing</span>
-        <span className="flex min-w-16 items-center gap-1.5 text-xs text-muted" aria-live="polite">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-line bg-surface/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur-xl">
+        <span className="hidden text-sm font-medium text-fg sm:inline">Customizing</span>
+        <span className="flex min-w-16 items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
           {saving === "saving" ? (
             <>
               <Loader2 className="size-3 animate-spin" /> Saving
@@ -902,14 +902,14 @@ function AddWidgetDialog({ open, inner, onOpenChange, onPick }: { open: boolean;
               <button
                 type="button"
                 onClick={() => onPick("row")}
-                className="flex items-start gap-3 rounded-xl border border-dashed border-line-strong bg-surface p-3 text-left transition-colors hover:border-fg/30 hover:bg-hover/60 focus-visible:border-accent focus-visible:outline-none sm:col-span-2"
+                className="flex items-start gap-3 rounded-xl border border-dashed border-line-strong bg-surface p-3 text-left transition-colors hover:border-fg/30 hover:bg-hover/60 focus-visible:border-primary focus-visible:outline-none sm:col-span-2"
               >
                 <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-sunken text-fg-2">
                   <Columns2 className="size-4" />
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-[13.5px] font-medium text-fg">Row</span>
-                  <span className="text-xs leading-relaxed text-muted">Split this column into smaller columns, to put small widgets side by side.</span>
+                  <span className="text-sm font-medium text-fg">Row</span>
+                  <span className="text-xs leading-relaxed text-muted-foreground">Split this column into smaller columns, to put small widgets side by side.</span>
                 </span>
               </button>
             )}
@@ -918,14 +918,14 @@ function AddWidgetDialog({ open, inner, onOpenChange, onPick }: { open: boolean;
                 key={type}
                 type="button"
                 onClick={() => onPick(type)}
-                className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-hover/60 focus-visible:border-accent focus-visible:outline-none"
+                className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-hover/60 focus-visible:border-primary focus-visible:outline-none"
               >
                 <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-sunken text-fg-2">
                   <WidgetIcon type={type} className="size-4" />
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-[13.5px] font-medium text-fg">{WIDGETS[type].name}</span>
-                  <span className="text-xs leading-relaxed text-muted">{WIDGETS[type].description}</span>
+                  <span className="text-sm font-medium text-fg">{WIDGETS[type].name}</span>
+                  <span className="text-xs leading-relaxed text-muted-foreground">{WIDGETS[type].description}</span>
                 </span>
               </button>
             ))}
@@ -946,7 +946,7 @@ function Segmented<T extends string | number>({ value, options, onChange, label 
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cn("h-7 rounded-md px-3 text-[13px] font-medium transition-colors", value === o.value ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+          className={cn("h-7 rounded-md px-3 text-sm font-medium transition-colors", value === o.value ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
         >
           {o.label}
         </button>
@@ -1076,7 +1076,7 @@ function WidgetSettings({ widget, projects, servers, onClose, onSave }: { widget
                       type="button"
                       disabled={links.length >= 16}
                       onClick={() => setOption({ links: [...links, p] })}
-                      className="h-7 rounded-lg border border-dashed border-line-strong px-2 text-xs text-muted transition-colors hover:border-fg/30 hover:text-fg"
+                      className="h-7 rounded-lg border border-dashed border-line-strong px-2 text-xs text-muted-foreground transition-colors hover:border-fg/30 hover:text-fg"
                     >
                       + {p.label}
                     </button>
@@ -1117,8 +1117,8 @@ function WidgetSettings({ widget, projects, servers, onClose, onSave }: { widget
           </div>
           <label className="flex items-center justify-between gap-4 rounded-xl border border-line px-3 py-2.5">
             <span className="flex flex-col gap-0.5">
-              <span className="text-[13px] font-medium text-fg">Fill the space</span>
-              <span className="text-xs text-muted">Grow to the bottom of its column when a column beside it is taller.</span>
+              <span className="text-sm font-medium text-fg">Fill the space</span>
+              <span className="text-xs text-muted-foreground">Grow to the bottom of its column when a column beside it is taller.</span>
             </span>
             <Switch checked={draft.fill} onCheckedChange={(v) => set({ fill: v })} />
           </label>

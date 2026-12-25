@@ -74,14 +74,14 @@ export function ProjectRow({ project }: { project: ProjectSummary }) {
     <Link href={`/projects/${project.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-fg/[0.025]">
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
-          <span className="truncate text-[14px] font-semibold text-fg">{project.name}</span>
+          <span className="truncate text-sm font-medium text-fg">{project.name}</span>
         </span>
-        <span className="truncate text-xs text-muted">{project.description || (total ? `${total} service${total === 1 ? "" : "s"}` : "No services yet")}</span>
+        <span className="truncate text-xs text-muted-foreground">{project.description || (total ? `${total} service${total === 1 ? "" : "s"}` : "No services yet")}</span>
       </span>
-      <span className="hidden w-32 flex-none items-center gap-3 text-xs text-muted @md/list:flex">
+      <span className="hidden w-32 flex-none items-center gap-3 text-xs text-muted-foreground @md/list:flex">
         <Counts counts={counts} />
       </span>
-      <span className="w-28 flex-none text-xs text-muted tabular-nums">
+      <span className="w-28 flex-none text-xs text-muted-foreground tabular-nums">
         <Health services={project.services} />
       </span>
       <span className="hidden w-20 flex-none text-right text-xs text-faint @xl/list:block">
@@ -96,12 +96,12 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="group flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 shadow-sm transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
+      className="group flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold text-fg">{project.name}</h3>
-          <p className="truncate text-[13px] text-muted">
+          <h3 className="truncate text-base font-medium text-fg">{project.name}</h3>
+          <p className="truncate text-sm text-muted-foreground">
             {project.description || (
               <>
                 Updated <TimeAgo date={project.updatedAt} />
@@ -110,7 +110,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
           </p>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3 text-xs text-muted">
+      <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <div className="flex min-w-0 items-center gap-3">{counts.length ? <Counts counts={counts} /> : <span className="text-faint">No services yet</span>}</div>
         {total > 0 && (
           <span className="flex-none tabular-nums">

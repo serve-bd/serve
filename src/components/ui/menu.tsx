@@ -9,7 +9,7 @@ export const Menu = BaseMenu.Root;
 export const MenuTrigger = BaseMenu.Trigger;
 
 const popupClass =
-  "min-w-48 origin-[var(--transform-origin)] rounded-xl border border-line bg-surface/95 p-1 shadow-lg backdrop-blur-xl outline-none transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0";
+  "min-w-48 origin-[var(--transform-origin)] rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0";
 
 /** A menu opened by right-clicking (or long-pressing) its trigger; holds the same MenuItems. */
 export const ContextMenu = BaseContextMenu.Root;
@@ -30,7 +30,7 @@ export function MenuContent({
   align = "end",
   side = "bottom",
   className,
-  sideOffset = 6,
+  sideOffset = 4,
 }: {
   children: React.ReactNode;
   align?: "start" | "center" | "end";
@@ -48,11 +48,18 @@ export function MenuContent({
 }
 
 const itemClass =
-  "flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-fg-2 outline-none select-none data-[disabled]:opacity-40 data-[highlighted]:bg-hover data-[highlighted]:text-fg [&_svg]:size-4 [&_svg]:text-muted";
+  "flex cursor-default items-center gap-2 rounded-md px-1.5 py-1 text-sm outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground";
 
 export function MenuItem({ className, danger, ...props }: React.ComponentProps<typeof BaseMenu.Item> & { danger?: boolean }) {
   return (
-    <BaseMenu.Item className={cn(itemClass, danger && "text-bad data-[highlighted]:bg-bad-soft data-[highlighted]:text-bad [&_svg]:text-bad", className as string)} {...props} />
+    <BaseMenu.Item
+      className={cn(
+        itemClass,
+        danger && "text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive dark:data-[highlighted]:bg-destructive/20 [&_svg]:text-bad",
+        className as string,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -66,5 +73,5 @@ export function MenuSeparator() {
 }
 
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <div className="px-2 pt-1.5 pb-1 text-[11px] font-medium text-faint">{children}</div>;
+  return <div className="px-1.5 py-1 text-xs font-medium text-muted-foreground">{children}</div>;
 }

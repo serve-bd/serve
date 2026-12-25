@@ -49,7 +49,7 @@ function Frame({
     return (
       <section data-frame="plain" className={cn("group/frame flex min-w-0 flex-col gap-2", widget.fill && "h-full")}>
         {!bare && (
-          <h2 className="flex min-h-7 items-center justify-between gap-2 text-[13px] font-medium text-muted">
+          <h2 className="flex min-h-7 items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
             <span className="truncate">{heading}</span>
             {action}
           </h2>
@@ -75,7 +75,7 @@ function ViewAll({ href, more }: { href: string; more: number }) {
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="py-2 text-[13px] text-muted">{children}</p>;
+  return <p className="py-2 text-sm text-muted-foreground">{children}</p>;
 }
 
 function Glance({ data }: { data: DashboardData }) {
@@ -114,9 +114,9 @@ function Glance({ data }: { data: DashboardData }) {
     <dl className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-x-6 gap-y-5">
       {tiles.map(([label, value, note]) => (
         <div key={label} className="flex min-w-0 flex-col gap-1">
-          <dt className="text-[11px] font-medium text-faint">{label}</dt>
-          <dd className="font-display text-[26px] leading-none font-semibold text-fg tabular-nums">{value}</dd>
-          <dd className="truncate text-xs text-muted">{note}</dd>
+          <dt className="text-xs font-medium text-faint">{label}</dt>
+          <dd className="font-display text-[26px] leading-none font-medium text-fg tabular-nums">{value}</dd>
+          <dd className="truncate text-xs text-muted-foreground">{note}</dd>
         </div>
       ))}
     </dl>
@@ -135,24 +135,24 @@ function Attention({ widget, data }: { widget: Widget; data: DashboardData }) {
       widget={widget}
       flush
       title={widget.title?.trim() || undefined}
-      action={items.length > shown.length && <span className="flex-none text-xs text-muted">{items.length - shown.length} more</span>}
+      action={items.length > shown.length && <span className="flex-none text-xs text-muted-foreground">{items.length - shown.length} more</span>}
     >
       {shown.map((item) =>
         item.kind === "service" ? (
           <Link key={item.s.id} href={`/projects/${item.p.id}/services/${item.s.id}`} className={cn("flex items-center gap-3 py-3 transition-colors hover:bg-hover/60", ROW_PAD)}>
             <AlertTriangle className="size-4 flex-none text-bad" />
-            <span className="min-w-0 flex-1 truncate text-[13.5px] text-fg">
-              <span className="font-medium">{item.s.name}</span> <span className="text-muted">in {item.p.name}</span>
+            <span className="min-w-0 flex-1 truncate text-sm text-fg">
+              <span className="font-medium">{item.s.name}</span> <span className="text-muted-foreground">in {item.p.name}</span>
             </span>
-            <span className="flex-none text-xs text-muted">{statusText(item.s.status)}</span>
+            <span className="flex-none text-xs text-muted-foreground">{statusText(item.s.status)}</span>
           </Link>
         ) : (
           <Link key={item.s.id} href={`/servers/${item.s.id}`} className={cn("flex items-center gap-3 py-3 transition-colors hover:bg-hover/60", ROW_PAD)}>
             <AlertTriangle className="size-4 flex-none text-bad" />
-            <span className="min-w-0 flex-1 truncate text-[13.5px] text-fg">
-              <span className="font-medium">{item.s.name}</span> <span className="text-muted">server</span>
+            <span className="min-w-0 flex-1 truncate text-sm text-fg">
+              <span className="font-medium">{item.s.name}</span> <span className="text-muted-foreground">server</span>
             </span>
-            <span className="flex-none text-xs text-muted">{statusText(item.s.status, "server")}</span>
+            <span className="flex-none text-xs text-muted-foreground">{statusText(item.s.status, "server")}</span>
           </Link>
         ),
       )}
@@ -240,8 +240,8 @@ export function renderWidget(widget: Widget, data: DashboardData): React.ReactNo
             shown.map((s) => (
               <Link key={s.id} href={`/projects/${project.id}/services/${s.id}`} className={cn("flex items-center gap-3 py-3 transition-colors hover:bg-hover/60", ROW_PAD)}>
                 <StatusDot status={s.status} />
-                <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-fg">{s.name}</span>
-                <span className="flex-none text-xs text-muted">{statusText(s.status)}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{s.name}</span>
+                <span className="flex-none text-xs text-muted-foreground">{statusText(s.status)}</span>
               </Link>
             ))
           ) : (
@@ -290,8 +290,8 @@ export function renderWidget(widget: Widget, data: DashboardData): React.ReactNo
                 const Icon = navIconFor(l.href);
                 const inner = (
                   <>
-                    <Icon className="size-4 flex-none text-muted" />
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-fg">{l.label}</span>
+                    <Icon className="size-4 flex-none text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{l.label}</span>
                     {external && <ArrowUpRight className="size-3.5 flex-none text-faint" />}
                   </>
                 );
@@ -322,7 +322,7 @@ export function renderWidget(widget: Widget, data: DashboardData): React.ReactNo
       if (!text) return null;
       return (
         <Frame widget={widget}>
-          <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap text-fg-2 [overflow-wrap:anywhere]">{text}</p>
+          <p className="text-sm leading-relaxed whitespace-pre-wrap text-fg-2 [overflow-wrap:anywhere]">{text}</p>
         </Frame>
       );
     }

@@ -331,7 +331,7 @@ export function FileManager({
 
   return (
     <div
-      className={cn("flex flex-col overflow-hidden bg-surface", fs.full ? "fixed inset-0 z-40" : "rounded-2xl border border-line shadow-sm")}
+      className={cn("flex flex-col overflow-hidden bg-surface", fs.full ? "fixed inset-0 z-40" : "rounded-xl border border-line")}
       onDragOver={(e) => {
         if (editing || !e.dataTransfer.types.includes("Files")) return;
         e.preventDefault();
@@ -359,22 +359,14 @@ export function FileManager({
               if (v.startsWith("/")) go(v);
             }}
           >
-            <Input
-              name="p"
-              defaultValue={here}
-              autoFocus
-              onBlur={() => setEditingPath(false)}
-              className="h-8 font-mono text-[12.5px]"
-              aria-label="Go to folder"
-              spellCheck={false}
-            />
+            <Input name="p" defaultValue={here} autoFocus onBlur={() => setEditingPath(false)} className="h-8 font-mono text-xs" aria-label="Go to folder" spellCheck={false} />
           </form>
         ) : (
           // On a phone the path gets its own row, below the buttons.
           <nav
             ref={crumbs}
             aria-label="Folder"
-            className="order-last flex w-full min-w-0 cursor-text items-center gap-0.5 overflow-x-auto rounded-lg px-1 py-1 text-[13px] sm:order-none sm:w-auto sm:flex-1"
+            className="order-last flex w-full min-w-0 cursor-text items-center gap-0.5 overflow-x-auto rounded-lg px-1 py-1 text-sm sm:order-none sm:w-auto sm:flex-1"
             onClick={(e) => e.target === e.currentTarget && setEditingPath(true)}
           >
             <button
@@ -382,7 +374,7 @@ export function FileManager({
               onClick={() => go("/")}
               className="flex flex-none items-center gap-1.5 rounded-md px-1.5 py-0.5 font-medium text-fg-2 hover:bg-hover hover:text-fg"
             >
-              <HardDrive className="size-3.5 text-muted" />
+              <HardDrive className="size-3.5 text-muted-foreground" />
               {title}
             </button>
             {segmentsOf(here).map((s, i, all) => (
@@ -392,7 +384,7 @@ export function FileManager({
                   type="button"
                   onClick={() => go(s.path)}
                   className={cn(
-                    "flex-none truncate rounded-md px-1.5 py-0.5 font-mono text-[12.5px] hover:bg-hover hover:text-fg",
+                    "flex-none truncate rounded-md px-1.5 py-0.5 font-mono text-xs hover:bg-hover hover:text-fg",
                     i === all.length - 1 && !editing ? "text-fg" : "text-fg-2",
                   )}
                 >
@@ -403,7 +395,7 @@ export function FileManager({
             {editing && (
               <>
                 <ChevronRight className="size-3.5 flex-none text-faint" />
-                <span className="flex-none truncate px-1.5 font-mono text-[12.5px] text-fg">{editing.slice(editing.lastIndexOf("/") + 1)}</span>
+                <span className="flex-none truncate px-1.5 font-mono text-xs text-fg">{editing.slice(editing.lastIndexOf("/") + 1)}</span>
               </>
             )}
             {hereMount && !editing && (
@@ -426,7 +418,7 @@ export function FileManager({
           )}
           {!editing && pickedNames.length > 0 && (
             <>
-              <span className="px-1 text-[13px] text-fg-2 tabular-nums">{pickedNames.length} selected</span>
+              <span className="px-1 text-sm text-fg-2 tabular-nums">{pickedNames.length} selected</span>
               <Button size="sm" onClick={() => downloadMany(pickedNames)}>
                 <Download /> <span className="hidden sm:inline">Download</span>
               </Button>
@@ -444,7 +436,7 @@ export function FileManager({
             <>
               <div className="relative hidden sm:block">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-                <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter" className="h-8 w-36 pl-8 text-[13px]" aria-label="Filter this folder" />
+                <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter" className="h-8 w-36 pl-8 text-sm" aria-label="Filter this folder" />
               </div>
               <Tooltip content="Refresh">
                 <Button variant="ghost" size="icon-sm" aria-label="Refresh" onClick={() => void mutate()}>
@@ -518,9 +510,9 @@ export function FileManager({
           <div className="@container/files h-full overflow-auto">
             {/* Columns follow the table's own width: it sits beside a menu on service and server pages. */}
             {error && <p className="border-b border-line bg-warn-soft px-4 py-2 text-xs text-fg-2">{error.message}</p>}
-            <table className="w-full table-fixed text-[13px]">
+            <table className="w-full table-fixed text-sm">
               <thead className="sticky top-0 z-10 bg-surface/95 backdrop-blur">
-                <tr className="border-b border-line text-left text-[11.5px] font-medium text-muted">
+                <tr className="border-b border-line text-left text-xs font-medium text-muted-foreground">
                   <th className="w-10 pl-4">
                     <Checkbox
                       aria-label="Select all"
@@ -550,7 +542,7 @@ export function FileManager({
                   return (
                     <ContextMenu key={e.name}>
                       <ContextMenuTrigger
-                        render={<tr className={cn("group border-b border-line/60 hover:bg-hover data-[popup-open]:bg-hover", isPicked && "bg-accent-soft/40")} />}
+                        render={<tr className={cn("group border-b border-line/60 hover:bg-hover data-[popup-open]:bg-hover", isPicked && "bg-primary-soft/40")} />}
                       >
                         <td className="pl-4">
                           <Checkbox
@@ -572,9 +564,9 @@ export function FileManager({
                             className="flex w-full min-w-0 items-center gap-2.5 py-2 text-left disabled:cursor-default"
                             title={e.link ? `${e.name} → ${e.link.target}` : e.name}
                           >
-                            <Icon className={cn("size-4 flex-none", isDir ? "text-accent" : "text-muted", e.link?.kind === "missing" && "text-bad")} />
+                            <Icon className={cn("size-4 flex-none", isDir ? "text-primary" : "text-muted-foreground", e.link?.kind === "missing" && "text-bad")} />
                             <span className={cn("truncate", isDir ? "font-medium text-fg" : "text-fg-2", e.name.startsWith(".") && "opacity-75")}>{e.name}</span>
-                            {e.link && <span className="hidden truncate font-mono text-[11.5px] text-faint sm:inline">→ {e.link.target}</span>}
+                            {e.link && <span className="hidden truncate font-mono text-xs text-faint sm:inline">→ {e.link.target}</span>}
                             {mount && (
                               <Badge tone="info" className="flex-none">
                                 {mount.kind === "volume" ? "Volume" : "Mount"}
@@ -582,15 +574,15 @@ export function FileManager({
                             )}
                           </button>
                         </td>
-                        <td className="hidden px-2 text-right font-mono text-[12px] text-muted tabular-nums @md/files:table-cell">
+                        <td className="hidden px-2 text-right font-mono text-xs text-muted-foreground tabular-nums @md/files:table-cell">
                           {e.type === "file" ? formatBytes(e.size) : ""}
                         </td>
-                        <td className="hidden truncate px-2 text-[12px] text-muted @xl/files:table-cell">{when.format(e.mtime)}</td>
-                        <td className="hidden truncate px-2 font-mono text-[12px] text-muted @3xl/files:table-cell">
+                        <td className="hidden truncate px-2 text-xs text-muted-foreground @xl/files:table-cell">{when.format(e.mtime)}</td>
+                        <td className="hidden truncate px-2 font-mono text-xs text-muted-foreground @3xl/files:table-cell">
                           {e.owner}
                           {e.group !== e.owner && <span className="text-faint">:{e.group}</span>}
                         </td>
-                        <td className="hidden px-2 font-mono text-[12px] text-faint @3xl/files:table-cell">{e.mode}</td>
+                        <td className="hidden px-2 font-mono text-xs text-faint @3xl/files:table-cell">{e.mode}</td>
                         <td className="pr-2 text-right">
                           <Menu>
                             <MenuTrigger
@@ -621,28 +613,28 @@ export function FileManager({
         )}
 
         {dragging && (
-          <div className="pointer-events-none absolute inset-2 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-accent bg-accent-soft/60 text-[13px] font-medium text-fg">
+          <div className="pointer-events-none absolute inset-2 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary-soft/60 text-sm font-medium text-fg">
             Drop to upload to <span className="ml-1 font-mono">{here}</span>
           </div>
         )}
       </div>
 
       {uploads.length > 0 && (
-        <ul className="flex max-h-40 flex-col divide-y divide-line overflow-y-auto border-t border-line bg-surface-2 text-[12.5px]">
+        <ul className="flex max-h-40 flex-col divide-y divide-line overflow-y-auto border-t border-line bg-surface-2 text-xs">
           {uploads.map((u) => (
             <li key={u.id} className="flex items-center gap-3 px-4 py-2">
-              <Upload className={cn("size-3.5 flex-none", u.state === "failed" ? "text-bad" : u.state === "done" ? "text-ok" : "text-muted")} />
+              <Upload className={cn("size-3.5 flex-none", u.state === "failed" ? "text-bad" : u.state === "done" ? "text-ok" : "text-muted-foreground")} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-mono text-fg-2">{u.dest}</span>
                 {u.state === "failed" ? (
                   <span className="block text-bad">{u.error}</span>
                 ) : (
                   <span className="mt-1 block h-1 overflow-hidden rounded-full bg-line">
-                    <span className="block h-full rounded-full bg-accent transition-[width]" style={{ width: `${u.size ? Math.round((u.loaded / u.size) * 100) : 100}%` }} />
+                    <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${u.size ? Math.round((u.loaded / u.size) * 100) : 100}%` }} />
                   </span>
                 )}
               </span>
-              <span className="flex-none text-muted tabular-nums">
+              <span className="flex-none text-muted-foreground tabular-nums">
                 {u.state === "done" ? "Done" : u.state === "failed" ? "" : `${formatBytes(u.loaded)} / ${formatBytes(u.size)}`}
               </span>
               <button

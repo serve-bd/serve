@@ -41,7 +41,7 @@ export function LogDrainsSection({
       />
       {drains.length === 0 ? (
         <CardBody>
-          <p className="flex items-center gap-2 text-[13px] text-muted">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <ScrollText className="size-4" /> No log drains yet. {canManage ? "Add one to send this service's logs." : "Someone who manages integrations can add one."}
           </p>
         </CardBody>
@@ -55,13 +55,13 @@ export function LogDrainsSection({
             return (
               <div key={d.id} className="flex items-center gap-4 px-5 py-3.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-[13px] font-medium text-fg">{d.name}</span>
-                  <span className="text-xs text-muted">
+                  <span className="truncate text-sm font-medium text-fg">{d.name}</span>
+                  <span className="text-xs text-muted-foreground">
                     {!d.enabled ? "Paused for every service" : viaProject ? "Sends this whole project" : on ? "Sends this service" : "Not sending this service"}
                     {fixed && d.enabled && canManage && (
                       <>
                         {" · "}
-                        <Link href="/integrations/log-drains" className="text-accent hover:underline">
+                        <Link href="/integrations/log-drains" className="text-primary hover:underline">
                           Change on the drain
                         </Link>
                       </>

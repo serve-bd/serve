@@ -122,8 +122,9 @@ export function contrast(a: string, b: string) {
 
 const WHITE: Rgb = [255, 255, 255];
 const BLACK: Rgb = [0, 0, 0];
+// The least contrasting surfaces a control sits on: the muted grey, and the dark card.
 const LIGHT_BG = "#f5f5f7";
-const DARK_BG = "#0b0b0d";
+const DARK_BG = "#171717";
 
 export type AccentTokens = { accent: string; strong: string; fg: string; soft: string; ring: string };
 
@@ -159,7 +160,7 @@ export function accentTokens(hex: string): { light: AccentTokens; dark: AccentTo
 export function accentCss(hex: string | null): string | null {
   const tokens = hex ? accentTokens(hex) : null;
   if (!tokens) return null;
-  const block = (t: AccentTokens) => `--accent:${t.accent};--accent-strong:${t.strong};--accent-fg:${t.fg};--accent-soft:${t.soft};--ring:${t.ring};`;
+  const block = (t: AccentTokens) => `--primary:${t.accent};--primary-strong:${t.strong};--primary-foreground:${t.fg};--primary-soft:${t.soft};--ring:${t.ring};`;
   return `:root:root{${block(tokens.light)}}:root:root[data-theme="dark"]{${block(tokens.dark)}}`;
 }
 

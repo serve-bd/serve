@@ -117,7 +117,7 @@ export function EmailSettingsForm({ initial, mailrooms }: { initial: Initial; ma
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_8rem_10rem]">
                 <Field label="SMTP host">
-                  <Input value={v.smtpHost} onChange={(e) => set("smtpHost")(e.target.value.trim())} placeholder="smtp.example.com" className="font-mono text-[13px]" required />
+                  <Input value={v.smtpHost} onChange={(e) => set("smtpHost")(e.target.value.trim())} placeholder="smtp.example.com" className="font-mono text-sm" required />
                 </Field>
                 <Field label="Port">
                   <Input value={String(v.smtpPort)} onChange={(e) => set("smtpPort")(Number(e.target.value.replace(/\D/g, "")) || 0)} inputMode="numeric" />
@@ -167,7 +167,7 @@ export function EmailSettingsForm({ initial, mailrooms }: { initial: Initial; ma
                     </Field>
                   )}
                   <Field label="Mailroom address" description={<>The address you open Mailroom at. Emails go through its API at /api/v1/emails.</>}>
-                    <Input value={v.baseUrl} onChange={(e) => set("baseUrl")(e.target.value)} placeholder="https://mail.example.com" className="font-mono text-[13px]" required />
+                    <Input value={v.baseUrl} onChange={(e) => set("baseUrl")(e.target.value)} placeholder="https://mail.example.com" className="font-mono text-sm" required />
                   </Field>
                 </>
               )}
@@ -189,7 +189,7 @@ export function EmailSettingsForm({ initial, mailrooms }: { initial: Initial; ma
                   placeholder={
                     v.hasApiKey && initial?.provider === v.provider ? "••••••••" : v.provider === "resend" ? "re_…" : v.provider === "mailroom" ? "mk_live_…" : "Server API token"
                   }
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                 />
               </Field>
             </>

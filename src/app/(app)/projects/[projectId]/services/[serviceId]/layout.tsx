@@ -60,78 +60,73 @@ export default async function ServiceLayout(props: LayoutProps<"/projects/[proje
   // The server name is only worth showing when the organization can deploy to more than one.
   const [env] = await (await import("@/server/project-data")).projectEnvironments(projectId).then((envs) => envs.filter((e) => e.id === service.environmentId));
   return (
-    <>
-      <ServiceHeader
-        project={{ id: project.id, name: project.name }}
-        environment={env?.name ?? "production"}
-        service={{
-          id: service.id,
-          name: service.name,
-          type: service.type,
-          environmentId: service.environmentId,
-          isPreview: !!service.parentServiceId,
-          previews:
-            service.type === "app" &&
-            (service.source?.type === "git" || service.source?.type === "image") &&
-            !service.parentServiceId &&
-            (service.previewsEnabled || previews.length)
-              ? previews.length
-              : null,
-          metrics: server?.metricsEnabled ?? true,
-          tags: (await (await import("@/server/tags")).tagsOf([service.id])).get(service.id) ?? [],
-          parent: parent && service.previewPr !== null ? { id: parent.id, name: parent.name, pr: service.previewPr } : null,
-          icon: service.icon,
-          stack: service.stackName,
-          engine: service.database?.engine ?? null,
-          sourceType: service.source?.type ?? null,
-          sourceLabel:
-            service.source?.type === "git"
-              ? `${repoPath(service.source.repository)} · ${service.source.branch}`
-              : service.source?.type === "image"
-                ? service.source.image
-                : service.source?.type === "dockerfile"
-                  ? "Dockerfile"
-                  : service.source?.type === "upload"
-                    ? "Deployed from the CLI"
-                    : service.database
-                      ? `${service.database.engine} ${service.database.version}`
-                      : // Compose stacks: the icon and name already say what it is.
-                        "",
-        }}
-        initialLive={JSON.parse(JSON.stringify(live))}
-        server={servers.length > 1 && server ? { id: service.serverId, name: server.name } : null}
-        ports={ports.map((p) => ({ label: p.label, url: p.url, protocol: p.protocol }))}
-        issues={issues.get(serviceId) ?? []}
-        siblings={siblings.map((s) => ({
-          id: s.id,
-          name: s.name,
-          type: s.type,
-          icon: s.icon,
-          status: s.status,
-          engine: s.database?.engine ?? null,
-          sourceType: s.source?.type ?? null,
-        }))}
-        maintenance={service.type === "database" ? null : { enabled: !!service.maintenance?.enabled, since: service.maintenance?.since ?? null }}
-        subNav={{
-          ...(ctx.can("services.manage") ? { settings: settingsNavOf(service) } : {}),
-          ...(service.type !== "database"
-            ? {
-                domains: domainsNav({
-                  type: service.type,
-                  composeServiceCount: service.compose ? composeServiceNames(service.compose.content).length : 0,
-                  proxy: (server?.proxyKind ?? "nginx") !== "none",
-                }),
-              }
-            : {}),
-          // A database's backups, importing one and the schedule are pages of their own.
-          ...(service.database && ctx.can("databases.backups")
-            ? { backups: [{ id: "", label: "Backups" }, ...(ctx.isAdmin ? [{ id: "import", label: "Import backup" }] : []), { id: "auto", label: "Auto backup" }] }
-            : {}),
-        }}
-      >
-        {props.children}
-      </ServiceHeader>
-    </>
+    <ServiceHeader
+      project={{ id: project.id, name: project.name }}
+      environment={env?.name ?? "production"}
+      service={{
+        id: service.id,
+        name: service.name,
+        type: service.type,
+        environmentId: service.environmentId,
+        isPreview: !!service.parentServiceId,
+        previews:
+          service.type === "app" && (service.source?.type === "git" || service.source?.type === "image") && !service.parentServiceId && (service.previewsEnabled || previews.length)
+            ? previews.length
+            : null,
+        metrics: server?.metricsEnabled ?? true,
+        tags: (await (await import("@/server/tags")).tagsOf([service.id])).get(service.id) ?? [],
+        parent: parent && service.previewPr !== null ? { id: parent.id, name: parent.name, pr: service.previewPr } : null,
+        icon: service.icon,
+        stack: service.stackName,
+        engine: service.database?.engine ?? null,
+        sourceType: service.source?.type ?? null,
+        sourceLabel:
+          service.source?.type === "git"
+            ? `${repoPath(service.source.repository)} · ${service.source.branch}`
+            : service.source?.type === "image"
+              ? service.source.image
+              : service.source?.type === "dockerfile"
+                ? "Dockerfile"
+                : service.source?.type === "upload"
+                  ? "Deployed from the CLI"
+                  : service.database
+                    ? `${service.database.engine} ${service.database.version}`
+                    : // Compose stacks: the icon and name already say what it is.
+                      "",
+      }}
+      initialLive={JSON.parse(JSON.stringify(live))}
+      server={servers.length > 1 && server ? { id: service.serverId, name: server.name } : null}
+      ports={ports.map((p) => ({ label: p.label, url: p.url, protocol: p.protocol }))}
+      issues={issues.get(serviceId) ?? []}
+      siblings={siblings.map((s) => ({
+        id: s.id,
+        name: s.name,
+        type: s.type,
+        icon: s.icon,
+        status: s.status,
+        engine: s.database?.engine ?? null,
+        sourceType: s.source?.type ?? null,
+      }))}
+      maintenance={service.type === "database" ? null : { enabled: !!service.maintenance?.enabled, since: service.maintenance?.since ?? null }}
+      subNav={{
+        ...(ctx.can("services.manage") ? { settings: settingsNavOf(service) } : {}),
+        ...(service.type !== "database"
+          ? {
+              domains: domainsNav({
+                type: service.type,
+                composeServiceCount: service.compose ? composeServiceNames(service.compose.content).length : 0,
+                proxy: (server?.proxyKind ?? "nginx") !== "none",
+              }),
+            }
+          : {}),
+        // A database's backups, importing one and the schedule are pages of their own.
+        ...(service.database && ctx.can("databases.backups")
+          ? { backups: [{ id: "", label: "Backups" }, ...(ctx.isAdmin ? [{ id: "import", label: "Import backup" }] : []), { id: "auto", label: "Auto backup" }] }
+          : {}),
+      }}
+    >
+      {props.children}
+    </ServiceHeader>
   );
 }
 

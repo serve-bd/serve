@@ -59,7 +59,7 @@ export function DashboardSettings({
                           set("dashboardWantsTunnel")(r === "tunnel");
                           set("dashboardTunnelId")(r === "tunnel" ? (v.dashboardTunnelId ?? tunnels[0]?.id ?? null) : null);
                         }}
-                        className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium transition-all ${active ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg"}`}
+                        className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-all ${active ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg"}`}
                       >
                         {r === "tunnel" ? <Waypoints className="size-3.5 text-[#f38020]" /> : <Globe className="size-3.5" />}
                         {r === "tunnel" ? "Cloudflare Tunnel" : "Server IP"}
@@ -70,11 +70,11 @@ export function DashboardSettings({
               </Field>
             )}
             {v.dashboardWantsTunnel && !v.dashboardTunnelId ? (
-              <p className="flex gap-2.5 rounded-xl border border-warn/30 bg-warn-soft p-3.5 text-[13px] leading-relaxed text-fg-2">
+              <p className="flex gap-2.5 rounded-xl border border-warn/30 bg-warn-soft p-3.5 text-sm leading-relaxed text-fg-2">
                 <Waypoints className="mt-0.5 size-4 flex-none text-warn" />
                 <span>
                   Waiting for a tunnel. This server has no Cloudflare Tunnel right now, so the dashboard domain does not answer. Create one in{" "}
-                  <Link href="/integrations/cloudflare" className="text-accent hover:underline">
+                  <Link href="/integrations/cloudflare" className="text-primary hover:underline">
                     Integrations → Cloudflare
                   </Link>{" "}
                   and the domain reconnects automatically, or switch to Server IP.
@@ -87,7 +87,7 @@ export function DashboardSettings({
                     <Select value={v.dashboardTunnelId} onValueChange={set("dashboardTunnelId")} options={tunnels.map((t) => ({ value: t.id, label: t.label }))} />
                   </Field>
                 )}
-                <p className="flex gap-2.5 rounded-xl border border-line bg-surface-2 p-3.5 text-[13px] leading-relaxed text-fg-2">
+                <p className="flex gap-2.5 rounded-xl border border-line bg-surface-2 p-3.5 text-sm leading-relaxed text-fg-2">
                   <Waypoints className="mt-0.5 size-4 flex-none text-[#f38020]" />
                   The domain points at the tunnel when you save. Cloudflare serves it over HTTPS, so no public IP, open port or certificate is needed.
                 </p>
@@ -107,9 +107,9 @@ export function DashboardSettings({
                   }}
                 />
                 {tunnels.length === 0 && (
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-muted-foreground">
                     No public IP? Create a Cloudflare Tunnel for this server in{" "}
-                    <Link href="/integrations/cloudflare" className="text-accent hover:underline">
+                    <Link href="/integrations/cloudflare" className="text-primary hover:underline">
                       Integrations → Cloudflare
                     </Link>{" "}
                     and route the dashboard through it.
@@ -163,7 +163,7 @@ function TlsChoice({
   ] as const;
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-medium text-fg">Security</span>
+      <span className="text-sm font-medium text-fg">Security</span>
       <div className="flex flex-col gap-2" role="radiogroup" aria-label="Security">
         {options.map((o) => (
           <button
@@ -174,15 +174,15 @@ function TlsChoice({
             onClick={() => onChange(o.id !== "none", o.id === "custom" ? (certificateId ?? own[0]?.id ?? null) : null)}
             className={cn(
               "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
-              value === o.id ? "border-accent bg-accent-soft/40" : "border-line hover:border-line-strong",
+              value === o.id ? "border-primary bg-primary-soft/40" : "border-line hover:border-line-strong",
             )}
           >
-            <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", value === o.id ? "border-accent" : "border-line-strong")}>
-              {value === o.id && <span className="size-2 rounded-full bg-accent" />}
+            <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", value === o.id ? "border-primary" : "border-line-strong")}>
+              {value === o.id && <span className="size-2 rounded-full bg-primary" />}
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[13px] font-medium text-fg">{o.title}</span>
-              <span className="text-xs leading-relaxed text-muted">{o.body}</span>
+              <span className="text-sm font-medium text-fg">{o.title}</span>
+              <span className="text-xs leading-relaxed text-muted-foreground">{o.body}</span>
             </span>
           </button>
         ))}

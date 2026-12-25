@@ -140,16 +140,16 @@ function NextSteps() {
     ["Deploy", "Start it from the service page when you are ready."],
   ];
   return (
-    <aside className="flex flex-col gap-3 lg:sticky lg:top-6">
+    <aside className="flex flex-col gap-3 lg:sticky lg:top-[4.5rem]">
       <Card>
         <CardHeader title="What happens next" />
         <ol className="flex flex-col gap-4 px-5 py-4">
           {steps.map(([title, body], i) => (
             <li key={title} className="flex gap-3">
-              <span className="flex size-6 flex-none items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">{i + 1}</span>
+              <span className="flex size-6 flex-none items-center justify-center rounded-full bg-primary-soft text-xs font-medium text-primary">{i + 1}</span>
               <div className="flex flex-col">
-                <span className="text-[13px] font-medium text-fg">{title}</span>
-                <span className="text-xs leading-relaxed text-muted">{body}</span>
+                <span className="text-sm font-medium text-fg">{title}</span>
+                <span className="text-xs leading-relaxed text-muted-foreground">{body}</span>
               </div>
             </li>
           ))}
@@ -210,7 +210,7 @@ function EnvTextarea({ value, onChange }: { value: string; onChange: (v: string)
         onChange={(e) => onChange(e.target.value)}
         rows={4}
         placeholder={"DATABASE_URL=${{postgres.DATABASE_URL}}\nNODE_ENV=production"}
-        className="font-mono text-[12.5px]"
+        className="font-mono text-xs"
         spellCheck={false}
       />
     </Field>
@@ -364,16 +364,13 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
         </Field>
       )}
       {missing && (
-        <a
-          href="/integrations/git"
-          className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-[13px] transition-colors hover:border-line-strong"
-        >
+        <a href="/integrations/git" className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-sm transition-colors hover:border-line-strong">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fg text-bg">
             {access === "key" ? <KeyRound className="size-4" /> : <GithubMark className="size-4" />}
           </span>
           <span className="flex flex-1 flex-col">
             <span className="font-medium text-fg">{access === "key" ? "Add a deploy key first" : "Connect a Git account first"}</span>
-            <span className="text-xs text-muted">
+            <span className="text-xs text-muted-foreground">
               {access === "key"
                 ? "In Git providers, create an SSH key and add its public key to the repository as a deploy key."
                 : "A public repository works without one. Connect GitHub, GitLab, Gitea or Bitbucket for private repositories and deploys on push."}
@@ -385,14 +382,14 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
       {!access && !props.credentials.some((c) => c.provider === "github-app") && (
         <a
           href="/integrations/git"
-          className="-mt-2 flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-[13px] transition-colors hover:border-line-strong"
+          className="-mt-2 flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-sm transition-colors hover:border-line-strong"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fg text-bg">
             <GithubMark className="size-4" />
           </span>
           <span className="flex flex-1 flex-col">
             <span className="font-medium text-fg">Connect GitHub</span>
-            <span className="text-xs text-muted">Browse private repositories and deploy automatically on every push.</span>
+            <span className="text-xs text-muted-foreground">Browse private repositories and deploy automatically on every push.</span>
           </span>
           <ChevronRight className="size-4 text-faint" />
         </a>
@@ -401,16 +398,16 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
       {canList && (
         <Field label="Repository">
           {selectedRepo ? (
-            <div className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent-soft/30 px-3.5 py-3">
+            <div className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary-soft/30 px-3.5 py-3">
               <span className="flex size-9 flex-none items-center justify-center rounded-lg bg-surface ring-1 ring-line">
-                <GitBranch className="size-4 text-muted" />
+                <GitBranch className="size-4 text-muted-foreground" />
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-1.5 text-[14px] font-medium text-fg">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-fg">
                   <span className="truncate">{selectedRepo.fullName}</span>
                   {selectedRepo.private && <Lock className="size-3 flex-none text-faint" />}
                 </span>
-                {selectedRepo.defaultBranch && <span className="text-xs text-muted">Default branch {selectedRepo.defaultBranch}</span>}
+                {selectedRepo.defaultBranch && <span className="text-xs text-muted-foreground">Default branch {selectedRepo.defaultBranch}</span>}
               </div>
               <Button
                 type="button"
@@ -441,8 +438,8 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
                 />
               </div>
               <div className="max-h-64 divide-y divide-line overflow-y-auto scrollbar-thin">
-                {repos === null && <div className="px-3 py-3 text-[13px] text-muted">Loading repositories…</div>}
-                {repos?.length === 0 && <div className="px-3 py-3 text-[13px] text-muted">No repositories found.</div>}
+                {repos === null && <div className="px-3 py-3 text-sm text-muted-foreground">Loading repositories…</div>}
+                {repos?.length === 0 && <div className="px-3 py-3 text-sm text-muted-foreground">No repositories found.</div>}
                 {filtered.map((r) => (
                   <button
                     key={r.fullName}
@@ -454,8 +451,8 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
                       void loadBranches(r.cloneUrl, r.defaultBranch);
                     }}
                     className={cn(
-                      "flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-[13px] transition-colors hover:bg-hover",
-                      repository === r.cloneUrl && "bg-accent-soft",
+                      "flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm transition-colors hover:bg-hover",
+                      repository === r.cloneUrl && "bg-primary-soft",
                     )}
                   >
                     <GitBranch className="size-3.5 text-faint" />
@@ -481,7 +478,7 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
             }}
             placeholder={access === "key" ? "git@github.com:owner/repo.git" : "https://github.com/vercel/next.js"}
             required
-            className="font-mono text-[13px]"
+            className="font-mono text-sm"
           />
         </Field>
       )}
@@ -491,7 +488,7 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
           {branches.length ? (
             <Select value={branch} onValueChange={setBranch} options={branches.map((b) => ({ value: b, label: b }))} />
           ) : (
-            <Input value={branch} onChange={(e) => setBranch(e.target.value)} required className="font-mono text-[13px]" />
+            <Input value={branch} onChange={(e) => setBranch(e.target.value)} required className="font-mono text-sm" />
           )}
         </Field>
         <Field label="Service name">
@@ -517,7 +514,7 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
         </Field>
         {compose ? (
           <Field label="Compose file" description="Path in the repository. compose.yaml and similar names are found too.">
-            <Input value={composePath} onChange={(e) => setComposePath(e.target.value)} placeholder="docker-compose.yml" className="font-mono text-[13px]" />
+            <Input value={composePath} onChange={(e) => setComposePath(e.target.value)} placeholder="docker-compose.yml" className="font-mono text-sm" />
           </Field>
         ) : (
           <Field label="Port" optional description="Detected automatically when empty.">
@@ -526,13 +523,13 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
         )}
       </div>
       {compose && (
-        <p className="-mt-2 text-xs text-muted">
+        <p className="-mt-2 text-xs text-muted-foreground">
           Every service in the file runs as its own container, and each one is shown on the service page. Add domains after the first deploy.
         </p>
       )}
 
       {!compose && (
-        <button type="button" onClick={() => setAdvanced((a) => !a)} className="flex w-fit items-center gap-1 text-[13px] font-medium text-accent">
+        <button type="button" onClick={() => setAdvanced((a) => !a)} className="flex w-fit items-center gap-1 text-sm font-medium text-primary">
           <ChevronRight className={cn("size-3.5 transition-transform", advanced && "rotate-90")} /> Build options
         </button>
       )}
@@ -544,10 +541,10 @@ function GitForm({ props, onBack, access }: { props: Props; onBack: () => void; 
             </InputGroup>
           </Field>
           <Field label="Build command" optional>
-            <Input value={buildCommand} onChange={(e) => setBuildCommand(e.target.value)} placeholder="npm run build" className="font-mono text-[13px]" />
+            <Input value={buildCommand} onChange={(e) => setBuildCommand(e.target.value)} placeholder="npm run build" className="font-mono text-sm" />
           </Field>
           <Field label="Start command" optional className="sm:col-span-2">
-            <Input value={startCommand} onChange={(e) => setStartCommand(e.target.value)} placeholder="npm start" className="font-mono text-[13px]" />
+            <Input value={startCommand} onChange={(e) => setStartCommand(e.target.value)} placeholder="npm start" className="font-mono text-sm" />
           </Field>
         </div>
       )}
@@ -612,10 +609,10 @@ function ImageForm({ props, onBack, onDatabase }: { props: Props; onBack: () => 
         autoFocus
       />
       {dbEngine && (
-        <div className="flex animate-rise flex-col gap-3 rounded-xl border border-accent/40 bg-accent-soft/30 px-3.5 py-3 sm:flex-row sm:items-center">
+        <div className="flex animate-rise flex-col gap-3 rounded-xl border border-primary/40 bg-primary-soft/30 px-3.5 py-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <ServiceIcon type="database" engine={dbEngine.engine} size="sm" />
-            <p className="min-w-0 text-[13px] text-fg-2">For databases, the Database type adds backups, credentials and upgrades.</p>
+            <p className="min-w-0 text-sm text-fg-2">For databases, the Database type adds backups, credentials and upgrades.</p>
           </div>
           <Button type="button" size="sm" className="w-full flex-none sm:w-auto" onClick={() => onDatabase(dbEngine.engine)}>
             <Database /> Use {dbEngine.label}
@@ -663,12 +660,12 @@ function StorageFields({
   const setVolume = (i: number, patch: Partial<VolumeRow>) => onChange((all) => all.map((v, j) => (j === i ? { ...v, ...patch } : v)));
   return (
     <>
-      <button type="button" onClick={() => onOpenChange(!open)} className="flex w-fit items-center gap-1 text-[13px] font-medium text-accent" aria-expanded={open}>
+      <button type="button" onClick={() => onOpenChange(!open)} className="flex w-fit items-center gap-1 text-sm font-medium text-primary" aria-expanded={open}>
         <ChevronRight className={cn("size-3.5 transition-transform", open && "rotate-90")} /> Persistent storage
       </button>
       {open && (
         <div className="flex animate-rise flex-col gap-3">
-          <p className="text-[12.5px] text-muted">Paths the image stores data in are kept automatically.</p>
+          <p className="text-xs text-muted-foreground">Paths the image stores data in are kept automatically.</p>
           {volumes.map((v, i) => (
             <div key={i} className="flex items-end gap-2">
               <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
@@ -678,7 +675,7 @@ function StorageFields({
                     onChange={(e) => setVolume(i, { mountPath: e.target.value })}
                     placeholder="/data"
                     aria-label="Container path"
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                   />
                 </Field>
                 <Field label={i === 0 ? "Volume name" : undefined} optional={i === 0}>
@@ -687,7 +684,7 @@ function StorageFields({
                     onChange={(e) => setVolume(i, { name: e.target.value })}
                     placeholder={v.mountPath.trim() ? volumeName(v.mountPath.trim()) : "data"}
                     aria-label="Volume name"
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                   />
                 </Field>
               </div>
@@ -862,10 +859,10 @@ function DatabaseForm({ props, onBack, initialEngine }: { props: Props; onBack: 
           <div className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3">
             <ServiceIcon type="database" engine={keptRow.engine} size="sm" />
             <div className="flex min-w-0 flex-col">
-              <span className="text-[13px] font-medium text-fg">
+              <span className="text-sm font-medium text-fg">
                 {keptInfo?.label ?? keptRow.engine} {keptRow.version}
               </span>
-              <span className="text-xs text-muted">Runs on {keptRow.serverName}, where its data is.</span>
+              <span className="text-xs text-muted-foreground">Runs on {keptRow.serverName}, where its data is.</span>
             </div>
           </div>
           <Field label="Name">
@@ -881,9 +878,9 @@ function DatabaseForm({ props, onBack, initialEngine }: { props: Props; onBack: 
                 type="button"
                 onClick={() => pickEngine(e.engine)}
                 className={cn(
-                  "flex flex-col items-center gap-2 rounded-xl border p-3 text-[13px] font-medium transition-all",
+                  "flex flex-col items-center gap-2 rounded-xl border p-3 text-sm font-medium transition-all",
                   engine === e.engine
-                    ? "border-accent bg-accent-soft text-fg shadow-[0_0_0_1px_var(--accent)]"
+                    ? "border-primary bg-primary-soft text-fg shadow-[0_0_0_1px_var(--primary)]"
                     : "border-line text-fg-2 hover:border-line-strong hover:bg-hover/50",
                 )}
               >
@@ -982,7 +979,7 @@ function StackForm({ props, onBack }: { props: Props; onBack: () => void }) {
         <CodeEditor value={text} onChange={edit(setText)} minRows={14} aria-label="serve-compose.yml" />
       </Field>
       <Field label="Values for ${VAR}" description="KEY=value lines, like a .env file next to serve-compose.yml." error={"error" in parsed ? parsed.error : null} optional>
-        <Textarea value={dotenv} onChange={(e) => edit(setDotenv)(e.target.value)} rows={3} placeholder="API_SECRET=..." className="font-mono text-[13px]" />
+        <Textarea value={dotenv} onChange={(e) => edit(setDotenv)(e.target.value)} rows={3} placeholder="API_SECRET=..." className="font-mono text-sm" />
       </Field>
       {wanted.map((path) => (
         <Field key={path} label={path} description="The file names it: paste its content.">
@@ -996,14 +993,14 @@ function StackForm({ props, onBack }: { props: Props; onBack: () => void }) {
 
 function StackPlanView({ plan, missing }: { plan: StackPlan; missing: string[] }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line p-3 text-[13px]">
+    <div className="flex flex-col gap-2 rounded-xl border border-line p-3 text-sm">
       {plan.errors.map((e) => (
         <p key={e} className="flex gap-2 text-bad">
           <TriangleAlert className="mt-0.5 size-3.5 flex-none" />
           {e}
         </p>
       ))}
-      {!!missing.length && <p className="text-muted">Give a value for {missing.join(", ")} above.</p>}
+      {!!missing.length && <p className="text-muted-foreground">Give a value for {missing.join(", ")} above.</p>}
       {plan.services.map((s) => (
         <div key={s.key} className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-medium text-fg">{s.name}</span>
@@ -1012,7 +1009,7 @@ function StackPlanView({ plan, missing }: { plan: StackPlan; missing: string[] }
             {s.kind}, deploys in step {s.wave + 1}
             {s.needs.length ? ` after ${s.needs.map((n) => n.on).join(", ")}` : ""}
           </span>
-          {!!s.changes.length && <span className="basis-full text-muted">{s.changes.join("; ")}</span>}
+          {!!s.changes.length && <span className="basis-full text-muted-foreground">{s.changes.join("; ")}</span>}
         </div>
       ))}
       {plan.warnings.map((w) => (
@@ -1066,7 +1063,7 @@ function ComposeForm({ props, onBack }: { props: Props; onBack: () => void }) {
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={cn("h-8 rounded-lg text-[13px] font-medium transition-all", mode === m ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+            className={cn("h-8 rounded-lg text-sm font-medium transition-all", mode === m ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
           >
             {m === "inline" ? "Paste compose file" : "From Git repository"}
           </button>
@@ -1089,14 +1086,14 @@ function ComposeForm({ props, onBack }: { props: Props; onBack: () => void }) {
             />
           </Field>
           <Field label="Repository URL">
-            <Input value={repository} onChange={(e) => setRepository(e.target.value)} placeholder="https://github.com/owner/stack" required className="font-mono text-[13px]" />
+            <Input value={repository} onChange={(e) => setRepository(e.target.value)} placeholder="https://github.com/owner/stack" required className="font-mono text-sm" />
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Branch">
-              <Input value={branch} onChange={(e) => setBranch(e.target.value)} className="font-mono text-[13px]" />
+              <Input value={branch} onChange={(e) => setBranch(e.target.value)} className="font-mono text-sm" />
             </Field>
             <Field label="Compose file path">
-              <Input value={path} onChange={(e) => setPath(e.target.value)} className="font-mono text-[13px]" />
+              <Input value={path} onChange={(e) => setPath(e.target.value)} className="font-mono text-sm" />
             </Field>
           </div>
         </>
@@ -1121,8 +1118,8 @@ const ENGINE_BLURB: Partial<Record<DbEngine, string>> = {
 function SectionTitle({ title, description }: { title: string; description: string }) {
   return (
     <div>
-      <h2 className="text-[15px] font-semibold text-fg">{title}</h2>
-      <p className="text-[13px] text-muted">{description}</p>
+      <h2 className="text-base font-medium text-fg">{title}</h2>
+      <p className="text-sm text-muted-foreground">{description}</p>
     </div>
   );
 }
@@ -1132,12 +1129,12 @@ function StartCard({ icon, title, body, onClick }: { icon: React.ReactNode; titl
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-5 text-left shadow-sm transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-md"
+      className="group flex items-start gap-4 rounded-xl border border-line bg-surface p-5 text-left transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-md"
     >
       {icon}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-[15px] font-semibold text-fg">{title}</span>
-        <span className="text-[13px] leading-snug text-muted">{body}</span>
+        <span className="text-base font-medium text-fg">{title}</span>
+        <span className="text-sm leading-snug text-muted-foreground">{body}</span>
       </span>
       <ChevronRight className="mt-0.5 size-4 flex-none self-center text-faint transition-transform group-hover:translate-x-0.5" />
     </button>
@@ -1173,7 +1170,7 @@ function Catalog({ props, onStart, onTemplate }: { props: Props; onStart: (k: Ki
             .map((k) => (
               <StartCard
                 key={k.key}
-                icon={<span className="flex size-11 flex-none items-center justify-center rounded-xl bg-accent-soft text-accent [&_svg]:size-[22px]">{k.icon}</span>}
+                icon={<span className="flex size-11 flex-none items-center justify-center rounded-xl bg-primary-soft text-primary [&_svg]:size-[22px]">{k.icon}</span>}
                 title={k.title}
                 body={k.body}
                 onClick={() => onStart(k.id, undefined, k.access)}
@@ -1200,8 +1197,8 @@ function Catalog({ props, onStart, onTemplate }: { props: Props; onStart: (k: Ki
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-[15px] font-semibold text-fg">Services</h2>
-            <p className="text-[13px] text-muted">Ready-made apps. Review the settings after creating, then deploy.</p>
+            <h2 className="text-base font-medium text-fg">Services</h2>
+            <p className="text-sm text-muted-foreground">Ready-made apps. Review the settings after creating, then deploy.</p>
           </div>
           <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto sm:flex-none">
             {/* Fixed-width wrapper: the select must not shrink and cut its label. */}
@@ -1234,31 +1231,31 @@ function Catalog({ props, onStart, onTemplate }: { props: Props; onStart: (k: Ki
                 key={t.id}
                 type="button"
                 onClick={() => onTemplate(t.id)}
-                className="group flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5 text-left shadow-sm transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-md"
+                className="group flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5 text-left transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-md"
               >
                 <TemplateLogo id={t.id} name={t.name} iconUrl={t.iconUrl} custom={t.custom} />
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="truncate text-[14px] font-medium text-fg">{t.name}</span>
+                    <span className="truncate text-sm font-medium text-fg">{t.name}</span>
                     {t.custom && <Badge tone="info">Custom</Badge>}
                     {t.hostAccess && <ShieldAlert className="size-3.5 flex-none text-warn" aria-label="Needs host access" />}
                   </span>
-                  <span className="line-clamp-2 text-[12.5px] leading-snug text-muted">{t.description || t.category}</span>
+                  <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{t.description || t.category}</span>
                 </span>
               </button>
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-line px-4 py-10 text-center text-[13px] text-muted">
+          <div className="rounded-xl border border-dashed border-line px-4 py-10 text-center text-sm text-muted-foreground">
             No service matches “{query}”. Paste its compose file with{" "}
-            <button type="button" className="font-medium text-accent" onClick={() => onStart("compose")}>
+            <button type="button" className="font-medium text-primary" onClick={() => onStart("compose")}>
               Docker Compose
             </button>
             {props.canManageTemplates && (
               <>
                 {" "}
                 or{" "}
-                <Link href="/templates/new" className="font-medium text-accent">
+                <Link href="/templates/new" className="font-medium text-primary">
                   add a template
                 </Link>
               </>
@@ -1320,12 +1317,12 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
             <TemplateLogo id={template.id} name={template.name} iconUrl={template.iconUrl} custom={template.custom} size="lg" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-[17px] font-semibold text-fg">{template.name}</h2>
+                <h2 className="text-base font-medium text-fg">{template.name}</h2>
                 <Badge>{template.custom ? "Custom template" : template.category}</Badge>
               </div>
-              <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{template.description}</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{template.description}</p>
               {template.website && (
-                <a href={template.website} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted hover:text-accent">
+                <a href={template.website} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary">
                   {template.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} <ArrowUpRight className="size-3" />
                 </a>
               )}
@@ -1333,14 +1330,14 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
           </div>
           <CardBody className="flex flex-col gap-5 py-5">
             {template.hostAccess && (
-              <div className="flex gap-2.5 rounded-xl border border-warn/30 bg-warn-soft px-3.5 py-3 text-[13px] text-fg-2">
+              <div className="flex gap-2.5 rounded-xl border border-warn/30 bg-warn-soft px-3.5 py-3 text-sm text-fg-2">
                 <ShieldAlert className="mt-0.5 size-4 flex-none text-warn" />
                 <span>This service gets access to the server (Docker socket). Only admins of the Root organization can create it.</span>
               </div>
             )}
             {template.note && (
-              <div className="flex gap-2.5 rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] leading-relaxed text-fg-2">
-                <TriangleAlert className="mt-0.5 size-4 flex-none text-muted" />
+              <div className="flex gap-2.5 rounded-xl bg-surface-2 px-3.5 py-3 text-sm leading-relaxed text-fg-2">
+                <TriangleAlert className="mt-0.5 size-4 flex-none text-muted-foreground" />
                 <span>{template.note}</span>
               </div>
             )}
@@ -1349,12 +1346,12 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
             </Field>
             {editable.map((v) => (
               <Field key={v.key} label={v.label ?? v.key} description={v.label ? v.key : undefined}>
-                <Input value={values[v.key] ?? ""} onChange={(e) => setValues((s) => ({ ...s, [v.key]: e.target.value }))} className="font-mono text-[13px]" />
+                <Input value={values[v.key] ?? ""} onChange={(e) => setValues((s) => ({ ...s, [v.key]: e.target.value }))} className="font-mono text-sm" />
               </Field>
             ))}
             {automatic.length > 0 && (
               <div className="flex flex-col gap-2">
-                <button type="button" onClick={() => setShowGenerated((s) => !s)} className="flex w-fit items-center gap-1 text-[13px] font-medium text-accent">
+                <button type="button" onClick={() => setShowGenerated((s) => !s)} className="flex w-fit items-center gap-1 text-sm font-medium text-primary">
                   <ChevronRight className={cn("size-3.5 transition-transform", showGenerated && "rotate-90")} />
                   {automatic.length} value{automatic.length === 1 ? "" : "s"} set automatically
                 </button>
@@ -1363,19 +1360,19 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
                     {automatic.map((v) => (
                       <div key={v.key} className="grid grid-cols-1 gap-2 px-3.5 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
                         <span className="flex min-w-0 flex-col">
-                          <span className="truncate font-mono text-[12.5px] text-fg">{v.key}</span>
-                          <span className="text-xs text-muted">{varHint(v)}</span>
+                          <span className="truncate font-mono text-xs text-fg">{v.key}</span>
+                          <span className="text-xs text-muted-foreground">{varHint(v)}</span>
                         </span>
                         {v.generate ? (
                           <Input
                             value={custom[v.key] ?? ""}
                             onChange={(e) => setCustom((s) => ({ ...s, [v.key]: e.target.value }))}
                             placeholder="Generate"
-                            className="font-mono text-[12.5px]"
+                            className="font-mono text-xs"
                             aria-label={`${v.key} value`}
                           />
                         ) : (
-                          <span className="truncate font-mono text-[12px] text-faint">
+                          <span className="truncate font-mono text-xs text-faint">
                             {v.publicUrl
                               ? "${{SERVE_PUBLIC_URL}}"
                               : v.serviceUrl
@@ -1393,7 +1390,7 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
             )}
           </CardBody>
           <CardFooter className="justify-between gap-3">
-            <span className="hidden text-xs text-muted sm:inline">Nothing runs until you deploy.</span>
+            <span className="hidden text-xs text-muted-foreground sm:inline">Nothing runs until you deploy.</span>
             <Button type="submit" variant="primary" size="sm" loading={pending}>
               <Plus /> Create service
             </Button>
@@ -1414,7 +1411,7 @@ function BackRow({ onBack }: { onBack: () => void }) {
     // Same columns as the form below, so the picker lines up with the form's right edge.
     <div className={cn(stepGrid, "mb-4")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg">
+        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-fg">
           <ArrowLeft className="size-3.5" /> All services
         </button>
         {serverBar}
@@ -1428,7 +1425,7 @@ function ServerBar({ servers, value, onChange }: { servers: Props["servers"]; va
   return (
     <div className="flex items-center gap-2">
       {current && current.status !== "ready" && !current.isLocal && <Badge tone="warn">{current.status === "unreachable" ? "Unreachable" : "Not ready"}</Badge>}
-      <span className="hidden items-center gap-1.5 text-[13px] text-muted sm:inline-flex">
+      <span className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:inline-flex">
         <Server className="size-3.5" /> Deploy to
       </span>
       <Select

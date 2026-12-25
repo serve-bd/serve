@@ -117,14 +117,14 @@ export function SecretProviders({ providers, projects }: { providers: Provider[]
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="flex min-w-0 items-baseline gap-2">
-                        <span className="truncate text-[14px] font-medium text-fg">{p.name}</span>
-                        <span className="hidden truncate text-xs text-muted sm:inline">{meta.label}</span>
+                        <span className="truncate text-sm font-medium text-fg">{p.name}</span>
+                        <span className="hidden truncate text-xs text-muted-foreground sm:inline">{meta.label}</span>
                       </span>
                       <span className="flex min-w-0 items-center gap-1">
-                        <code className="min-w-0 truncate font-mono text-[12px] text-fg-2">{example}</code>
+                        <code className="min-w-0 truncate font-mono text-xs text-fg-2">{example}</code>
                         <CopyButton value={example} label="Copy an example reference" className="size-6 flex-none" />
                       </span>
-                      <span className="truncate text-xs text-muted">
+                      <span className="truncate text-xs text-muted-foreground">
                         <span className="sm:hidden">{meta.label} · </span>
                         {accessText(p.access, projects)}
                         {" · "}
@@ -262,7 +262,11 @@ function ProviderDialog({ provider, projects, onClose }: { provider: Provider | 
                     setKind(v as SecretProviderKind);
                     setTested(null);
                   }}
-                  options={SECRET_PROVIDER_KINDS.map((k) => ({ value: k, label: SECRET_PROVIDERS[k].label, icon: <KindIcon kind={k} className="size-3.5 text-muted" /> }))}
+                  options={SECRET_PROVIDER_KINDS.map((k) => ({
+                    value: k,
+                    label: SECRET_PROVIDERS[k].label,
+                    icon: <KindIcon kind={k} className="size-3.5 text-muted-foreground" />,
+                  }))}
                 />
               </Field>
             </div>
@@ -285,7 +289,7 @@ function ProviderDialog({ provider, projects, onClose }: { provider: Provider | 
                       placeholder={keep ? "Unchanged" : f.placeholder}
                       autoComplete="off"
                       spellCheck={false}
-                      className={cn(secret || f.key === "url" ? "font-mono text-[13px]" : undefined)}
+                      className={cn(secret || f.key === "url" ? "font-mono text-sm" : undefined)}
                     />
                   </Field>
                 );
@@ -300,10 +304,7 @@ function ProviderDialog({ provider, projects, onClose }: { provider: Provider | 
                         role="radio"
                         aria-checked={kvVersion === v}
                         onClick={() => setKvVersion(v)}
-                        className={cn(
-                          "h-7 rounded-md px-3 text-[13px] font-medium transition-colors",
-                          kvVersion === v ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
-                        )}
+                        className={cn("h-7 rounded-md px-3 text-sm font-medium transition-colors", kvVersion === v ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
                       >
                         Version {v}
                       </button>
@@ -313,20 +314,20 @@ function ProviderDialog({ provider, projects, onClose }: { provider: Provider | 
               )}
             </div>
 
-            <p className="text-xs leading-relaxed text-muted">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Reference format: <span className="font-mono text-fg-2">{secretReference(name || "<name>", meta.format)}</span>
             </p>
 
             <div className="flex flex-col gap-2 rounded-xl border border-line p-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[13px] font-medium text-fg">Access</span>
+                <span className="text-sm font-medium text-fg">Access</span>
                 {access.projectIds.length > 0 && (
-                  <button type="button" className="text-xs text-muted hover:text-fg" onClick={() => setAccess({ projectIds: [], environmentIds: [] })}>
+                  <button type="button" className="text-xs text-muted-foreground hover:text-fg" onClick={() => setAccess({ projectIds: [], environmentIds: [] })}>
                     Allow all projects
                   </button>
                 )}
               </div>
-              <p className="text-xs leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {access.projectIds.length
                   ? "Only the checked projects may use it. Pick environments to narrow it further; none picked means every environment of that project."
                   : "Every project may use it. Check projects to limit it."}
@@ -337,7 +338,7 @@ function ProviderDialog({ provider, projects, onClose }: { provider: Provider | 
                     const on = access.projectIds.includes(p.id);
                     return (
                       <li key={p.id} className="flex flex-col gap-1.5 rounded-lg px-1 py-1">
-                        <label className="flex items-center gap-2 text-[13px] text-fg-2">
+                        <label className="flex items-center gap-2 text-sm text-fg-2">
                           <Checkbox checked={on} onCheckedChange={(v) => toggleProject(p.id, !!v)} />
                           {p.name}
                         </label>
@@ -353,7 +354,7 @@ function ProviderDialog({ provider, projects, onClose }: { provider: Provider | 
                                   onClick={() => toggleEnv(e.id)}
                                   className={cn(
                                     "h-6 rounded-md border px-2 text-xs transition-colors",
-                                    picked ? "border-accent bg-accent/10 text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
+                                    picked ? "border-primary bg-primary/10 text-fg" : "border-line text-muted-foreground hover:border-line-strong hover:text-fg",
                                   )}
                                 >
                                   {e.name}
@@ -370,7 +371,7 @@ function ProviderDialog({ provider, projects, onClose }: { provider: Provider | 
             </div>
 
             {tested && (
-              <p className={cn("rounded-xl px-3.5 py-2.5 text-[13px]", tested.ok ? "bg-ok-soft text-fg-2" : "border border-bad/20 bg-bad-soft text-fg-2")}>{tested.message}</p>
+              <p className={cn("rounded-xl px-3.5 py-2.5 text-sm", tested.ok ? "bg-ok-soft text-fg-2" : "border border-bad/20 bg-bad-soft text-fg-2")}>{tested.message}</p>
             )}
           </DialogBody>
           <DialogFooter className="sm:justify-between">

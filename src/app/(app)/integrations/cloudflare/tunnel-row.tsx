@@ -100,12 +100,12 @@ export function TunnelRow({
         className="flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-hover/40"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2 text-[13px]">
-            <ServerIcon className="size-3.5 flex-none text-muted" />
+          <span className="flex min-w-0 items-center gap-2 text-sm">
+            <ServerIcon className="size-3.5 flex-none text-muted-foreground" />
             <span className="truncate font-medium text-fg">{server.name}</span>
             {server.isLocal && <span className="flex-none text-xs text-faint">this server</span>}
           </span>
-          <span className="flex min-w-0 items-center gap-1.5 pl-5.5 text-xs text-muted">
+          <span className="flex min-w-0 items-center gap-1.5 pl-5.5 text-xs text-muted-foreground">
             <span className="flex-none font-medium" style={{ color: tone.color }}>
               {tone.label}
             </span>
@@ -121,13 +121,13 @@ export function TunnelRow({
       {open && (
         <div id={panelId} className="flex flex-col gap-4 px-5 pt-1 pb-5">
           {tunnel.status === "error" && tunnel.statusMessage && (
-            <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-[13px] text-fg-2">{tunnel.statusMessage}</p>
+            <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-sm text-fg-2">{tunnel.statusMessage}</p>
           )}
-          {loadError && <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-[13px] text-fg-2">{loadError}</p>}
+          {loadError && <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-sm text-fg-2">{loadError}</p>}
 
           {/* Only what needs a hand: a connector that is not running, or a newer version. */}
           {connector?.ok && !(connector.exists && connector.running) && (
-            <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-[13px] text-fg-2">
+            <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-sm text-fg-2">
               {!connector.exists
                 ? "The connector is missing. It starts again within a minute, or restart it now."
                 : connector.state === "restarting"
@@ -135,9 +135,9 @@ export function TunnelRow({
                   : "The connector is stopped. Restart it to bring these domains back."}
             </p>
           )}
-          {connector && !connector.ok && <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-[13px] text-fg-2">{connector.error}</p>}
+          {connector && !connector.ok && <p className="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-sm text-fg-2">{connector.error}</p>}
           {updateInfo?.available && (
-            <p className="flex items-center gap-1.5 text-xs font-medium text-accent">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
               <ArrowUpCircle className="size-3.5" />
               {latest && latest !== version ? `Connector update available: v${latest}` : "Connector update available"}
             </p>
@@ -146,25 +146,25 @@ export function TunnelRow({
           {/* Domains */}
           <Section title="Domains through this tunnel">
             {tunnel.domains.length === 0 ? (
-              <p className="px-3.5 py-3 text-[13px] text-muted">No domains yet. Add a domain to a service on {server.name} and choose this tunnel.</p>
+              <p className="px-3.5 py-3 text-sm text-muted-foreground">No domains yet. Add a domain to a service on {server.name} and choose this tunnel.</p>
             ) : (
               tunnel.domains.map((d) => (
-                <div key={d.hostname} className="flex items-center gap-3 px-3.5 py-2 text-[13px]">
+                <div key={d.hostname} className="flex items-center gap-3 px-3.5 py-2 text-sm">
                   <a
                     href={`https://${d.hostname}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex min-w-0 flex-1 items-center gap-1 font-mono text-[12.5px] text-fg hover:text-accent"
+                    className="group flex min-w-0 flex-1 items-center gap-1 font-mono text-xs text-fg hover:text-primary"
                   >
                     <span className="truncate">{d.hostname}</span>
-                    <ArrowUpRight className="size-3 flex-none text-faint group-hover:text-accent" />
+                    <ArrowUpRight className="size-3 flex-none text-faint group-hover:text-primary" />
                   </a>
                   {d.service ? (
-                    <Link href={d.service.href} className="max-w-[45%] flex-none truncate text-xs text-muted hover:text-fg">
+                    <Link href={d.service.href} className="max-w-[45%] flex-none truncate text-xs text-muted-foreground hover:text-fg">
                       {d.service.name}
                     </Link>
                   ) : (
-                    <span className="flex-none text-xs text-muted">Dashboard</span>
+                    <span className="flex-none text-xs text-muted-foreground">Dashboard</span>
                   )}
                 </div>
               ))
@@ -214,7 +214,7 @@ export function TunnelRow({
                       confirmLabel: offline.length ? "Remove tunnel anyway" : "Remove tunnel",
                       danger: true,
                       children: offline.length ? (
-                        <ul className="flex flex-col gap-0.5 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 font-mono text-[12.5px] text-fg-2">
+                        <ul className="flex flex-col gap-0.5 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 font-mono text-xs text-fg-2">
                           {offline.map((h) => (
                             <li key={h}>{h}</li>
                           ))}
@@ -239,7 +239,7 @@ export function TunnelRow({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[11px] font-medium text-faint">{title}</p>
+      <p className="text-xs font-medium text-faint">{title}</p>
       <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">{children}</div>
     </div>
   );

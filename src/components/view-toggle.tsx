@@ -27,8 +27,8 @@ export function ViewToggle<V extends View>({ view, views, onChange }: { view: V;
               aria-label={label}
               onClick={() => onChange(v)}
               className={cn(
-                "flex h-7 w-8 items-center justify-center rounded-[10px] transition-colors [&_svg]:size-3.5",
-                view === v ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
+                "flex h-7 w-8 items-center justify-center rounded-lg transition-colors [&_svg]:size-3.5",
+                view === v ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg",
               )}
             >
               <Icon />

@@ -30,7 +30,7 @@ export function AlertsView({ serverId, serverName, config, incidents }: { server
       <Card>
         <CardHeader title="Current alerts" description={open.length ? `${open.length} active` : `Disk, memory and CPU on ${serverName} are within the limits.`} />
         {open.length === 0 ? (
-          <CardBody className="flex items-center gap-2.5 text-[13px] text-fg-2">
+          <CardBody className="flex items-center gap-2.5 text-sm text-fg-2">
             <CircleCheck className="size-4 text-ok" /> No active alerts.
           </CardBody>
         ) : (
@@ -39,8 +39,8 @@ export function AlertsView({ serverId, serverName, config, incidents }: { server
               <div key={i.id} className="flex items-start gap-3 px-5 py-3">
                 <span className={cn("mt-1.5 size-2 flex-none rounded-full", i.severity === "warning" ? "bg-warn" : "bg-bad")} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-medium text-fg">{i.title}</p>
-                  {i.detail && <p className="text-xs leading-relaxed text-muted">{i.detail}</p>}
+                  <p className="text-sm font-medium text-fg">{i.title}</p>
+                  {i.detail && <p className="text-xs leading-relaxed text-muted-foreground">{i.detail}</p>}
                 </div>
                 <span className="flex-none text-xs text-faint">
                   since <TimeAgo date={i.startedAt} />
@@ -83,9 +83,9 @@ export function AlertsView({ serverId, serverName, config, incidents }: { server
                 <Input value={String(v.cpuMinutes)} onChange={(e) => set({ cpuMinutes: num(e.target.value) })} inputMode="numeric" disabled={!v.enabled} />
               </Field>
             </div>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               Choose where alerts go in{" "}
-              <Link href="/integrations/notifications" className="text-accent hover:underline">
+              <Link href="/integrations/notifications" className="text-primary hover:underline">
                 Notifications
               </Link>{" "}
               (event “Server CPU, memory or disk high”).
@@ -106,7 +106,7 @@ export function AlertsView({ serverId, serverName, config, incidents }: { server
             {incidents
               .filter((i) => i.resolvedAt)
               .map((i) => (
-                <div key={i.id} className="flex items-center gap-3 px-5 py-2.5 text-[13px]">
+                <div key={i.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <span className="size-1.5 flex-none rounded-full bg-idle" />
                   <span className="min-w-0 flex-1 truncate text-fg-2">{i.title}</span>
                   <span className="flex-none text-xs text-faint">

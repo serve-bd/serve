@@ -33,7 +33,7 @@ function AppMark({ name }: { name: string }) {
   const hues = [18, 200, 145, 265, 330, 45];
   const hue = hues[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % hues.length];
   return (
-    <span className="flex size-11 items-center justify-center rounded-xl text-[18px] font-semibold text-white" style={{ background: `hsl(${hue} 62% 58%)` }}>
+    <span className="flex size-11 items-center justify-center rounded-xl text-[18px] font-medium text-white" style={{ background: `hsl(${hue} 62% 58%)` }}>
       {name.trim()[0]?.toUpperCase() ?? "?"}
     </span>
   );
@@ -107,7 +107,7 @@ export function OAuthApproval({
   };
 
   return (
-    <div className="overflow-hidden rounded-[18px] border border-line bg-surface shadow-sm">
+    <div className="overflow-hidden rounded-[18px] border border-line bg-surface">
       <div className="flex flex-col items-center gap-1.5 px-6 pt-6 pb-5 text-center">
         <div className="mb-3 flex items-center gap-2.5">
           <AppMark name={appName} />
@@ -118,8 +118,8 @@ export function OAuthApproval({
           </span>
           <Logo withText={false} markClassName="size-11" logoClassName="h-11" />
         </div>
-        <h1 className="font-display text-[21px] font-semibold tracking-tight text-fg">Allow {appName} to use Serve?</h1>
-        <p className="text-[13px] text-muted">
+        <h1 className="font-display text-[21px] font-medium tracking-tight text-fg">Allow {appName} to use Serve?</h1>
+        <p className="text-sm text-muted-foreground">
           Signed in as <span className="text-fg-2">{email}</span>
           {org && (
             <>
@@ -130,7 +130,7 @@ export function OAuthApproval({
           {organizations.length > 1 && !switching && (
             <>
               {" · "}
-              <button type="button" className="text-accent hover:underline" onClick={() => setSwitching(true)}>
+              <button type="button" className="text-primary hover:underline" onClick={() => setSwitching(true)}>
                 Switch
               </button>
             </>
@@ -145,24 +145,24 @@ export function OAuthApproval({
 
       <div className="border-t border-line px-6 py-5">
         {leaving ? (
-          <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted">
+          <p className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
             <CheckCircle2 className="mt-0.5 size-4 flex-none text-ok" /> Going back to {appName}. You can close this tab once it has connected.
           </p>
         ) : !org ? (
-          <p className="text-[13px] text-bad">You are not a member of any organization, so {appName} would have nothing to work on.</p>
+          <p className="text-sm text-bad">You are not a member of any organization, so {appName} would have nothing to work on.</p>
         ) : (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between">
-                <span className="text-[12.5px] font-semibold text-fg-2">What {appName} can do</span>
+                <span className="text-xs font-medium text-fg-2">What {appName} can do</span>
                 {choice === "custom" ? (
                   presets.length > 0 && (
-                    <button type="button" className="text-[12.5px] font-medium text-accent hover:underline" onClick={() => setChoice(startingPreset(allowed))}>
+                    <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setChoice(startingPreset(allowed))}>
                       Use a preset
                     </button>
                   )
                 ) : (
-                  <button type="button" className="text-[12.5px] font-medium text-accent hover:underline" onClick={customize}>
+                  <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={customize}>
                     Customize
                   </button>
                 )}
@@ -182,13 +182,13 @@ export function OAuthApproval({
                         onClick={() => setChoice(p.id)}
                         className={cn(
                           "flex items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
-                          on ? "border-accent bg-accent-soft" : "border-line hover:bg-hover",
+                          on ? "border-primary bg-primary-soft" : "border-line hover:bg-hover",
                         )}
                       >
-                        <span className={cn("mt-0.5 size-4 flex-none rounded-full border-[1.5px] border-faint", on && "border-[5px] border-accent")} />
+                        <span className={cn("mt-0.5 size-4 flex-none rounded-full border-[1.5px] border-faint", on && "border-[5px] border-primary")} />
                         <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-[13.5px] font-medium text-fg">{p.label}</span>
-                          <span className="text-[12.5px] leading-snug text-muted">{PRESET_TEXT[p.id]}</span>
+                          <span className="text-sm font-medium text-fg">{p.label}</span>
+                          <span className="text-xs leading-snug text-muted-foreground">{PRESET_TEXT[p.id]}</span>
                         </span>
                       </button>
                     );
@@ -199,7 +199,7 @@ export function OAuthApproval({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-2">
-                <span className="text-[12.5px] font-semibold text-fg-2">Projects</span>
+                <span className="text-xs font-medium text-fg-2">Projects</span>
                 <Select
                   value={restrict ? "some" : "all"}
                   onValueChange={(v) => setRestrict(v === "some")}
@@ -207,7 +207,7 @@ export function OAuthApproval({
                 />
               </label>
               <label className="flex flex-col gap-2">
-                <span className="text-[12.5px] font-semibold text-fg-2">Access ends</span>
+                <span className="text-xs font-medium text-fg-2">Access ends</span>
                 <Select
                   value={expiry}
                   onValueChange={setExpiry}
@@ -218,12 +218,12 @@ export function OAuthApproval({
             {restrict && <ProjectPicker projects={org.projects} projectIds={projectIds} onProjectIds={setProjectIds} />}
 
             {!apiEnabled && (
-              <p className="rounded-lg border border-bad/20 bg-bad-soft px-3 py-2 text-[13px] text-bad">
+              <p className="rounded-lg border border-bad/20 bg-bad-soft px-3 py-2 text-sm text-bad">
                 The API is turned off, so {appName} cannot do anything yet. An admin of this Serve instance can turn it on in Settings → Security.
               </p>
             )}
             {error && (
-              <p role="alert" className="rounded-lg border border-bad/20 bg-bad-soft px-3 py-2 text-[13px] text-bad">
+              <p role="alert" className="rounded-lg border border-bad/20 bg-bad-soft px-3 py-2 text-sm text-bad">
                 {error}
               </p>
             )}
@@ -243,16 +243,16 @@ export function OAuthApproval({
                 Allow
               </Button>
             </div>
-            <div className="flex flex-col gap-1 text-center text-[12px] leading-relaxed text-faint">
+            <div className="flex flex-col gap-1 text-center text-xs leading-relaxed text-faint">
               <p>
                 The app named itself &ldquo;{appName}&rdquo;. Disconnect any time in{" "}
-                <Link href="/ai-tools" className="text-muted underline-offset-2 hover:underline">
+                <Link href="/ai-tools" className="text-muted-foreground underline-offset-2 hover:underline">
                   AI tools
                 </Link>
                 .
               </p>
               <p>
-                Then you go back to <span className="font-mono text-[11.5px] text-muted [overflow-wrap:anywhere]">{returnTo}</span>
+                Then you go back to <span className="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">{returnTo}</span>
               </p>
             </div>
           </div>

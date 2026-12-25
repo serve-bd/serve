@@ -106,24 +106,24 @@ export function KeptList({ kept, actions }: { kept: KeptData[]; actions: KeptAct
   if (!kept.length) return null;
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-[13px] font-semibold text-fg-2">
+      <h2 className="flex items-center gap-2 text-sm font-medium text-fg-2">
         Data kept from deleted services
-        <span className="rounded-md bg-surface-2 px-1.5 py-px text-[11px] font-medium text-muted tabular-nums">{kept.length}</span>
+        <span className="rounded-md bg-surface-2 px-1.5 py-px text-xs font-medium text-muted-foreground tabular-nums">{kept.length}</span>
       </h2>
       <Card className="divide-y divide-line overflow-hidden border-dashed">
         {kept.map((k) => (
           <div key={`${k.kind}:${k.id}`} className="flex items-center gap-3 px-4 py-3" title={`${k.volume} on ${k.serverName || "its server"}`}>
-            <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-surface-2 text-muted">
+            <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-surface-2 text-muted-foreground">
               <KeptIcon k={k} className="size-4" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[13px] font-medium text-fg">{keptLabel(k)}</span>
-              <span className="truncate text-xs text-muted">
+              <span className="truncate text-sm font-medium text-fg">{keptLabel(k)}</span>
+              <span className="truncate text-xs text-muted-foreground">
                 From deleted {k.serviceName}
                 {k.engine ? ` · ${k.engine} ${k.version ?? ""}` : ""}
               </span>
             </div>
-            <span className="hidden flex-none text-xs text-muted tabular-nums sm:inline">{k.bytes !== null ? formatBytes(k.bytes) : ""}</span>
+            <span className="hidden flex-none text-xs text-muted-foreground tabular-nums sm:inline">{k.bytes !== null ? formatBytes(k.bytes) : ""}</span>
             <span className="hidden flex-none text-xs text-faint sm:inline">
               Kept <TimeAgo date={k.createdAt} />
             </span>

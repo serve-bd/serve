@@ -23,9 +23,9 @@ export default async function AuthorizePage(props: PageProps<"/oauth/authorize">
   const clientId = one(params.client_id);
   const client = await getClient(clientId);
   const problem = (title: string, description: string) => (
-    <div className="rounded-[18px] border border-line bg-surface p-6 text-center shadow-sm">
-      <h1 className="font-display text-[19px] font-semibold text-fg">{title}</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted">{description}</p>
+    <div className="rounded-[18px] border border-line bg-surface p-6 text-center">
+      <h1 className="font-display text-[19px] font-medium text-fg">{title}</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
     </div>
   );
   if (!client) return problem("Unknown app", "This app is not registered with Serve, or it was removed. Start connecting again from the app.");

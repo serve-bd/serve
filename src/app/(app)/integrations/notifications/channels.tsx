@@ -111,7 +111,7 @@ export function NotificationChannels({ channels, deliveries, isAdmin }: { channe
                     <Link
                       key={id}
                       href={`/integrations/notifications/new/${id}`}
-                      className="flex items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-[13px] font-medium text-fg-2 transition-colors hover:border-line-strong hover:bg-hover hover:text-fg"
+                      className="flex items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm font-medium text-fg-2 transition-colors hover:border-line-strong hover:bg-hover hover:text-fg"
                     >
                       <ProviderIcon kind={id} size="sm" />
                       <span className="truncate">{p.label}</span>
@@ -131,10 +131,10 @@ export function NotificationChannels({ channels, deliveries, isAdmin }: { channe
                   <div className="flex items-start gap-3 p-5 pb-4">
                     <ProviderIcon kind={c.kind} />
                     <div className="min-w-0 flex-1">
-                      <Link href={`/integrations/notifications/${c.id}`} className="block truncate text-[15px] font-semibold text-fg hover:underline">
+                      <Link href={`/integrations/notifications/${c.id}`} className="block truncate text-base font-medium text-fg hover:underline">
                         {c.name}
                       </Link>
-                      <p className="truncate text-xs text-muted">{p?.label ?? c.kind}</p>
+                      <p className="truncate text-xs text-muted-foreground">{p?.label ?? c.kind}</p>
                     </div>
                     {isAdmin ? (
                       <Switch checked={c.enabled} disabled={toggle.pending} onCheckedChange={(on) => toggle.run(c.id, on)} aria-label={c.enabled ? "Turn off" : "Turn on"} />
@@ -155,7 +155,7 @@ export function NotificationChannels({ channels, deliveries, isAdmin }: { channe
                     {c.throttleMinutes > 0 && <Badge>Grouped {c.throttleMinutes < 60 ? `${c.throttleMinutes} min` : `${c.throttleMinutes / 60} h`}</Badge>}
                   </div>
                   <div className="mt-auto flex items-center gap-2 border-t border-line px-5 py-3">
-                    <span className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted">
+                    <span className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
                       <span className={cn("size-1.5 flex-none rounded-full", !last ? "bg-idle" : last.status === "failed" ? "bg-bad" : "bg-ok")} />
                       {last ? (
                         <span className="truncate" title={last.error ?? undefined}>
@@ -248,22 +248,22 @@ function DeliveryHistory({ deliveries, channels, isAdmin }: { deliveries: Delive
                 {channel && <ProviderIcon kind={channel.kind} size="sm" className="mt-0.5" />}
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 truncate text-[13px] font-medium text-fg">{d.title}</span>
+                    <span className="min-w-0 truncate text-sm font-medium text-fg">{d.title}</span>
                     <Badge tone={tone.tone}>{tone.label}</Badge>
                     {d.test && <Badge>Test</Badge>}
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-muted">
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
                     {d.event === "test" ? "Test" : d.event === "digest" ? "Quiet hours summary" : (eventInfo(d.event)?.label ?? d.event)} · {channel?.name ?? "Removed channel"} ·{" "}
                     <TimeAgo date={d.createdAt} />
                     {d.attempts > 1 && ` · ${d.attempts} attempts`}
                   </p>
                   {d.error && (
-                    <p className={cn("mt-1 text-xs break-words", d.status === "failed" ? "text-bad" : "text-muted")}>
+                    <p className={cn("mt-1 text-xs break-words", d.status === "failed" ? "text-bad" : "text-muted-foreground")}>
                       {d.error}
-                      {d.status === "failed" && d.nextAttemptAt && <span className="text-muted"> · Retried automatically.</span>}
+                      {d.status === "failed" && d.nextAttemptAt && <span className="text-muted-foreground"> · Retried automatically.</span>}
                     </p>
                   )}
-                  {d.status === "held" && <p className="mt-1 text-xs text-muted">Waiting for quiet hours to end.</p>}
+                  {d.status === "held" && <p className="mt-1 text-xs text-muted-foreground">Waiting for quiet hours to end.</p>}
                 </div>
                 {isAdmin && d.status === "failed" && !d.test && (
                   <Button

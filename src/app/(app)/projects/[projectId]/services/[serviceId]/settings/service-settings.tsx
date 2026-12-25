@@ -137,12 +137,12 @@ function ServerCard({ service, server, servers }: { service: Props["service"]; s
       <CardHeader title="Server" description="The machine this service runs on." />
       <CardBody className="flex flex-col gap-4 py-5">
         <div className="flex items-center gap-3">
-          <span className={cn("flex size-9 flex-none items-center justify-center rounded-[10px]", server.isLocal ? "bg-fg text-bg" : "bg-surface-2 text-fg-2 ring-1 ring-line")}>
+          <span className={cn("flex size-9 flex-none items-center justify-center rounded-lg", server.isLocal ? "bg-fg text-bg" : "bg-surface-2 text-fg-2 ring-1 ring-line")}>
             <ServerIcon className="size-4" />
           </span>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-[14px] font-medium text-fg">{server.name}</span>
-            <span className="truncate font-mono text-[12px] text-muted">{server.isLocal ? "The server this dashboard runs on" : server.host}</span>
+            <span className="truncate text-sm font-medium text-fg">{server.name}</span>
+            <span className="truncate font-mono text-xs text-muted-foreground">{server.isLocal ? "The server this dashboard runs on" : server.host}</span>
           </div>
         </div>
         {!service.isPreview && others.length > 0 && (
@@ -288,7 +288,7 @@ export function ServiceSettings(props: Props) {
                       value={v.hostname}
                       onChange={(e) => set({ hostname: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
                       maxLength={63}
-                      className="font-mono text-[13px]"
+                      className="font-mono text-sm"
                     />
                   </Field>
                 )}
@@ -347,7 +347,7 @@ export function ServiceSettings(props: Props) {
             {(v, set) => (
               <>
                 <Field label="Repository">
-                  <Input value={v.repository} onChange={(e) => set({ repository: e.target.value })} className="font-mono text-[13px]" />
+                  <Input value={v.repository} onChange={(e) => set({ repository: e.target.value })} className="font-mono text-sm" />
                 </Field>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Branch">
@@ -438,10 +438,10 @@ export function ServiceSettings(props: Props) {
                   {template && (
                     <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-xs">
                       <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                        <span className="text-muted">Pull request #12</span>
+                        <span className="text-muted-foreground">Pull request #12</span>
                         <span className="min-w-0 truncate font-mono text-fg">{template.replace("{pr}", "12")}</span>
                       </span>
-                      <span className="leading-relaxed text-muted">
+                      <span className="leading-relaxed text-muted-foreground">
                         Through a Cloudflare Tunnel, or with its DNS in a connected Cloudflare account, each preview gets its own DNS record. Otherwise point a wildcard record{" "}
                         <code className="font-mono text-fg-2">*.{template.slice(template.indexOf(".") + 1)}</code> at this server.
                       </span>
@@ -455,7 +455,7 @@ export function ServiceSettings(props: Props) {
                         {props.previewDatabase.previewVars.length ? ` unless one of your preview variables (${props.previewDatabase.previewVars.join(", ")}) replaces it` : ""}.
                         Turn on &quot;Copy a database for each preview&quot; below, or set{" "}
                         {service.previewsEnabled ? (
-                          <Link href={`/projects/${props.projectId}/services/${service.id}/variables?tab=previews`} className="text-accent hover:underline">
+                          <Link href={`/projects/${props.projectId}/services/${service.id}/variables?tab=previews`} className="text-primary hover:underline">
                             preview variables
                           </Link>
                         ) : (
@@ -542,11 +542,11 @@ export function ServiceSettings(props: Props) {
         {show("source") && service.source?.type === "upload" && (
           <Card id="source" className="scroll-mt-6">
             <CardHeader title="Source" description="This app has no repository. Each deploy uploads the project folder from your computer." />
-            <CardBody className="flex flex-col gap-2 py-5 text-[13px] text-fg-2">
+            <CardBody className="flex flex-col gap-2 py-5 text-sm text-fg-2">
               <p>
-                Deployed from the CLI: run <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12.5px] text-fg">serve deploy</code> in the project folder.
+                Deployed from the CLI: run <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-fg">serve deploy</code> in the project folder.
               </p>
-              <p className="text-muted">The files of the last 5 uploads are kept, so Redeploy builds them again without the CLI.</p>
+              <p className="text-muted-foreground">The files of the last 5 uploads are kept, so Redeploy builds them again without the CLI.</p>
             </CardBody>
           </Card>
         )}
@@ -625,7 +625,7 @@ export function ServiceSettings(props: Props) {
             {(v, set) =>
               service.compose?.mode === "git" ? (
                 <Field label="Compose file path">
-                  <Input value={v.path} onChange={(e) => set({ path: e.target.value })} className="font-mono text-[13px]" />
+                  <Input value={v.path} onChange={(e) => set({ path: e.target.value })} className="font-mono text-sm" />
                 </Field>
               ) : (
                 <CodeEditor value={v.content} onChange={(content) => set({ content })} minRows={14} maxHeight="40rem" aria-label="docker-compose.yml" />
@@ -681,12 +681,12 @@ export function ServiceSettings(props: Props) {
             <CardBody className="flex flex-col gap-4 py-5">
               {service.source?.type === "upload" ? null : props.viaGithubApp ? (
                 <>
-                  <p className="flex items-start gap-2 rounded-xl bg-ok-soft px-3.5 py-3 text-[13px] leading-relaxed text-fg-2">
+                  <p className="flex items-start gap-2 rounded-xl bg-ok-soft px-3.5 py-3 text-sm leading-relaxed text-fg-2">
                     <Check className="mt-0.5 size-4 shrink-0 text-ok" />
                     Push and pull request events arrive automatically through the GitHub App. No webhook setup is needed.
                   </p>
-                  <details className="group text-[13px]">
-                    <summary className="cursor-pointer text-muted select-none hover:text-fg">Git webhook URL, for a webhook of your own</summary>
+                  <details className="group text-sm">
+                    <summary className="cursor-pointer text-muted-foreground select-none hover:text-fg">Git webhook URL, for a webhook of your own</summary>
                     <div className="mt-3">
                       <Field
                         label="Git webhook URL"
@@ -784,7 +784,7 @@ export function ServiceSettings(props: Props) {
               description="Stops and removes all containers, images, domains and backups on this server for this service. Backup copies in S3 stay."
             />
             <CardBody className="flex flex-col gap-3">
-              <label className="flex items-center gap-2 text-[13px] text-fg-2">
+              <label className="flex items-center gap-2 text-sm text-fg-2">
                 <Checkbox checked={removeVolumes} onCheckedChange={(c) => setRemoveVolumes(!!c)} />
                 Also delete volumes and stored data
               </label>
@@ -835,7 +835,7 @@ function RepoWebhookStatus({ serviceId, webhook }: { serviceId: string; webhook:
   const name = webhook ? hookProviderNames[webhook.provider] : "the provider";
   if (webhook?.id) {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-xl bg-ok-soft px-3.5 py-3 text-[13px] text-fg-2">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl bg-ok-soft px-3.5 py-3 text-sm text-fg-2">
         <Check className="size-4 shrink-0 text-ok" />
         <span className="min-w-0 flex-1">
           Registered on {name} · hook <span className="font-mono">#{webhook.id.replace(/[{}]/g, "").slice(0, 12)}</span> · <TimeAgo date={webhook.createdAt} />
@@ -850,7 +850,7 @@ function RepoWebhookStatus({ serviceId, webhook }: { serviceId: string; webhook:
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-warn-soft px-3.5 py-3 text-[13px] text-fg-2">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-warn-soft px-3.5 py-3 text-sm text-fg-2">
       <TriangleAlert className="size-4 shrink-0 text-warn" />
       <span className="min-w-0 flex-1">
         {webhook?.error ? (

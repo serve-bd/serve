@@ -138,7 +138,7 @@ export function CleanupView({
               {isInstanceAdmin ? (
                 <>
                   Change the schedule in{" "}
-                  <Link href="/settings/advanced" className="text-accent hover:underline">
+                  <Link href="/settings/advanced" className="text-primary hover:underline">
                     Settings
                   </Link>
                   .
@@ -154,11 +154,13 @@ export function CleanupView({
         ) : (
           <div className="divide-y divide-line">
             {history.map((r) => (
-              <div key={r.at} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-[13px]">
+              <div key={r.at} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm">
                 <Badge tone={r.error ? "bad" : triggerLabel[r.trigger].tone}>{r.error ? "Failed" : triggerLabel[r.trigger].label}</Badge>
                 <TimeAgo date={r.at} className="text-fg-2" />
                 <span className="ml-auto flex items-center gap-3 tabular-nums">
-                  <span className={cn("font-medium", r.reclaimed > 0 ? "text-fg" : "text-muted")}>{r.reclaimed > 0 ? `${formatBytes(r.reclaimed)} freed` : "Nothing freed"}</span>
+                  <span className={cn("font-medium", r.reclaimed > 0 ? "text-fg" : "text-muted-foreground")}>
+                    {r.reclaimed > 0 ? `${formatBytes(r.reclaimed)} freed` : "Nothing freed"}
+                  </span>
                   <span className="text-faint">{duration(r.durationMs)}</span>
                 </span>
                 {r.error && <p className="w-full truncate text-xs text-bad">{r.error}</p>}
@@ -173,7 +175,7 @@ export function CleanupView({
 
 function StorageLoading() {
   return (
-    <div className="flex items-center gap-2 px-5 py-4 text-[13px] text-muted">
+    <div className="flex items-center gap-2 px-5 py-4 text-sm text-muted-foreground">
       <Loader2 className="size-3.5 animate-spin" /> Counting Docker&apos;s disk use…
     </div>
   );
@@ -196,17 +198,17 @@ function StorageBody({
     <>
       {percent !== null && disk && (
         <div className="flex flex-col gap-2 border-b border-line px-5 py-4">
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
-            <span className="text-muted">Data disk</span>
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="text-muted-foreground">Data disk</span>
             <span className="tabular-nums text-fg-2">
-              <span className={cn("font-semibold", over ? "text-warn" : "text-fg")}>{formatBytes(disk.used)}</span> of {formatBytes(disk.total)} · {Math.round(percent)}%
+              <span className={cn("font-medium", over ? "text-warn" : "text-fg")}>{formatBytes(disk.used)}</span> of {formatBytes(disk.total)} · {Math.round(percent)}%
             </span>
           </div>
           <div className="relative h-2 rounded-full bg-sunken">
-            <div className={cn("h-full rounded-full transition-[width]", over ? "bg-warn" : "bg-accent")} style={{ width: `${Math.min(100, percent)}%` }} />
+            <div className={cn("h-full rounded-full transition-[width]", over ? "bg-warn" : "bg-primary")} style={{ width: `${Math.min(100, percent)}%` }} />
             <div className="absolute -top-1 -bottom-1 w-px bg-fg/50" style={{ left: `${threshold}%` }} title={`Automatic cleanup at ${threshold}%`} />
           </div>
-          <p className="text-[11.5px] text-faint">
+          <p className="text-xs text-faint">
             {over ? "Above the cleanup threshold. " : ""}The marker shows where an automatic cleanup starts ({threshold}%).
           </p>
         </div>
@@ -222,10 +224,10 @@ function StorageBody({
             ] as const
           ).map(([label, kind, size, sub]) => (
             <div key={label} className="flex min-w-0 flex-col gap-1 px-5 py-4">
-              <span className="text-xs text-muted">{label}</span>
-              <span className={cn("text-[18px] font-semibold tabular-nums", size == null ? "text-faint" : "text-fg")}>{size == null ? "…" : formatBytes(size)}</span>
+              <span className="text-xs text-muted-foreground">{label}</span>
+              <span className={cn("text-[18px] font-medium tabular-nums", size == null ? "text-faint" : "text-fg")}>{size == null ? "…" : formatBytes(size)}</span>
               <span
-                className="truncate text-[11px] text-faint"
+                className="truncate text-xs text-faint"
                 title={
                   size == null
                     ? usage.failed.includes(kind)
@@ -240,7 +242,7 @@ function StorageBody({
           ))}
         </div>
       ) : (
-        <p className="px-5 py-4 text-[13px] text-muted">Docker did not answer on this server. Check that it runs, then reload.</p>
+        <p className="px-5 py-4 text-sm text-muted-foreground">Docker did not answer on this server. Check that it runs, then reload.</p>
       )}
     </>
   );

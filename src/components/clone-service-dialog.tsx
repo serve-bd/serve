@@ -68,10 +68,10 @@ export function CloneServiceDialog({
           <>
             <DialogHeader title="Copy made" description="It is not deployed yet. A few things stayed with the original:" />
             <DialogBody>
-              <ul className="flex flex-col gap-1.5 text-[13px] leading-relaxed text-fg-2">
+              <ul className="flex flex-col gap-1.5 text-sm leading-relaxed text-fg-2">
                 {notes.list.map((n) => (
                   <li key={n} className="flex gap-2">
-                    <Info className="mt-0.5 size-3.5 flex-none text-muted" /> {n}
+                    <Info className="mt-0.5 size-3.5 flex-none text-muted-foreground" /> {n}
                   </li>
                 ))}
               </ul>
@@ -102,7 +102,7 @@ export function CloneServiceDialog({
             />
             <DialogBody>
               {!data ? (
-                <p className="flex items-center gap-2 text-[13px] text-muted">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Loader2 className="size-4 animate-spin" /> Loading projects and servers…
                 </p>
               ) : (
@@ -129,11 +129,11 @@ export function CloneServiceDialog({
                     <Select value={serverId} onValueChange={setServerId} options={data.servers.map((s) => ({ value: s.id, label: s.name }))} />
                   </Field>
                   {service.type === "database" && (
-                    <label className="flex items-start gap-2.5 text-[13px] text-fg-2">
+                    <label className="flex items-start gap-2.5 text-sm text-fg-2">
                       <Checkbox checked={copyData} onCheckedChange={(c) => setCopyData(!!c)} className="mt-0.5" />
                       <span>
                         Copy the data too
-                        <span className="block text-xs text-muted">The copy starts, then gets a dump of this database. Without it, the copy starts empty.</span>
+                        <span className="block text-xs text-muted-foreground">The copy starts, then gets a dump of this database. Without it, the copy starts empty.</span>
                       </span>
                     </label>
                   )}

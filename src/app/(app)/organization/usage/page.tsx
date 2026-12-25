@@ -29,7 +29,7 @@ export default async function UsagePage() {
       <PageHeader title="Usage" description={`What ${ctx.org.name} uses, and the limits set for it.`} />
       <PageBody className="flex flex-col gap-6">
         {(full.length > 0 || warn.length > 0) && (
-          <div className={cn("flex items-start gap-3 rounded-xl border px-4 py-3 text-[13px]", full.length ? "border-bad/30 bg-bad-soft" : "border-warn/30 bg-warn-soft")}>
+          <div className={cn("flex items-start gap-3 rounded-xl border px-4 py-3 text-sm", full.length ? "border-bad/30 bg-bad-soft" : "border-warn/30 bg-warn-soft")}>
             <AlertTriangle className={cn("mt-0.5 size-4 flex-none", full.length ? "text-bad" : "text-warn")} />
             <p className="text-fg-2">
               {full.length ? (
@@ -51,7 +51,7 @@ export default async function UsagePage() {
             description={limited ? "Set by the administrators of this instance." : "This organization has no limits. The numbers show what it uses."}
             actions={
               ctx.isInstanceAdmin && (
-                <Link href="/settings/organizations" className="text-[13px] font-medium text-accent hover:underline">
+                <Link href="/settings/organizations" className="text-sm font-medium text-primary hover:underline">
                   Manage limits
                 </Link>
               )

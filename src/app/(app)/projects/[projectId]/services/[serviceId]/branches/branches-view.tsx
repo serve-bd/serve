@@ -143,17 +143,17 @@ export function BranchesView({
               const label = busyLabel[b.status];
               return (
                 <li key={b.id} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
-                  <GitBranch className="mt-1 size-4 flex-none text-muted" />
+                  <GitBranch className="mt-1 size-4 flex-none text-muted-foreground" />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                      <span className="truncate text-[14px] font-medium text-fg">{b.name}</span>
-                      {keyValue && <span className="text-xs text-muted">database {b.database}</span>}
+                      <span className="truncate text-sm font-medium text-fg">{b.name}</span>
+                      {keyValue && <span className="text-xs text-muted-foreground">database {b.database}</span>}
                       {b.preview && (
-                        <Link href={`/projects/${projectId}/services/${b.preview.id}`} className="text-xs text-muted hover:text-fg">
+                        <Link href={`/projects/${projectId}/services/${b.preview.id}`} className="text-xs text-muted-foreground hover:text-fg">
                           for PR #{b.preview.pr}
                         </Link>
                       )}
-                      {source && <span className="text-xs text-muted">from {source.name}</span>}
+                      {source && <span className="text-xs text-muted-foreground">from {source.name}</span>}
                       {b.allDatabases && (
                         <Badge tone="info" className="self-center" title={b.extraDatabases.length ? `Also copies ${b.extraDatabases.join(", ")}` : undefined}>
                           <Layers className="size-3" /> {b.extraDatabases.length + 1} databases
@@ -166,7 +166,7 @@ export function BranchesView({
                       )}
                     </span>
                     {label ? (
-                      <span className="flex items-center gap-1.5 text-xs text-muted">
+                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <Loader2 className="size-3 animate-spin" /> {label}
                       </span>
                     ) : b.status === "failed" ? (
@@ -174,18 +174,18 @@ export function BranchesView({
                     ) : b.allDatabases ? (
                       // One login for every copy: each chip copies the reference to one of them.
                       <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-                        <span className="text-xs text-muted">Copy reference:</span>
+                        <span className="text-xs text-muted-foreground">Copy reference:</span>
                         {[mainDatabase, ...b.extraDatabases].map((d) => (
                           <ReferenceChip key={d} label={d} value={branchReference(refName, b.name, `databases.${d}.DATABASE_URL`)} />
                         ))}
                       </span>
                     ) : (
                       <span className="flex min-w-0 items-center gap-1">
-                        <code className="min-w-0 truncate font-mono text-[12px] text-fg-2">{ref}</code>
+                        <code className="min-w-0 truncate font-mono text-xs text-fg-2">{ref}</code>
                         <CopyButton value={ref} label="Copy the reference" className="size-6 flex-none" />
                       </span>
                     )}
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-muted-foreground">
                       {b.sizeBytes !== null && <>{formatBytes(b.sizeBytes)} · </>}
                       {b.copiedAt ? (
                         <>
@@ -250,7 +250,7 @@ export function BranchesView({
         )}
         {scrubSupported && (
           <CardFooter>
-            <span className="text-[12.5px] text-muted">
+            <span className="text-xs text-muted-foreground">
               {cleanupSql ? "Clean-up SQL set for branches that hide personal data." : "No clean-up SQL yet for branches that hide personal data."}
             </span>
             <Button size="sm" onClick={() => setCleaning(true)}>
@@ -259,7 +259,7 @@ export function BranchesView({
           </CardFooter>
         )}
       </Card>
-      <p className="px-1 text-xs leading-relaxed text-muted">
+      <p className="px-1 text-xs leading-relaxed text-muted-foreground">
         Use a branch from any service in this environment with a reference like <span className="font-mono text-fg-2">{branchReference(refName, "<name>")}</span>. Pull request
         previews can get a branch each: turn it on in the app&apos;s Settings → Previews. Each branch uses about as much disk as the main database.
       </p>
@@ -427,8 +427,8 @@ function NewBranchDialog({
                   className="mt-0.5"
                 />
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-[13px] font-medium text-fg">Copy every database</span>
-                  <span className="text-[12.5px] leading-snug text-muted">
+                  <span className="text-sm font-medium text-fg">Copy every database</span>
+                  <span className="text-xs leading-snug text-muted-foreground">
                     Also copies the other databases{source ? ` of ${source.name}` : ` of ${serviceName}`}, each as name__branch, with the same login. Personal data is not hidden.
                   </span>
                 </span>
@@ -438,8 +438,8 @@ function NewBranchDialog({
               <label className={cn("flex items-start gap-3", source?.scrubbed ? "cursor-default" : "cursor-pointer")}>
                 <Checkbox checked={hidden} disabled={!!source?.scrubbed} onCheckedChange={setHide} className="mt-0.5" />
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-[13px] font-medium text-fg">Hide personal data</span>
-                  <span className="text-[12.5px] leading-snug text-muted">
+                  <span className="text-sm font-medium text-fg">Hide personal data</span>
+                  <span className="text-xs leading-snug text-muted-foreground">
                     {source?.scrubbed
                       ? `On, because ${source.name} hides it too.`
                       : hasSql
@@ -488,8 +488,8 @@ function ChildrenChoice({ names, onChange }: { names: string[]; onChange: (withC
         className="mt-0.5"
       />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[13px] font-medium text-fg">Also delete the {names.length === 1 ? "branch" : `${names.length} branches`} copied from it</span>
-        <span className="text-[12.5px] leading-snug break-words text-muted">
+        <span className="text-sm font-medium text-fg">Also delete the {names.length === 1 ? "branch" : `${names.length} branches`} copied from it</span>
+        <span className="text-xs leading-snug break-words text-muted-foreground">
           {names.join(", ")}. {on ? "" : "Kept, they copy the main data on their next reset."}
         </span>
       </span>
@@ -509,7 +509,7 @@ function ReferenceChip({ label, value }: { label: string; value: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
-        className="inline-flex h-6 items-center gap-1 rounded-md border border-line bg-surface-2 px-2 font-mono text-[11.5px] text-fg-2 transition-colors hover:border-line-strong hover:text-fg"
+        className="inline-flex h-6 items-center gap-1 rounded-md border border-line bg-surface-2 px-2 font-mono text-xs text-fg-2 transition-colors hover:border-line-strong hover:text-fg"
         aria-label={`Copy the reference to ${label}`}
       >
         {copied ? <Check className="size-3 text-ok" /> : <Copy className="size-3 text-faint" />}

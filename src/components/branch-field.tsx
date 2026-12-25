@@ -25,14 +25,14 @@ export function BranchField({ repository, credentialId, value, onChange }: { rep
   if (!data || error) {
     return (
       <div className="flex flex-col gap-1.5">
-        <Input value={value} onChange={(e) => onChange(e.target.value.trim())} className="font-mono text-[13px]" placeholder="main" />
-        <span className="flex items-center gap-1.5 text-xs text-muted">
+        <Input value={value} onChange={(e) => onChange(e.target.value.trim())} className="font-mono text-sm" placeholder="main" />
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {isLoading ? (
             "Loading branches…"
           ) : error ? (
             <>
               {(error as Error).message}
-              <button type="button" onClick={() => void mutate()} className="inline-flex items-center gap-1 text-accent hover:underline">
+              <button type="button" onClick={() => void mutate()} className="inline-flex items-center gap-1 text-primary hover:underline">
                 <RefreshCw className="size-3" /> Retry
               </button>
             </>

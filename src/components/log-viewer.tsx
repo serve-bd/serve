@@ -217,7 +217,7 @@ export function LogViewer({
   };
 
   return (
-    <div className={cn("relative flex flex-col overflow-hidden bg-log-bg", fs.full ? "fixed inset-0 z-40" : cn("rounded-2xl border border-line shadow-sm", className))}>
+    <div className={cn("relative flex flex-col overflow-hidden bg-log-bg", fs.full ? "fixed inset-0 z-40" : cn("rounded-xl border border-line", className))}>
       {/* Phones: the filter gets its own row, the buttons the row under it. */}
       <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-3 py-2">
         <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-auto">
@@ -236,7 +236,7 @@ export function LogViewer({
             value={last}
             onChange={(e) => chooseLast(Number(e.target.value))}
             aria-label="Lines shown"
-            className="h-7 rounded-md bg-white/[0.06] px-1.5 text-[11px] text-white/70 outline-none hover:bg-white/[0.09] focus:bg-white/[0.09]"
+            className="h-7 rounded-md bg-white/[0.06] px-1.5 text-xs text-white/70 outline-none hover:bg-white/[0.09] focus:bg-white/[0.09]"
           >
             {LAST_OPTIONS.map((n) => (
               <option key={n} value={n} className="bg-[#1c1c1e] text-white">
@@ -288,7 +288,7 @@ export function LogViewer({
       <div
         ref={ref}
         onScroll={onScroll}
-        className={cn("scrollbar-thin overflow-auto py-2 font-mono text-[12px] leading-[1.65] text-log-fg", fs.full && "min-h-0 flex-1")}
+        className={cn("scrollbar-thin overflow-auto py-2 font-mono text-xs leading-[1.65] text-log-fg", fs.full && "min-h-0 flex-1")}
         style={fs.full ? undefined : { height }}
       >
         {visible.length === 0 ? (
@@ -312,16 +312,16 @@ export function LogViewer({
                       className={cn(
                         "relative pr-4",
                         wrap ? "break-all whitespace-pre-wrap" : "whitespace-pre",
-                        tone === "step" && "font-semibold text-white",
-                        tone === "step-ok" && "font-semibold text-[#30d158]",
-                        tone === "step-bad" && "font-semibold text-[#ff453a]",
+                        tone === "step" && "font-medium text-white",
+                        tone === "step-ok" && "font-medium text-[#30d158]",
+                        tone === "step-bad" && "font-medium text-[#ff453a]",
                         tone === "err" && "text-[#ff6961]",
                         tone === "warn" && "text-[#ffd60a]/90",
                       )}
                     >
                       {colored
                         ? parseAnsi(l.text).map((part, pi) => (
-                            <span key={pi} style={{ color: part.color }} className={cn(part.bold && "font-semibold", part.dim && "opacity-60")}>
+                            <span key={pi} style={{ color: part.color }} className={cn(part.bold && "font-medium", part.dim && "opacity-60")}>
                               {part.text}
                             </span>
                           ))

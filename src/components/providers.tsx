@@ -41,7 +41,7 @@ export function Providers({ children, brand }: { children: React.ReactNode; bran
   return (
     // Same storage key as before, so saved choices carry over.
     <ThemeProvider attribute="data-theme" storageKey="serve-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <ProgressProvider color="var(--accent)" height="2px" options={{ showSpinner: false }} shallowRouting delay={120}>
+      <ProgressProvider color="var(--primary)" height="2px" options={{ showSpinner: false }} shallowRouting delay={120}>
         <SWRConfig value={{ fetcher, revalidateOnFocus: true, dedupingInterval: 1000, keepPreviousData: true }}>
           <TooltipProvider delay={300}>
             <Toaster>

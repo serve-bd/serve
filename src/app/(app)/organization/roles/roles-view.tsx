@@ -43,19 +43,16 @@ export function RolesView({ roles, canEdit }: { roles: Role[]; canEdit: boolean 
           {roles.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5 sm:flex-nowrap">
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-2 text-[14px] font-medium text-fg">
+                <span className="flex items-center gap-2 text-sm font-medium text-fg">
                   {r.name}
                   {r.builtin ? <Badge>Built-in</Badge> : <Badge tone="info">Custom</Badge>}
                   {r.builtin && !editableRole(r) && (
-                    <span
-                      className="flex items-center gap-1 text-[11px] font-normal text-faint"
-                      title="Always has every permission, so the organization can never lock itself out."
-                    >
+                    <span className="flex items-center gap-1 text-xs font-normal text-faint" title="Always has every permission, so the organization can never lock itself out.">
                       <Lock className="size-3" /> Fixed
                     </span>
                   )}
                 </span>
-                <span className="text-xs leading-relaxed text-muted">
+                <span className="text-xs leading-relaxed text-muted-foreground">
                   {r.description ?? `${r.permissions.length} permissions`} · {r.members} member{r.members === 1 ? "" : "s"}
                 </span>
               </div>
@@ -100,7 +97,7 @@ export function RolesView({ roles, canEdit }: { roles: Role[]; canEdit: boolean 
       <PermissionMatrix roles={roles} />
 
       {editing && <RoleDialog role={editing === "new" ? null : editing} readOnly={!canEdit || (editing !== "new" && !editableRole(editing))} onClose={() => setEditing(null)} />}
-      {custom.length === 0 && canEdit && <p className="text-xs text-muted">Custom roles are shared by every project in this organization.</p>}
+      {custom.length === 0 && canEdit && <p className="text-xs text-muted-foreground">Custom roles are shared by every project in this organization.</p>}
     </div>
   );
 }
@@ -111,9 +108,9 @@ function PermissionMatrix({ roles }: { roles: Role[] }) {
     <Card className="overflow-hidden">
       <CardHeader title="What each role can do" />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-[13px]">
+        <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="border-b border-line bg-surface-2 text-left text-[11px] font-medium text-faint">
+            <tr className="border-b border-line bg-surface-2 text-left text-xs font-medium text-faint">
               <th className="px-5 py-2.5 font-medium">Permission</th>
               {roles.map((r) => (
                 <th key={r.id} className="px-3 py-2.5 text-center font-medium">
@@ -184,7 +181,7 @@ function RoleDialog({ role, readOnly, onClose }: { role: Role | null; readOnly: 
           )}
           {PERMISSION_GROUPS.map((g) => (
             <section key={g.title} className="flex flex-col gap-2">
-              <h3 className="text-[12px] font-medium text-faint">{g.title}</h3>
+              <h3 className="text-xs font-medium text-faint">{g.title}</h3>
               <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                 {g.permissions.map((p) => {
                   const fixed = p === "projects.view";
@@ -192,8 +189,8 @@ function RoleDialog({ role, readOnly, onClose }: { role: Role | null; readOnly: 
                     <label key={p} className={cn("flex items-start gap-3 px-3.5 py-2.5", !readOnly && !fixed && "cursor-pointer hover:bg-hover")}>
                       <Checkbox className="mt-0.5" checked={perms.has(p)} onCheckedChange={(c) => toggle(p, !!c)} disabled={readOnly || fixed} />
                       <span className="flex min-w-0 flex-col">
-                        <span className="text-[13px] font-medium text-fg">{PERMISSION_INFO[p].label}</span>
-                        <span className="text-xs leading-relaxed text-muted">{PERMISSION_INFO[p].description}</span>
+                        <span className="text-sm font-medium text-fg">{PERMISSION_INFO[p].label}</span>
+                        <span className="text-xs leading-relaxed text-muted-foreground">{PERMISSION_INFO[p].description}</span>
                       </span>
                     </label>
                   );

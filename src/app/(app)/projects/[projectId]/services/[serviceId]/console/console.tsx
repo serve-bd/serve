@@ -65,7 +65,7 @@ export function Console({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-muted">An interactive shell inside the running container. Sessions close after a minute without a connected tab.</p>
+        <p className="text-sm text-muted-foreground">An interactive shell inside the running container. Sessions close after a minute without a connected tab.</p>
         {targets.length > 1 && (
           <Select
             size="sm"
@@ -80,8 +80,8 @@ export function Console({
         )}
       </div>
 
-      <div className={cn("flex flex-col overflow-hidden bg-log-bg", fs.full ? "fixed inset-0 z-40" : "rounded-2xl border border-line shadow-sm")}>
-        <div className="flex h-10 items-center gap-3 border-b border-white/[0.06] pr-2 pl-4 text-[11.5px] text-white/45">
+      <div className={cn("flex flex-col overflow-hidden bg-log-bg", fs.full ? "fixed inset-0 z-40" : "rounded-xl border border-line")}>
+        <div className="flex h-10 items-center gap-3 border-b border-white/[0.06] pr-2 pl-4 text-xs text-white/45">
           <span className="flex min-w-0 items-center gap-2">
             <span
               className={cn("size-1.5 flex-none rounded-full", status === "connecting" && selected && "animate-led")}
@@ -135,8 +135,8 @@ export function Console({
             />
           ) : (
             <div className={cn("flex flex-col items-center justify-center gap-1 px-6 text-center", fs.full ? "min-h-0 flex-1" : "h-[min(62vh,580px)] min-h-72")}>
-              <p className="text-[13px] font-medium text-white/80">{isLoading ? "Looking for containers…" : "No running container"}</p>
-              {!isLoading && <p className="text-[12.5px] text-white/40">Deploy or start the service to open a shell.</p>}
+              <p className="text-sm font-medium text-white/80">{isLoading ? "Looking for containers…" : "No running container"}</p>
+              {!isLoading && <p className="text-xs text-white/40">Deploy or start the service to open a shell.</p>}
             </div>
           )}
           {ended && selected && (
@@ -163,7 +163,7 @@ export function Console({
                   terminal.current?.send(`${s}\r`);
                   terminal.current?.focus();
                 }}
-                className="flex-none rounded-md bg-white/[0.06] px-2 py-1 font-mono text-[11.5px] whitespace-nowrap text-white/70 hover:bg-white/[0.1] hover:text-white disabled:opacity-40"
+                className="flex-none rounded-md bg-white/[0.06] px-2 py-1 font-mono text-xs whitespace-nowrap text-white/70 hover:bg-white/[0.1] hover:text-white disabled:opacity-40"
               >
                 {s}
               </button>
@@ -178,7 +178,7 @@ export function Console({
                   terminal.current?.send(k.data);
                   terminal.current?.focus();
                 }}
-                className="flex-none rounded-md border border-white/10 px-2 py-1 font-mono text-[11px] text-white/60 hover:bg-white/[0.08] disabled:opacity-40 sm:hidden"
+                className="flex-none rounded-md border border-white/10 px-2 py-1 font-mono text-xs text-white/60 hover:bg-white/[0.08] disabled:opacity-40 sm:hidden"
               >
                 {k.label}
               </button>

@@ -48,7 +48,13 @@ export function BrandingSettings({ initial, brand, has }: { initial: Values; bra
   // The preview uses the unsaved name and colour with the uploaded images.
   const preview: Brand = { ...brand, name: v.name.trim() || DEFAULT_PRODUCT_NAME, showName: brand.logoUrl ? v.showName : true };
   const previewStyle = tokens
-    ? ({ "--accent": tokens.accent, "--accent-strong": tokens.strong, "--accent-fg": tokens.fg, "--accent-soft": tokens.soft, "--ring": tokens.ring } as React.CSSProperties)
+    ? ({
+        "--primary": tokens.accent,
+        "--primary-strong": tokens.strong,
+        "--primary-foreground": tokens.fg,
+        "--primary-soft": tokens.soft,
+        "--ring": tokens.ring,
+      } as React.CSSProperties)
     : undefined;
 
   return (
@@ -73,8 +79,8 @@ export function BrandingSettings({ initial, brand, has }: { initial: Values; bra
                 description="Buttons, links and highlights. It is adjusted a little in each theme so it stays readable."
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="relative flex size-9 flex-none cursor-pointer items-center justify-center overflow-hidden rounded-[10px] border border-line-strong shadow-sm">
-                    <span className="absolute inset-0" style={{ background: hex ?? "var(--accent)" }} />
+                  <label className="relative flex size-9 flex-none cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-line-strong">
+                    <span className="absolute inset-0" style={{ background: hex ?? "var(--primary)" }} />
                     <input
                       type="color"
                       value={hex ?? "#0a84ff"}
@@ -83,13 +89,7 @@ export function BrandingSettings({ initial, brand, has }: { initial: Values; bra
                       aria-label="Pick an accent colour"
                     />
                   </label>
-                  <Input
-                    value={v.accent}
-                    onChange={(e) => set("accent")(e.target.value)}
-                    placeholder="Default"
-                    className="w-32 font-mono text-[13px]"
-                    aria-label="Accent colour hex"
-                  />
+                  <Input value={v.accent} onChange={(e) => set("accent")(e.target.value)} placeholder="Default" className="w-32 font-mono text-sm" aria-label="Accent colour hex" />
                   <div className="flex flex-wrap items-center gap-1.5">
                     {presets.map((p) => (
                       <button
@@ -122,23 +122,23 @@ export function BrandingSettings({ initial, brand, has }: { initial: Values; bra
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="text-[13px] font-medium text-fg-2">Preview</span>
+              <span className="text-sm font-medium text-fg-2">Preview</span>
               <div style={previewStyle} className="flex flex-col gap-4 rounded-xl border border-line bg-bg p-4">
                 <Logo brand={preview} />
                 <div className="flex flex-col gap-1">
-                  <span className="flex h-8 items-center rounded-lg bg-accent-soft px-2.5 text-[13px] font-medium text-accent">Projects</span>
-                  <span className="flex h-8 items-center rounded-lg px-2.5 text-[13px] text-fg-2">Servers</span>
+                  <span className="flex h-8 items-center rounded-lg bg-primary-soft px-2.5 text-sm font-medium text-primary">Projects</span>
+                  <span className="flex h-8 items-center rounded-lg px-2.5 text-sm text-fg-2">Servers</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-8 items-center rounded-lg bg-accent px-3 text-[13px] font-medium text-accent-fg">Deploy</span>
-                  <span className="text-[13px] text-accent">Open link</span>
+                  <span className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Deploy</span>
+                  <span className="text-sm text-primary">Open link</span>
                 </div>
-                <p className="truncate text-xs text-muted">Tab title: Projects · {preview.name}</p>
+                <p className="truncate text-xs text-muted-foreground">Tab title: Projects · {preview.name}</p>
               </div>
             </div>
           </CardBody>
           <CardFooter>
-            <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : ""}</span>
+            <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : ""}</span>
             <div className="flex flex-none gap-2">
               {dirty && (
                 <Button type="button" size="sm" variant="ghost" onClick={() => setV(JSON.parse(saved))}>
@@ -242,7 +242,7 @@ function ImageSlot({
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-line p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-fg">{title}</span>
+        <span className="text-sm font-medium text-fg">{title}</span>
         {present ? <Badge tone="ok">Custom</Badge> : <Badge>Default</Badge>}
       </div>
       <div
@@ -260,7 +260,7 @@ function ImageSlot({
           <span className={cn("text-xs", surface === "dark" ? "text-white/40" : "text-faint")}>Nothing uploaded</span>
         )}
       </div>
-      <p className="text-xs leading-relaxed text-muted">{hint}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
       <div className="flex flex-wrap items-center gap-2">
         <input
           ref={input}

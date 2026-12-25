@@ -55,7 +55,7 @@ function OptionsCard({ data, canManage }: { data: EditorData; canManage: boolean
             ) : (
               <>
                 Set up email in{" "}
-                <Link href="/settings/email" className="text-accent hover:underline">
+                <Link href="/settings/email" className="text-primary hover:underline">
                   Settings → Email
                 </Link>{" "}
                 first: Serve sends the emails with it.
@@ -112,9 +112,9 @@ function OptionsCard({ data, canManage }: { data: EditorData; canManage: boolean
       <CardHeader className="border-t" title="Post to your team" description="Every incident, update and maintenance posted here also goes to these notification channels." />
       <div className="flex flex-col gap-2 px-5 py-4">
         {data.channels.length === 0 ? (
-          <p className="text-[13px] text-muted">
+          <p className="text-[13px] text-muted-foreground">
             No notification channels yet. Add one in{" "}
-            <Link href="/integrations/notifications" className="text-accent hover:underline">
+            <Link href="/integrations/notifications" className="text-primary hover:underline">
               Integrations → Notifications
             </Link>
             .
@@ -128,7 +128,7 @@ function OptionsCard({ data, canManage }: { data: EditorData; canManage: boolean
                 disabled={!canManage}
               />
               <span className="truncate">{c.name}</span>
-              <span className="text-xs text-muted">{c.kind}</span>
+              <span className="text-xs text-muted-foreground">{c.kind}</span>
               {!c.enabled && <Badge>Off</Badge>}
             </label>
           ))
@@ -206,15 +206,15 @@ function SubscriberList({ data, canManage }: { data: EditorData; canManage: bool
             </div>
           )}
           {list.rows.length === 0 ? (
-            <p className="px-5 py-6 text-center text-[13px] text-muted">No subscriber matches.</p>
+            <p className="px-5 py-6 text-center text-[13px] text-muted-foreground">No subscriber matches.</p>
           ) : (
             <div className="divide-y divide-line">
               {list.rows.map((s) => (
                 <div key={s.id} className="flex items-center gap-3 px-5 py-2.5">
-                  <span className="flex-none text-muted">{s.kind === "email" ? <Mail className="size-4" /> : <Webhook className="size-4" />}</span>
+                  <span className="flex-none text-muted-foreground">{s.kind === "email" ? <Mail className="size-4" /> : <Webhook className="size-4" />}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-medium text-fg">{s.target}</p>
-                    <p className="truncate text-xs text-muted">
+                    <p className="truncate text-xs text-muted-foreground">
                       {KIND_LABEL[s.kind]}
                       {s.componentIds.length ? ` · ${s.componentIds.map((id) => names.get(id) ?? "removed").join(", ")}` : " · every component"}
                       {s.lastError && <span className="text-bad"> · last send failed: {s.lastError}</span>}

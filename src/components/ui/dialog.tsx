@@ -55,20 +55,20 @@ export function DialogContent({
   const width = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" }[size];
   return (
     <BaseDialog.Portal>
-      <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-[var(--backdrop)] backdrop-blur-[2px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+      <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-[var(--backdrop)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
       <BaseDialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 py-6 sm:py-10">
         <BaseDialog.Popup
           className={cn(
             // At most the screen's height: the body scrolls inside, the title and the buttons stay in view.
             // A <form> around the parts gets the same column layout. Dialogs without a DialogBody scroll whole.
-            "relative my-auto flex max-h-[calc(100dvh-3rem)] w-full flex-col overflow-y-auto rounded-2xl border border-line bg-surface shadow-lg outline-none sm:max-h-[calc(100dvh-5rem)] [&>form]:flex [&>form]:min-h-0 [&>form]:flex-col transition-[transform,opacity] duration-200 ease-[var(--ease-out-quint)] data-[ending-style]:translate-y-2 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0",
+            "relative my-auto flex max-h-[calc(100dvh-3rem)] w-full flex-col overflow-y-auto rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none sm:max-h-[calc(100dvh-5rem)] [&>form]:flex [&>form]:min-h-0 [&>form]:flex-col transition-[transform,opacity] duration-200 ease-[var(--ease-out-quint)] data-[ending-style]:translate-y-2 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0",
             width,
             className,
           )}
         >
           <PopupContents>{children}</PopupContents>
           {!hideClose && (
-            <BaseDialog.Close className="absolute top-3.5 right-3.5 rounded-md p-1 text-muted transition-colors hover:bg-hover hover:text-fg">
+            <BaseDialog.Close className="absolute top-3.5 right-3.5 rounded-md p-1 text-muted-foreground transition-colors hover:bg-hover hover:text-fg">
               <X className="size-4" />
               <span className="sr-only">Close</span>
             </BaseDialog.Close>
@@ -82,8 +82,8 @@ export function DialogContent({
 export function DialogHeader({ title, description, className }: { title: React.ReactNode; description?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-none flex-col gap-1 px-5 pt-5 pr-12", className)}>
-      <BaseDialog.Title className="font-display text-[17px] font-semibold text-fg">{title}</BaseDialog.Title>
-      {description && <BaseDialog.Description className="text-[13px] leading-relaxed text-muted">{description}</BaseDialog.Description>}
+      <BaseDialog.Title className="text-base leading-snug font-medium">{title}</BaseDialog.Title>
+      {description && <BaseDialog.Description className="text-sm text-muted-foreground">{description}</BaseDialog.Description>}
     </div>
   );
 }
@@ -101,12 +101,7 @@ export function DialogFooter({ className, children }: { className?: string; chil
     return () => setHasFooter(false);
   }, [setHasFooter]);
   return (
-    <div
-      className={cn(
-        "flex flex-none flex-col-reverse gap-2 rounded-b-2xl border-t border-line bg-surface-2 px-5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end",
-        className,
-      )}
-    >
+    <div className={cn("flex flex-none flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 px-5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end", className)}>
       {children}
       {/* Its own row above the buttons. */}
       <DialogError message={ctx?.error ?? null} className="sm:order-first sm:w-full" />

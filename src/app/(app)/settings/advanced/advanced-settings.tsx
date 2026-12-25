@@ -29,12 +29,12 @@ export function AdvancedSettings({
           />
           <div className="divide-y divide-line rounded-xl border border-line">
             {organizations.map((o) => (
-              <div key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px]">
+              <div key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                 <span className="flex min-w-0 flex-1 items-center gap-2">
                   <span className="truncate font-medium text-fg">{o.name}</span>
                   {o.isRoot && <Badge tone="accent">Root</Badge>}
                 </span>
-                <span className="text-muted">
+                <span className="text-muted-foreground">
                   {o.members} member{o.members === 1 ? "" : "s"} · {o.projects} project{o.projects === 1 ? "" : "s"}
                 </span>
                 <span className="text-faint">

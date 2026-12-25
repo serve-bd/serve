@@ -165,7 +165,7 @@ export function VariablesEditor({
           <Tab value="main">Main</Tab>
           <Tab value="previews">
             Previews
-            {previewVars.length > 0 && <span className="text-[11px] text-faint tabular-nums">{previewVars.length}</span>}
+            {previewVars.length > 0 && <span className="text-xs text-faint tabular-nums">{previewVars.length}</span>}
           </Tab>
         </TabsList>
       )}
@@ -174,7 +174,7 @@ export function VariablesEditor({
         <div className="grid grid-cols-1 items-start gap-6 @4xl/page:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex min-w-0 flex-col gap-4">
             {fileMissing.length > 0 && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px]">
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm">
                 <TriangleAlert className="size-4 flex-none text-warn" />
                 <p className="min-w-0 flex-1 text-fg-2">
                   {fromFile?.path} requires <span className="font-mono text-fg">{fileMissing.join(", ")}</span>. Deploys stop until{" "}
@@ -183,7 +183,7 @@ export function VariablesEditor({
               </div>
             )}
             {missing.length > 0 && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px]">
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm">
                 <TriangleAlert className="size-4 flex-none text-warn" />
                 <p className="min-w-0 flex-1 text-fg-2">
                   The compose file uses {missing.length === 1 ? "a variable that is" : "variables that are"} not set:{" "}
@@ -201,7 +201,7 @@ export function VariablesEditor({
               </div>
             )}
             {empty.length > 0 && (
-              <div role="alert" className="flex items-start gap-3 rounded-2xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px]">
+              <div role="alert" className="flex items-start gap-3 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 flex-none text-warn" />
                 <p className="min-w-0 flex-1 text-fg-2">
                   The compose file needs a value for{" "}
@@ -209,7 +209,7 @@ export function VariablesEditor({
                     <React.Fragment key={r.name}>
                       {i > 0 && ", "}
                       <span className="font-mono text-fg">{r.name}</span>
-                      {r.message && <span className="text-muted"> ({r.message})</span>}
+                      {r.message && <span className="text-muted-foreground"> ({r.message})</span>}
                     </React.Fragment>
                   ))}
                   . Deploys stop while {empty.length === 1 ? "it is" : "they are"} empty.
@@ -222,7 +222,7 @@ export function VariablesEditor({
                 title={
                   <span className="flex items-center gap-2">
                     Environment variables {!canEdit && <Badge>Read only</Badge>}
-                    {collapsed && <span className="text-[12px] font-normal text-muted">{current.filter((v) => v.key).length} variables</span>}
+                    {collapsed && <span className="text-xs font-normal text-muted-foreground">{current.filter((v) => v.key).length} variables</span>}
                   </span>
                 }
                 description={collapsed ? undefined : "Encrypted at rest. Changes apply on the next deploy."}
@@ -254,7 +254,7 @@ export function VariablesEditor({
                     onChange={(e) => setRaw(e.target.value)}
                     aria-label="Variables as KEY=value lines"
                     rows={Math.max(10, raw.split("\n").length + 2)}
-                    className="font-mono text-[12.5px] leading-relaxed"
+                    className="font-mono text-xs leading-relaxed"
                     spellCheck={false}
                     placeholder="KEY=value"
                   />
@@ -278,7 +278,7 @@ export function VariablesEditor({
                 <div className="divide-y divide-line">
                   <div
                     className={cn(
-                      "hidden gap-3 px-5 py-2 text-[11px] font-semibold text-faint sm:grid",
+                      "hidden gap-3 px-5 py-2 text-xs font-medium text-faint sm:grid",
                       hasBuild ? "grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_120px_32px]" : "grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_32px]",
                     )}
                   >
@@ -307,7 +307,7 @@ export function VariablesEditor({
                             onChange={(e) => update(v.id!, { key: e.target.value.replace(/\s/g, "_") })}
                             placeholder="KEY"
                             aria-label="Variable name"
-                            className={cn("font-mono text-[12.5px]", fromFile && (fromFile.values.includes(v.key) || fromFile.generated.includes(v.key)) && "pr-24")}
+                            className={cn("font-mono text-xs", fromFile && (fromFile.values.includes(v.key) || fromFile.generated.includes(v.key)) && "pr-24")}
                             disabled={!canEdit}
                           />
                           {fromFile && (fromFile.values.includes(v.key) || fromFile.generated.includes(v.key)) && (
@@ -332,7 +332,7 @@ export function VariablesEditor({
                               aria-label={v.key ? `Value of ${v.key}` : "Variable value"}
                               placeholder={v.hidden ? (canEdit ? "Hidden. Type to replace it." : "Hidden") : canEdit ? "value, over several lines" : ""}
                               rows={Math.min(10, Math.max(3, lines + 1))}
-                              className={cn("min-h-0 pr-9 font-mono text-[12.5px]", isRef && "text-accent", v.literal && "pr-20")}
+                              className={cn("min-h-0 pr-9 font-mono text-xs", isRef && "text-primary", v.literal && "pr-20")}
                               autoComplete="off"
                               spellCheck={false}
                               disabled={!canEdit}
@@ -340,9 +340,9 @@ export function VariablesEditor({
                             />
                           ) : v.multiline ? (
                             // A saved multi-line secret stays masked until revealed.
-                            <div className="flex h-9 items-center rounded-lg border border-line-strong bg-surface px-3 pr-9 font-mono text-[12.5px] text-muted shadow-sm">
+                            <div className="flex h-9 items-center rounded-lg border border-line-strong bg-surface px-3 pr-9 font-mono text-xs text-muted-foreground">
                               ••••••••
-                              <span className="ml-2 font-sans text-[11px] text-faint">
+                              <span className="ml-2 font-sans text-xs text-faint">
                                 {lines} line{lines === 1 ? "" : "s"}
                               </span>
                             </div>
@@ -353,7 +353,7 @@ export function VariablesEditor({
                               onChange={(e) => update(v.id!, { value: e.target.value, hidden: false })}
                               aria-label={v.key ? `Value of ${v.key}` : "Variable value"}
                               placeholder={v.hidden ? (canEdit ? "Hidden. Type to replace it." : "Hidden") : canEdit ? "value" : ""}
-                              className={cn("pr-9 font-mono text-[12.5px]", isRef && "text-accent", v.literal && "pr-20")}
+                              className={cn("pr-9 font-mono text-xs", isRef && "text-primary", v.literal && "pr-20")}
                               autoComplete="off"
                               disabled={!canEdit}
                               title={v.hidden ? "Your role cannot see secret values." : undefined}
@@ -363,7 +363,7 @@ export function VariablesEditor({
                             <Tooltip content="Kept as written: ${{…}} in it is not filled in.">
                               <span
                                 className={cn(
-                                  "absolute top-2 rounded border border-line bg-surface-2 px-1 text-[10px] font-medium text-muted",
+                                  "absolute top-2 rounded border border-line bg-surface-2 px-1 text-xs font-medium text-muted-foreground",
                                   isRef || v.hidden ? "right-2" : "right-8",
                                 )}
                               >
@@ -390,7 +390,7 @@ export function VariablesEditor({
                           )}
                         </div>
                         {hasBuild && (
-                          <div className="flex items-center gap-3 text-xs text-muted">
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground">
                             <Tooltip content="Available while the app runs">
                               <label className="flex items-center gap-1.5">
                                 <Checkbox checked={v.runtime} onCheckedChange={(c) => update(v.id!, { runtime: !!c })} disabled={!canEdit} /> Run
@@ -442,7 +442,7 @@ export function VariablesEditor({
               )}
               {collapsed && !dirty ? null : canEdit ? (
                 <CardFooter className={cn("transition-opacity", !dirty && "opacity-60")}>
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     {dirty ? "You have unsaved changes." : `${current.filter((v) => v.key).length} variables${canSeeSecrets ? "" : " · values hidden for your role"}`}
                   </span>
                   <div className="flex gap-2">
@@ -469,7 +469,7 @@ export function VariablesEditor({
                 </CardFooter>
               ) : (
                 <CardFooter>
-                  <span className="flex items-center gap-1.5 text-xs text-muted">
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Lock className="size-3.5" /> Read only. Your role can see these variables but not change them.
                   </span>
                 </CardFooter>
@@ -548,16 +548,16 @@ function ReferencesCard({ references, canEdit, taken, onAdd }: { references: Ref
         description="Nothing is added by itself. Add a value and it becomes KEY=${{source.KEY}}, always up to date. Remove the variable to stop using it."
       />
       {references.length === 0 ? (
-        <p className="px-5 py-4 text-[13px] text-muted">Add a database or another service to this environment, or add shared variables, to reference their values.</p>
+        <p className="px-5 py-4 text-sm text-muted-foreground">Add a database or another service to this environment, or add shared variables, to reference their values.</p>
       ) : (
         <>
           {references.length > 3 && (
             <div className="border-b border-line px-4 py-2.5">
-              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter services and values" className="h-8 text-[13px]" aria-label="Filter references" />
+              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter services and values" className="h-8 text-sm" aria-label="Filter references" />
             </div>
           )}
           <div className="max-h-[28rem] divide-y divide-line overflow-y-auto scrollbar-thin">
-            {groups.length === 0 && <p className="px-5 py-4 text-[13px] text-muted">Nothing matches.</p>}
+            {groups.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">Nothing matches.</p>}
             {groups.map((r) => {
               const expanded = !!q || open.has(r.name);
               return (
@@ -568,12 +568,12 @@ function ReferencesCard({ references, canEdit, taken, onAdd }: { references: Ref
                     aria-expanded={expanded}
                     className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition-colors hover:bg-hover"
                   >
-                    <span className="flex size-6 flex-none items-center justify-center rounded-md bg-fg/[0.05] text-muted">
+                    <span className="flex size-6 flex-none items-center justify-center rounded-md bg-fg/[0.05] text-muted-foreground">
                       <Link2 className="size-3.5" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[13px] font-medium text-fg">{r.title}</span>
-                      {r.note && <span className={cn("truncate text-[11px]", r.warn ? "text-warn" : "text-faint")}>{r.note}</span>}
+                      <span className="truncate text-sm font-medium text-fg">{r.title}</span>
+                      {r.note && <span className={cn("truncate text-xs", r.warn ? "text-warn" : "text-faint")}>{r.note}</span>}
                     </span>
                     <span className="flex-none text-xs text-faint tabular-nums">{r.keys.length}</span>
                     <ChevronDown className={cn("size-3.5 flex-none text-faint transition-transform", expanded && "rotate-180")} />
@@ -586,7 +586,7 @@ function ReferencesCard({ references, canEdit, taken, onAdd }: { references: Ref
                         const added = taken.has(name);
                         return (
                           <li key={k} className="group flex items-center gap-1 py-0.5 pr-2 pl-12">
-                            <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-fg-2" title={ref}>
+                            <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg-2" title={ref}>
                               {k}
                             </span>
                             {canEdit && (
@@ -628,7 +628,7 @@ function AddReferenceMenu({
   return (
     <Menu>
       <MenuTrigger render={<Button size="sm" variant={variant} />}>
-        <Link2 /> Add reference <ChevronDown className="text-muted" />
+        <Link2 /> Add reference <ChevronDown className="text-muted-foreground" />
       </MenuTrigger>
       <MenuContent align="start" className="max-h-[min(60vh,26rem)] w-72 overflow-y-auto">
         {references.map((r, i) => (
@@ -637,8 +637,8 @@ function AddReferenceMenu({
             <MenuLabel>{r.label ?? r.name}</MenuLabel>
             {r.keys.map((k) => (
               <MenuItem key={k} disabled={taken.has(r.addAs?.[k] ?? k)} onClick={() => onAdd(r.addAs?.[k] ?? k, refOf(r, k))}>
-                <span className="min-w-0 flex-1 truncate font-mono text-[12px]">{k}</span>
-                {taken.has(r.addAs?.[k] ?? k) && <span className="text-[11px] text-faint">Added</span>}
+                <span className="min-w-0 flex-1 truncate font-mono text-xs">{k}</span>
+                {taken.has(r.addAs?.[k] ?? k) && <span className="text-xs text-faint">Added</span>}
               </MenuItem>
             ))}
           </React.Fragment>

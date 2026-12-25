@@ -66,7 +66,7 @@ export function SettingsCard<T extends Record<string, unknown>>({
         <CardHeader title={title} description={description} actions={actions} />
         <CardBody className="flex flex-col gap-4 py-5">{children(values, set)}</CardBody>
         <CardFooter>
-          <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : footerNote}</span>
+          <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : footerNote}</span>
           <div className="flex flex-none gap-2">
             {dirty && (
               <Button type="button" variant="ghost" size="sm" onClick={() => setValues(JSON.parse(saved))}>

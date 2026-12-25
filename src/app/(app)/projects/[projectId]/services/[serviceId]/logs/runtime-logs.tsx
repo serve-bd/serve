@@ -146,7 +146,7 @@ export function RuntimeLogs({
       height="calc(100vh - 290px)"
       toolbar={
         <div className="flex items-center gap-1">
-          <span className="mr-2 flex items-center gap-2 text-[11px] text-white/50">
+          <span className="mr-2 flex items-center gap-2 text-xs text-white/50">
             <Led color={connected ? "#30d158" : problem ? "#ff9f0a" : "#636366"} pulse={connected && !paused} />
             {paused ? "Paused" : connected ? "Live" : problem ? "Unavailable" : "Connecting"}
           </span>
@@ -197,7 +197,7 @@ export function RuntimeLogs({
                 role="tab"
                 aria-selected={mode === id}
                 onClick={() => setMode(id)}
-                className={cn("h-7 rounded-lg px-3 text-[13px] font-medium transition-all", mode === id ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+                className={cn("h-7 rounded-lg px-3 text-sm font-medium transition-all", mode === id ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
               >
                 {label}
               </button>

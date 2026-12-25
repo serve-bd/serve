@@ -197,7 +197,7 @@ function JoinForm({
       {!joined && (
         <ul className="grid gap-x-6 gap-y-4 border-b border-line bg-surface-2/40 px-5 py-4 @xl/page:grid-cols-3">
           <Benefit icon={<Waypoints />} title="Same names everywhere">
-            <code className="font-mono text-[11px]">{"${{postgres.DATABASE_URL}}"}</code> works across servers.
+            <code className="font-mono text-xs">{"${{postgres.DATABASE_URL}}"}</code> works across servers.
           </Benefit>
           <Benefit icon={<KeyRound />} title="Encrypted">
             WireGuard, with keys only your servers hold.
@@ -223,8 +223,8 @@ function JoinForm({
                       setEndpoint(o.address);
                     }}
                   >
-                    <span className="font-mono text-[13px] text-fg">{o.address}</span>
-                    <span className="text-xs text-muted">{o.label}</span>
+                    <span className="font-mono text-sm text-fg">{o.address}</span>
+                    <span className="text-xs text-muted-foreground">{o.label}</span>
                   </Choice>
                 ))}
                 <Choice
@@ -234,11 +234,11 @@ function JoinForm({
                     setMode("custom");
                   }}
                 >
-                  <span className="text-[13px] text-fg">{options.length ? "Another address" : "Address"}</span>
-                  <span className="text-xs text-muted">host name or IP</span>
+                  <span className="text-sm text-fg">{options.length ? "Another address" : "Address"}</span>
+                  <span className="text-xs text-muted-foreground">host name or IP</span>
                 </Choice>
                 {mode === "custom" && (
-                  <div className="bg-accent-soft/60 px-4 pt-0.5 pb-3 pl-11">
+                  <div className="bg-primary-soft/60 px-4 pt-0.5 pb-3 pl-11">
                     <Input
                       value={endpoint}
                       onChange={(e) => setEndpoint(e.target.value.trim())}
@@ -251,11 +251,11 @@ function JoinForm({
                   </div>
                 )}
                 <Choice checked={mode === "nat"} onSelect={() => setMode("nat")}>
-                  <span className="text-[13px] text-fg">No public address</span>
-                  <span className="text-xs text-muted">home internet, shared IP, behind NAT</span>
+                  <span className="text-sm text-fg">No public address</span>
+                  <span className="text-xs text-muted-foreground">home internet, shared IP, behind NAT</span>
                 </Choice>
                 {mode === "nat" && (
-                  <p className="bg-accent-soft/60 px-4 pt-0.5 pb-3 pl-11 text-xs leading-relaxed text-fg-2">
+                  <p className="bg-primary-soft/60 px-4 pt-0.5 pb-3 pl-11 text-xs leading-relaxed text-fg-2">
                     This server connects out to the others, so nothing needs to be opened on your router. It reaches only servers that have a public address; two servers without
                     one cannot connect to each other, unless both are in a Tailscale tailnet: then they meet at their Tailscale addresses.
                   </p>
@@ -267,7 +267,7 @@ function JoinForm({
             <Field label="UDP port" error={touched ? portProblem : null} className="sm:w-32 sm:flex-none">
               <Input value={port} onChange={(e) => setPort(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" className="font-mono" />
             </Field>
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-muted sm:pt-8">
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground sm:pt-8">
               <Cable className="mt-px size-3.5 flex-none text-faint" />
               <span>
                 {mode === "nat"
@@ -288,8 +288,8 @@ function JoinForm({
                     <label className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-hover/50">
                       <Checkbox checked={on} onCheckedChange={(c) => setPicked((p) => (c ? [...p, n.id] : p.filter((id) => id !== n.id)))} />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-[13px] font-medium text-fg">{n.name}</span>
-                        <span className="truncate text-xs text-muted">{others.length ? others.map((x) => x.name).join(", ") : "No servers yet"}</span>
+                        <span className="truncate text-sm font-medium text-fg">{n.name}</span>
+                        <span className="truncate text-xs text-muted-foreground">{others.length ? others.map((x) => x.name).join(", ") : "No servers yet"}</span>
                       </span>
                       <span className="flex-none text-xs text-faint tabular-nums">
                         {others.length} server{others.length === 1 ? "" : "s"}
@@ -301,7 +301,7 @@ function JoinForm({
               <li>
                 {adding ? (
                   <div className="flex items-center gap-3 px-4 py-2.5">
-                    <Plus className="size-4 flex-none text-muted" />
+                    <Plus className="size-4 flex-none text-muted-foreground" />
                     <Input
                       value={newName}
                       onChange={(e) => setNewName(e.target.value.slice(0, 40))}
@@ -328,7 +328,7 @@ function JoinForm({
                   <button
                     type="button"
                     onClick={() => setAdding(true)}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-[13px] text-muted transition-colors hover:bg-hover/50 hover:text-fg"
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:bg-hover/50 hover:text-fg"
                   >
                     <Plus className="size-4 flex-none" /> New network
                   </button>
@@ -340,7 +340,7 @@ function JoinForm({
         )}
       </CardBody>
       <CardFooter>
-        <span className="truncate text-xs text-muted">
+        <span className="truncate text-xs text-muted-foreground">
           {!ready
             ? "Finish setting up this server first."
             : options === null
@@ -367,10 +367,10 @@ function JoinForm({
 function Benefit({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <li className="flex min-w-0 items-start gap-3">
-      <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-accent-soft text-accent [&_svg]:size-4">{icon}</span>
+      <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-primary-soft text-primary [&_svg]:size-4">{icon}</span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[13px] font-medium text-fg">{title}</span>
-        <span className="text-xs leading-relaxed text-muted">{children}</span>
+        <span className="text-sm font-medium text-fg">{title}</span>
+        <span className="text-xs leading-relaxed text-muted-foreground">{children}</span>
       </span>
     </li>
   );
@@ -383,10 +383,10 @@ function Choice({ checked, onSelect, children }: { checked: boolean; onSelect: (
       role="radio"
       aria-checked={checked}
       onClick={onSelect}
-      className={cn("flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors", checked ? "bg-accent-soft/60" : "hover:bg-hover/50")}
+      className={cn("flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors", checked ? "bg-primary-soft/60" : "hover:bg-hover/50")}
     >
-      <span className={cn("flex size-4 flex-none items-center justify-center rounded-full border", checked ? "border-accent bg-accent" : "border-line-strong bg-surface")}>
-        {checked && <span className="size-1.5 rounded-full bg-accent-fg" />}
+      <span className={cn("flex size-4 flex-none items-center justify-center rounded-full border", checked ? "border-primary bg-primary" : "border-line-strong bg-surface")}>
+        {checked && <span className="size-1.5 rounded-full bg-primary-foreground" />}
       </span>
       <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">{children}</span>
     </button>
@@ -397,8 +397,8 @@ function Section({ title, description, children }: { title: string; description:
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-[13px] font-semibold text-fg">{title}</h3>
-        <p className="text-xs text-muted">{description}</p>
+        <h3 className="text-sm font-medium text-fg">{title}</h3>
+        <p className="text-xs text-muted-foreground">{description}</p>
       </div>
       {children}
     </section>
@@ -413,7 +413,7 @@ function Joined({ mesh, serverId, serverName, onEdit, refresh }: { mesh: MeshOve
   return (
     <>
       <CardBody className="flex flex-col gap-4 py-5">
-        {problem && <p className="rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-[13px] leading-relaxed text-bad">{problem}</p>}
+        {problem && <p className="rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-sm leading-relaxed text-bad">{problem}</p>}
         <dl className="grid gap-x-6 gap-y-4 @xl/page:grid-cols-3">
           <Fact label="Private address">
             <span className="flex items-center gap-1.5">
@@ -435,13 +435,13 @@ function Joined({ mesh, serverId, serverName, onEdit, refresh }: { mesh: MeshOve
                 <span className="text-faint"> · {mesh.agent.firewall === "iptables-legacy" ? "iptables" : "nftables"}</span>
               </span>
             ) : (
-              <span className="text-muted">{mesh.state === "error" ? "Not running" : "Starting…"}</span>
+              <span className="text-muted-foreground">{mesh.state === "error" ? "Not running" : "Starting…"}</span>
             )}
           </Fact>
         </dl>
       </CardBody>
       <CardFooter className="flex-wrap">
-        <span className="hidden min-w-0 flex-1 truncate text-xs text-muted sm:block">Variables that point at other servers fill in on the next deploy.</span>
+        <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">Variables that point at other servers fill in on the next deploy.</span>
         <div className="ml-auto flex flex-none gap-2">
           <Button size="sm" variant="ghost" onClick={() => void apply.run()} loading={apply.pending}>
             <RefreshCw /> Apply again
@@ -478,8 +478,8 @@ function Joined({ mesh, serverId, serverName, onEdit, refresh }: { mesh: MeshOve
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-[11px] font-medium text-faint">{label}</dt>
-      <dd className="text-[13px] text-fg">{children}</dd>
+      <dt className="text-xs font-medium text-faint">{label}</dt>
+      <dd className="text-sm text-fg">{children}</dd>
     </div>
   );
 }
@@ -507,7 +507,7 @@ function Peers({ peers, outside, inAny, selfNat }: { peers: MeshPeerView[]; outs
                 : "Add another server, then put it in the same network."
           }
           action={
-            <Link href="/servers" className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline">
+            <Link href="/servers" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
               Servers <ArrowRight className="size-3.5" />
             </Link>
           }
@@ -522,10 +522,10 @@ function Peers({ peers, outside, inAny, selfNat }: { peers: MeshPeerView[]; outs
               <li key={p.serverId} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3.5">
                 <span className={cn("size-2 flex-none rounded-full", state === "connected" ? "bg-ok" : state === "error" ? "bg-bad" : "animate-led bg-warn")} aria-hidden />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <Link href={`/servers/${p.serverId}/network`} className="truncate text-[13px] font-medium text-fg hover:underline">
+                  <Link href={`/servers/${p.serverId}/network`} className="truncate text-sm font-medium text-fg hover:underline">
                     {p.name}
                   </Link>
-                  <span className="truncate font-mono text-xs text-muted">
+                  <span className="truncate font-mono text-xs text-muted-foreground">
                     {p.address}
                     {p.endpoint && <span className="text-faint"> · {p.endpoint}</span>}
                     {p.tailnet && <span className="text-faint"> · through Tailscale</span>}
@@ -572,9 +572,9 @@ function Addresses({ mesh, services }: { mesh: MeshOverview; services: number })
       <CardHeader title="Services" description="Containers use the same names as on a single server. Only services of the same environment reach each other." />
       <div className="grid divide-y divide-line @3xl/page:grid-cols-2 @3xl/page:divide-x @3xl/page:divide-y-0">
         <section className="flex min-w-0 flex-col">
-          <h4 className="px-5 pt-4 pb-2 text-[11px] font-medium text-faint">Reachable from other servers</h4>
+          <h4 className="px-5 pt-4 pb-2 text-xs font-medium text-faint">Reachable from other servers</h4>
           {exposed.length === 0 ? (
-            <p className="px-5 pb-5 text-[13px] text-muted">
+            <p className="px-5 pb-5 text-sm text-muted-foreground">
               {services === 0 ? "No services run on this server yet." : "None: no environment here also runs on a server that shares a network with this one."}
             </p>
           ) : (
@@ -583,13 +583,13 @@ function Addresses({ mesh, services }: { mesh: MeshOverview; services: number })
                 <li key={a.ip} className="flex items-center gap-3 px-5 py-2">
                   <div className="flex min-w-0 flex-1 flex-col">
                     {a.href ? (
-                      <Link href={a.href} className="truncate text-[13px] font-medium text-fg hover:underline">
+                      <Link href={a.href} className="truncate text-sm font-medium text-fg hover:underline">
                         {a.name}
                       </Link>
                     ) : (
-                      <span className="truncate text-[13px] font-medium text-fg">{a.name}</span>
+                      <span className="truncate text-sm font-medium text-fg">{a.name}</span>
                     )}
-                    <span className="truncate text-xs text-muted">{[a.projectName, a.environmentName].filter(Boolean).join(" · ")}</span>
+                    <span className="truncate text-xs text-muted-foreground">{[a.projectName, a.environmentName].filter(Boolean).join(" · ")}</span>
                   </div>
                   <span className="flex-none font-mono text-xs text-fg-2">{a.ip}</span>
                 </li>
@@ -598,22 +598,22 @@ function Addresses({ mesh, services }: { mesh: MeshOverview; services: number })
           )}
         </section>
         <section className="flex min-w-0 flex-col">
-          <h4 className="px-5 pt-4 pb-2 text-[11px] font-medium text-faint">Used here, running elsewhere</h4>
+          <h4 className="px-5 pt-4 pb-2 text-xs font-medium text-faint">Used here, running elsewhere</h4>
           {mesh.reachable.length === 0 ? (
-            <p className="px-5 pb-5 text-[13px] text-muted">None: services here only use services on this server.</p>
+            <p className="px-5 pb-5 text-sm text-muted-foreground">None: services here only use services on this server.</p>
           ) : (
             <ul className="pb-2">
               {mesh.reachable.map((r) => (
                 <li key={r.ip} className="flex items-center gap-3 px-5 py-2">
                   <div className="flex min-w-0 flex-1 flex-col">
                     {r.href ? (
-                      <Link href={r.href} className="truncate text-[13px] font-medium text-fg hover:underline">
+                      <Link href={r.href} className="truncate text-sm font-medium text-fg hover:underline">
                         {r.serviceName}
                       </Link>
                     ) : (
-                      <span className="truncate text-[13px] font-medium text-fg">{r.serviceName}</span>
+                      <span className="truncate text-sm font-medium text-fg">{r.serviceName}</span>
                     )}
-                    <span className="truncate font-mono text-xs text-muted">{r.names.join(", ")}</span>
+                    <span className="truncate font-mono text-xs text-muted-foreground">{r.names.join(", ")}</span>
                   </div>
                   <Badge className="flex-none">on {r.serverName}</Badge>
                 </li>

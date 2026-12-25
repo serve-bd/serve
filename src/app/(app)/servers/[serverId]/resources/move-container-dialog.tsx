@@ -22,14 +22,14 @@ function Kept({ icon, label, children }: { icon: React.ReactNode; label: string;
     <div className="flex gap-3 px-3.5 py-2.5">
       <span className="mt-0.5 flex-none text-faint [&_svg]:size-3.5">{icon}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-xs font-medium text-muted">{label}</span>
-        <div className="min-w-0 text-[12.5px] text-fg-2">{children}</div>
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <div className="min-w-0 text-xs text-fg-2">{children}</div>
       </div>
     </div>
   );
 }
 
-const Name = ({ children }: { children: React.ReactNode }) => <code className="rounded bg-fg/[0.06] px-1 py-px font-mono text-[12px] text-fg">{children}</code>;
+const Name = ({ children }: { children: React.ReactNode }) => <code className="rounded bg-fg/[0.06] px-1 py-px font-mono text-xs text-fg">{children}</code>;
 
 /** Moves a container Serve does not manage into a project: a service takes over its data, ports and names. */
 export function MoveContainerDialog({
@@ -128,19 +128,19 @@ export function MoveContainerDialog({
           <DialogHeader title={`${copy ? "Copy" : "Move"} ${container?.name ?? "container"} into a project`} />
           <DialogBody className="flex flex-col gap-4">
             {loadError ? (
-              <p className="rounded-lg bg-bad-soft px-3 py-2.5 text-[13px] text-bad">{loadError}</p>
+              <p className="rounded-lg bg-bad-soft px-3 py-2.5 text-sm text-bad">{loadError}</p>
             ) : !preview ? (
-              <p className="flex items-center gap-2 py-6 text-[13px] text-muted">
+              <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" /> Reading the container…
               </p>
             ) : (
               <>
                 {preview.blockers.map((b) => (
-                  <p key={b} className="flex items-start gap-2 rounded-lg bg-bad-soft px-3 py-2.5 text-[13px] text-bad">
+                  <p key={b} className="flex items-start gap-2 rounded-lg bg-bad-soft px-3 py-2.5 text-sm text-bad">
                     <AlertTriangle className="mt-0.5 size-3.5 flex-none" /> {b}
                   </p>
                 ))}
-                {!preview.projects.length && <p className="rounded-lg bg-warn-soft px-3 py-2.5 text-[13px] text-warn">Create a project first.</p>}
+                {!preview.projects.length && <p className="rounded-lg bg-warn-soft px-3 py-2.5 text-sm text-warn">Create a project first.</p>}
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Project">
@@ -189,22 +189,24 @@ export function MoveContainerDialog({
                           <span
                             className={cn(
                               "flex size-4 flex-none items-center justify-center rounded-full border transition-colors",
-                              as === id ? "border-accent bg-accent" : "border-line-strong",
+                              as === id ? "border-primary bg-primary" : "border-line-strong",
                             )}
                           >
                             {as === id && <span className="size-1.5 rounded-full bg-bg" />}
                           </span>
-                          <span className="flex-none text-muted [&_svg]:size-4">{icon}</span>
+                          <span className="flex-none text-muted-foreground [&_svg]:size-4">{icon}</span>
                           <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="text-[13px] font-medium text-fg">{title}</span>
-                            <span className="text-xs text-muted">{body}</span>
+                            <span className="text-sm font-medium text-fg">{title}</span>
+                            <span className="text-xs text-muted-foreground">{body}</span>
                           </span>
                         </button>
                       ))}
                     </div>
                   </Field>
                 )}
-                {!db && preview.databaseProblems.length > 0 && <p className="text-xs leading-relaxed text-muted">It moves as a container: {preview.databaseProblems.join(" ")}</p>}
+                {!db && preview.databaseProblems.length > 0 && (
+                  <p className="text-xs leading-relaxed text-muted-foreground">It moves as a container: {preview.databaseProblems.join(" ")}</p>
+                )}
                 {needsPassword && (
                   <Field
                     label="Database password"
@@ -217,10 +219,10 @@ export function MoveContainerDialog({
                   <div className="flex flex-col gap-3 rounded-xl border border-line p-3.5">
                     <label className="flex items-start justify-between gap-3">
                       <span className="flex flex-col gap-0.5">
-                        <span className="flex items-center gap-1.5 text-[13px] font-medium text-fg [&_svg]:size-3.5">
+                        <span className="flex items-center gap-1.5 text-sm font-medium text-fg [&_svg]:size-3.5">
                           <GitBranch /> Deploy from git after the move
                         </span>
-                        <span className="text-xs leading-relaxed text-muted">
+                        <span className="text-xs leading-relaxed text-muted-foreground">
                           It runs its current image now. Later deploys build from the repository, with the same variables.
                           {preview.git.repository
                             ? " Serve found the repository in the image's labels."
@@ -238,12 +240,12 @@ export function MoveContainerDialog({
                             value={repository}
                             onChange={(e) => setRepository(e.target.value)}
                             placeholder="https://github.com/owner/repo"
-                            className="font-mono text-[13px]"
+                            className="font-mono text-sm"
                             required
                           />
                         </Field>
                         <Field label="Branch">
-                          <Input value={branch} onChange={(e) => setBranch(e.target.value)} className="font-mono text-[13px]" required />
+                          <Input value={branch} onChange={(e) => setBranch(e.target.value)} className="font-mono text-sm" required />
                         </Field>
                         {preview.credentials.length > 0 && (
                           <Field label="Git connection" className="sm:col-span-2">
@@ -271,9 +273,9 @@ export function MoveContainerDialog({
                     </Kept>
                   )}
                   <Kept icon={<Box />} label="Image">
-                    <span className="font-mono text-[12px]">{preview.image}</span>
+                    <span className="font-mono text-xs">{preview.image}</span>
                     {preview.envKeys.length > 0 && as === "container" && (
-                      <span className="text-muted">
+                      <span className="text-muted-foreground">
                         {" "}
                         · {preview.envKeys.length} variable{preview.envKeys.length === 1 ? "" : "s"}
                       </span>
@@ -287,10 +289,10 @@ export function MoveContainerDialog({
                     preview.volumes.length > 0 && (
                       <Kept icon={<HardDrive />} label={copy ? "Data" : "Data, used where it is"}>
                         {preview.volumes.map((v) => (
-                          <div key={v.mountPath} className="truncate font-mono text-[12px]">
-                            {/^[a-f0-9]{64}$/.test(v.source) ? <span className="font-sans text-muted">unnamed volume {v.source.slice(0, 8)}…</span> : v.source}{" "}
+                          <div key={v.mountPath} className="truncate font-mono text-xs">
+                            {/^[a-f0-9]{64}$/.test(v.source) ? <span className="font-sans text-muted-foreground">unnamed volume {v.source.slice(0, 8)}…</span> : v.source}{" "}
                             <span className="text-faint">→</span> {v.mountPath}
-                            {copy && <span className="font-sans text-muted"> · {v.kind === "volume" ? "copied" : "shared"}</span>}
+                            {copy && <span className="font-sans text-muted-foreground"> · {v.kind === "volume" ? "copied" : "shared"}</span>}
                           </div>
                         ))}
                       </Kept>
@@ -299,9 +301,9 @@ export function MoveContainerDialog({
                   {preview.ports.length > 0 && (
                     <Kept icon={<Plug />} label="Host ports">
                       {copy ? (
-                        <span className="text-muted">Stay with the original ({preview.ports.join("  ")})</span>
+                        <span className="text-muted-foreground">Stay with the original ({preview.ports.join("  ")})</span>
                       ) : (
-                        <span className="font-mono text-[12px]">{preview.ports.join("  ")}</span>
+                        <span className="font-mono text-xs">{preview.ports.join("  ")}</span>
                       )}
                     </Kept>
                   )}
@@ -343,7 +345,7 @@ export function MoveContainerDialog({
                   </p>
                 )}
                 {preview.notes.length > 0 && (
-                  <details className="text-xs text-muted">
+                  <details className="text-xs text-muted-foreground">
                     <summary className="cursor-pointer font-medium text-fg-2">Not carried over ({preview.notes.length})</summary>
                     <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-4 leading-relaxed">
                       {preview.notes.map((n) => (

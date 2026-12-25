@@ -91,8 +91,8 @@ export function JobsView({
             { label: "Failed, last 7 days", value: failed.length, bad: failed.length > 0 },
           ].map((f) => (
             <div key={f.label} className="flex flex-col gap-0.5 bg-surface px-5 py-3">
-              <span className={cn("text-xl font-semibold tabular-nums", f.bad ? "text-bad" : "text-fg")}>{f.value}</span>
-              <span className="text-xs text-muted">{f.label}</span>
+              <span className={cn("text-xl font-medium tabular-nums", f.bad ? "text-bad" : "text-fg")}>{f.value}</span>
+              <span className="text-xs text-muted-foreground">{f.label}</span>
             </div>
           ))}
         </div>
@@ -101,16 +101,16 @@ export function JobsView({
       <Card className="overflow-hidden">
         <CardHeader title="Schedulers" description="Work the worker repeats on its own. A run that is still going when the next is due skips that one." />
         {schedulers.length === 0 ? (
-          <p className="border-t border-line px-5 py-4 text-[13px] text-muted">No runs recorded yet. They show up a minute after the worker starts.</p>
+          <p className="border-t border-line px-5 py-4 text-sm text-muted-foreground">No runs recorded yet. They show up a minute after the worker starts.</p>
         ) : (
           <ul className="divide-y divide-line border-t border-line">
             {[...failing, ...schedulers.filter((s) => !s.lastError)].map((s) => (
               <li key={s.name} className={cn("flex flex-col gap-1 px-5 py-3", s.lastError && "bg-bad-soft/40")}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {s.lastError ? <CircleAlert className="size-4 flex-none text-bad" /> : <CircleCheck className="size-4 flex-none text-ok" />}
-                  <span className="text-[13.5px] font-medium text-fg">{SCHEDULER_LABELS[s.name] ?? s.name}</span>
-                  <span className="text-xs text-muted">{everyLabel(s.intervalMs)}</span>
-                  <span className="ml-auto flex flex-wrap items-center gap-x-3 text-xs text-muted">
+                  <span className="text-sm font-medium text-fg">{SCHEDULER_LABELS[s.name] ?? s.name}</span>
+                  <span className="text-xs text-muted-foreground">{everyLabel(s.intervalMs)}</span>
+                  <span className="ml-auto flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                     {s.lastStartedAt && (
                       <span>
                         last <TimeAgo date={s.lastStartedAt} />
@@ -129,7 +129,7 @@ export function JobsView({
                     )}
                   </span>
                 </div>
-                {s.lastError && <p className="pl-7 font-mono text-[12px] leading-relaxed break-words text-bad">{s.lastError}</p>}
+                {s.lastError && <p className="pl-7 font-mono text-xs leading-relaxed break-words text-bad">{s.lastError}</p>}
               </li>
             ))}
           </ul>
@@ -139,7 +139,7 @@ export function JobsView({
       <Card className="overflow-hidden">
         <CardHeader title="Queue" description="Jobs running now and waiting to run: deployments, backups, tasks and more." />
         {active.length === 0 ? (
-          <p className="border-t border-line px-5 py-4 text-[13px] text-muted">Nothing running or waiting.</p>
+          <p className="border-t border-line px-5 py-4 text-sm text-muted-foreground">Nothing running or waiting.</p>
         ) : (
           <ul className="divide-y divide-line border-t border-line">
             {[...running, ...waiting].map((j) => (
@@ -161,7 +161,7 @@ export function JobsView({
               ))}
             </ul>
             {failed.length > 10 && (
-              <button type="button" onClick={() => setAllFailed((v) => !v)} className="w-full border-t border-line px-5 py-2.5 text-left text-[13px] text-accent hover:bg-hover">
+              <button type="button" onClick={() => setAllFailed((v) => !v)} className="w-full border-t border-line px-5 py-2.5 text-left text-sm text-primary hover:bg-hover">
                 {allFailed ? "Show the newest 10" : `Show all ${failed.length}`}
               </button>
             )}
@@ -170,7 +170,7 @@ export function JobsView({
       </Card>
 
       {done.length > 0 && (
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Done in the last 24 hours:{" "}
           {done
             .sort((a, b) => b.count - a.count)
@@ -192,16 +192,16 @@ function JobItem({ job }: { job: JobRow }) {
         ) : job.status === "failed" ? (
           <CircleAlert className="size-4 flex-none text-bad" />
         ) : (
-          <Clock className="size-4 flex-none text-muted" />
+          <Clock className="size-4 flex-none text-muted-foreground" />
         )}
-        <span className="text-[13.5px] font-medium text-fg">{label(job.type)}</span>
+        <span className="text-sm font-medium text-fg">{label(job.type)}</span>
         {job.subject && (
-          <Link href={job.subject.href} className="min-w-0 truncate text-[13px] text-accent hover:underline">
+          <Link href={job.subject.href} className="min-w-0 truncate text-sm text-primary hover:underline">
             {job.subject.name}
           </Link>
         )}
         {job.attempts > 1 && <Badge>try {job.attempts}</Badge>}
-        <span className="ml-auto text-xs text-muted">
+        <span className="ml-auto text-xs text-muted-foreground">
           {job.status === "running" ? (
             <>
               started <TimeAgo date={job.lockedAt ?? job.createdAt} />
@@ -235,7 +235,7 @@ function JobError({ text }: { text: string }) {
       onClick={() => setOpen((v) => !v)}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setOpen((v) => !v))}
       title={open ? undefined : "Show all of it"}
-      className={cn("cursor-pointer pl-7 font-mono text-[12px] leading-relaxed break-words text-bad", !open && "line-clamp-3")}
+      className={cn("cursor-pointer pl-7 font-mono text-xs leading-relaxed break-words text-bad", !open && "line-clamp-3")}
     >
       {text.slice(0, 4000)}
     </div>

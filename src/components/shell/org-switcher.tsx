@@ -57,21 +57,21 @@ export function OrgSwitcher({ current, orgs, canCreate, compact }: { current: Or
           // Beside the brand: the organization's name only; its role is in the menu's title.
           <MenuTrigger
             title={`${current.name} · ${current.isRoot ? "Root · " : ""}${current.role}`}
-            className="group flex max-w-[45%] flex-none items-center gap-1 rounded-lg bg-fg/[0.04] py-1.5 pr-1.5 pl-2.5 text-left ring-1 ring-line transition-colors hover:bg-fg/[0.07] data-[popup-open]:bg-fg/[0.07]"
+            className="group flex max-w-[45%] flex-none items-center gap-1 rounded-md py-1 pr-1 pl-2 text-left transition-colors hover:bg-foreground/5 data-[popup-open]:bg-foreground/5"
           >
-            <span className="truncate text-[12px] font-semibold text-fg">{current.name}</span>
-            <ChevronsUpDown className="size-3.5 flex-none text-faint group-hover:text-muted" />
+            <span className="truncate text-xs font-medium text-fg">{current.name}</span>
+            <ChevronsUpDown className="size-3.5 flex-none text-faint group-hover:text-muted-foreground" />
           </MenuTrigger>
         ) : (
           <MenuTrigger className="group flex w-full items-center gap-2.5 rounded-lg bg-fg/[0.04] px-3 py-2 text-left ring-1 ring-line transition-colors hover:bg-fg/[0.07] data-[popup-open]:bg-fg/[0.07]">
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="truncate text-[13px] font-semibold text-fg">{current.name}</span>
-              <span className="truncate text-[11px] text-muted capitalize">
+              <span className="truncate text-sm font-medium text-fg">{current.name}</span>
+              <span className="truncate text-xs text-muted-foreground capitalize">
                 {current.isRoot ? "Root · " : ""}
                 {current.role}
               </span>
             </span>
-            <ChevronsUpDown className="size-3.5 text-faint group-hover:text-muted" />
+            <ChevronsUpDown className="size-3.5 text-faint group-hover:text-muted-foreground" />
           </MenuTrigger>
         )}
         <MenuContent align={compact ? "end" : "start"} className="w-64">
@@ -80,7 +80,7 @@ export function OrgSwitcher({ current, orgs, canCreate, compact }: { current: Or
             <MenuItem key={o.id} onClick={() => switchTo(o)}>
               <span className="flex-1 truncate">{o.name}</span>
               {o.isRoot && <Badge tone="accent">Root</Badge>}
-              {o.id === current.id && <Check className="!text-accent" />}
+              {o.id === current.id && <Check className="!text-primary" />}
             </MenuItem>
           ))}
           <MenuSeparator />
@@ -143,9 +143,9 @@ function SwitchingOverlay({ name }: { name: string }) {
       className="fixed inset-0 z-[100] flex animate-[fade-in_200ms_ease-out_120ms_both] items-center justify-center bg-bg/70 backdrop-blur-[3px]"
     >
       <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-lg">
-        <Loader2 className="size-4 animate-spin text-accent" />
-        <span className="text-[13px] text-fg-2">
-          Switching to <span className="font-semibold text-fg">{name}</span>
+        <Loader2 className="size-4 animate-spin text-primary" />
+        <span className="text-sm text-fg-2">
+          Switching to <span className="font-medium text-fg">{name}</span>
         </span>
       </div>
     </div>,

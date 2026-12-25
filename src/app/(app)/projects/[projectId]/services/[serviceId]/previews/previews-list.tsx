@@ -93,10 +93,10 @@ export function PreviewsList(props: {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <Link href={`${base}/${p.id}`} className="text-[14px] font-semibold text-fg hover:underline">
+                    <Link href={`${base}/${p.id}`} className="text-sm font-medium text-fg hover:underline">
                       PR #{p.pr}
                     </Link>
-                    <span className={cn("text-xs", busy ? "text-info" : p.status === "crashed" || d?.status === "failed" ? "text-bad" : "text-muted")}>
+                    <span className={cn("text-xs", busy ? "text-info" : p.status === "crashed" || d?.status === "failed" ? "text-bad" : "text-muted-foreground")}>
                       {busy ? statusText(d.status, "deployment") : d?.status === "failed" ? "Last deploy failed" : statusText(p.status)}
                     </span>
                     {p.database && (
@@ -105,8 +105,8 @@ export function PreviewsList(props: {
                       </Badge>
                     )}
                   </span>
-                  {d?.title && <span className="truncate text-[13px] text-fg-2">{d.title}</span>}
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+                  {d?.title && <span className="truncate text-sm text-fg-2">{d.title}</span>}
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                     {p.branch && (
                       <span className="inline-flex min-w-0 items-center gap-1">
                         <GitBranch className="size-3 flex-none" /> <span className="truncate">{p.branch}</span>
@@ -123,13 +123,13 @@ export function PreviewsList(props: {
                     </span>
                   </span>
                   {p.url && (
-                    <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex w-fit max-w-full items-center gap-1 text-[13px] text-accent hover:underline">
+                    <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex w-fit max-w-full items-center gap-1 text-sm text-primary hover:underline">
                       <span className="truncate">{p.url.replace(/^https?:\/\//, "")}</span> <ExternalLink className="size-3 flex-none" />
                     </a>
                   )}
                 </div>
                 <Menu>
-                  <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label={`Actions for PR #${p.pr}`}>
+                  <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label={`Actions for PR #${p.pr}`}>
                     <MoreHorizontal className="size-4" />
                   </MenuTrigger>
                   <MenuContent>
@@ -193,7 +193,7 @@ export function PreviewsCard({ projectId, serviceId, previews }: { projectId: st
         }
       />
       {previews.length === 0 ? (
-        <p className="px-5 pb-4 text-[13px] text-muted">No open pull requests. Each new one gets a preview here.</p>
+        <p className="px-5 pb-4 text-sm text-muted-foreground">No open pull requests. Each new one gets a preview here.</p>
       ) : (
         <ul className="divide-y divide-line border-t border-line">
           {previews.slice(0, 5).map((p) => {
@@ -201,15 +201,15 @@ export function PreviewsCard({ projectId, serviceId, previews }: { projectId: st
             return (
               <li key={p.id} className="flex min-w-0 items-center gap-2.5 px-5 py-2.5">
                 <StatusDot status={busy ? p.deployment!.status : p.status} kind={busy ? "deployment" : "service"} />
-                <Link href={`${base}/${p.id}`} className="flex-none text-[13px] font-medium text-fg hover:underline">
+                <Link href={`${base}/${p.id}`} className="flex-none text-sm font-medium text-fg hover:underline">
                   PR #{p.pr}
                 </Link>
                 {p.url ? (
-                  <a href={p.url} target="_blank" rel="noreferrer" className="min-w-0 truncate text-xs text-accent hover:underline">
+                  <a href={p.url} target="_blank" rel="noreferrer" className="min-w-0 truncate text-xs text-primary hover:underline">
                     {p.url.replace(/^https?:\/\//, "")}
                   </a>
                 ) : (
-                  <span className="min-w-0 truncate text-xs text-muted">{p.deployment?.title ?? p.branch}</span>
+                  <span className="min-w-0 truncate text-xs text-muted-foreground">{p.deployment?.title ?? p.branch}</span>
                 )}
               </li>
             );

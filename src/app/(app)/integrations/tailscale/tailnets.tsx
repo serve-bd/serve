@@ -87,8 +87,8 @@ function TailnetCard({ tailnet: t, local, root, onEdit }: { tailnet: TailnetItem
       <div className="flex items-start gap-3.5 p-5">
         <Mark />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold text-fg">{t.name}</h3>
-          <p className="mt-0.5 truncate text-xs text-muted">
+          <h3 className="truncate text-base font-medium text-fg">{t.name}</h3>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {[t.dnsSuffix, t.authType === "oauth" ? "OAuth client" : "API access key", t.tag].filter(Boolean).join(" · ")}
             {" · checked "}
             {t.checkedAt ? <TimeAgo date={t.checkedAt} /> : "never"}
@@ -156,16 +156,16 @@ function TailnetCard({ tailnet: t, local, root, onEdit }: { tailnet: TailnetItem
         </div>
       </div>
       {t.error && (
-        <p className="mx-5 mb-4 flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-[12.5px] leading-relaxed break-words text-bad">
+        <p className="mx-5 mb-4 flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-xs leading-relaxed break-words text-bad">
           <AlertTriangle className="mt-0.5 size-4 flex-none" />
           <span>{t.error}</span>
         </p>
       )}
       <div className="border-t border-line">
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5 pb-1.5">
-          <span className="text-[11px] font-medium text-faint">Machines</span>
+          <span className="text-xs font-medium text-faint">Machines</span>
           {root && (
-            <Link href="/servers/new" className="text-xs text-accent hover:underline">
+            <Link href="/servers/new" className="text-xs text-primary hover:underline">
               Add a server
             </Link>
           )}
@@ -182,7 +182,9 @@ function TailnetCard({ tailnet: t, local, root, onEdit }: { tailnet: TailnetItem
               label={s.online ? "Online" : s.address ? "Offline" : "Not joined"}
             />
           ))}
-          {t.servers.length === 0 && <p className="px-5 py-3 text-xs text-muted">No other servers yet. Add one through Tailscale, or connect an existing server on its page.</p>}
+          {t.servers.length === 0 && (
+            <p className="px-5 py-3 text-xs text-muted-foreground">No other servers yet. Add one through Tailscale, or connect an existing server on its page.</p>
+          )}
         </div>
       </div>
     </Card>
@@ -258,13 +260,13 @@ function MachineRow({
 }) {
   const body = (
     <>
-      <Server className="size-4 flex-none text-muted" />
+      <Server className="size-4 flex-none text-muted-foreground" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex min-w-0 items-center gap-2 text-[13px]">
+        <span className="flex min-w-0 items-center gap-2 text-sm">
           <span className="truncate font-medium text-fg">{name}</span>
           {badge && <span className="flex-none text-xs text-faint">{badge}</span>}
         </span>
-        <span className="truncate text-xs text-muted">{detail}</span>
+        <span className="truncate text-xs text-muted-foreground">{detail}</span>
       </span>
       <span className={cn("inline-flex flex-none items-center gap-1.5 text-xs", state === "ok" ? "text-fg-2" : state === "warn" ? "text-warn" : "text-bad")}>
         <span className={cn("size-1.5 rounded-full", state === "ok" ? "bg-ok" : state === "warn" ? "bg-warn" : "bg-bad")} />
@@ -331,7 +333,7 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
             {form.authType === "oauth" ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Client id">
-                  <Input value={form.clientId} onChange={set("clientId")} required autoComplete="off" spellCheck={false} className="font-mono text-[13px]" />
+                  <Input value={form.clientId} onChange={set("clientId")} required autoComplete="off" spellCheck={false} className="font-mono text-sm" />
                 </Field>
                 <Field label="Client secret" description={keepSecret ? "Leave empty to keep the stored one." : undefined}>
                   <Input
@@ -341,7 +343,7 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
                     required={!keepSecret}
                     autoComplete="new-password"
                     placeholder="tskey-client-…"
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                   />
                 </Field>
               </div>
@@ -354,20 +356,20 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
                   required={!keepSecret}
                   autoComplete="new-password"
                   placeholder="tskey-api-…"
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                 />
               </Field>
             )}
             <Field label="Name" optional description="Defaults to the tailnet's name.">
               <Input value={form.name} onChange={set("name")} placeholder="Home lab" />
             </Field>
-            <details className="group text-[13px]" open={moreOpen}>
-              <summary className="flex cursor-pointer list-none items-center gap-1.5 text-muted select-none hover:text-fg [&::-webkit-details-marker]:hidden">
+            <details className="group text-sm" open={moreOpen}>
+              <summary className="flex cursor-pointer list-none items-center gap-1.5 text-muted-foreground select-none hover:text-fg [&::-webkit-details-marker]:hidden">
                 <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" /> More options: tailnet, tag, API key instead
               </summary>
               <div className="mt-4 flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <span className="text-[13px] font-medium text-fg-2">Credentials</span>
+                  <span className="text-sm font-medium text-fg-2">Credentials</span>
                   <div className="flex w-fit rounded-full border border-line-strong p-0.5" role="radiogroup" aria-label="Credentials">
                     {(
                       [
@@ -382,8 +384,8 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
                         aria-checked={form.authType === value}
                         onClick={() => setForm((f) => ({ ...f, authType: value }))}
                         className={cn(
-                          "rounded-full px-3 py-1 text-[12.5px] transition-colors",
-                          form.authType === value ? "bg-surface-2 text-fg shadow-sm ring-1 ring-line-strong" : "text-muted hover:text-fg",
+                          "rounded-full px-3 py-1 text-xs transition-colors",
+                          form.authType === value ? "bg-surface-2 text-fg ring-1 ring-line-strong" : "text-muted-foreground hover:text-fg",
                         )}
                       >
                         {label}
@@ -393,10 +395,10 @@ function TailnetDialog({ tailnet, onClose }: { tailnet: TailnetItem | null; onCl
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Tailnet" description="Its name from Settings, General. Leave - for the tailnet the credentials belong to.">
-                    <Input value={form.tailnet} onChange={set("tailnet")} placeholder="-" spellCheck={false} className="font-mono text-[13px]" />
+                    <Input value={form.tailnet} onChange={set("tailnet")} placeholder="-" spellCheck={false} className="font-mono text-sm" />
                   </Field>
                   <Field label="Tag" description="Every server Serve adds gets it. Its owner must be in the policy.">
-                    <Input value={form.tag} onChange={set("tag")} placeholder="tag:serve" spellCheck={false} className="font-mono text-[13px]" />
+                    <Input value={form.tag} onChange={set("tag")} placeholder="tag:serve" spellCheck={false} className="font-mono text-sm" />
                   </Field>
                 </div>
               </div>

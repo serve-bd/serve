@@ -58,27 +58,27 @@ export function OpenPullRequestsDialog({ serviceId, base }: { serviceId: string;
         <DialogBody className="max-h-[60vh] overflow-y-auto">
           {prs === null ? (
             load.pending ? (
-              <p className="flex items-center gap-2 py-6 text-[13px] text-muted">
+              <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" /> Reading the repository&apos;s pull requests…
               </p>
             ) : null
           ) : prs.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-muted">The repository has no open pull requests.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">The repository has no open pull requests.</p>
           ) : (
             <ul className="-my-1 flex flex-col divide-y divide-line">
               {prs.map((pr) => (
                 <li key={pr.number} className="flex items-center gap-3 py-3">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="flex min-w-0 items-center gap-2 text-[13px]">
-                      <span className="flex-none font-semibold text-fg">#{pr.number}</span>
+                    <span className="flex min-w-0 items-center gap-2 text-sm">
+                      <span className="flex-none font-medium text-fg">#{pr.number}</span>
                       <span className="truncate text-fg-2">{pr.title}</span>
                       {pr.url && (
-                        <a href={pr.url} target="_blank" rel="noreferrer" className="flex-none text-muted hover:text-fg" aria-label={`Open pull request #${pr.number}`}>
+                        <a href={pr.url} target="_blank" rel="noreferrer" className="flex-none text-muted-foreground hover:text-fg" aria-label={`Open pull request #${pr.number}`}>
                           <ExternalLink className="size-3" />
                         </a>
                       )}
                     </span>
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                       <span className="inline-flex min-w-0 items-center gap-1">
                         <GitBranch className="size-3 flex-none" /> <span className="truncate">{pr.branch}</span>
                       </span>
@@ -91,7 +91,7 @@ export function OpenPullRequestsDialog({ serviceId, base }: { serviceId: string;
                     </span>
                   </div>
                   {pr.fork ? (
-                    <span className="inline-flex flex-none items-center gap-1 text-xs text-muted" title="Code from a fork would run with this app's variables.">
+                    <span className="inline-flex flex-none items-center gap-1 text-xs text-muted-foreground" title="Code from a fork would run with this app's variables.">
                       <GitFork className="size-3.5" /> From a fork
                     </span>
                   ) : (
@@ -169,7 +169,9 @@ export function NewImagePreviewDialog({ serviceId, image, base }: { serviceId: s
             <p className="min-w-0 truncate rounded-lg bg-surface-2 px-3 py-2 font-mono text-xs text-fg-2" title={ref ?? undefined}>
               {ref ?? (tag.trim() ? "Use a tag like pr-12 or a digest like sha256:…" : imageWithTag(image, pr ? `pr-${pr}` : "pr-12"))}
             </p>
-            <p className="text-xs leading-relaxed text-muted">The same number again deploys the new tag to that preview. Remove a preview from its menu when you are done.</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              The same number again deploys the new tag to that preview. Remove a preview from its menu when you are done.
+            </p>
           </DialogBody>
           <DialogFooter>
             <DialogClose render={<Button variant="ghost" size="sm" />}>Cancel</DialogClose>

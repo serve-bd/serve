@@ -19,14 +19,14 @@ export function Greeting({ name, plain }: { name: string; plain: boolean }) {
   const first = name.trim().split(/\s+/)[0] || "there";
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-2", plain ? "py-1" : "")}>
-      <p className="font-display text-[26px] leading-tight font-semibold text-fg">
+      <p className="font-display text-[26px] leading-tight font-medium text-fg">
         {now ? partOfDay(now.getHours()) : "Hello"}, {first}.
       </p>
-      <p className="flex items-baseline gap-2 text-muted">
-        <span className="font-mono text-[22px] leading-none text-fg-2 tabular-nums">
+      <p className="flex items-baseline gap-2 text-muted-foreground">
+        <span className="font-mono text-xl leading-none text-fg-2 tabular-nums">
           {now ? now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "--:--"}
         </span>
-        <span className="text-[13px]">{now ? now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : ""}</span>
+        <span className="text-sm">{now ? now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : ""}</span>
       </p>
     </div>
   );
@@ -80,7 +80,7 @@ export function ActivityCalendar({ buckets, weeks }: { buckets: DeployBucket[]; 
       <div className="overflow-x-auto scrollbar-thin">
         {/* Squares grow with the widget, up to a size that still reads as a calendar. */}
         <div className="flex w-full flex-col gap-1" style={{ minWidth: weeks * 9, maxWidth: weeks * 22 }}>
-          <div className="grid gap-[3px] text-[10px] text-faint" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
+          <div className="grid gap-[3px] text-xs text-faint" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
             {months.map((m, i) => (
               <span key={i} className="overflow-visible whitespace-nowrap">
                 {m}
@@ -108,7 +108,7 @@ export function ActivityCalendar({ buckets, weeks }: { buckets: DeployBucket[]; 
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {total} {total === 1 ? "deploy" : "deploys"} in the last {weeks} weeks
         </span>
@@ -142,7 +142,7 @@ export function ServerUsage({ series }: { series: Sample[] }) {
             <span className="text-faint">{r.label}</span>
             <span className={cn("font-mono tabular-nums", r.now !== null && r.now > 90 ? "text-bad" : "text-fg-2")}>{r.now === null ? "–" : `${Math.round(r.now)}%`}</span>
           </div>
-          <AreaChart data={r.data} height={56} max={100} color="var(--fg-2)" format={(v) => `${v.toFixed(0)}%`} />
+          <AreaChart data={r.data} height={56} max={100} color="var(--foreground)" format={(v) => `${v.toFixed(0)}%`} />
         </div>
       ))}
     </div>

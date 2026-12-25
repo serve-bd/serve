@@ -65,10 +65,10 @@ export function CodeEditor({
         ".cm-gutters": { backgroundColor: "transparent !important", border: "none", color: "var(--faint)", fontFamily: "var(--font-code), ui-monospace, monospace" },
         ".cm-lineNumbers .cm-gutterElement": { padding: "0 4px 0 12px", minWidth: "32px" },
         ".cm-scroller": { overflow: "auto", lineHeight: `${LINE_HEIGHT}px` },
-        ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": { backgroundColor: "var(--accent-soft) !important" },
-        ".cm-cursor": { borderLeftColor: "var(--fg)" },
+        ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": { backgroundColor: "var(--primary-soft) !important" },
+        ".cm-cursor": { borderLeftColor: "var(--foreground)" },
         ".cm-placeholder": { color: "var(--faint)" },
-        ".cm-matchingBracket": { backgroundColor: "var(--accent-soft)", outline: "none" },
+        ".cm-matchingBracket": { backgroundColor: "var(--primary-soft)", outline: "none" },
       }),
     ],
     [language, ariaLabel],
@@ -77,7 +77,7 @@ export function CodeEditor({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[10px] border border-line-strong bg-surface shadow-sm transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-[var(--ring)]/40",
+        "overflow-hidden rounded-lg border border-line-strong bg-surface transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         readOnly && "bg-sunken",
         className,
       )}

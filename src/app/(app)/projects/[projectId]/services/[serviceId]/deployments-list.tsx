@@ -62,14 +62,14 @@ export function DeploymentsList({ serviceId, projectId, type }: { serviceId: str
                   </span>
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-[13px] font-medium text-fg">
+                      <span className="truncate text-sm font-medium text-fg">
                         {d.commitMessage || (d.trigger === "rollback" ? "Rollback" : d.trigger === "create" ? "Initial deployment" : "Deployment")}
                       </span>
                       {d.preview && <Badge tone="info">PR #{d.preview.pr}</Badge>}
                       {current && <Badge tone="ok">{d.preview ? "Live" : "Current"}</Badge>}
                       {d.trigger === "rollback" && <Badge tone="info">Rollback</Badge>}
                     </span>
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                       {d.status !== "success" && (
                         <span className={cn(d.status === "failed" && "text-bad", active && "text-info", d.status === "waiting" && "text-warn")}>
                           {statusText(d.status, "deployment")}
@@ -89,7 +89,7 @@ export function DeploymentsList({ serviceId, projectId, type }: { serviceId: str
                       {duration && <span className="tabular-nums">Took {duration}</span>}
                     </span>
                     {d.status === "failed" && d.error && <span className="line-clamp-1 text-xs text-bad/90">{d.error.split("\n")[0]}</span>}
-                    {d.status === "cancelled" && d.error && <span className="line-clamp-1 text-xs text-muted">{d.error.split("\n")[0]}</span>}
+                    {d.status === "cancelled" && d.error && <span className="line-clamp-1 text-xs text-muted-foreground">{d.error.split("\n")[0]}</span>}
                   </span>
                   <span className="flex items-start gap-1 text-xs text-faint">
                     <TimeAgo date={d.createdAt} className="pt-0.5" />
@@ -109,7 +109,7 @@ export function DeploymentsList({ serviceId, projectId, type }: { serviceId: str
                 {can("services.deploy") && (
                   <div className="absolute top-3 right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                     <Menu>
-                      <MenuTrigger className="rounded-lg bg-surface p-1.5 text-muted shadow-sm ring-1 ring-line hover:text-fg" aria-label="Deployment actions">
+                      <MenuTrigger className="rounded-lg bg-surface p-1.5 text-muted-foreground ring-1 ring-line hover:text-fg" aria-label="Deployment actions">
                         <MoreHorizontal className="size-4" />
                       </MenuTrigger>
                       <MenuContent>

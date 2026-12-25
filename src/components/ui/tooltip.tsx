@@ -23,7 +23,7 @@ export function Tooltip({
       <BaseTooltip.Trigger render={children} delay={delay} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={6} className="z-[70]">
-          <BaseTooltip.Popup className="max-w-xs origin-[var(--transform-origin)] rounded-md border border-line bg-fg px-2 py-1 text-xs text-bg shadow-md transition-[transform,opacity] duration-100 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+          <BaseTooltip.Popup className="max-w-xs origin-[var(--transform-origin)] rounded-md bg-foreground px-3 py-1.5 text-xs text-background transition-[transform,opacity] duration-100 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
             {content}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>

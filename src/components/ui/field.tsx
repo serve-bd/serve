@@ -22,20 +22,20 @@ export function Field({
   optional?: boolean;
 }) {
   return (
-    <BaseField.Root className={cn("flex flex-col gap-1.5", className)} invalid={!!error}>
+    <BaseField.Root className={cn("flex flex-col gap-2", className)} invalid={!!error}>
       {label && (
-        <BaseField.Label htmlFor={htmlFor} className="text-[13px] font-medium text-fg-2">
+        <BaseField.Label htmlFor={htmlFor} className="text-sm font-medium">
           {label}
-          {optional && <span className="ml-1.5 font-normal text-faint">Optional</span>}
+          {optional && <span className="ml-1.5 font-normal text-muted-foreground">Optional</span>}
         </BaseField.Label>
       )}
       {children}
-      {description && !error && <BaseField.Description className="text-xs leading-relaxed text-muted">{description}</BaseField.Description>}
-      {error && <p className="text-xs text-bad">{error}</p>}
+      {description && !error && <BaseField.Description className="text-[13px] leading-normal text-muted-foreground">{description}</BaseField.Description>}
+      {error && <p className="text-[13px] text-destructive">{error}</p>}
     </BaseField.Root>
   );
 }
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-[13px] font-medium text-fg-2", className)} {...props} />;
+  return <label className={cn("text-sm font-medium", className)} {...props} />;
 }

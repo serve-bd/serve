@@ -38,7 +38,7 @@ const scopes: Record<OAuthProvider, string> = {
 
 function ProviderIcon({ provider }: { provider: OAuthProvider }) {
   return (
-    <span className="flex size-9 flex-none items-center justify-center rounded-[10px] text-white" style={{ background: colors[provider] }} aria-hidden>
+    <span className="flex size-9 flex-none items-center justify-center rounded-lg text-white" style={{ background: colors[provider] }} aria-hidden>
       <FolderGit2 className="size-4" />
     </span>
   );
@@ -62,7 +62,7 @@ export function OAuthApps({ apps, isAdmin }: { apps: OAuthAppRow[]; isAdmin: boo
           <div key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
             <ProviderIcon provider={a.provider} />
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-fg">
+              <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-fg">
                 {a.name}
                 {a.connection ? (
                   <Badge tone="ok">
@@ -72,7 +72,7 @@ export function OAuthApps({ apps, isAdmin }: { apps: OAuthAppRow[]; isAdmin: boo
                   <Badge tone="warn">Not connected</Badge>
                 )}
               </span>
-              <span className="truncate text-xs text-muted">
+              <span className="truncate text-xs text-muted-foreground">
                 {names[a.provider]} · <span className="font-mono">{host(a.baseUrl, a.provider)}</span>
                 {a.groupPath && <> · group {a.groupPath}</>} · added <TimeAgo date={a.createdAt} />
               </span>
@@ -133,13 +133,13 @@ export function MethodOption({
       disabled={disabled}
       className="flex w-full items-start gap-3 rounded-xl border border-line px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-hover/40 disabled:cursor-wait disabled:opacity-60"
     >
-      <span className="mt-0.5 flex size-8 flex-none items-center justify-center rounded-lg bg-accent-soft text-accent [&_svg]:size-4">{icon}</span>
+      <span className="mt-0.5 flex size-8 flex-none items-center justify-center rounded-lg bg-primary-soft text-primary [&_svg]:size-4">{icon}</span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex items-center gap-2 text-[14px] font-medium text-fg">
+        <span className="flex items-center gap-2 text-sm font-medium text-fg">
           {title}
           {badge && <Badge tone="info">{badge}</Badge>}
         </span>
-        <span className="text-[13px] leading-relaxed text-muted">{body}</span>
+        <span className="text-sm leading-relaxed text-muted-foreground">{body}</span>
       </span>
     </button>
   );
@@ -179,14 +179,14 @@ function Step({ n, title, active, done, children }: { n: number; title: string; 
     <div className="flex gap-3">
       <span
         className={cn(
-          "flex size-6 flex-none items-center justify-center rounded-full text-xs font-semibold",
-          done ? "bg-ok text-white" : active ? "bg-accent text-white" : "bg-surface-2 text-muted",
+          "flex size-6 flex-none items-center justify-center rounded-full text-xs font-medium",
+          done ? "bg-ok text-white" : active ? "bg-primary text-white" : "bg-surface-2 text-muted-foreground",
         )}
       >
         {done ? <Check className="size-3.5" /> : n}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <span className={cn("pt-0.5 text-[14px] font-medium", active || done ? "text-fg" : "text-muted")}>{title}</span>
+        <span className={cn("pt-0.5 text-sm font-medium", active || done ? "text-fg" : "text-muted-foreground")}>{title}</span>
         {active && children}
       </div>
     </div>
@@ -227,12 +227,12 @@ export function OAuthSetupDialog({ provider, base, isInstanceAdmin, onClose }: {
           <DialogHeader title={`Connect ${names[provider]} with OAuth`} description="Two steps. The application stays under your control on the provider." />
           <DialogBody className="gap-5">
             {!base.ok && (
-              <p className="flex gap-2 rounded-lg border border-warn/25 bg-warn-soft px-3 py-2.5 text-[13px] text-fg-2">
+              <p className="flex gap-2 rounded-lg border border-warn/25 bg-warn-soft px-3 py-2.5 text-sm text-fg-2">
                 <TriangleAlert className="mt-0.5 size-4 flex-none text-warn" />
                 <span>
                   {base.error}{" "}
                   {isInstanceAdmin ? (
-                    <Link href="/settings" className="font-medium text-accent hover:underline">
+                    <Link href="/settings" className="font-medium text-primary hover:underline">
                       Open Settings → General
                     </Link>
                   ) : (
@@ -256,17 +256,17 @@ export function OAuthSetupDialog({ provider, base, isInstanceAdmin, onClose }: {
                   />
                 </Field>
               )}
-              <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] leading-relaxed text-fg-2">
+              <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm leading-relaxed text-fg-2">
                 <li>
                   {appPage ? (
-                    <a href={appPage} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+                    <a href={appPage} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
                       {provider === "bitbucket" ? "Open your workspace → Settings → OAuth consumers" : `Open ${names[provider]} → Applications`}
                       <ArrowUpRight className="size-3.5" />
                     </a>
                   ) : (
                     "Enter the server URL above to get the link."
                   )}{" "}
-                  {provider === "gitlab" && <span className="text-muted">(older versions: Preferences → Applications)</span>}
+                  {provider === "gitlab" && <span className="text-muted-foreground">(older versions: Preferences → Applications)</span>}
                 </li>
                 <li>
                   Create an application named <ProductName />
@@ -275,9 +275,11 @@ export function OAuthSetupDialog({ provider, base, isInstanceAdmin, onClose }: {
                 <li>Use this {provider === "bitbucket" ? "callback URL" : "redirect URI"}:</li>
               </ol>
               <CopyField value={redirect} />
-              <p className="text-[13px] text-fg-2">
+              <p className="text-sm text-fg-2">
                 {provider === "bitbucket" ? "Permissions:" : "Scopes:"}{" "}
-                <span className="text-muted">({provider === "bitbucket" ? "Account read, Repositories read, Webhooks read and write, Pull requests read" : "select these"})</span>
+                <span className="text-muted-foreground">
+                  ({provider === "bitbucket" ? "Account read, Repositories read, Webhooks read and write, Pull requests read" : "select these"})
+                </span>
               </p>
               <CopyField value={scopes[provider]} />
             </Step>
@@ -287,7 +289,7 @@ export function OAuthSetupDialog({ provider, base, isInstanceAdmin, onClose }: {
               </Field>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label={provider === "bitbucket" ? "Key" : "Application ID"}>
-                  <Input value={form.clientId} onChange={set("clientId")} required className="font-mono text-[13px]" autoComplete="off" />
+                  <Input value={form.clientId} onChange={set("clientId")} required className="font-mono text-sm" autoComplete="off" />
                 </Field>
                 <Field label="Secret">
                   <Input type="password" value={form.clientSecret} onChange={set("clientSecret")} required autoComplete="new-password" />

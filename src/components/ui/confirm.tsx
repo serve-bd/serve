@@ -147,9 +147,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {children}
       <AlertDialog.Root open={open} onOpenChange={(o) => !o && (busy ? setOpen(false) : close(false))} onOpenChangeComplete={(o) => !o && !open && setPending(null)}>
         <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-[var(--backdrop)] backdrop-blur-[2px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+          <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-[var(--backdrop)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
           <AlertDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
-            <AlertDialog.Popup className="w-full max-w-md rounded-2xl border border-line bg-surface shadow-lg outline-none transition-[transform,opacity] duration-200 ease-[var(--ease-out-quint)] data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0">
+            <AlertDialog.Popup className="w-full max-w-md rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none transition-[transform,opacity] duration-200 ease-[var(--ease-out-quint)] data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -157,11 +157,11 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 }}
               >
                 <div className="flex flex-col gap-2 px-5 pt-5 pb-4">
-                  <AlertDialog.Title className="font-display text-[17px] font-semibold">{pending?.title}</AlertDialog.Title>
-                  {pending?.description && <AlertDialog.Description className="text-[13px] leading-relaxed text-muted">{pending.description}</AlertDialog.Description>}
+                  <AlertDialog.Title className="text-base font-medium">{pending?.title}</AlertDialog.Title>
+                  {pending?.description && <AlertDialog.Description className="text-sm text-muted-foreground">{pending.description}</AlertDialog.Description>}
                   {pending?.children}
                   {pending?.typeToConfirm && (
-                    <label className="mt-2 flex flex-col gap-1.5 text-[13px] text-fg-2">
+                    <label className="mt-2 flex flex-col gap-2 text-sm">
                       <span>
                         Type <CopyChip text={pending.typeToConfirm} /> to confirm
                       </span>
@@ -174,13 +174,13 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                     <input type="email" autoComplete="username" value={methods?.email ?? ""} readOnly hidden />
                   )}
                   {askPassword && (
-                    <label className="mt-2 flex flex-col gap-1.5 text-[13px] text-fg-2">
+                    <label className="mt-2 flex flex-col gap-2 text-sm">
                       <span>Your password</span>
                       <Input type="password" autoComplete="current-password" autoFocus={!pending?.typeToConfirm} value={password} onChange={(e) => setPassword(e.target.value)} />
                     </label>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-2 rounded-b-2xl border-t border-line bg-surface-2 px-5 py-3">
+                <div className="flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t bg-muted/50 px-5 py-3.5">
                   <DialogError message={error} className="w-full" />
                   {error ? (
                     <AlertDialog.Close render={<Button variant="secondary" size="sm" autoFocus />}>Close</AlertDialog.Close>

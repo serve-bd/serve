@@ -60,7 +60,7 @@ export function DeployTimeline({ rows }: { rows: DeploymentTableRow[] }) {
     <div className="flex flex-col gap-5">
       {groups.map((g) => (
         <section key={g.label} className="flex flex-col">
-          <h3 className="mb-1 text-[11px] font-medium text-faint">{g.label}</h3>
+          <h3 className="mb-1 text-xs font-medium text-faint">{g.label}</h3>
           <ol>
             {g.rows.map((d, i) => {
               const duration = d.startedAt && d.finishedAt ? formatDuration(new Date(d.finishedAt).getTime() - new Date(d.startedAt).getTime()) : null;
@@ -72,7 +72,7 @@ export function DeployTimeline({ rows }: { rows: DeploymentTableRow[] }) {
                     href={`/projects/${d.projectId}/services/${d.serviceId}/deployments/${d.id}`}
                     className="group -mx-2 grid grid-cols-[2.5rem_1rem_minmax(0,1fr)] items-start gap-x-3 rounded-lg px-2 py-2 transition-colors hover:bg-hover/60"
                   >
-                    <time className="text-left font-mono text-[12px] leading-5 text-faint tabular-nums" dateTime={new Date(d.createdAt).toISOString()}>
+                    <time className="text-left font-mono text-xs leading-5 text-faint tabular-nums" dateTime={new Date(d.createdAt).toISOString()}>
                       {now ? new Date(d.createdAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : ""}
                     </time>
                     <span className="flex h-5 items-center justify-center">
@@ -80,14 +80,14 @@ export function DeployTimeline({ rows }: { rows: DeploymentTableRow[] }) {
                     </span>
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="flex min-w-0 items-baseline gap-2 leading-5">
-                        <span className="truncate text-[13.5px] font-medium text-fg">{d.serviceName}</span>
+                        <span className="truncate text-sm font-medium text-fg">{d.serviceName}</span>
                         <span className="hidden truncate text-xs text-faint sm:inline">
                           {d.projectName} · {d.environmentName ?? "production"}
                         </span>
                       </span>
-                      <span className="truncate text-[12.5px] text-muted">{d.commitMessage || (d.status === "failed" ? "Deployment failed" : "Redeployed")}</span>
+                      <span className="truncate text-xs text-muted-foreground">{d.commitMessage || (d.status === "failed" ? "Deployment failed" : "Redeployed")}</span>
                       {/* How long it took, under the message: on the right it read like a time ago. */}
-                      {duration && <span className="text-[11.5px] text-faint tabular-nums">Took {duration}</span>}
+                      {duration && <span className="text-xs text-faint tabular-nums">Took {duration}</span>}
                     </span>
                   </Link>
                 </li>

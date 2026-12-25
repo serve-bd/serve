@@ -87,15 +87,15 @@ export function PasskeysCard({ passkeys, hostname, allowed, email }: { passkeys:
       />
       {!allowed ? (
         <CardBody>
-          <p className="text-[13px] leading-relaxed text-muted">Passkey sign-in is off while only single sign-on is allowed.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">Passkey sign-in is off while only single sign-on is allowed.</p>
         </CardBody>
       ) : !supported ? (
         <CardBody>
-          <p className="text-[13px] leading-relaxed text-muted">Passkeys need the dashboard on https (or localhost). Open it at its domain to add one.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">Passkeys need the dashboard on https (or localhost). Open it at its domain to add one.</p>
         </CardBody>
       ) : passkeys.length === 0 ? (
         <CardBody>
-          <p className="flex items-center gap-2 text-[13px] text-muted">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Fingerprint className="size-4" /> No passkeys yet.
           </p>
         </CardBody>
@@ -104,13 +104,13 @@ export function PasskeysCard({ passkeys, hostname, allowed, email }: { passkeys:
         <div className="divide-y divide-line border-t border-line">
           {passkeys.map((p) => (
             <div key={p.id} className="flex items-center gap-3 px-5 py-3">
-              <KeyRound className="size-4 flex-none text-muted" />
+              <KeyRound className="size-4 flex-none text-muted-foreground" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-2 truncate text-[13px] font-medium text-fg">
+                <span className="flex items-center gap-2 truncate text-sm font-medium text-fg">
                   {p.name || "Passkey"} {p.backedUp && <Badge tone="info">Synced</Badge>}
                 </span>
                 {p.createdAt && (
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     Added <TimeAgo date={p.createdAt} />
                   </span>
                 )}

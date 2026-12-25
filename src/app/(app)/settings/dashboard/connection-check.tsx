@@ -64,18 +64,18 @@ export function ConnectionCheck({ domain, tunnel }: { domain: string; tunnel: bo
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5">
         <span className="flex-none">{steps === null ? <Loader2 className="size-[18px] animate-spin text-faint" /> : allGood ? icons.ok : failing ? icons.fail : icons.warn}</span>
-        <p className="min-w-0 flex-1 text-[13px] text-fg-2">
+        <p className="min-w-0 flex-1 text-sm text-fg-2">
           {steps === null ? (
             `Checking how ${domain} reaches this dashboard…`
           ) : allGood ? (
             <>
-              <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-fg hover:text-accent">
+              <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-fg hover:text-primary">
                 {domain}
                 <ArrowUpRight className="size-3.5" />
               </a>{" "}
               works
               {data && (
-                <span className="text-muted">
+                <span className="text-muted-foreground">
                   {" "}
                   · checked <TimeAgo date={data.checkedAt} />
                 </span>
@@ -86,7 +86,7 @@ export function ConnectionCheck({ domain, tunnel }: { domain: string; tunnel: bo
               <span className="font-medium text-fg">
                 {done} of {steps.length} checks pass
               </span>
-              {failing && <span className="text-muted"> · checking again every few seconds</span>}
+              {failing && <span className="text-muted-foreground"> · checking again every few seconds</span>}
             </>
           )}
         </p>
@@ -132,15 +132,15 @@ function StepRow({ step, onFixed }: { step: ConnectionStep; onFixed: () => void 
           className={cn("flex min-w-0 flex-1 flex-col items-start text-left", hasMore && "cursor-pointer")}
           aria-expanded={hasMore ? expanded : undefined}
         >
-          <span className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
+          <span className="flex items-center gap-1.5 text-sm font-medium text-fg">
             {step.title}
             {hasMore && <ChevronDown className={cn("size-3.5 text-faint transition-transform", expanded && "rotate-180")} />}
           </span>
-          <span className={cn("mt-0.5 text-[13px]", step.state === "fail" ? "text-bad" : step.state === "warn" ? "text-warn" : "text-muted")}>{step.summary}</span>
+          <span className={cn("mt-0.5 text-sm", step.state === "fail" ? "text-bad" : step.state === "warn" ? "text-warn" : "text-muted-foreground")}>{step.summary}</span>
         </button>
         <div className="flex flex-none items-center gap-2">
           {step.link && (
-            <Link href={step.link.href} className="hidden text-xs text-muted hover:text-fg sm:inline">
+            <Link href={step.link.href} className="hidden text-xs text-muted-foreground hover:text-fg sm:inline">
               {step.link.label}
             </Link>
           )}
@@ -153,10 +153,10 @@ function StepRow({ step, onFixed }: { step: ConnectionStep; onFixed: () => void 
       </div>
       {hasMore && expanded && (
         <div className="mt-3 ml-[30px] flex flex-col gap-3">
-          {step.detail && <p className="text-[13px] leading-relaxed text-fg-2">{step.detail}</p>}
+          {step.detail && <p className="text-sm leading-relaxed text-fg-2">{step.detail}</p>}
           {step.records && step.records.length > 0 && (
             <div className="overflow-hidden rounded-xl border border-line">
-              <div className="hidden grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.4fr)] gap-3 bg-surface-2 px-3.5 py-2 text-[11px] font-medium text-faint sm:grid">
+              <div className="hidden grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.4fr)] gap-3 bg-surface-2 px-3.5 py-2 text-xs font-medium text-faint sm:grid">
                 <span>Type</span>
                 <span>Name</span>
                 <span>Value</span>
@@ -164,19 +164,19 @@ function StepRow({ step, onFixed }: { step: ConnectionStep; onFixed: () => void 
               {step.records.map((r) => (
                 <div
                   key={r.type + r.name}
-                  className="flex flex-col gap-1.5 border-line px-3.5 py-2.5 font-mono text-[12.5px] text-fg-2 not-first:border-t sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.4fr)] sm:items-center sm:gap-3 sm:border-t"
+                  className="flex flex-col gap-1.5 border-line px-3.5 py-2.5 font-mono text-xs text-fg-2 not-first:border-t sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.4fr)] sm:items-center sm:gap-3 sm:border-t"
                 >
                   <span>
-                    <span className="mr-2 font-sans text-[11px] text-faint sm:hidden">Type</span>
+                    <span className="mr-2 font-sans text-xs text-faint sm:hidden">Type</span>
                     {r.type}
                   </span>
                   <span className="flex min-w-0 items-center gap-1">
-                    <span className="mr-1 font-sans text-[11px] text-faint sm:hidden">Name</span>
+                    <span className="mr-1 font-sans text-xs text-faint sm:hidden">Name</span>
                     <span className="truncate">{r.name}</span>
                     <CopyButton value={r.name} />
                   </span>
                   <span className="flex min-w-0 items-center gap-1">
-                    <span className="mr-1 font-sans text-[11px] text-faint sm:hidden">Value</span>
+                    <span className="mr-1 font-sans text-xs text-faint sm:hidden">Value</span>
                     <span className="truncate">{r.value}</span>
                     <CopyButton value={r.value} />
                   </span>
@@ -186,7 +186,7 @@ function StepRow({ step, onFixed }: { step: ConnectionStep; onFixed: () => void 
           )}
           {step.command && <CopyField value={step.command} />}
           {step.link && (
-            <Link href={step.link.href} className="text-xs text-accent hover:underline sm:hidden">
+            <Link href={step.link.href} className="text-xs text-primary hover:underline sm:hidden">
               {step.link.label}
             </Link>
           )}

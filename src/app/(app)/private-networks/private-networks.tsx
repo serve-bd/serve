@@ -37,11 +37,11 @@ type ServerRow = {
 
 const stateOf = (s: ServerRow) =>
   !s.joined
-    ? { dot: "bg-faint", label: "Not joined", tone: "text-muted" }
+    ? { dot: "bg-faint", label: "Not joined", tone: "text-muted-foreground" }
     : s.state === "error"
       ? { dot: "bg-bad", label: "Needs attention", tone: "text-bad" }
       : s.state === "ready"
-        ? { dot: "bg-ok", label: "Ready", tone: "text-muted" }
+        ? { dot: "bg-ok", label: "Ready", tone: "text-muted-foreground" }
         : { dot: "animate-led bg-warn", label: "Starting…", tone: "text-warn" };
 
 /** Every private network with its servers; add and remove servers, create, rename and delete networks. */
@@ -122,7 +122,7 @@ export function PrivateNetworks({
       <PageBody>
         <div className="flex flex-col gap-6">
           {view === "canvas" && servers.length > 0 ? (
-            <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-2xl border border-line bg-sunken sm:h-[calc(100dvh-17rem)] sm:min-h-[460px]">
+            <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-17rem)] sm:min-h-[460px]">
               <NetworkCanvas networks={networks} servers={servers} saved={positions} canArrange={canArrange} />
             </div>
           ) : networks.length === 0 ? (
@@ -147,7 +147,7 @@ export function PrivateNetworks({
                     <CardHeader
                       title={
                         <span className="flex min-w-0 items-center gap-2">
-                          <Network className="size-4 flex-none text-accent" />
+                          <Network className="size-4 flex-none text-primary" />
                           <span className="truncate">{n.name}</span>
                         </span>
                       }
@@ -205,7 +205,7 @@ export function PrivateNetworks({
                       }
                     />
                     {n.servers.length === 0 ? (
-                      <p className="px-5 py-6 text-center text-[13px] text-muted">No servers yet. Add one to start.</p>
+                      <p className="px-5 py-6 text-center text-sm text-muted-foreground">No servers yet. Add one to start.</p>
                     ) : (
                       <ul className="divide-y divide-line">
                         {n.servers.map((m) => {
@@ -215,14 +215,14 @@ export function PrivateNetworks({
                             <li key={m.id} className="flex items-center gap-3 px-5 py-3">
                               <span className={cn("size-2 flex-none rounded-full", st.dot)} aria-hidden />
                               <div className="flex min-w-0 flex-1 flex-col">
-                                <Link href={s.shared ? `/servers/${m.id}` : `/servers/${m.id}/network`} className="truncate text-[13px] font-medium text-fg hover:underline">
+                                <Link href={s.shared ? `/servers/${m.id}` : `/servers/${m.id}/network`} className="truncate text-sm font-medium text-fg hover:underline">
                                   {m.name}
-                                  {s.shared && <span className="ml-1.5 text-[11px] font-normal text-info">Shared</span>}
+                                  {s.shared && <span className="ml-1.5 text-xs font-normal text-info">Shared</span>}
                                 </Link>
                                 <span className={cn("truncate text-xs", st.tone)} title={s.message ?? undefined}>
-                                  {s.address ? <span className="font-mono text-muted">{s.address} · </span> : null}
+                                  {s.address ? <span className="font-mono text-muted-foreground">{s.address} · </span> : null}
                                   {st.label}
-                                  {s.nat && <span className="text-muted"> · no public address</span>}
+                                  {s.nat && <span className="text-muted-foreground"> · no public address</span>}
                                 </span>
                               </div>
                               <Tooltip content={`Remove from ${n.name}`}>
@@ -311,11 +311,11 @@ function ServerLine({ server, action }: { server: ServerRow; action?: boolean })
   return (
     <li className="flex items-center gap-3 px-5 py-3">
       <span className={cn("size-2 flex-none rounded-full", st.dot)} aria-hidden />
-      <Link href={`/servers/${server.id}/network`} className="min-w-0 flex-1 truncate text-[13px] font-medium text-fg hover:underline">
+      <Link href={`/servers/${server.id}/network`} className="min-w-0 flex-1 truncate text-sm font-medium text-fg hover:underline">
         {server.name}
       </Link>
       {action ? (
-        <Link href={`/servers/${server.id}/network`} className="inline-flex flex-none items-center gap-1 text-[13px] font-medium text-accent hover:underline">
+        <Link href={`/servers/${server.id}/network`} className="inline-flex flex-none items-center gap-1 text-sm font-medium text-primary hover:underline">
           Join <ArrowRight className="size-3.5" />
         </Link>
       ) : (

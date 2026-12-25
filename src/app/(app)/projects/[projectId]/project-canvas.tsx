@@ -176,7 +176,7 @@ function ServerFrames({
             onPointerCancel={() => cancel()}
             onLostPointerCapture={() => cancel()}
           >
-            <span className="flex items-center gap-1.5 px-4 pt-3 text-[11px] font-medium text-muted">
+            <span className="flex items-center gap-1.5 px-4 pt-3 text-xs font-medium text-muted-foreground">
               <ServerIcon className="size-3" /> {list[0].data.copy?.serverName || list[0].data.s.serverName || "Server"}
             </span>
           </div>
@@ -193,8 +193,8 @@ function ServiceCardNode({ data, selected }: NodeProps<ServiceNode>) {
     <div
       style={{ width: CARD_W, height: heightOf(s) }}
       className={cn(
-        "group flex cursor-pointer flex-col rounded-2xl border bg-surface shadow-sm transition-[border-color,box-shadow] duration-150 hover:shadow-md",
-        issue?.tone === "bad" ? "border-bad/50" : issue?.tone === "warn" ? "border-warn/50" : selected ? "border-accent" : "border-line hover:border-line-strong",
+        "group flex cursor-pointer flex-col rounded-xl border bg-surface transition-[border-color,box-shadow] duration-150 hover:shadow-md",
+        issue?.tone === "bad" ? "border-bad/50" : issue?.tone === "warn" ? "border-warn/50" : selected ? "border-primary" : "border-line hover:border-line-strong",
       )}
     >
       <Handle type="target" position={Position.Left} className="!size-2 !min-h-0 !min-w-0 !border-0 !bg-transparent" isConnectable={false} />
@@ -202,14 +202,14 @@ function ServiceCardNode({ data, selected }: NodeProps<ServiceNode>) {
         <ServiceIcon type={s.type} engine={s.engine} icon={s.icon} source={sourceKind(s)} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[13px] font-semibold text-fg">{s.name}</span>
+            <span className="truncate text-sm font-medium text-fg">{s.name}</span>
           </span>
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[11px] text-muted">{s.domain ?? s.source ?? (s.engine ? s.engine : s.type)}</span>
+            <span className="truncate text-xs text-muted-foreground">{s.domain ?? s.source ?? (s.engine ? s.engine : s.type)}</span>
             {s.spread && (
               <span
                 title={`Also runs on ${s.alsoOn.map((o) => o.name).join(", ")}`}
-                className="flex-none rounded-md bg-accent-soft px-1.5 py-px text-[10.5px] font-medium text-accent"
+                className="flex-none rounded-md bg-primary-soft px-1.5 py-px text-[10.5px] font-medium text-primary"
               >
                 Main{s.spread.mainShare !== null ? ` · ${s.spread.mainShare}%` : ""}
               </span>
@@ -222,7 +222,7 @@ function ServiceCardNode({ data, selected }: NodeProps<ServiceNode>) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="nodrag flex-none rounded-md p-1 text-faint transition-colors hover:bg-hover hover:text-accent"
+            className="nodrag flex-none rounded-md p-1 text-faint transition-colors hover:bg-hover hover:text-primary"
             aria-label={`Open ${s.domain}`}
           >
             <ArrowUpRight className="size-3.5" />
@@ -231,12 +231,12 @@ function ServiceCardNode({ data, selected }: NodeProps<ServiceNode>) {
       </div>
       {/* With volumes, the strip under the status is the card's one divider. */}
       <div className={cn("mt-auto flex items-center justify-between gap-2 px-3.5 py-2", !s.volumes.length && "border-t border-line")}>
-        <StatusLabel status={s.status} className="text-[11px]" />
+        <StatusLabel status={s.status} className="text-xs" />
         {s.lastDeploy?.status === "waiting" ? (
-          <WaitingMark className="text-[11px]" />
+          <WaitingMark className="text-xs" />
         ) : (
           issue && (
-            <span className={cn("flex min-w-0 items-center gap-1 text-[11px]", issue.tone === "bad" ? "text-bad" : "text-warn")} title={s.issues.map((i) => i.text).join("\n")}>
+            <span className={cn("flex min-w-0 items-center gap-1 text-xs", issue.tone === "bad" ? "text-bad" : "text-warn")} title={s.issues.map((i) => i.text).join("\n")}>
               <AlertTriangle className="size-3 flex-none" />
               <span className="truncate">{s.issues.length > 1 ? `${s.issues.length} issues` : "Needs attention"}</span>
             </span>
@@ -254,7 +254,7 @@ function VolumeStrip({ volumes }: { volumes: ServiceCardData["volumes"] }) {
   const shown = volumes.length > VOLUME_LINES ? volumes.slice(0, VOLUME_LINES) : volumes;
   const line = { height: VOLUME_LINE_H };
   return (
-    <div className="flex flex-col rounded-b-2xl border-t border-line bg-surface-2/50 px-3.5 py-1.5 text-[12px] text-muted">
+    <div className="flex flex-col rounded-b-2xl border-t border-line bg-surface-2/50 px-3.5 py-1.5 text-xs text-muted-foreground">
       {shown.map((v) => (
         <span
           key={v.name}
@@ -282,25 +282,25 @@ function KeptCardNode({ data }: NodeProps<KeptNode>) {
   return (
     <div
       style={{ width: CARD_W, height: CARD_H }}
-      className="flex cursor-default flex-col rounded-2xl border border-dashed border-line-strong bg-surface/70"
+      className="flex cursor-default flex-col rounded-xl border border-dashed border-line-strong bg-surface/70"
       title={`On ${k.serverName || "its server"}`}
     >
       <div className="flex items-start gap-3 px-3.5 pt-3">
-        <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-surface-2 text-muted">
+        <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-surface-2 text-muted-foreground">
           <KeptIcon k={k} className="size-4" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13px] font-semibold text-fg" title={k.volume}>
+          <span className="truncate text-sm font-medium text-fg" title={k.volume}>
             {keptLabel(k)}
           </span>
-          <span className="truncate text-[11px] text-muted">
+          <span className="truncate text-xs text-muted-foreground">
             From deleted {k.serviceName}
             {k.engine ? ` · ${k.engine} ${k.version ?? ""}` : ""}
           </span>
         </div>
         <KeptMenu k={k} actions={{ onStart, onDelete }} />
       </div>
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-line px-3.5 py-2 text-[11px] text-muted">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-line px-3.5 py-2 text-xs text-muted-foreground">
         <span className="truncate">{k.bytes !== null ? formatBytes(k.bytes) : folder ? "Host folder" : "Volume"}</span>
         <span className="flex-none">
           Kept <TimeAgo date={k.createdAt} />
@@ -332,8 +332,8 @@ function CopyCardNode({ data, selected }: NodeProps<ServiceNode>) {
     <div
       style={{ width: CARD_W, height: CARD_H }}
       className={cn(
-        "group flex cursor-pointer flex-col rounded-2xl border border-dashed bg-surface shadow-sm transition-[border-color,box-shadow] duration-150 hover:shadow-md",
-        selected ? "border-accent" : "border-line-strong hover:border-fg/30",
+        "group flex cursor-pointer flex-col rounded-xl border border-dashed bg-surface transition-[border-color,box-shadow] duration-150 hover:shadow-md",
+        selected ? "border-primary" : "border-line-strong hover:border-fg/30",
       )}
     >
       <Handle type="target" position={Position.Left} className="!size-2 !min-h-0 !min-w-0 !border-0 !bg-transparent" isConnectable={false} />
@@ -341,18 +341,18 @@ function CopyCardNode({ data, selected }: NodeProps<ServiceNode>) {
         <ServiceIcon type={s.type} engine={s.engine} icon={s.icon} source={sourceKind(s)} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[13px] font-semibold text-fg">{s.name}</span>
-            <span className="flex-none rounded-md bg-surface-2 px-1.5 py-px text-[10.5px] font-medium text-muted">Copy</span>
+            <span className="truncate text-sm font-medium text-fg">{s.name}</span>
+            <span className="flex-none rounded-md bg-surface-2 px-1.5 py-px text-[10.5px] font-medium text-muted-foreground">Copy</span>
           </span>
-          <span className="truncate text-[11px] text-muted">Same app on {copy.serverName}</span>
+          <span className="truncate text-xs text-muted-foreground">Same app on {copy.serverName}</span>
         </div>
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-3.5 py-2">
-        <StatusLabel status={status} className="text-[11px]" />
+        <StatusLabel status={status} className="text-xs" />
         {note ? (
-          <span className={cn("truncate text-[11px]", copy.state === "standby" || copy.state === "address" ? "text-muted" : "text-bad")}>{note}</span>
+          <span className={cn("truncate text-xs", copy.state === "standby" || copy.state === "address" ? "text-muted-foreground" : "text-bad")}>{note}</span>
         ) : (
-          copy.share !== null && <span className="text-[11px] text-muted tabular-nums">{copy.share}% of visitors</span>
+          copy.share !== null && <span className="text-xs text-muted-foreground tabular-nums">{copy.share}% of visitors</span>
         )}
       </div>
     </div>
@@ -369,7 +369,7 @@ const LINE_PALETTE = ["#0ea5e9", "#a855f7", "#f59e0b", "#14b8a6", "#ec4899", "#8
 /** A line takes the color of the service it goes to (a database its engine's), lifted a little so dark ones show on the canvas. */
 function lineColor(target: ServiceCardData) {
   const base = (target.engine && engineColors[target.engine]) || LINE_PALETTE[[...target.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % LINE_PALETTE.length];
-  return `color-mix(in oklab, ${base} 78%, var(--fg))`;
+  return `color-mix(in oklab, ${base} 78%, var(--foreground))`;
 }
 
 /** A use: the line, and a small pill with the variables it goes through. */
@@ -390,12 +390,12 @@ function UseEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePosition, t
           }}
           title={data?.kind === "broken" ? `${vars.join(", ")}: the servers share no private network, so this name does not resolve.` : vars.join(", ")}
           className={cn(
-            "nodrag nopan pointer-events-auto absolute flex max-w-[180px] items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] leading-4 shadow-sm",
+            "nodrag nopan pointer-events-auto absolute flex max-w-[180px] items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs leading-4",
             data?.kind === "broken"
-              ? "border-bad/40 bg-[color-mix(in_oklab,var(--bad)_14%,var(--surface))] text-bad"
+              ? "border-bad/40 bg-[color-mix(in_oklab,var(--bad)_14%,var(--card))] text-bad"
               : data?.kind === "private"
-                ? "border-accent/40 bg-surface text-accent-strong"
-                : "border-line bg-surface text-muted",
+                ? "border-primary/40 bg-surface text-primary-strong"
+                : "border-line bg-surface text-muted-foreground",
           )}
         >
           {data?.kind === "broken" && <AlertTriangle className="size-3 flex-none" />}
@@ -416,7 +416,7 @@ function edgesOf(services: ServiceCardData[], hideLabel: boolean): UseEdge[] {
       const target = byId.get(u.id);
       if (!target) continue;
       const kind = u.broken ? "broken" : s.serverId !== target.serverId && u.private ? "private" : "local";
-      const color = kind === "broken" ? "var(--bad)" : kind === "private" ? "var(--accent)" : lineColor(target);
+      const color = kind === "broken" ? "var(--bad)" : kind === "private" ? "var(--primary)" : lineColor(target);
       edges.push({
         id: `${s.id}->${u.id}`,
         type: "uses",
@@ -572,10 +572,10 @@ function Canvas({ projectId, environmentId, environmentName, services, kept, onK
         maxZoom={1.75}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="var(--line-strong)" />
+        <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="var(--input)" />
         <ServerFrames nodes={nodes} canManage={canManage} setNodes={setNodes} stored={stored} onMoved={(moved) => void save.run(moved)} />
       </ReactFlow>
-      <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 shadow-sm backdrop-blur">
+      <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 backdrop-blur">
         <ToolButton label="Zoom out" onClick={() => void flow.zoomOut({ duration: 200 })}>
           <Minus />
         </ToolButton>
@@ -622,7 +622,7 @@ function ToolButton({ label, onClick, children }: { label: string; onClick: () =
         type="button"
         aria-label={label}
         onClick={onClick}
-        className="flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-fg [&_svg]:size-4"
+        className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-fg [&_svg]:size-4"
       >
         {children}
       </button>
@@ -636,12 +636,12 @@ function Legend({ services }: { services: ServiceCardData[] }) {
   const uses = services.flatMap((s) => s.uses.map((u) => ({ u, across: s.serverId !== byId.get(u.id)?.serverId && u.private })));
   if (!uses.length) return null;
   const kinds = [
-    { on: uses.some((x) => !x.across && !x.u.broken), color: "var(--line-strong)", dash: false, text: "Uses (in the color of the service used)" },
-    { on: uses.some((x) => x.across && !x.u.broken), color: "var(--accent)", dash: false, text: "Over the private network" },
+    { on: uses.some((x) => !x.across && !x.u.broken), color: "var(--input)", dash: false, text: "Uses (in the color of the service used)" },
+    { on: uses.some((x) => x.across && !x.u.broken), color: "var(--primary)", dash: false, text: "Over the private network" },
     { on: uses.some((x) => x.u.broken), color: "var(--bad)", dash: true, text: "Not reachable: no shared network" },
   ].filter((k) => k.on);
   return (
-    <div className="absolute right-4 bottom-4 hidden flex-col gap-1.5 rounded-xl border border-line bg-surface/95 px-3 py-2.5 text-[11px] text-muted shadow-sm backdrop-blur sm:flex">
+    <div className="absolute right-4 bottom-4 hidden flex-col gap-1.5 rounded-xl border border-line bg-surface/95 px-3 py-2.5 text-xs text-muted-foreground backdrop-blur sm:flex">
       {kinds.map((k) => (
         <span key={k.text} className="flex items-center gap-2">
           <svg width="22" height="6" aria-hidden>

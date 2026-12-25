@@ -41,7 +41,7 @@ const TYPES: Record<MountType, { icon: typeof HardDrive; label: string; hint: st
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (c: boolean) => void }) {
   return (
-    <label className="flex items-center gap-2 text-[13px] text-fg-2">
+    <label className="flex items-center gap-2 text-sm text-fg-2">
       <Switch checked={checked} onCheckedChange={onChange} />
       {label}
     </label>
@@ -67,11 +67,11 @@ function MountRow({
   const { icon: Icon, label } = TYPES[type];
   return (
     <li className="flex items-center gap-3 px-3.5 py-3 sm:px-4">
-      <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-surface-2 text-muted ring-1 ring-line">
+      <span className="grid size-9 flex-none place-items-center rounded-lg bg-surface-2 text-muted-foreground ring-1 ring-line">
         <Icon className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
+        <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           {label}
           {readOnly && (
             <Badge>
@@ -79,12 +79,12 @@ function MountRow({
             </Badge>
           )}
           {unsaved && (
-            <span title="Not saved yet" className="size-1.5 rounded-full bg-accent">
+            <span title="Not saved yet" className="size-1.5 rounded-full bg-primary">
               <span className="sr-only">Not saved</span>
             </span>
           )}
         </span>
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-mono text-[12.5px] text-fg">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-mono text-xs text-fg">
           <span className="max-w-full truncate" title={source}>
             {source}
           </span>
@@ -191,7 +191,7 @@ export function StorageSection({
                       <Icon className="mt-0.5" />
                       <span className="flex min-w-0 flex-col">
                         <span className="font-medium text-fg">{label}</span>
-                        <span className="text-[12px] text-muted">
+                        <span className="text-xs text-muted-foreground">
                           {hint}
                           {root && ". Root admins only"}
                         </span>
@@ -207,7 +207,7 @@ export function StorageSection({
       <CardBody className="flex flex-col gap-4 py-5">
         {empty ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-[13px] text-muted">No storage yet. Files written inside the container are lost on every deploy.</p>
+            <p className="text-sm text-muted-foreground">No storage yet. Files written inside the container are lost on every deploy.</p>
             <div className="flex flex-wrap gap-2">
               {(["volume", "file", "directory"] as const).map((type) => {
                 const { icon: Icon, label } = TYPES[type];
@@ -296,7 +296,7 @@ export function StorageSection({
           </p>
         )}
         {removed.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">
+          <div className="flex flex-col gap-2 rounded-xl bg-surface-2 px-3.5 py-3 text-sm text-fg-2">
             {removed.map((source) => (
               <div key={source} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
@@ -326,7 +326,7 @@ export function StorageSection({
         )}
       </CardBody>
       <CardFooter>
-        <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : "Applies on the next deploy or restart."}</span>
+        <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : "Applies on the next deploy or restart."}</span>
         <div className="flex flex-none gap-2">
           {dirty && (
             <Button type="button" variant="ghost" size="sm" onClick={() => setValue(JSON.parse(saved))}>
@@ -385,7 +385,7 @@ function MountEditor({
   const norm = (p: string) => (p.trim().length > 1 ? p.trim().replace(/\/+$/, "") : p.trim());
   const clash = !!v.mountPath.trim() && taken.some((p) => norm(p) === norm(v.mountPath));
   const complete = !clash && (isData || (v.source.trim() && v.mountPath.trim()));
-  const mono = "font-mono text-[13px]";
+  const mono = "font-mono text-sm";
   return (
     <form
       onSubmit={(e) => {
@@ -438,7 +438,7 @@ function MountEditor({
               rows={Math.min(16, Math.max(6, (v.content ?? "").split("\n").length + 1))}
               placeholder="File content"
               spellCheck={false}
-              className="font-mono text-[12.5px]"
+              className="font-mono text-xs"
             />
           </Field>
         )}

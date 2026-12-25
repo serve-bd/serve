@@ -25,7 +25,7 @@ type TagRow = {
 };
 
 export function TagChip({ name, color, className }: { name: string; color: string; className?: string }) {
-  return <span className={cn("inline-flex h-5 items-center rounded-full px-2 text-[11px] font-medium ring-1", tagColorClass(color), className)}>{name}</span>;
+  return <span className={cn("inline-flex h-5 items-center rounded-full px-2 text-xs font-medium ring-1", tagColorClass(color), className)}>{name}</span>;
 }
 
 /** The page header's button: a new tag, in its own dialog. */
@@ -78,8 +78,8 @@ function TagCard({ tag, canManage, canDeploy, onEdit, onHook }: { tag: TagRow; c
     <Card className="overflow-hidden">
       <div className="flex items-center gap-3 px-5 py-4">
         <span className={cn("size-2.5 flex-none rounded-full", tagDotClass(tag.color))} />
-        <h2 className="min-w-0 truncate text-[15px] font-semibold text-fg">{tag.name}</h2>
-        <span className="flex-none text-xs text-muted tabular-nums">
+        <h2 className="min-w-0 truncate text-base font-medium text-fg">{tag.name}</h2>
+        <span className="flex-none text-xs text-muted-foreground tabular-nums">
           {count} service{count === 1 ? "" : "s"}
         </span>
         <div className="ml-auto flex flex-none items-center gap-1.5">
@@ -137,18 +137,18 @@ function TagCard({ tag, canManage, canDeploy, onEdit, onHook }: { tag: TagRow; c
         </div>
       </div>
       {count === 0 ? (
-        <p className="border-t border-line px-5 py-3 text-[13px] text-muted">No service has this tag yet. Add it in a service&apos;s Settings → General.</p>
+        <p className="border-t border-line px-5 py-3 text-sm text-muted-foreground">No service has this tag yet. Add it in a service&apos;s Settings → General.</p>
       ) : (
         <ul className="divide-y divide-line border-t border-line">
           {tag.services.map((s) => (
             <li key={s.id}>
               <Link href={`/projects/${s.projectId}/services/${s.id}`} className="flex min-w-0 items-center gap-3 px-5 py-2.5 transition-colors hover:bg-hover">
                 <StatusDot status={s.status} kind="service" />
-                <span className="min-w-0 truncate text-[13px] font-medium text-fg">{s.name}</span>
-                <span className="hidden min-w-0 truncate text-xs text-muted sm:inline">
+                <span className="min-w-0 truncate text-sm font-medium text-fg">{s.name}</span>
+                <span className="hidden min-w-0 truncate text-xs text-muted-foreground sm:inline">
                   {s.project} · {s.environment}
                 </span>
-                <span className="ml-auto flex-none text-xs text-muted">{statusText(s.status)}</span>
+                <span className="ml-auto flex-none text-xs text-muted-foreground">{statusText(s.status)}</span>
               </Link>
             </li>
           ))}
@@ -191,7 +191,7 @@ function EditTagDialog({ tag, onClose }: { tag: TagRow | "new" | null; onClose: 
                     type="button"
                     aria-pressed={c === color}
                     onClick={() => setColor(c)}
-                    className={cn("rounded-full", c === color && "ring-2 ring-accent ring-offset-2 ring-offset-surface")}
+                    className={cn("rounded-full", c === color && "ring-2 ring-primary ring-offset-2 ring-offset-surface")}
                   >
                     <TagChip name={c} color={c} className="capitalize" />
                   </button>
@@ -223,7 +223,7 @@ function HookDialog({ tag, onClose }: { tag: TagRow | null; onClose: () => void 
         />
         <DialogBody>
           {tag?.hook && <CopyField value={tag.hook} secret />}
-          <p className="text-xs leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Also works with the token in an x-deploy-token header instead of the URL. Each deploy follows its project&apos;s rules.
           </p>
         </DialogBody>

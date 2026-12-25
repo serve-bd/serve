@@ -98,7 +98,7 @@ function TaskDialog({
               <Input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Clear expired sessions" autoFocus />
             </Field>
             <Field label="Command">
-              <Input value={command} onChange={(e) => setCommand(e.target.value)} required placeholder="npm run cron:cleanup" className="font-mono text-[13px]" />
+              <Input value={command} onChange={(e) => setCommand(e.target.value)} required placeholder="npm run cron:cleanup" className="font-mono text-sm" />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Schedule">
@@ -190,7 +190,7 @@ export function TasksView({ serviceId, composeServices }: { serviceId: string; c
                 <div key={t.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <Led color={t.lastStatus === "failed" ? "var(--bad)" : t.lastStatus === "success" ? "var(--ok)" : "var(--idle)"} off={!t.enabled} />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="flex items-center gap-2 text-[14px] font-medium text-fg">
+                    <span className="flex items-center gap-2 text-sm font-medium text-fg">
                       {t.name}
                       {t.fromFile && (
                         <Tooltip content="Defined in serve.json. Changes made here last until the next deploy, which sets it back to what the file says.">
@@ -200,7 +200,7 @@ export function TasksView({ serviceId, composeServices }: { serviceId: string; c
                         </Tooltip>
                       )}
                     </span>
-                    <span className="truncate text-xs text-muted">
+                    <span className="truncate text-xs text-muted-foreground">
                       <code className="font-mono">{t.command}</code> · {describe(t.schedule)}
                       {t.composeService && ` · ${t.composeService}`} ·{" "}
                       {t.lastRunAt ? (
@@ -260,7 +260,7 @@ export function TasksView({ serviceId, composeServices }: { serviceId: string; c
       <Card className="overflow-hidden">
         <CardHeader title="Recent runs" />
         {runs.length === 0 ? (
-          <p className="px-5 py-4 text-[13px] text-muted">Runs appear here.</p>
+          <p className="px-5 py-4 text-sm text-muted-foreground">Runs appear here.</p>
         ) : (
           <div className="max-h-[560px] divide-y divide-line overflow-y-auto scrollbar-thin">
             {runs.map((r) => {
@@ -270,11 +270,11 @@ export function TasksView({ serviceId, composeServices }: { serviceId: string; c
                   key={r.id}
                   type="button"
                   onClick={() => setSelectedRun(r.id)}
-                  className={cn("flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors hover:bg-hover/50", selectedRun === r.id && "bg-accent-soft")}
+                  className={cn("flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors hover:bg-hover/50", selectedRun === r.id && "bg-primary-soft")}
                 >
                   <Led color={r.status === "success" ? "var(--ok)" : r.status === "failed" ? "var(--bad)" : "var(--info)"} pulse={r.status === "running"} />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13px] text-fg-2">{task?.name ?? r.command}</span>
+                    <span className="truncate text-sm text-fg-2">{task?.name ?? r.command}</span>
                     <span className="text-xs text-faint">
                       <TimeAgo date={r.startedAt} />
                       {r.finishedAt && ` · ${formatDuration(new Date(r.finishedAt).getTime() - new Date(r.startedAt).getTime())}`}

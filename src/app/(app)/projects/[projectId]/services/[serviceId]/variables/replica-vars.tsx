@@ -67,13 +67,13 @@ export function ReplicaVars(props: {
   const numbers = [...Array.from({ length: props.replicas }, (_, i) => i + 1), ...extra.sort((a, b) => a - b)];
 
   if (props.replicas < 2 && !Object.values(props.initial).some((v) => v.length))
-    return <p className="px-1 text-[12px] text-muted">To give replicas their own variables, like a bot token or shard per replica, set Replicas above 1 in Settings.</p>;
+    return <p className="px-1 text-xs text-muted-foreground">To give replicas their own variables, like a bot token or shard per replica, set Replicas above 1 in Settings.</p>;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5 px-1">
-        <h3 className="font-display text-[15px] font-semibold text-fg">Per replica</h3>
-        <p className="text-[13px] text-muted">Variables only one replica gets. They replace variables with the same name above.</p>
+        <h3 className="font-display text-base font-medium text-fg">Per replica</h3>
+        <p className="text-sm text-muted-foreground">Variables only one replica gets. They replace variables with the same name above.</p>
       </div>
       {numbers.map((n) => (
         <ReplicaCard key={n} {...props} replica={n} unused={n > props.replicas} initial={props.initial[n] ?? []} />
@@ -97,7 +97,7 @@ export function PreviewVars(props: {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5 px-1">
-        <p className="text-[13px] leading-relaxed text-muted">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Pull request previews get these instead of the Main variables with the same name, like a staging database or test API keys. Everything else comes from Main. Open previews
           get changes at once and use them from their next deploy.
           {props.databaseVariable && ` ${props.databaseVariable} is set by the preview database copy.`}
@@ -172,7 +172,9 @@ function ReplicaCard({
           <span className="flex items-center gap-2">
             {preview ? "Preview variables" : `Replica ${replica}`}
             {unused && <Badge tone="warn">Not running</Badge>}
-            {collapsed && current.length > 0 && <span className="text-[12px] font-normal text-muted">{current.length === 1 ? "1 variable" : `${current.length} variables`}</span>}
+            {collapsed && current.length > 0 && (
+              <span className="text-xs font-normal text-muted-foreground">{current.length === 1 ? "1 variable" : `${current.length} variables`}</span>
+            )}
           </span>
         }
         description={collapsed ? undefined : unused ? "No replica has this number now. Its variables apply again when you add replicas." : undefined}
@@ -193,7 +195,7 @@ function ReplicaCard({
                       onChange={(e) => update(r.id, { key: e.target.value.replace(/\s/g, "_") })}
                       placeholder="KEY"
                       aria-label="Name"
-                      className="font-mono text-[12.5px]"
+                      className="font-mono text-xs"
                       disabled={!canEdit}
                     />
                     <div className="relative">
@@ -203,7 +205,7 @@ function ReplicaCard({
                         onChange={(e) => update(r.id, { value: e.target.value, hidden: false })}
                         placeholder={r.hidden ? (canEdit ? "Hidden. Type to replace it." : "Hidden") : canEdit ? "value" : ""}
                         aria-label={`Value of ${r.key || "the variable"} for ${preview ? "previews" : `replica ${replica}`}`}
-                        className={cn("pr-9 font-mono text-[12.5px]", isRef && "text-accent")}
+                        className={cn("pr-9 font-mono text-xs", isRef && "text-primary")}
                         autoComplete="off"
                         disabled={!canEdit}
                       />
@@ -238,7 +240,7 @@ function ReplicaCard({
             </div>
           )}
           {rows.length === 0 && (
-            <p className="px-5 py-4 text-[13px] text-muted">
+            <p className="px-5 py-4 text-sm text-muted-foreground">
               {preview
                 ? "None yet. Previews use the Main variables, including the production database if one is set there."
                 : "No variables of its own. This replica uses the variables above."}
@@ -252,13 +254,13 @@ function ReplicaCard({
               {unusedKeys.length > 0 && (
                 <Menu>
                   <MenuTrigger render={<Button size="sm" variant="ghost" />}>
-                    Replace a variable <ChevronDown className="text-muted" />
+                    Replace a variable <ChevronDown className="text-muted-foreground" />
                   </MenuTrigger>
                   <MenuContent align="start" className="max-h-[min(60vh,26rem)] w-64 overflow-y-auto">
                     <MenuLabel>{preview ? "Give previews their own value" : `Give replica ${replica} its own value`}</MenuLabel>
                     {unusedKeys.map((k) => (
                       <MenuItem key={k} onClick={() => add(k)}>
-                        <span className="min-w-0 flex-1 truncate font-mono text-[12px]">{k}</span>
+                        <span className="min-w-0 flex-1 truncate font-mono text-xs">{k}</span>
                       </MenuItem>
                     ))}
                   </MenuContent>
@@ -269,7 +271,7 @@ function ReplicaCard({
           {canEdit ? (
             dirty && (
               <CardFooter>
-                <span className="text-xs text-muted">You have unsaved changes.</span>
+                <span className="text-xs text-muted-foreground">You have unsaved changes.</span>
                 <div className="flex gap-2">
                   <Button
                     size="sm"
@@ -291,7 +293,7 @@ function ReplicaCard({
             )
           ) : (
             <CardFooter>
-              <span className="flex items-center gap-1.5 text-xs text-muted">
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Lock className="size-3.5" /> Read only.
               </span>
             </CardFooter>

@@ -87,7 +87,7 @@ export function InstanceBackups({
             </div>
             {v.preset === "custom" && (
               <Field label="Cron expression" description="minute hour day-of-month month day-of-week">
-                <Input value={v.cron} onChange={(e) => set("cron")(e.target.value)} disabled={!v.enabled} className="font-mono text-[13px]" placeholder="0 3 * * *" />
+                <Input value={v.cron} onChange={(e) => set("cron")(e.target.value)} disabled={!v.enabled} className="font-mono text-sm" placeholder="0 3 * * *" />
               </Field>
             )}
             <Field
@@ -123,12 +123,12 @@ export function InstanceBackups({
               <div key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate font-mono text-[12.5px] text-fg">{b.filename ?? "Preparing…"}</span>
+                    <span className="truncate font-mono text-xs text-fg">{b.filename ?? "Preparing…"}</span>
                     <Badge tone={statusTone[b.status]}>{b.status === "running" ? "Running" : b.status === "success" ? "Done" : "Failed"}</Badge>
                     {b.s3Status === "uploaded" && <Badge>S3</Badge>}
                     {b.s3Status === "failed" && <Badge tone="warn">S3 failed</Badge>}
                   </div>
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     {triggerLabel[b.trigger]} · <TimeAgo date={b.createdAt} /> · v{b.version}
                     {b.size ? ` · ${formatBytes(b.size)}` : ""}
                   </span>
@@ -160,10 +160,10 @@ export function InstanceBackups({
 
       <Card>
         <CardHeader title="Restoring" description={<>A running instance cannot replace its own database, so restores run from the server's shell.</>} />
-        <CardBody className="flex flex-col gap-3 py-5 text-[13px] leading-relaxed text-fg-2">
+        <CardBody className="flex flex-col gap-3 py-5 text-sm leading-relaxed text-fg-2">
           <p>Copy the backup to the server, keep the same encryption key in /data/serve/.env, then run:</p>
           <CopyField value="sudo bash /data/serve/restore-instance.sh serve-….tar.gz.enc" />
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             The script stops the instance, restores the database and files, and starts it again. It is included in the repository as scripts/restore-instance.sh; the README
             describes each step.
           </p>
@@ -179,10 +179,10 @@ function EncryptionKeyCard() {
   const [key, setKey] = React.useState<{ key: string; variable: string } | null>(null);
   const reveal = useAction(revealEncryptionKey, { refresh: false, onSuccess: (d) => setKey(d) });
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-warn/30 bg-warn-soft px-5 py-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-warn/30 bg-warn-soft px-5 py-4">
       <div className="flex gap-3">
         <TriangleAlert className="mt-0.5 size-4 flex-none text-warn" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 text-[13px] leading-relaxed">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm leading-relaxed">
           <p className="font-medium text-fg">Save the encryption key somewhere safe</p>
           <p className="text-fg-2">
             Passwords, tokens and keys in the database are encrypted with it. Backups never include it, so a backup cannot be restored without it. Store it in a password manager,
@@ -192,7 +192,7 @@ function EncryptionKeyCard() {
       </div>
       {key ? (
         <div className="flex flex-col gap-1.5 pl-7">
-          <span className="flex items-center gap-1.5 text-xs text-muted">
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <KeyRound className="size-3.5" /> {key.variable}
           </span>
           <CopyField value={key.key} secret />

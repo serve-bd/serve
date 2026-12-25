@@ -2,12 +2,13 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MobileNavButton } from "./nav-context";
 
 export type Crumb = { label: React.ReactNode; href?: string };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav className="flex min-w-0 items-center gap-1 text-[13px] text-muted">
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
       {items.map((c, i) => (
         <React.Fragment key={i}>
           {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-faint" />}
@@ -16,7 +17,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
               {c.label}
             </Link>
           ) : (
-            <span className="truncate text-fg-2">{c.label}</span>
+            <span className="truncate text-foreground">{c.label}</span>
           )}
         </React.Fragment>
       ))}
@@ -25,9 +26,22 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 }
 
 /**
- * The header bar holds only the breadcrumbs. The title, description and actions
- * are part of the page content, aligned with PageBody.
+ * The bar across the top of the content: where you are on the left, page-wide controls on the
+ * right. It stays put while the page scrolls; on phones it also opens the menu.
  */
+export function TopBar({ items, actions }: { items: Crumb[]; actions?: React.ReactNode }) {
+  return (
+    <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b bg-background px-4 sm:px-6">
+      <MobileNavButton />
+      <div className="min-w-0 flex-1">
+        <Breadcrumbs items={items} />
+      </div>
+      {actions && <div className="flex flex-none items-center gap-2">{actions}</div>}
+    </header>
+  );
+}
+
+/** The top bar, then the title, description and actions as part of the page, aligned with PageBody. */
 export function PageHeader({
   title,
   description,
@@ -61,26 +75,18 @@ export function PageHeader({
 }) {
   return (
     <>
-      {/* Every page keeps the thin breadcrumb bar; top-level pages show just their own name. */}
-      <header className={cn("border-b border-line bg-bg", className)}>
-        <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <div className="min-w-0">
-            <Breadcrumbs items={breadcrumbs ?? [{ label: crumb ?? title }]} />
-          </div>
-          {crumbActions && <div className="-my-1.5 flex flex-none items-center gap-2">{crumbActions}</div>}
-        </div>
-      </header>
+      <TopBar items={breadcrumbs ?? [{ label: crumb ?? title }]} actions={crumbActions} />
       {(title || description || actions || children) && (
-        <div className="mx-auto w-full max-w-[1200px] px-4 pt-7 pb-2 sm:px-8">
+        <div className={cn("mx-auto w-full max-w-[1200px] px-4 pt-7 pb-2 sm:px-8", className)}>
           <div className={cn("flex flex-col gap-1", column)}>
             {back && (
-              <Link href={back.href} className="-mt-2 mb-1.5 inline-flex w-fit items-center gap-1 text-[13px] text-muted transition-colors hover:text-fg">
+              <Link href={back.href} className="-mt-2 mb-1.5 inline-flex w-fit items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-fg">
                 <ArrowLeft className="size-3.5" /> {back.label}
               </Link>
             )}
             {/* Actions sit beside the title (under it on phones with stackActions); the description runs full width under both. */}
             <div className={cn("flex min-w-0 justify-between gap-3", stackActions ? "flex-col sm:flex-row sm:items-center" : "items-center")}>
-              {title && <h1 className="min-w-0 truncate text-[22px] leading-tight font-semibold text-fg">{title}</h1>}
+              {title && <h1 className="min-w-0 truncate text-xl leading-tight font-semibold tracking-tight">{title}</h1>}
               {actions && (
                 <div
                   className={cn("flex flex-wrap items-center gap-2", stackActions ? "w-full sm:ml-auto sm:w-auto sm:flex-none sm:justify-end" : "ml-auto flex-none justify-end")}
@@ -89,7 +95,7 @@ export function PageHeader({
                 </div>
               )}
             </div>
-            {description && <p className="max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p>}
+            {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
             {children}
           </div>
         </div>

@@ -56,15 +56,15 @@ function OwnerOption({ selected, title, body, onSelect }: { selected: boolean; t
       onClick={onSelect}
       className={cn(
         "flex flex-1 items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
-        selected ? "border-accent bg-accent-soft" : "border-line hover:border-line-strong hover:bg-hover/40",
+        selected ? "border-primary bg-primary-soft" : "border-line hover:border-line-strong hover:bg-hover/40",
       )}
     >
-      <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", selected ? "border-accent bg-accent" : "border-line-strong")}>
+      <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", selected ? "border-primary bg-primary" : "border-line-strong")}>
         {selected && <span className="size-1.5 rounded-full bg-white" />}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="text-[13px] font-medium text-fg">{title}</span>
-        <span className="text-xs text-muted">{body}</span>
+        <span className="text-sm font-medium text-fg">{title}</span>
+        <span className="text-xs text-muted-foreground">{body}</span>
       </span>
     </button>
   );
@@ -92,15 +92,15 @@ function ConnectGithub({ publicUrl, baseUrl, embedded = false }: { publicUrl: bo
           <GithubMark className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-[15px] font-semibold text-fg">Connect GitHub</h3>
-          <p className="max-w-xl text-[13px] leading-relaxed text-muted">
+          <h3 className="text-base font-medium text-fg">Connect GitHub</h3>
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
             A private GitHub App is created for this server. You choose which repositories it can read, and pushes and pull requests deploy automatically.
           </p>
         </div>
       </div>
 
       <div className="flex flex-col gap-2" role="radiogroup" aria-label="Install on">
-        <span className="text-[13px] font-medium text-fg-2">Install on</span>
+        <span className="text-sm font-medium text-fg-2">Install on</span>
         <div className="flex flex-col gap-2 sm:flex-row">
           <OwnerOption selected={ownerType === "personal"} onSelect={() => setOwnerType("personal")} title="Personal account" body="Repositories you own" />
           <OwnerOption selected={ownerType === "organization"} onSelect={() => setOwnerType("organization")} title="GitHub organization" body="You must be an owner" />
@@ -119,9 +119,9 @@ function ConnectGithub({ publicUrl, baseUrl, embedded = false }: { publicUrl: bo
 
       <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
         {publicUrl ? (
-          <p className="text-xs text-muted">You will review the app on GitHub before it is created.</p>
+          <p className="text-xs text-muted-foreground">You will review the app on GitHub before it is created.</p>
         ) : (
-          <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
+          <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
             <AlertTriangle className="mt-px size-3.5 flex-none text-warn" />
             <span>
               GitHub can&apos;t reach <span className="font-mono text-fg-2">{new URL(baseUrl).host}</span>, so pushes won&apos;t deploy automatically until you set a public
@@ -188,18 +188,18 @@ function OtherProviders({ isAdmin, dialogs }: { isAdmin: boolean; dialogs: Dialo
         <CardHeader title="Other providers" description="For OAuth, use Add provider. Access tokens and SSH deploy keys work with any Git host." />
         <div className="divide-y divide-line">
           <button type="button" onClick={() => setTokenOpen(true)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-hover/50">
-            <FolderGit2 className="size-4 text-muted" />
+            <FolderGit2 className="size-4 text-muted-foreground" />
             <span className="flex flex-1 flex-col">
-              <span className="text-[13px] font-medium text-fg">Add an access token</span>
-              <span className="text-xs text-muted">GitLab, Gitea, Bitbucket, or a GitHub personal token</span>
+              <span className="text-sm font-medium text-fg">Add an access token</span>
+              <span className="text-xs text-muted-foreground">GitLab, Gitea, Bitbucket, or a GitHub personal token</span>
             </span>
             <ChevronRight className="size-4 text-faint" />
           </button>
           <button type="button" onClick={() => setKeyOpen(true)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-hover/50">
-            <KeyRound className="size-4 text-muted" />
+            <KeyRound className="size-4 text-muted-foreground" />
             <span className="flex flex-1 flex-col">
-              <span className="text-[13px] font-medium text-fg">Create an SSH deploy key</span>
-              <span className="text-xs text-muted">Read access to one repository on any host</span>
+              <span className="text-sm font-medium text-fg">Create an SSH deploy key</span>
+              <span className="text-xs text-muted-foreground">Read access to one repository on any host</span>
             </span>
             <ChevronRight className="size-4 text-faint" />
           </button>
@@ -368,16 +368,16 @@ export function GitProviders({
               <div className="divide-y divide-line">
                 {apps.map((c) => (
                   <div key={c.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                    <span className="flex size-9 flex-none items-center justify-center rounded-[10px] bg-fg text-bg">
+                    <span className="flex size-9 flex-none items-center justify-center rounded-lg bg-fg text-bg">
                       <GithubMark className="size-4" />
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="flex min-w-0 items-center gap-2 text-[14px] font-medium text-fg">
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-fg">
                         <span className="truncate">{c.app?.account ?? c.name}</span>
                         {/* Installed is the normal state; only a missing installation gets a label. */}
                         {!c.app?.installed && <Badge tone="warn">Not installed</Badge>}
                       </span>
-                      <span className="truncate text-xs text-muted">
+                      <span className="truncate text-xs text-muted-foreground">
                         App <span className="font-mono">{c.app?.slug}</span> · added <TimeAgo date={c.createdAt} />
                       </span>
                     </div>
@@ -397,7 +397,7 @@ export function GitProviders({
                           href={c.app?.settingsUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex-none rounded-lg p-2 text-muted hover:bg-hover hover:text-fg"
+                          className="flex-none rounded-lg p-2 text-muted-foreground hover:bg-hover hover:text-fg"
                           aria-label="App settings on GitHub"
                           title="App settings on GitHub"
                         >
@@ -437,12 +437,12 @@ export function GitProviders({
               <div className="divide-y divide-line">
                 {others.map((c) => (
                   <div key={c.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                    <span className="flex size-9 flex-none items-center justify-center rounded-[10px] border border-line bg-surface-2">
+                    <span className="flex size-9 flex-none items-center justify-center rounded-lg border border-line bg-surface-2">
                       {c.provider === "ssh" ? <KeyRound className="size-4 text-fg-2" /> : <FolderGit2 className="size-4 text-fg-2" />}
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[14px] font-medium text-fg">{c.name}</span>
-                      <span className="truncate text-xs text-muted">
+                      <span className="truncate text-sm font-medium text-fg">{c.name}</span>
+                      <span className="truncate text-xs text-muted-foreground">
                         {providerNames[c.provider]}
                         {c.provider !== "ssh" && c.publicInfo && ` · ${c.publicInfo}`} · added <TimeAgo date={c.createdAt} />
                       </span>
@@ -478,7 +478,7 @@ export function GitProviders({
           <OtherProviders isAdmin={isAdmin} dialogs={dialogs} />
           {!isAdmin && credentials.length === 0 && (
             <Card>
-              <CardBody className="text-[13px] text-muted">Ask an organization admin to connect GitHub.</CardBody>
+              <CardBody className="text-sm text-muted-foreground">Ask an organization admin to connect GitHub.</CardBody>
             </Card>
           )}
         </div>

@@ -26,14 +26,14 @@ export function SectionPicker({ groups, className }: { groups: SectionPickerGrou
     <Menu>
       <MenuTrigger
         className={cn(
-          "flex h-10 w-full items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-3 text-left text-[14px] font-medium text-fg shadow-sm outline-none transition-colors hover:bg-hover focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-[var(--ring)]/40",
+          "flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-transparent px-3 dark:bg-input/30 text-left text-sm font-medium text-fg outline-none transition-colors hover:bg-hover focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
           className,
         )}
       >
-        <span className="text-[13px] font-normal text-muted">Section</span>
+        <span className="text-sm font-normal text-muted-foreground">Section</span>
         <span className={cn("min-w-0 flex-1 truncate", current?.danger && "text-bad")}>{current?.label ?? "Choose a section"}</span>
         {warn && !current?.warn && <NeedsAttention />}
-        <ChevronsUpDown className="size-4 flex-none text-muted" />
+        <ChevronsUpDown className="size-4 flex-none text-muted-foreground" />
       </MenuTrigger>
       <MenuContent align="start" className="max-h-[min(70vh,28rem)] w-[var(--anchor-width)] overflow-y-auto">
         {groups.map((g, gi) => (
@@ -45,11 +45,11 @@ export function SectionPicker({ groups, className }: { groups: SectionPickerGrou
                 key={item.href}
                 render={<Link href={item.href} />}
                 aria-current={item.active ? "page" : undefined}
-                className={cn("h-9 text-[14px]", item.active && "text-fg", item.danger && "text-bad data-[highlighted]:text-bad")}
+                className={cn("h-9 text-sm", item.active && "text-fg", item.danger && "text-bad data-[highlighted]:text-bad")}
               >
                 <span className="flex-1 truncate">{item.label}</span>
                 {item.warn && <NeedsAttention />}
-                {item.active && <Check className="text-accent!" />}
+                {item.active && <Check className="text-primary!" />}
               </MenuLinkItem>
             ))}
           </div>

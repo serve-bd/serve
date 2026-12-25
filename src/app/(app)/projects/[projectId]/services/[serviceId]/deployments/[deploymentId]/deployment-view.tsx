@@ -117,7 +117,9 @@ export function DeploymentView({
             registryImage: data.registryImage,
           });
           if (!ACTIVE.includes(data.status)) {
-            if (partial.current) setLines((prev) => [...prev, { text: partial.current }]);
+            // Read now: the update below runs after `partial` is cleared.
+            const last = partial.current;
+            if (last) setLines((prev) => [...prev, { text: last }]);
             partial.current = "";
             router.refresh();
             return;
@@ -167,7 +169,7 @@ export function DeploymentView({
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={backHref} className="inline-flex w-fit items-center gap-1.5 text-[13px] text-muted hover:text-fg">
+      <Link href={backHref} className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-fg">
         <ArrowLeft className="size-3.5" /> All deployments
       </Link>
 
@@ -175,12 +177,12 @@ export function DeploymentView({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <StatusLabel status={state.status} kind="deployment" className="text-[15px]" />
+              <StatusLabel status={state.status} kind="deployment" className="text-base" />
               {isCurrent && <Badge tone="ok">Current</Badge>}
               <span className="font-mono text-xs text-faint">{deployment.id}</span>
             </div>
-            <h2 className="text-[17px] font-semibold text-fg">{deployment.commitMessage || (deployment.trigger === "rollback" ? "Rollback" : "Deployment")}</h2>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+            <h2 className="text-base font-medium text-fg">{deployment.commitMessage || (deployment.trigger === "rollback" ? "Rollback" : "Deployment")}</h2>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {deployment.commitSha && (
                 <a
                   href={repoUrl?.startsWith("http") ? `${repoUrl}/commit/${deployment.commitSha}` : undefined}
@@ -278,7 +280,7 @@ export function DeploymentView({
         {state.status === "waiting" && (
           <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-warn-soft px-4 py-3">
             <Hourglass className="size-4 flex-none text-warn" />
-            <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-fg-2">
+            <p className="min-w-0 flex-1 text-sm leading-relaxed text-fg-2">
               {can("deploys.approve") ? "This deployment waits for approval. It starts once you approve it." : "This deployment waits for someone who can approve deploys."}
             </p>
             {can("deploys.approve") && (
@@ -293,15 +295,15 @@ export function DeploymentView({
             )}
           </div>
         )}
-        {state.status === "cancelled" && state.error && <p className="mt-4 rounded-xl bg-hover px-4 py-3 text-[13px] leading-relaxed text-fg-2">{state.error}</p>}
+        {state.status === "cancelled" && state.error && <p className="mt-4 rounded-xl bg-hover px-4 py-3 text-sm leading-relaxed text-fg-2">{state.error}</p>}
         {state.status === "failed" && state.error && (
           <Copyable value={state.error} className="mt-4">
-            <pre className="max-h-48 overflow-auto rounded-xl bg-bad-soft py-3 pr-10 pl-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-bad">{state.error}</pre>
+            <pre className="max-h-48 overflow-auto rounded-xl bg-bad-soft py-3 pr-10 pl-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-bad">{state.error}</pre>
           </Copyable>
         )}
         {/* Several servers: the deployment succeeded on the service's server, some others may have failed. */}
         {state.status === "success" && state.error && (
-          <p className="mt-4 rounded-xl bg-warn-soft px-4 py-3 text-[13px] leading-relaxed text-fg-2">
+          <p className="mt-4 rounded-xl bg-warn-soft px-4 py-3 text-sm leading-relaxed text-fg-2">
             <AlertTriangle className="mr-1.5 inline size-4 -translate-y-px text-warn" />
             {state.error}. Those servers keep the previous version.
           </p>
@@ -312,7 +314,7 @@ export function DeploymentView({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-faint">Servers</span>
                 {state.targets.map((t) => (
-                  <span key={t.serverId} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-fg-2" title={t.error ?? undefined}>
+                  <span key={t.serverId} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-xs text-fg-2" title={t.error ?? undefined}>
                     <Server className="size-3.5 text-faint" />
                     {t.name}
                     {t.primary && <span className="text-faint">· main</span>}
@@ -322,7 +324,7 @@ export function DeploymentView({
               </div>
             )}
             {state.registryImage && (
-              <p className="flex min-w-0 items-center gap-2 text-xs text-muted">
+              <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
                 <Container className="size-3.5 flex-none text-faint" />
                 <span className="truncate font-mono" title={state.registryImage}>
                   {state.registryImage}

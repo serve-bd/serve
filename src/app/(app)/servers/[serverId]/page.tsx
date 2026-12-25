@@ -57,7 +57,7 @@ export default async function ServerGeneralPage(props: PageProps<"/servers/[serv
     return (
       <>
         {overview && <ServerOverview host={overview.host} health={overview.health} extra={{ ...overview.extra, dataDir: null }} />}
-        <p className="px-1 text-[13px] leading-relaxed text-muted">
+        <p className="px-1 text-sm leading-relaxed text-muted-foreground">
           {ctx.isAdmin
             ? "Your organization deploys here and may add this server to its private networks. Its settings, terminal and cleanup stay with the organization that owns it."
             : "You can see how this server is doing. Admins of your organization choose which services run here."}

@@ -133,7 +133,7 @@ export function ConnectionSettings({ server, keys }: { server: ServerDetails; ke
               description={
                 <>
                   Manage keys in{" "}
-                  <Link href="/keys/ssh" className="text-accent hover:underline">
+                  <Link href="/keys/ssh" className="text-primary hover:underline">
                     Keys &amp; tokens
                   </Link>
                   .
@@ -192,9 +192,9 @@ export function ValidationCard({ server, rejoin }: { server: ServerDetails; rejo
         <div className="flex flex-wrap items-center justify-between gap-3">
           <StatusLabel status={server.status} kind="server" />
           {server.hostKeyFingerprint && (
-            <span className="flex min-w-0 items-center gap-2 text-xs text-muted">
+            <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
               <Fingerprint className="size-3.5 flex-none" />
-              <code className="min-w-0 truncate font-mono text-[11.5px]">{server.hostKeyFingerprint}</code>
+              <code className="min-w-0 truncate font-mono text-xs">{server.hostKeyFingerprint}</code>
               <Button
                 size="xs"
                 variant="ghost"
@@ -221,7 +221,7 @@ export function ValidationCard({ server, rejoin }: { server: ServerDetails; rejo
           // A new status (the server connected, a setup started elsewhere) starts watching afresh.
           <ServerSetupProgress key={`${validate.pending ? "pending" : "watch"}|${server.status}`} serverId={server.id} compact rejoin={rejoin} />
         ) : (
-          <button type="button" onClick={() => setWatching(true)} className="w-fit text-[12.5px] font-medium text-accent hover:underline">
+          <button type="button" onClick={() => setWatching(true)} className="w-fit text-xs font-medium text-primary hover:underline">
             Show the last setup log
           </button>
         )}
@@ -288,7 +288,7 @@ export type AgentStatus = { kind: "push" | "ssh"; seenAt: string; version: strin
 function AgentLine({ status }: { status: AgentStatus }) {
   const dot = (tone: string) => <span className={`mt-1.5 size-1.5 flex-none rounded-full ${tone}`} />;
   return (
-    <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
+    <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
       {status.kind === "push" ? (
         <>
           {dot("bg-ok")}
@@ -414,7 +414,7 @@ export function AccessCard({
                   .map((o) => {
                     const checked = v.ids.includes(o.id);
                     return (
-                      <label key={o.id} className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 text-[13px] hover:bg-surface-2">
+                      <label key={o.id} className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 text-sm hover:bg-surface-2">
                         <Checkbox checked={checked} onCheckedChange={(on) => set("ids")(on ? [...v.ids, o.id] : v.ids.filter((x) => x !== o.id))} />
                         <span className="truncate text-fg">{o.name}</span>
                       </label>
@@ -451,7 +451,7 @@ export function DangerZone({ server }: { server: ServerDetails }) {
         }
       />
       <CardBody className="flex flex-wrap items-center justify-between gap-3 py-4">
-        <p className="text-[13px] text-muted">
+        <p className="text-sm text-muted-foreground">
           {server.services > 0
             ? `${server.services} service${server.services === 1 ? " runs" : "s run"} here. You choose what happens to ${server.services === 1 ? "it" : "them"}.`
             : "No services run on this server."}
@@ -479,7 +479,7 @@ export function DangerZone({ server }: { server: ServerDetails }) {
                   <span className="flex flex-col gap-2">
                     <span>This cannot be undone. The server&apos;s tunnel can no longer sign in; to remove it from the machine, run there:</span>
                     <Copyable value={TUNNEL_REMOVE_COMMAND}>
-                      <code className="block rounded-lg bg-sunken py-2 pr-9 pl-2.5 font-mono text-[11.5px] break-all text-fg select-all">{TUNNEL_REMOVE_COMMAND}</code>
+                      <code className="block rounded-lg bg-sunken py-2 pr-9 pl-2.5 font-mono text-xs break-all text-fg select-all">{TUNNEL_REMOVE_COMMAND}</code>
                     </Copyable>
                   </span>
                 ) : (
@@ -523,14 +523,14 @@ function ServicesChoice({ count, tunnels, onChange }: { count: number; tunnels: 
   const row = (option: "stop" | "keep", title: string, body: string, extra: React.ReactNode) => {
     const on = value.services === option;
     return (
-      <div className={cn("transition-colors", on ? "bg-accent-soft/40" : "hover:bg-hover/40")}>
+      <div className={cn("transition-colors", on ? "bg-primary-soft/40" : "hover:bg-hover/40")}>
         <button type="button" role="radio" aria-checked={on} onClick={() => set({ services: option })} className="flex w-full items-start gap-3 px-3.5 py-3 text-left">
-          <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", on ? "border-accent" : "border-line-strong")}>
-            {on && <span className="size-2 rounded-full bg-accent" />}
+          <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", on ? "border-primary" : "border-line-strong")}>
+            {on && <span className="size-2 rounded-full bg-primary" />}
           </span>
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[13px] font-medium text-fg">{title}</span>
-            <span className="text-xs leading-relaxed text-muted">{body}</span>
+            <span className="text-sm font-medium text-fg">{title}</span>
+            <span className="text-xs leading-relaxed text-muted-foreground">{body}</span>
           </span>
         </button>
         {on && <div className="flex flex-col gap-2 px-3.5 pb-3 pl-10.5">{extra}</div>}
@@ -539,7 +539,7 @@ function ServicesChoice({ count, tunnels, onChange }: { count: number; tunnels: 
   };
   return (
     <div className="mt-4 flex flex-col gap-2">
-      <p className="text-xs font-medium text-muted">
+      <p className="text-xs font-medium text-muted-foreground">
         {count} service{count === 1 ? " runs" : "s run"} here
       </p>
       <div role="radiogroup" aria-label="The services on this server" className="divide-y divide-line overflow-hidden rounded-xl border border-line">

@@ -46,7 +46,7 @@ export function OrgSettings({ org, role, isRoot }: { org: { id: string; name: st
               <CopyField value={org.id} />
             </Field>
             {isRoot && (
-              <p className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13px] text-fg-2">This is the Root organization. Its owners and admins manage server-wide settings.</p>
+              <p className="rounded-xl bg-primary-soft px-3.5 py-2.5 text-sm text-fg-2">This is the Root organization. Its owners and admins manage server-wide settings.</p>
             )}
           </CardBody>
           {canRename && (

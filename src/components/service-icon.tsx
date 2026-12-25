@@ -29,14 +29,14 @@ export function ServiceIcon({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
-  const dims = { sm: "size-7 rounded-lg [&_svg]:size-3.5", md: "size-9 rounded-[10px] [&_svg]:size-4", lg: "size-11 rounded-xl [&_svg]:size-5" }[size];
+  const dims = { sm: "size-7 rounded-lg [&_svg]:size-3.5", md: "size-9 rounded-lg [&_svg]:size-4", lg: "size-11 rounded-xl [&_svg]:size-5" }[size];
   const iconBrand = useTemplateBrand(icon ?? "");
   const brand = !engine && icon && !icon.startsWith("custom:") ? iconBrand : null;
   const color = engine ? engineColors[engine] : brand?.color;
   // A logo in its own colours: on a plain tile.
   if (!engine && brand?.logo && brand.fullColor) {
     return (
-      <span className={cn("flex shrink-0 items-center justify-center overflow-hidden border border-black/10 bg-white shadow-sm", dims, className)}>
+      <span className={cn("flex shrink-0 items-center justify-center overflow-hidden border border-black/10 bg-white", dims, className)}>
         <img src={brand.logo} alt="" className="size-[70%] object-contain" draggable={false} />
       </span>
     );
@@ -44,7 +44,7 @@ export function ServiceIcon({
   if (color) {
     return (
       <span
-        className={cn("flex shrink-0 items-center justify-center text-white shadow-sm", dims, className)}
+        className={cn("flex shrink-0 items-center justify-center text-white", dims, className)}
         style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${color} 88%, white), ${color})` }}
       >
         {engine ? (
@@ -52,7 +52,7 @@ export function ServiceIcon({
         ) : brand?.logo ? (
           <img src={brand.logo} alt="" className="size-[55%]" draggable={false} />
         ) : (
-          <span className="text-[13px] font-semibold">{(icon ?? "?").slice(0, 1).toUpperCase()}</span>
+          <span className="text-sm font-medium">{(icon ?? "?").slice(0, 1).toUpperCase()}</span>
         )}
       </span>
     );
@@ -72,7 +72,7 @@ export function ServiceIcon({
                 ? Database
                 : Box;
   return (
-    <span className={cn("flex shrink-0 items-center justify-center border border-line bg-surface-2 text-fg-2 shadow-sm", dims, className)}>
+    <span className={cn("flex shrink-0 items-center justify-center border border-line bg-surface-2 text-fg-2", dims, className)}>
       <Icon />
     </span>
   );

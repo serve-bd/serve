@@ -31,8 +31,8 @@ const CUSTOM_HELP: Record<RunningKind, { hint: string; where: React.ReactNode; p
     name: "my-rules.conf",
     where: (
       <>
-        Included inside nginx&apos;s <code className="font-mono text-[12px]">http</code> block, before the sites. Add <code className="font-mono text-[12px]">server</code> blocks,
-        maps or rate limit zones.
+        Included inside nginx&apos;s <code className="font-mono text-xs">http</code> block, before the sites. Add <code className="font-mono text-xs">server</code> blocks, maps or
+        rate limit zones.
       </>
     ),
     placeholder: 'server {\n    listen 80;\n    server_name status.example.com;\n    return 200 "ok";\n}',
@@ -93,8 +93,8 @@ export function DynamicConfigsCard({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-2/40 px-5 py-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-medium text-fg">Custom files</p>
-          <p className="text-xs text-muted">{help.where}</p>
+          <p className="text-sm font-medium text-fg">Custom files</p>
+          <p className="text-xs text-muted-foreground">{help.where}</p>
         </div>
         <Button size="sm" onClick={() => setEditing({ original: null, name: "", content: "" })} disabled={disabled}>
           <Plus /> Add
@@ -104,15 +104,15 @@ export function DynamicConfigsCard({
         <div className="divide-y divide-line border-t border-line">
           {custom.map((f) => (
             <div key={f.name} className="flex items-center gap-3 px-5 py-3">
-              <span className="flex size-8 flex-none items-center justify-center rounded-lg border border-line bg-surface-2 text-muted">
+              <span className="flex size-8 flex-none items-center justify-center rounded-lg border border-line bg-surface-2 text-muted-foreground">
                 <FileCode2 className="size-4" />
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-fg">
+                <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-fg">
                   <span className="truncate font-mono">{f.name}</span>
                   <Badge tone="info">Custom</Badge>
                 </span>
-                <span className="truncate text-[11.5px] text-muted">
+                <span className="truncate text-xs text-muted-foreground">
                   {f.content.split("\n").length} lines · {formatBytes(new Blob([f.content]).size)}
                 </span>
               </div>
@@ -172,27 +172,27 @@ function ManagedRow({ serverId, file }: { serverId: string; file: ManagedFile })
     <div>
       <div className="flex items-center gap-3 px-5 py-3">
         <button type="button" onClick={toggle} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-          <ChevronRight className={cn("size-4 flex-none text-muted transition-transform", open && "rotate-90")} />
+          <ChevronRight className={cn("size-4 flex-none text-muted-foreground transition-transform", open && "rotate-90")} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-fg">
+            <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-fg">
               <span className="truncate">{file.label}</span>
               <Badge tone="neutral">
                 <Lock /> Managed
               </Badge>
               {file.kind === "dashboard" && <Badge tone="accent">Dashboard</Badge>}
             </span>
-            <span className="truncate font-mono text-[11.5px] text-muted">
+            <span className="truncate font-mono text-xs text-muted-foreground">
               {file.file.replace(/^main\//, "")} · {formatBytes(file.size)} · <TimeAgo date={file.updatedAt} />
             </span>
           </div>
         </button>
         {file.href && (
-          <Link href={file.href} className="flex-none text-xs text-muted hover:text-fg hover:underline">
+          <Link href={file.href} className="flex-none text-xs text-muted-foreground hover:text-fg hover:underline">
             Service
           </Link>
         )}
       </div>
-      {open && <div className="px-5 pb-4">{content === null ? <p className="text-xs text-muted">Loading…</p> : <CodeView code={content} maxHeight="420px" />}</div>}
+      {open && <div className="px-5 pb-4">{content === null ? <p className="text-xs text-muted-foreground">Loading…</p> : <CodeView code={content} maxHeight="420px" />}</div>}
     </div>
   );
 }
@@ -290,7 +290,7 @@ export function ErrorBox({ message }: { message: string }) {
     <Copyable value={message}>
       <div className="flex items-start gap-2.5 rounded-xl border border-bad/15 bg-bad-soft/60 py-3 pr-10 pl-3.5">
         <TriangleAlert className="mt-0.5 size-4 flex-none text-bad" />
-        <pre className="min-w-0 flex-1 font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap text-fg-2">{message}</pre>
+        <pre className="min-w-0 flex-1 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg-2">{message}</pre>
       </div>
     </Copyable>
   );
@@ -364,7 +364,7 @@ export function BuiltInDefaultsCard({ serverId, kind, initial, disabled }: { ser
                 maxLength={MAX_REDIRECT_URL}
                 spellCheck={false}
                 autoCapitalize="off"
-                className="font-mono text-[12.5px]"
+                className="font-mono text-xs"
                 disabled={disabled}
               />
             </Field>
@@ -394,7 +394,7 @@ export function BuiltInDefaultsCard({ serverId, kind, initial, disabled }: { ser
         {error && <ErrorBox message={error} />}
       </CardBody>
       <CardFooter>
-        <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : "Validated by the proxy before it applies"}</span>
+        <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : "Validated by the proxy before it applies"}</span>
         <div className="flex flex-none gap-2">
           {dirty && (
             <Button variant="ghost" size="sm" onClick={discard}>
@@ -434,8 +434,8 @@ function ListEditor({
     <div className="flex flex-col gap-2 px-5 py-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] font-medium text-fg">{title}</p>
-          <p className="text-xs text-muted">{description}</p>
+          <p className="text-sm font-medium text-fg">{title}</p>
+          <p className="text-xs text-muted-foreground">{description}</p>
         </div>
         <Button size="xs" onClick={() => onChange([...items, ""])} disabled={disabled}>
           <Plus /> Add
@@ -448,7 +448,7 @@ function ListEditor({
             value={item}
             onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))}
             placeholder={placeholder}
-            className="font-mono text-[12.5px]"
+            className="font-mono text-xs"
             aria-label={`${title} ${i + 1}`}
             autoFocus={item === "" && i === items.length - 1}
             disabled={disabled}
@@ -571,8 +571,8 @@ export function ProxyContainerCard({
         <div className="flex flex-col gap-2 px-5 py-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[13px] font-medium text-fg">Environment variables</p>
-              <p className="text-xs text-muted">Stored encrypted. Leave a value empty to keep the saved one.</p>
+              <p className="text-sm font-medium text-fg">Environment variables</p>
+              <p className="text-xs text-muted-foreground">Stored encrypted. Leave a value empty to keep the saved one.</p>
             </div>
             <Button size="xs" onClick={() => setValue({ ...value, env: [...value.env, { name: "", value: "", stored: false }] })} disabled={disabled}>
               <Plus /> Add
@@ -616,7 +616,7 @@ export function ProxyContainerCard({
             <button
               type="button"
               onClick={() => setShowDefinition(!showDefinition)}
-              className="flex items-center gap-1.5 text-left text-[13px] font-medium text-fg-2 hover:text-fg"
+              className="flex items-center gap-1.5 text-left text-sm font-medium text-fg-2 hover:text-fg"
               aria-expanded={showDefinition}
             >
               <ChevronRight className={cn("size-4 transition-transform", showDefinition && "rotate-90")} /> Effective definition
@@ -631,7 +631,7 @@ export function ProxyContainerCard({
         )}
       </CardBody>
       <CardFooter>
-        <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : initial.customized ? "Customized" : "Default container"}</span>
+        <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : initial.customized ? "Customized" : "Default container"}</span>
         <div className="flex flex-none gap-2">
           {dirty && (
             <Button variant="ghost" size="sm" onClick={() => (setValue(start), setError(null))}>

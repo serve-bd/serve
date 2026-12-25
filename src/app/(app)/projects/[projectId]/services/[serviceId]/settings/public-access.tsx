@@ -75,7 +75,7 @@ function WhoField({ state, viewerIp, disabled, localOk }: { state: ReturnType<ty
             rows={2}
             spellCheck={false}
             placeholder={"203.0.113.7\n198.51.100.0/24"}
-            className="font-mono text-[12.5px]"
+            className="font-mono text-xs"
             disabled={disabled}
           />
           {viewerIp && !inRanges(viewerIp, state.normalized) && !disabled && (
@@ -108,7 +108,7 @@ function CertBadge({ certificates }: { certificates: { status: string }[] }) {
       ? (["bg-bad/10 text-bad", many ? `Certificate failed on ${failed} of ${certificates.length}` : "Certificate failed"] as const)
       : active === certificates.length
         ? (["bg-ok/10 text-ok", many ? `Certificates active on all ${certificates.length}` : "Certificate active"] as const)
-        : (["bg-hover text-muted", many ? `Getting certificates (${active} of ${certificates.length})` : "Getting a certificate…"] as const);
+        : (["bg-hover text-muted-foreground", many ? `Getting certificates (${active} of ${certificates.length})` : "Getting a certificate…"] as const);
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${tone}`}>
       <Lock className="size-3" />
@@ -119,7 +119,7 @@ function CertBadge({ certificates }: { certificates: { status: string }[] }) {
 
 function Warning({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+    <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
       <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
       <span>{children}</span>
     </p>
@@ -128,7 +128,7 @@ function Warning({ children }: { children: React.ReactNode }) {
 
 function CertFailed({ error, onRetry, pending, disabled }: { error?: string | null; onRetry: () => void; pending: boolean; disabled?: boolean }) {
   return (
-    <div className="flex items-start gap-2 text-[12.5px] leading-relaxed text-bad">
+    <div className="flex items-start gap-2 text-xs leading-relaxed text-bad">
       <TriangleAlert className="mt-0.5 size-3.5 flex-none" />
       <span className="min-w-0 flex-1">
         Certificate failed{error ? `: ${error.split("\n")[0].slice(0, 160)}` : "."} Serve tries again by itself once the domain points at the server.
@@ -184,7 +184,7 @@ function AccessCard({
         ) : (
           // Switched off: the note and the button to save it on one line.
           <div className="flex flex-wrap items-center gap-3">
-            <p className="flex min-w-0 flex-1 items-center gap-2 text-[13px] text-muted">
+            <p className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
               <Lock className="size-3.5 flex-none" /> {offText}
             </p>
             {footer}

@@ -96,7 +96,7 @@ export function Networks({ serverId, serverName, networks, refresh }: { serverId
         }
       />
       {!inAny && (
-        <p className="mx-5 my-4 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-3 text-[13px] leading-relaxed text-fg-2">
+        <p className="mx-5 my-4 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-3 text-sm leading-relaxed text-fg-2">
           {serverName} is in no network, so no other server reaches it. Turn on a network below.
         </p>
       )}
@@ -106,10 +106,10 @@ export function Networks({ serverId, serverName, networks, refresh }: { serverId
             const others = n.servers.filter((s) => s.id !== serverId);
             return (
               <li key={n.id} className="flex items-center gap-3 px-5 py-3.5">
-                <Network className={cn("size-4 flex-none", n.member ? "text-accent" : "text-faint")} />
+                <Network className={cn("size-4 flex-none", n.member ? "text-primary" : "text-faint")} />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-[13px] font-medium text-fg">{n.name}</span>
-                  <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
+                  <span className="truncate text-sm font-medium text-fg">{n.name}</span>
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
                     {others.length === 0 ? (
                       <span>{n.member ? "No other server yet" : "No servers yet"}</span>
                     ) : (
@@ -118,7 +118,7 @@ export function Networks({ serverId, serverName, networks, refresh }: { serverId
                           <Link href={`/servers/${s.id}/network`} className="hover:text-fg hover:underline">
                             {s.name}
                           </Link>
-                          {!s.joined && <Badge className="px-1.5 py-0 text-[10px]">off</Badge>}
+                          {!s.joined && <Badge className="px-1.5 py-0 text-xs">off</Badge>}
                           {i < others.length - 1 && <span className="text-faint">·</span>}
                         </span>
                       ))

@@ -5,7 +5,7 @@ import { Input as BaseInput } from "@base-ui/react/input";
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  "h-9 w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-sm text-fg shadow-sm outline-none transition-[border-color,box-shadow] placeholder:text-faint focus:border-accent focus:ring-3 focus:ring-[var(--ring)]/40 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-bad data-[invalid]:border-bad";
+  "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent text-sm text-foreground outline-none transition-colors px-2.5 py-1 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[invalid]:border-destructive dark:bg-input/30";
 
 const noop = () => () => {};
 
@@ -127,14 +127,14 @@ export function InputGroup({ prefix, suffix, className, children }: { prefix?: R
   return (
     <div
       className={cn(
-        "flex h-9 items-stretch overflow-hidden rounded-lg border border-line-strong bg-surface shadow-sm transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-[var(--ring)]/40 [&_input]:h-full [&_input]:rounded-none [&_input]:border-0 [&_input]:shadow-none [&_input]:ring-0 [&_input]:focus:ring-0",
+        "flex h-8 items-stretch overflow-hidden rounded-lg border border-input transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30 [&_input]:h-full [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:ring-0 [&_input]:focus-visible:ring-0",
         className,
       )}
     >
       {/* Never squeezed onto two lines by a narrow field. */}
-      {prefix && <span className="flex flex-none items-center whitespace-nowrap border-r border-line bg-surface-2 px-2.5 text-[13px] text-muted">{prefix}</span>}
+      {prefix && <span className="flex flex-none items-center whitespace-nowrap pl-2.5 text-sm text-muted-foreground">{prefix}</span>}
       {children}
-      {suffix && <span className="flex flex-none items-center whitespace-nowrap border-l border-line bg-surface-2 px-2.5 text-[13px] text-muted">{suffix}</span>}
+      {suffix && <span className="flex flex-none items-center whitespace-nowrap pr-2.5 text-sm text-muted-foreground">{suffix}</span>}
     </div>
   );
 }

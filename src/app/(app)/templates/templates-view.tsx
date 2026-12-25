@@ -38,7 +38,7 @@ export function TemplatesView({ canManage, custom, builtIn }: { canManage: boole
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={cn("h-8 rounded-lg text-[13px] font-medium transition-all", tab === id ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+              className={cn("h-8 rounded-lg text-sm font-medium transition-all", tab === id ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
             >
               {label}
             </button>
@@ -67,10 +67,10 @@ export function TemplatesView({ canManage, custom, builtIn }: { canManage: boole
                   <TemplateLogo id={t.id} name={t.name} iconUrl={t.iconUrl} custom />
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-[14px] font-medium text-fg">{t.name}</span>
+                      <span className="truncate text-sm font-medium text-fg">{t.name}</span>
                       <Badge>{t.category}</Badge>
                     </div>
-                    <p className="truncate text-[12.5px] text-muted">
+                    <p className="truncate text-xs text-muted-foreground">
                       {t.description || `${t.services} service${t.services === 1 ? "" : "s"}`}
                       <span className="text-faint">
                         {" "}
@@ -131,15 +131,15 @@ export function TemplatesView({ canManage, custom, builtIn }: { canManage: boole
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {builtIn.filter(match).map((t) => (
-            <div key={t.id} className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-sm">
+            <div key={t.id} className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5">
               <TemplateLogo id={t.id} name={t.name} />
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate text-[14px] font-medium text-fg">{t.name}</span>
+                  <span className="truncate text-sm font-medium text-fg">{t.name}</span>
                   {t.hostAccess && <ShieldAlert className="size-3.5 flex-none text-warn" aria-label="Needs host access" />}
                 </div>
-                <p className="line-clamp-2 text-[12.5px] leading-snug text-muted">{t.description}</p>
-                <p className="mt-1 text-[11px] text-faint">{t.category}</p>
+                <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">{t.description}</p>
+                <p className="mt-1 text-xs text-faint">{t.category}</p>
               </div>
               {canManage && (
                 <Link href={`/templates/new?from=${t.id}`} className={buttonVariants({ size: "sm", variant: "ghost", className: "flex-none" })} title="Duplicate to edit">

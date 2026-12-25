@@ -49,8 +49,8 @@ export function SecurityView({
             <li key={c.id} className={cn("flex flex-wrap items-start gap-x-3 gap-y-2.5 px-5 py-3.5 sm:flex-nowrap", c.status === "warn" && "bg-warn-soft/40")}>
               <span className="mt-0.5 flex-none">{ICON[c.status]}</span>
               <div className="flex min-w-0 flex-1 basis-[calc(100%-2rem)] flex-col gap-0.5 sm:basis-auto">
-                <span className="text-[13.5px] font-medium text-fg">{c.title}</span>
-                <span className="text-[12.5px] leading-relaxed text-muted">{c.detail}</span>
+                <span className="text-sm font-medium text-fg">{c.title}</span>
+                <span className="text-xs leading-relaxed text-muted-foreground">{c.detail}</span>
               </div>
               {c.href && c.status === "warn" && (
                 <Link href={c.href} className={buttonVariants({ size: "xs", className: "ml-7 flex-none sm:ml-0" })}>
@@ -90,12 +90,12 @@ export function SecurityView({
                   rows={5}
                   spellCheck={false}
                   placeholder={"203.0.113.7\n10.0.0.0/8"}
-                  className="font-mono text-[12.5px]"
+                  className="font-mono text-xs"
                 />
               </Field>
               {viewerIp && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13px]">
-                  <span className="text-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-sm">
+                  <span className="text-muted-foreground">
                     Your address: <code className="font-mono text-fg-2">{viewerIp}</code>
                   </span>
                   {!hasViewer && (
@@ -106,7 +106,7 @@ export function SecurityView({
                 </div>
               )}
               {entries.length > 0 && (
-                <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+                <p className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
                   <TriangleAlert className="mt-0.5 size-3.5 flex-none text-warn" />
                   <span>
                     {viewerIp && !hasViewer ? "Your address is not in the list, so saving locks you out of the domain. " : ""}

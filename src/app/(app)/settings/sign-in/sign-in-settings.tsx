@@ -101,10 +101,10 @@ export function SignInSettingsView({
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex items-center gap-2">
-              <span className="text-[14px] font-medium text-fg">Email and password</span>
+              <span className="text-sm font-medium text-fg">Email and password</span>
               {passwordEnabled || forcedPassword ? <Badge tone="ok">On</Badge> : <Badge>Off</Badge>}
             </span>
-            <span className="text-[13px] text-muted">
+            <span className="text-sm text-muted-foreground">
               {!active.length
                 ? "The only way in until a provider below is on."
                 : passwordEnabled
@@ -126,12 +126,12 @@ export function SignInSettingsView({
       {(forcedPassword || (!passwordEnabled && !forcedPassword) || httpsWarning) && (
         <CardBody className="flex flex-col gap-3 border-t border-line py-4">
           {forcedPassword && (
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               <span className="font-mono">SERVE_ALLOW_PASSWORD_LOGIN=1</span> is set, so password sign-in stays available whatever this switch says.
             </p>
           )}
           {!passwordEnabled && !forcedPassword && (
-            <p className="text-xs leading-relaxed text-muted">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Locked out? Set <span className="font-mono">SERVE_ALLOW_PASSWORD_LOGIN=1</span> in the instance&apos;s environment and restart to allow password sign-in again.
             </p>
           )}
@@ -199,15 +199,15 @@ function TurnOffDialog({
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line px-3.5 py-3 hover:bg-hover">
               <Checkbox className="mt-0.5" checked={signOut} onCheckedChange={(v) => setSignOut(!!v)} />
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[13px] font-medium text-fg">Also sign out everyone who has {method}</span>
-                <span className="text-xs leading-relaxed text-muted">
+                <span className="text-sm font-medium text-fg">Also sign out everyone who has {method}</span>
+                <span className="text-xs leading-relaxed text-muted-foreground">
                   {people} {people === 1 ? "person has" : "people have"} one. Someone who also has another sign-in method is signed out too, and signs in again with it. You stay
                   signed in.
                 </span>
               </span>
             </label>
           ) : (
-            <p className="text-[13px] text-muted">People who are signed in now stay signed in.</p>
+            <p className="text-sm text-muted-foreground">People who are signed in now stay signed in.</p>
           )}
         </DialogBody>
         <DialogFooter>
@@ -271,10 +271,10 @@ function ProviderItem({ row, organizations }: { row: ProviderRow; organizations:
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
-          <span className="text-[14px] font-medium text-fg">{row.id === "oidc" && c ? displayName(row.id, { ...c, clientSecret: "" }) : titles[row.id]}</span>
+          <span className="text-sm font-medium text-fg">{row.id === "oidc" && c ? displayName(row.id, { ...c, clientSecret: "" }) : titles[row.id]}</span>
           {on ? <Badge tone="ok">On</Badge> : c ? <Badge>Off</Badge> : null}
         </span>
-        <span className="text-[13px] text-muted sm:truncate">{sub}</span>
+        <span className="text-sm text-muted-foreground sm:truncate">{sub}</span>
       </div>
       {c?.hasSecret && (
         <Switch
@@ -305,9 +305,9 @@ function ProviderItem({ row, organizations }: { row: ProviderRow; organizations:
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section className="flex gap-3">
-      <span className="flex size-6 flex-none items-center justify-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent">{n}</span>
+      <span className="flex size-6 flex-none items-center justify-center rounded-full bg-primary-soft text-xs font-medium text-primary">{n}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 pb-1">
-        <h3 className="text-[13px] font-medium text-fg">{title}</h3>
+        <h3 className="text-sm font-medium text-fg">{title}</h3>
         {children}
       </div>
     </section>
@@ -412,14 +412,14 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
               )}
               {row.id === "gitlab" && (
                 <Field label="GitLab server" optional description="For a GitLab of your own. Empty: gitlab.com.">
-                  <Input value={v.issuer} onChange={(e) => set("issuer")(e.target.value)} placeholder="https://gitlab.example.com" className="font-mono text-[13px]" />
+                  <Input value={v.issuer} onChange={(e) => set("issuer")(e.target.value)} placeholder="https://gitlab.example.com" className="font-mono text-sm" />
                 </Field>
               )}
               <a
                 href={`https://serve.bd/docs/sign-in#${row.id === "oidc" ? (preset ? preset.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "openid-connect") : row.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-fit text-[13px] text-accent hover:underline"
+                className="w-fit text-sm text-primary hover:underline"
               >
                 Step-by-step guide for {row.id === "oidc" ? (preset?.name ?? "OpenID Connect") : titles[row.id]}
               </a>
@@ -440,7 +440,7 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                       value={v.issuer}
                       onChange={(e) => set("issuer")(e.target.value)}
                       placeholder={preset?.issuer ?? "https://login.example.com"}
-                      className="font-mono text-[13px]"
+                      className="font-mono text-sm"
                     />
                     <Button
                       type="button"
@@ -462,12 +462,12 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                   optional
                   description="From the app's Overview page. Only that organization's people can sign in. Empty: any work or school account, for people who already have an account here."
                 >
-                  <Input value={v.tenantId} onChange={(e) => set("tenantId")(e.target.value)} placeholder="1b2c3d4e-5f6a-…" className="font-mono text-[13px]" />
+                  <Input value={v.tenantId} onChange={(e) => set("tenantId")(e.target.value)} placeholder="1b2c3d4e-5f6a-…" className="font-mono text-sm" />
                 </Field>
               )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label={row.id === "microsoft" ? "Application (client) ID" : row.id === "bitbucket" ? "Key" : "Client ID"}>
-                  <Input value={v.clientId} onChange={(e) => set("clientId")(e.target.value)} className="font-mono text-[13px]" autoComplete="off" />
+                  <Input value={v.clientId} onChange={(e) => set("clientId")(e.target.value)} className="font-mono text-sm" autoComplete="off" />
                 </Field>
                 <Field
                   label={row.id === "bitbucket" ? "Secret" : row.id === "microsoft" ? "Client secret value" : "Client secret"}
@@ -478,7 +478,7 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                     value={v.clientSecret}
                     onChange={(e) => set("clientSecret")(e.target.value)}
                     placeholder={c?.hasSecret ? "••••••••" : ""}
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                     autoComplete="new-password"
                   />
                 </Field>
@@ -491,8 +491,8 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-[13px] font-medium text-fg">GitHub organizations</p>
-                      <p className="text-xs leading-relaxed text-muted">
+                      <p className="text-sm font-medium text-fg">GitHub organizations</p>
+                      <p className="text-xs leading-relaxed text-muted-foreground">
                         Only their members can sign in, and they get an account on first sign-in. Each sign-in adds them to the organization you pick, with its role. None: anyone
                         with an account here can sign in.
                       </p>
@@ -510,7 +510,7 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                         value={r.org}
                         onChange={(e) => setRule(i, { org: e.target.value })}
                         placeholder="GitHub organization, like acme"
-                        className="font-mono text-[13px]"
+                        className="font-mono text-sm"
                         aria-label="GitHub organization"
                         autoFocus={!r.org && i === v.githubOrgs.length - 1}
                       />
@@ -539,7 +539,7 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                       />
                     </div>
                   ))}
-                  <p className="text-xs leading-relaxed text-muted">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
                     GitHub asks each person to share their organizations. Private members of an organization that restricts third-party apps are only seen once an owner approves
                     this app; public members always are.
                   </p>
@@ -558,7 +558,7 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                   optional
                   description="Comma separated, like example.com or *@example.com; subdomains count. Applies to every sign-in and link with this provider. Empty allows any email."
                 >
-                  <Input value={v.allowedDomains} onChange={(e) => set("allowedDomains")(e.target.value)} placeholder="example.com" className="font-mono text-[13px]" />
+                  <Input value={v.allowedDomains} onChange={(e) => set("allowedDomains")(e.target.value)} placeholder="example.com" className="font-mono text-sm" />
                 </Field>
               )}
               {!hasRules && !sharedTenant && (
@@ -604,7 +604,7 @@ function ProviderDialog({ row, organizations, open, onOpenChange }: { row: Provi
                     />
                   </Field>
                   <Field label="Scopes" optional description="Default: openid email profile.">
-                    <Input value={v.scopes} onChange={(e) => set("scopes")(e.target.value)} placeholder="openid email profile" className="font-mono text-[13px]" />
+                    <Input value={v.scopes} onChange={(e) => set("scopes")(e.target.value)} placeholder="openid email profile" className="font-mono text-sm" />
                   </Field>
                 </div>
               )}

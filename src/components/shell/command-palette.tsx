@@ -37,7 +37,7 @@ type SearchResult = {
 };
 
 const itemClass =
-  "flex h-9 cursor-default items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-2 select-none data-[selected=true]:bg-hover data-[selected=true]:text-fg [&_svg]:size-4 [&_svg]:text-muted";
+  "flex h-9 cursor-default items-center gap-2.5 rounded-md px-2.5 text-sm text-fg-2 select-none data-[selected=true]:bg-hover data-[selected=true]:text-fg [&_svg]:size-4 [&_svg]:text-muted-foreground";
 
 export function CommandPalette({
   children,
@@ -94,12 +94,12 @@ export function CommandPalette({
                   />
                 </div>
                 <Command.List className="scrollbar-thin max-h-[min(60vh,420px)] overflow-y-auto p-2">
-                  <Command.Empty className="px-3 py-8 text-center text-[13px] text-muted">No results.</Command.Empty>
+                  <Command.Empty className="px-3 py-8 text-center text-sm text-muted-foreground">No results.</Command.Empty>
 
                   {!!data?.services.length && (
                     <Command.Group
                       heading="Services"
-                      className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint"
+                      className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint"
                     >
                       {data.services.map((s) => (
                         <Command.Item
@@ -120,7 +120,7 @@ export function CommandPalette({
                   {projects.length > 0 && (
                     <Command.Group
                       heading="Projects"
-                      className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint"
+                      className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint"
                     >
                       {projects.map((p) => (
                         <Command.Item key={p.id} value={`project ${p.name} ${p.id}`} onSelect={() => go(`/projects/${p.id}`)} className={itemClass}>
@@ -133,7 +133,7 @@ export function CommandPalette({
 
                   <Command.Group
                     heading="Go to"
-                    className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint"
+                    className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-faint"
                   >
                     <Command.Item
                       onSelect={() => {

@@ -23,7 +23,7 @@ export function TagsSection({ serviceId, tags, all, canEdit }: { serviceId: stri
       description={
         <>
           Labels to find services across projects, and to deploy all with one tag at once on the{" "}
-          <Link href="/tags" className="text-accent hover:underline">
+          <Link href="/tags" className="text-primary hover:underline">
             Tags
           </Link>{" "}
           page.
@@ -45,7 +45,7 @@ export function TagsSection({ serviceId, tags, all, canEdit }: { serviceId: stri
         return (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-1.5">
-              {v.tags.length === 0 && <span className="text-[13px] text-muted">No tags.</span>}
+              {v.tags.length === 0 && <span className="text-sm text-muted-foreground">No tags.</span>}
               {v.tags.map((t) => (
                 <span key={t} className={cn("inline-flex h-6 items-center gap-1 rounded-full pr-1 pl-2.5 text-xs font-medium ring-1", tagColorClass(colorOf(t)))}>
                   {t}
@@ -84,13 +84,13 @@ export function TagsSection({ serviceId, tags, all, canEdit }: { serviceId: stri
                 {invalid && <p className="text-xs text-bad">Use letters, numbers, dots, dashes and underscores, up to 40.</p>}
                 {suggestions.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs text-muted">Add:</span>
+                    <span className="text-xs text-muted-foreground">Add:</span>
                     {suggestions.slice(0, 12).map((t) => (
                       <button
                         key={t.name}
                         type="button"
                         onClick={() => add(t.name)}
-                        className={cn("inline-flex h-5 items-center rounded-full px-2 text-[11px] font-medium opacity-70 ring-1 hover:opacity-100", tagColorClass(t.color))}
+                        className={cn("inline-flex h-5 items-center rounded-full px-2 text-xs font-medium opacity-70 ring-1 hover:opacity-100", tagColorClass(t.color))}
                       >
                         + {t.name}
                       </button>

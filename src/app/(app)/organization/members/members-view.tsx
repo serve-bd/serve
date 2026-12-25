@@ -118,7 +118,7 @@ export function MembersView({
           description={
             <>
               Each role decides what a member can do.{" "}
-              <Link href="/organization/roles" className="text-accent hover:underline">
+              <Link href="/organization/roles" className="text-primary hover:underline">
                 Roles and permissions
               </Link>
             </>
@@ -147,10 +147,10 @@ export function MembersView({
               <div key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-3 sm:flex-nowrap">
                 <Avatar name={m.name} src={m.image} className="size-8" />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[14px] font-medium text-fg">
-                    {m.name} {m.userId === me && <span className="text-xs font-normal text-muted">(you)</span>}
+                  <span className="truncate text-sm font-medium text-fg">
+                    {m.name} {m.userId === me && <span className="text-xs font-normal text-muted-foreground">(you)</span>}
                   </span>
-                  <span className="truncate text-xs text-muted">
+                  <span className="truncate text-xs text-muted-foreground">
                     {m.email} · joined <TimeAgo date={m.createdAt} />
                   </span>
                 </div>
@@ -187,7 +187,7 @@ export function MembersView({
                 )}
                 {(canChange(m) || m.userId === me || (canResetPasswords && m.userId !== me)) && (
                   <Menu>
-                    <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Member actions">
+                    <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label="Member actions">
                       <MoreHorizontal className="size-4" />
                     </MenuTrigger>
                     <MenuContent>
@@ -255,8 +255,8 @@ export function MembersView({
                   <Mail className="size-3.5" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[14px] text-fg">{i.email}</span>
-                  <span className="text-xs text-muted">
+                  <span className="truncate text-sm text-fg">{i.email}</span>
+                  <span className="text-xs text-muted-foreground">
                     {roleName(i.roleId)} · expires <TimeAgo date={i.expiresAt} />
                   </span>
                 </div>
@@ -297,9 +297,9 @@ export function MembersView({
             <DialogBody>
               {link ? (
                 <>
-                  {sent?.ok && <p className="rounded-xl border border-ok/25 bg-ok-soft px-3.5 py-2.5 text-[13px] text-fg-2">Invitation emailed to {email}.</p>}
+                  {sent?.ok && <p className="rounded-xl border border-ok/25 bg-ok-soft px-3.5 py-2.5 text-sm text-fg-2">Invitation emailed to {email}.</p>}
                   {sent && !sent.ok && (
-                    <p className="rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-[13px] text-fg-2">
+                    <p className="rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-sm text-fg-2">
                       The email could not be sent ({sent.error}). Share the link instead.
                     </p>
                   )}
@@ -361,16 +361,16 @@ function ProjectAccessDialog({ member, projects, onClose }: { member: Member; pr
         <DialogBody>
           <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-3">
             <div>
-              <p className="text-[13px] font-medium text-fg">All projects</p>
-              <p className="text-xs text-muted">Including projects created later.</p>
+              <p className="text-sm font-medium text-fg">All projects</p>
+              <p className="text-xs text-muted-foreground">Including projects created later.</p>
             </div>
             <Switch checked={all} onCheckedChange={setAll} />
           </div>
           {!all && (
             <div className="flex max-h-72 flex-col divide-y divide-line overflow-y-auto rounded-xl border border-line">
-              {projects.length === 0 && <p className="px-3.5 py-3 text-[13px] text-muted">No projects yet.</p>}
+              {projects.length === 0 && <p className="px-3.5 py-3 text-sm text-muted-foreground">No projects yet.</p>}
               {projects.map((p) => (
-                <label key={p.id} className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 text-[13px] text-fg hover:bg-hover">
+                <label key={p.id} className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 text-sm text-fg hover:bg-hover">
                   <Checkbox
                     checked={chosen.has(p.id)}
                     onCheckedChange={(c) =>

@@ -204,7 +204,7 @@ export function ScheduleCard(props: {
       />
       <CardBody className="@container py-0">
         {!enabled ? (
-          <p className="py-5 text-[13px] leading-relaxed text-muted">Off. Backups only run when you click Back up now. Turn this on to take them on a schedule.</p>
+          <p className="py-5 text-sm leading-relaxed text-muted-foreground">Off. Backups only run when you click Back up now. Turn this on to take them on a schedule.</p>
         ) : (
           <div className="flex flex-col divide-y divide-line">
             <Group title="Schedule" description="When backups run.">
@@ -265,7 +265,7 @@ export function ScheduleCard(props: {
                     <div className="flex items-start justify-between gap-6">
                       <span className="flex flex-col gap-0.5">
                         <span className="text-sm font-medium text-fg">Time limit</span>
-                        <span className="text-[13px] text-muted">A backup that runs longer is stopped and marked failed.</span>
+                        <span className="text-sm text-muted-foreground">A backup that runs longer is stopped and marked failed.</span>
                       </span>
                       <InputGroup suffix="min" className="w-32 flex-none">
                         <Input
@@ -328,9 +328,9 @@ export function ScheduleCard(props: {
                       disabled={!props.canEdit}
                     />
                   </Field>
-                  <p className="text-xs leading-relaxed text-muted">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
                     Keep it somewhere safe: without it no one can restore these backups. To open one without Serve:{" "}
-                    <code className="font-mono text-[11.5px] break-all text-fg-2">openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in FILE.enc -out FILE</code>
+                    <code className="font-mono text-xs break-all text-fg-2">openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in FILE.enc -out FILE</code>
                   </p>
                 </>
               )}
@@ -340,7 +340,7 @@ export function ScheduleCard(props: {
       </CardBody>
       {props.canEdit && (enabled || dirty) && (
         <CardFooter>
-          <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : ""}</span>
+          <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : ""}</span>
           <div className="flex flex-none gap-2">
             {dirty && (
               <Button
@@ -398,8 +398,8 @@ export function PlanEditor({ plan, onChange, timezone }: { plan: Plan; onChange:
                 aria-pressed={plan.mode === m}
                 onClick={() => set({ mode: m, cron: m === "custom" && plan.mode !== "custom" ? cron : plan.cron })}
                 className={cn(
-                  "h-8 rounded-lg px-3.5 text-[12.5px] font-medium capitalize transition-all",
-                  plan.mode === m ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
+                  "h-8 rounded-lg px-3.5 text-xs font-medium capitalize transition-all",
+                  plan.mode === m ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg",
                 )}
               >
                 {m}
@@ -453,8 +453,8 @@ export function PlanEditor({ plan, onChange, timezone }: { plan: Plan; onChange:
                   type="button"
                   onClick={() => set({ days: on ? plan.days.filter((x) => x !== i) : [...plan.days, i] })}
                   className={cn(
-                    "h-8 rounded-lg text-[12px] font-medium ring-1 transition-colors",
-                    on ? "bg-accent text-accent-fg ring-accent" : "text-fg-2 ring-line hover:bg-hover",
+                    "h-8 rounded-lg text-xs font-medium ring-1 transition-colors",
+                    on ? "bg-primary text-primary-foreground ring-primary" : "text-fg-2 ring-line hover:bg-hover",
                   )}
                   aria-pressed={on}
                 >
@@ -466,8 +466,8 @@ export function PlanEditor({ plan, onChange, timezone }: { plan: Plan; onChange:
         </Field>
       )}
 
-      <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-muted">
-        <CalendarClock className="mt-0.5 size-3.5 flex-none text-accent" />
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+        <CalendarClock className="mt-0.5 size-3.5 flex-none text-primary" />
         <span>
           {runs ? (
             <>
@@ -527,7 +527,7 @@ export function StoragePlaces({
             title={last ? "Backups are kept somewhere: pick another place first." : undefined}
             className={cn(
               "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors",
-              on ? "border-accent bg-accent-soft/40" : "border-line hover:bg-hover",
+              on ? "border-primary bg-primary-soft/40" : "border-line hover:bg-hover",
             )}
             aria-pressed={on}
           >
@@ -535,20 +535,22 @@ export function StoragePlaces({
               {d.id === "local" ? <HardDrive className="size-4" /> : <Cloud className="size-4" />}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-fg">{d.name}</span>
-              <span className="block truncate text-xs text-muted">
+              <span className="block truncate text-sm font-medium text-fg">{d.name}</span>
+              <span className="block truncate text-xs text-muted-foreground">
                 {d.bucket ? `Bucket ${d.bucket}${copies.includes(d.id) ? " · a copy" : ""}` : "Kept in the data directory; lost if the server is lost"}
               </span>
             </span>
-            {on && <Check className="size-4 flex-none text-accent" />}
+            {on && <Check className="size-4 flex-none text-primary" />}
           </button>
         );
       })}
-      {bucket && !local && <p className="text-xs leading-relaxed text-muted">In the bucket only: each copy leaves the server once it is uploaded. Restores download it first.</p>}
+      {bucket && !local && (
+        <p className="text-xs leading-relaxed text-muted-foreground">In the bucket only: each copy leaves the server once it is uploaded. Restores download it first.</p>
+      )}
       {destinations.length === 0 && (
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Add S3, R2 or B2 in{" "}
-          <Link href="/integrations/storage" className="text-accent hover:underline">
+          <Link href="/integrations/storage" className="text-primary hover:underline">
             S3 storage
           </Link>{" "}
           for off-site copies.
@@ -564,7 +566,7 @@ function Group({ title, description, children }: { title: string; description: s
     <section className="grid grid-cols-1 gap-4 py-6 @3@4xl/page:grid-cols-[13rem_minmax(0,1fr)] @3@4xl/page:gap-10">
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-medium text-fg">{title}</h3>
-        <p className="text-[13px] leading-relaxed text-muted">{description}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
       </div>
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </section>

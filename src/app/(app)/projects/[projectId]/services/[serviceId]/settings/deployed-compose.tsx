@@ -34,7 +34,7 @@ export function DeployedCompose({ serviceId }: { serviceId: string }) {
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            <FileCode2 className="size-4 text-muted" /> Deployed file
+            <FileCode2 className="size-4 text-muted-foreground" /> Deployed file
           </span>
         }
         description="What runs: your file plus its labels, networks, private hostnames and ports. Variable values stay in a separate .env file."
@@ -47,14 +47,14 @@ export function DeployedCompose({ serviceId }: { serviceId: string }) {
       {open && (
         <CardBody className="flex flex-col gap-3 py-4">
           {error ? (
-            <p className="text-[13px] text-bad">{error}</p>
+            <p className="text-sm text-bad">{error}</p>
           ) : data === undefined ? (
             <Skeleton className="h-64" />
           ) : data === null ? (
-            <p className="text-[13px] text-muted">Nothing deployed yet. Deploy the stack to see the file that runs.</p>
+            <p className="text-sm text-muted-foreground">Nothing deployed yet. Deploy the stack to see the file that runs.</p>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-3 text-xs text-muted">
+              <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
                 <span>
                   Written <TimeAgo date={data.writtenAt} /> by the last deployment
                 </span>

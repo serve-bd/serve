@@ -133,7 +133,7 @@ function RequestDialog({
                   key={t}
                   type="button"
                   onClick={() => setTab(t)}
-                  className={cn("h-8 rounded-lg text-[13px] font-medium transition-all", tab === t ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+                  className={cn("h-8 rounded-lg text-sm font-medium transition-all", tab === t ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
                 >
                   {t === "request" ? "Request certificate" : "Upload certificate"}
                 </button>
@@ -163,18 +163,18 @@ function RequestDialog({
                         onClick={() => setProvider(id)}
                         className={cn(
                           "flex flex-col gap-1 rounded-xl border p-3 text-left transition-all disabled:opacity-40",
-                          provider === id ? "border-accent bg-accent-soft shadow-[0_0_0_1px_var(--accent)]" : "border-line hover:border-line-strong",
+                          provider === id ? "border-primary bg-primary-soft shadow-[0_0_0_1px_var(--primary)]" : "border-line hover:border-line-strong",
                         )}
                       >
-                        <span className="text-[13px] font-semibold text-fg">{title}</span>
-                        <span className="text-xs leading-relaxed text-muted">{body}</span>
+                        <span className="text-sm font-medium text-fg">{title}</span>
+                        <span className="text-xs leading-relaxed text-muted-foreground">{body}</span>
                       </button>
                     );
                   })}
                 </div>
                 {!accounts.length && (
-                  <p className="text-xs text-muted">
-                    <Link href="/integrations/cloudflare" className="text-accent hover:underline">
+                  <p className="text-xs text-muted-foreground">
+                    <Link href="/integrations/cloudflare" className="text-primary hover:underline">
                       Connect Cloudflare
                     </Link>{" "}
                     to use DNS validation and origin certificates.
@@ -186,7 +186,7 @@ function RequestDialog({
                     onChange={(e) => setDomains(e.target.value)}
                     rows={3}
                     placeholder={"example.com\nwww.example.com"}
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                     required
                   />
                 </Field>
@@ -207,10 +207,10 @@ function RequestDialog({
                   <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Wildcard example.com" />
                 </Field>
                 <Field label="Certificate (PEM)" description="Include the full chain.">
-                  <Textarea value={cert} onChange={(e) => setCert(e.target.value)} rows={5} placeholder="-----BEGIN CERTIFICATE-----" className="font-mono text-[12px]" required />
+                  <Textarea value={cert} onChange={(e) => setCert(e.target.value)} rows={5} placeholder="-----BEGIN CERTIFICATE-----" className="font-mono text-xs" required />
                 </Field>
                 <Field label="Private key (PEM)">
-                  <Textarea value={key} onChange={(e) => setKey(e.target.value)} rows={5} placeholder="-----BEGIN PRIVATE KEY-----" className="font-mono text-[12px]" required />
+                  <Textarea value={key} onChange={(e) => setKey(e.target.value)} rows={5} placeholder="-----BEGIN PRIVATE KEY-----" className="font-mono text-xs" required />
                 </Field>
               </>
             )}
@@ -244,10 +244,10 @@ function ReplaceDialog({ cert: c, open, onClose }: { cert: Cert | null; open: bo
           <DialogHeader title={`Replace ${c?.name ?? "certificate"}`} description="The new files go to the same paths. Sites and custom configs pick them up." />
           <DialogBody>
             <Field label="Certificate (PEM)" description="Include the full chain.">
-              <Textarea value={cert} onChange={(e) => setCert(e.target.value)} rows={5} placeholder="-----BEGIN CERTIFICATE-----" className="font-mono text-[12px]" required />
+              <Textarea value={cert} onChange={(e) => setCert(e.target.value)} rows={5} placeholder="-----BEGIN CERTIFICATE-----" className="font-mono text-xs" required />
             </Field>
             <Field label="Private key (PEM)">
-              <Textarea value={key} onChange={(e) => setKey(e.target.value)} rows={5} placeholder="-----BEGIN PRIVATE KEY-----" className="font-mono text-[12px]" required />
+              <Textarea value={key} onChange={(e) => setKey(e.target.value)} rows={5} placeholder="-----BEGIN PRIVATE KEY-----" className="font-mono text-xs" required />
             </Field>
           </DialogBody>
           <DialogFooter>
@@ -308,7 +308,7 @@ function PathsDialog({ cert, open, onClose }: { cert: Cert; open: boolean; onClo
           {snippet && (
             <Field label={snippet.label}>
               <Copyable value={snippet.text}>
-                <pre className="rounded-md border border-line bg-surface-2 py-2.5 pr-9 pl-3 font-mono text-[12px] leading-relaxed whitespace-pre overflow-x-auto scrollbar-thin text-fg-2">
+                <pre className="rounded-md border border-line bg-surface-2 py-2.5 pr-9 pl-3 font-mono text-xs leading-relaxed whitespace-pre overflow-x-auto scrollbar-thin text-fg-2">
                   {snippet.text}
                 </pre>
               </Copyable>
@@ -339,7 +339,7 @@ function FilesDialog({ cert, open, onClose }: { cert: Cert; open: boolean; onClo
   }, [open, cert.id]);
   const block = (value: string) => (
     <Copyable value={value}>
-      <pre className="scrollbar-thin max-h-56 overflow-auto rounded-md border border-line bg-surface-2 py-2.5 pr-9 pl-3 font-mono text-[11.5px] leading-relaxed break-all whitespace-pre-wrap text-fg-2">
+      <pre className="scrollbar-thin max-h-56 overflow-auto rounded-md border border-line bg-surface-2 py-2.5 pr-9 pl-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-fg-2">
         {value}
       </pre>
     </Copyable>
@@ -413,7 +413,7 @@ function CertificateRow({
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="truncate text-[14px] font-medium text-fg">{c.name}</span>
+            <span className="truncate text-sm font-medium text-fg">{c.name}</span>
             {/* Active is the normal state; only other states get a label. */}
             {c.status !== "active" && <StatusLabel status={c.status} kind="certificate" className="text-xs" />}
           </div>
@@ -421,14 +421,14 @@ function CertificateRow({
           {!(c.domains.length === 1 && c.domains[0] === c.name) && (
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
               {c.domains.slice(0, 4).map((d) => (
-                <span key={d} className="max-w-full truncate font-mono text-[11.5px] text-fg-2">
+                <span key={d} className="max-w-full truncate font-mono text-xs text-fg-2">
                   {d}
                 </span>
               ))}
               {c.domains.length > 4 && <span className="text-xs text-faint">+{c.domains.length - 4} more</span>}
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
             <span>{providerLabel[c.provider]}</span>
             {c.issuer && c.issuer !== "Unknown" && (
               <>
@@ -458,14 +458,14 @@ function CertificateRow({
           <div className="flex flex-none items-center gap-3">
             {managed && (
               <Tooltip content={c.autoRenew ? "Renews automatically" : "Automatic renewal is off"}>
-                <label className="hidden items-center gap-2 text-xs text-muted sm:flex">
+                <label className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
                   Auto-renew
                   <Switch checked={c.autoRenew} onCheckedChange={onAutoRenew} />
                 </label>
               </Tooltip>
             )}
             <Menu>
-              <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Certificate actions">
+              <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label="Certificate actions">
                 <MoreHorizontal className="size-4" />
               </MenuTrigger>
               <MenuContent>
@@ -513,8 +513,8 @@ function CertificateRow({
         <div className={cn("rounded-xl px-3.5 py-3 sm:ml-[50px]", renewFailed ? "border border-warn/20 bg-warn-soft/60" : "border border-bad/15 bg-bad-soft/60")}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <p className="text-[13px] font-medium text-fg">{problem.title}</p>
-              <p className="text-[12.5px] leading-relaxed text-fg-2">{problem.hint}</p>
+              <p className="text-sm font-medium text-fg">{problem.title}</p>
+              <p className="text-xs leading-relaxed text-fg-2">{problem.hint}</p>
             </div>
             {isAdmin && managed && (
               <div className="flex flex-none gap-2">
@@ -527,13 +527,13 @@ function CertificateRow({
               </div>
             )}
           </div>
-          <button type="button" onClick={() => setDetails((d) => !d)} className="mt-2 flex items-center gap-1 text-[11.5px] font-medium text-muted hover:text-fg">
+          <button type="button" onClick={() => setDetails((d) => !d)} className="mt-2 flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-fg">
             <ChevronRight className={cn("size-3 transition-transform", details && "rotate-90")} />
             {details ? "Hide details" : "Show details"}
           </button>
           {details && (
             <Copyable value={c.lastError ?? ""} className="mt-2">
-              <pre className="max-h-40 overflow-auto rounded-lg bg-sunken py-2.5 pr-9 pl-2.5 font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap text-muted">
+              <pre className="max-h-40 overflow-auto rounded-lg bg-sunken py-2.5 pr-9 pl-2.5 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground">
                 {c.lastError}
               </pre>
             </Copyable>
@@ -599,7 +599,7 @@ export function CertificatesView({
       />
       <PageBody className="flex flex-col gap-4">
         {proxyManaged.length > 0 && (
-          <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-2.5 text-[13px] text-fg-2">
+          <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-2.5 text-sm text-fg-2">
             <ShieldCheck className="mt-0.5 size-4 flex-none text-info" />
             <span>
               {proxyManaged.map((s) => `${s.name} (${s.proxy})`).join(", ")} {proxyManaged.length === 1 ? "gets" : "get"} HTTPS certificates from the proxy itself. They are managed
@@ -608,7 +608,7 @@ export function CertificatesView({
           </p>
         )}
         {staging && (
-          <p className="flex items-center gap-2 rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn">
+          <p className="flex items-center gap-2 rounded-xl bg-warn-soft px-4 py-2.5 text-sm text-warn">
             <AlertTriangle className="size-4" /> Let&apos;s Encrypt staging is on. New certificates will not be trusted by browsers.
           </p>
         )}

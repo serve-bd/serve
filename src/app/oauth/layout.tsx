@@ -13,7 +13,7 @@ export default async function OAuthLayout({ children }: LayoutProps<"/oauth">) {
   await connection();
   return (
     <main className="flex min-h-dvh flex-col items-center bg-bg px-4 py-10 sm:py-14">
-      <Logo className="mb-7 gap-2.5" markClassName="size-7" logoClassName="h-8" textClassName="text-[15px]" />
+      <Logo className="mb-7 gap-2.5" markClassName="size-7" logoClassName="h-8" textClassName="text-base" />
       <div className="w-full max-w-[460px] animate-rise">{children}</div>
     </main>
   );

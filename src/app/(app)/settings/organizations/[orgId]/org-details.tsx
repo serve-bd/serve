@@ -52,21 +52,21 @@ export function OrgDetails({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/settings/organizations" className="-mb-2 flex w-fit items-center gap-1 text-[13px] text-muted hover:text-fg">
+      <Link href="/settings/organizations" className="-mb-2 flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-fg">
         <ChevronLeft className="size-4" /> Organizations
       </Link>
 
       <Card>
         <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-          <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-fg/[0.05] text-muted">
+          <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-fg/[0.05] text-muted-foreground">
             <Building2 className="size-5" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="flex flex-wrap items-center gap-2 text-[17px] font-semibold text-fg">
+            <span className="flex flex-wrap items-center gap-2 text-base font-medium text-fg">
               <span className="truncate">{org.name}</span>
               {org.root && <Badge tone="info">Root</Badge>}
             </span>
-            <span className="text-xs text-muted">
+            <span className="text-xs text-muted-foreground">
               Created <TimeAgo date={createdAt} /> · {members.length} member{members.length === 1 ? "" : "s"} · {org.usage.projects ?? 0} project
               {org.usage.projects === 1 ? "" : "s"} · {org.usage.services ?? 0} service{org.usage.services === 1 ? "" : "s"}
             </span>
@@ -93,11 +93,11 @@ export function OrgDetails({
           }
         />
         {!canEdit && (
-          <p className="flex items-start gap-2 border-b border-line bg-surface-2 px-5 py-3 text-[13px] text-fg-2">
-            <Info className="mt-0.5 size-4 flex-none text-muted" />
+          <p className="flex items-start gap-2 border-b border-line bg-surface-2 px-5 py-3 text-sm text-fg-2">
+            <Info className="mt-0.5 size-4 flex-none text-muted-foreground" />
             <span>
               Only owners of the Root organization change its members here. Admins use{" "}
-              <Link href="/organization/members" className="text-accent hover:underline">
+              <Link href="/organization/members" className="text-primary hover:underline">
                 Organization → Members
               </Link>
               .
@@ -105,16 +105,16 @@ export function OrgDetails({
           </p>
         )}
         <div className="divide-y divide-line">
-          {members.length === 0 && <p className="px-5 py-6 text-center text-[13px] text-muted">No members. Add someone so the organization can be used.</p>}
+          {members.length === 0 && <p className="px-5 py-6 text-center text-sm text-muted-foreground">No members. Add someone so the organization can be used.</p>}
           {members.map((m) => (
             <div key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-3 sm:flex-nowrap">
               <Avatar name={m.name} src={m.image} className="size-8" />
               {/* On phones the role moves under the name, so the name keeps its room. */}
               <div className="flex min-w-[12rem] flex-1 flex-col">
-                <span className="truncate text-[14px] font-medium text-fg">
-                  {m.name} {m.userId === me && <span className="text-xs font-normal text-muted">(you)</span>}
+                <span className="truncate text-sm font-medium text-fg">
+                  {m.name} {m.userId === me && <span className="text-xs font-normal text-muted-foreground">(you)</span>}
                 </span>
-                <span className="truncate text-xs text-muted">
+                <span className="truncate text-xs text-muted-foreground">
                   {m.email} · joined <TimeAgo date={m.createdAt} />
                 </span>
               </div>
@@ -132,7 +132,7 @@ export function OrgDetails({
               )}
               {canEdit && (
                 <Menu>
-                  <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label={`Actions for ${m.name}`}>
+                  <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label={`Actions for ${m.name}`}>
                     <MoreHorizontal className="size-4" />
                   </MenuTrigger>
                   <MenuContent>
@@ -166,9 +166,9 @@ export function OrgDetails({
           <div className="divide-y divide-line">
             {invitations.map((i) => (
               <div key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3">
-                <span className="min-w-0 flex-1 truncate text-[13px] text-fg">{i.email}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">{i.email}</span>
                 <Badge>{i.role}</Badge>
-                <span className="text-xs text-muted">
+                <span className="text-xs text-muted-foreground">
                   expires <TimeAgo date={i.expiresAt} />
                 </span>
               </div>

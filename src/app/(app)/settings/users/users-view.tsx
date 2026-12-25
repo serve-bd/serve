@@ -71,16 +71,16 @@ export function UsersView({ me, users, orgs, roles }: { me: string; users: User[
           />
         </div>
         <div className="divide-y divide-line">
-          {shown.length === 0 && <p className="px-5 py-8 text-center text-[13px] text-muted">No users match.</p>}
+          {shown.length === 0 && <p className="px-5 py-8 text-center text-sm text-muted-foreground">No users match.</p>}
           {shown.map((u) => (
             <div key={u.id} className="flex items-start gap-3 px-5 py-3.5">
               <Avatar name={u.name} src={u.image} className="mt-0.5 size-8" />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate text-[14px] font-medium text-fg">
-                    {u.name} {u.id === me && <span className="text-xs font-normal text-muted">(you)</span>}
+                  <span className="truncate text-sm font-medium text-fg">
+                    {u.name} {u.id === me && <span className="text-xs font-normal text-muted-foreground">(you)</span>}
                   </span>
-                  <span className="truncate text-xs text-muted">{u.email}</span>
+                  <span className="truncate text-xs text-muted-foreground">{u.email}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {u.memberships.length === 0 ? (
@@ -114,7 +114,7 @@ export function UsersView({ me, users, orgs, roles }: { me: string; users: User[
                 </span>
               </div>
               <Menu>
-                <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label={`Actions for ${u.name}`}>
+                <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label={`Actions for ${u.name}`}>
                   <MoreHorizontal className="size-4" />
                 </MenuTrigger>
                 <MenuContent>

@@ -68,10 +68,10 @@ export default async function ServerServicesPage(props: PageProps<"/servers/[ser
               />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate text-[13.5px] font-semibold text-fg">{s.name}</span>
+                  <span className="truncate text-sm font-medium text-fg">{s.name}</span>
                   {s.serverId !== serverId && <Badge>Extra replicas</Badge>}
                 </span>
-                <span className="truncate text-xs text-muted">
+                <span className="truncate text-xs text-muted-foreground">
                   {s.projectName} · {s.environmentName}
                 </span>
               </span>

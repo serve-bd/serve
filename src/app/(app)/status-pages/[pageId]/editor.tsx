@@ -36,7 +36,7 @@ export function StatusPageEditor({ data, canManage, poweredBy, tab }: { data: Ed
     <div className="flex flex-col gap-5">
       {data.page.visibility === "draft" && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-          <Eye className="size-4 flex-none text-muted" />
+          <Eye className="size-4 flex-none text-muted-foreground" />
           <p className="min-w-0 flex-1 text-[13px] text-fg-2">This page is a draft. Only members of your organization can open it.</p>
           {canManage && (
             <Button size="sm" variant="primary" loading={publish.pending} onClick={() => publish.run()}>
@@ -57,7 +57,7 @@ export function StatusPageEditor({ data, canManage, poweredBy, tab }: { data: Ed
             </Tab>
             <Tab value="subscribers">
               <Bell /> Subscribers
-              {data.subscriberCounts.confirmed > 0 && <span className="ml-0.5 text-[11px] text-muted tabular-nums">{data.subscriberCounts.confirmed}</span>}
+              {data.subscriberCounts.confirmed > 0 && <span className="ml-0.5 text-[11px] text-muted-foreground tabular-nums">{data.subscriberCounts.confirmed}</span>}
             </Tab>
             <Tab value="design">
               <Palette /> Design

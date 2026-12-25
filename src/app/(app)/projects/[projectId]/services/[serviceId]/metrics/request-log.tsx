@@ -130,10 +130,10 @@ export function RequestLog({
   if (!enabled)
     return (
       <Card className="flex flex-col gap-1 p-5">
-        <span className="text-[13px] font-medium text-fg">Request log</span>
-        <p className="text-[13px] text-muted">
+        <span className="text-sm font-medium text-fg">Request log</span>
+        <p className="text-sm text-muted-foreground">
           Only counts are kept. To see each request (path, status, response time and which server answered),{" "}
-          <Link href={settingsHref} className="text-accent hover:underline">
+          <Link href={settingsHref} className="text-primary hover:underline">
             turn on the request log
           </Link>
           .
@@ -156,10 +156,10 @@ export function RequestLog({
   return (
     <Card className="flex flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
-        <span className="mr-auto flex items-center gap-2 text-[13px] font-medium text-fg">
+        <span className="mr-auto flex items-center gap-2 text-sm font-medium text-fg">
           Request log
           {streaming && (
-            <span className="flex items-center gap-1.5 text-[11px] font-normal text-muted" title="New requests show as they happen.">
+            <span className="flex items-center gap-1.5 text-xs font-normal text-muted-foreground" title="New requests show as they happen.">
               <span className="size-1.5 rounded-full bg-ok" /> Live
             </span>
           )}
@@ -184,7 +184,7 @@ export function RequestLog({
                 aria-pressed={on}
                 title={kept ? undefined : `${g}xx responses are not kept (Settings → Monitoring).`}
                 onClick={() => setShown((s) => (on ? s.filter((x) => x !== g) : [...s, g]))}
-                className={cn("h-7 rounded-lg px-2.5 font-mono text-xs transition-all", on ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg", !kept && "opacity-50")}
+                className={cn("h-7 rounded-lg px-2.5 font-mono text-xs transition-all", on ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg", !kept && "opacity-50")}
               >
                 {g}xx
               </button>
@@ -193,18 +193,18 @@ export function RequestLog({
         </div>
         <div className="relative w-full sm:w-56">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-          <Input value={path} onChange={(e) => setPath(e.target.value)} placeholder="Filter by path" className="h-8 pl-8 font-mono text-[12px]" aria-label="Filter by path" />
+          <Input value={path} onChange={(e) => setPath(e.target.value)} placeholder="Filter by path" className="h-8 pl-8 font-mono text-xs" aria-label="Filter by path" />
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="px-5 py-8 text-center text-[13px] text-muted">
+        <p className="px-5 py-8 text-center text-sm text-muted-foreground">
           {isLoading ? "Loading…" : filtered ? "No requests match these filters." : `No requests kept yet. New ${statuses.map((s) => `${s}xx`).join(", ")} responses show here.`}
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-[12.5px]">
+          <table className="w-full min-w-[640px] text-xs">
             <thead>
-              <tr className="text-left text-[11px] font-medium text-faint">
+              <tr className="text-left text-xs font-medium text-faint">
                 <th className="w-6 py-2 pl-5" />
                 <th className="py-2 pr-3 font-medium">Time</th>
                 <th className="py-2 pr-3 font-medium">Status</th>
@@ -227,12 +227,12 @@ export function RequestLog({
                           e.stopPropagation();
                           setOpen((o) => (o === r.id ? null : r.id));
                         }}
-                        className="flex size-5 items-center justify-center rounded outline-none hover:text-fg focus-visible:text-fg focus-visible:ring-2 focus-visible:ring-accent"
+                        className="flex size-5 items-center justify-center rounded outline-none hover:text-fg focus-visible:text-fg focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {open === r.id ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
                       </button>
                     </td>
-                    <td className="py-2 pr-3 whitespace-nowrap text-muted tabular-nums" title={new Date(r.time).toLocaleString()}>
+                    <td className="py-2 pr-3 whitespace-nowrap text-muted-foreground tabular-nums" title={new Date(r.time).toLocaleString()}>
                       {new Date(r.time).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                     </td>
                     <td className="py-2 pr-3">
@@ -241,17 +241,17 @@ export function RequestLog({
                       </Badge>
                     </td>
                     <td className="max-w-[28rem] truncate py-2 pr-3 font-mono" title={r.path}>
-                      <span className="text-muted">{r.method ?? ""}</span> {r.path}
+                      <span className="text-muted-foreground">{r.method ?? ""}</span> {r.path}
                       {r.query && <span className="text-faint">?…</span>}
                     </td>
                     <td className="py-2 pr-3 text-right whitespace-nowrap tabular-nums">{r.durationMs} ms</td>
-                    <td className="py-2 pr-5 whitespace-nowrap text-muted">{r.answeredBy ?? "—"}</td>
+                    <td className="py-2 pr-5 whitespace-nowrap text-muted-foreground">{r.answeredBy ?? "—"}</td>
                   </tr>
                   {open === r.id && (
                     <tr className="bg-hover">
                       <td />
                       <td colSpan={5} className="pr-5 pb-3">
-                        <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[12px]">
+                        <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-xs">
                           <dt className="text-faint">Time</dt>
                           <dd className="tabular-nums">{new Date(r.time).toLocaleString()}</dd>
                           <dt className="text-faint">Domain</dt>
@@ -261,7 +261,7 @@ export function RequestLog({
                           {r.query && (
                             <>
                               <dt className="text-faint">Query</dt>
-                              <dd className="text-muted">Not kept: query strings can hold tokens.</dd>
+                              <dd className="text-muted-foreground">Not kept: query strings can hold tokens.</dd>
                             </>
                           )}
                           <dt className="text-faint">Visitor IP</dt>

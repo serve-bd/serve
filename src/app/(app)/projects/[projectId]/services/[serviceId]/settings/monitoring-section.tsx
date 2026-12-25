@@ -100,14 +100,14 @@ export function MonitoringSection({
           {v.kind === "http" && (
             <>
               <Field label="URL" optional description={defaultUrl ? `Empty checks the primary domain: ${defaultUrl}` : "This service has no domain; enter the URL to check."}>
-                <Input value={v.url} onChange={(e) => set({ url: e.target.value })} placeholder={defaultUrl ?? "https://example.com/health"} className="font-mono text-[13px]" />
+                <Input value={v.url} onChange={(e) => set({ url: e.target.value })} placeholder={defaultUrl ?? "https://example.com/health"} className="font-mono text-sm" />
               </Field>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Path" description="Used with the primary domain.">
-                  <Input value={v.path} onChange={(e) => set({ path: e.target.value })} placeholder="/" className="font-mono text-[13px]" disabled={!!v.url.trim()} />
+                  <Input value={v.path} onChange={(e) => set({ path: e.target.value })} placeholder="/" className="font-mono text-sm" disabled={!!v.url.trim()} />
                 </Field>
                 <Field label="Accepted status codes" description="Like 200-399, 200,204 or 2xx.">
-                  <Input value={v.expectedStatus} onChange={(e) => set({ expectedStatus: e.target.value })} className="font-mono text-[13px]" />
+                  <Input value={v.expectedStatus} onChange={(e) => set({ expectedStatus: e.target.value })} className="font-mono text-sm" />
                 </Field>
               </div>
               <Field label="Response must contain" optional description="Fails the check when this text is missing from the page.">
@@ -165,7 +165,7 @@ export function RequestLogSection({
       description={
         <>
           Keeps each request through the proxy: time, path, status, response time and which server answered. See them in{" "}
-          <Link href={metricsHref} className="text-accent hover:underline">
+          <Link href={metricsHref} className="text-primary hover:underline">
             Metrics
           </Link>
           .
@@ -207,14 +207,14 @@ export function RequestLogSection({
           <Field label="Keep" description="Other responses are still counted in Metrics.">
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {groups.map((g) => (
-                <label key={g.value} className="flex items-center gap-2.5 text-[13px] text-fg-2">
+                <label key={g.value} className="flex items-center gap-2.5 text-sm text-fg-2">
                   <Checkbox
                     checked={v.statuses.includes(g.value)}
                     onCheckedChange={(c) => set({ statuses: c ? [...v.statuses, g.value].sort() : v.statuses.filter((s) => s !== g.value) })}
                     disabled={!v.enabled}
                   />
                   <span className="font-mono text-fg">{g.label}</span>
-                  <span className="text-muted">{g.description}</span>
+                  <span className="text-muted-foreground">{g.description}</span>
                 </label>
               ))}
             </div>

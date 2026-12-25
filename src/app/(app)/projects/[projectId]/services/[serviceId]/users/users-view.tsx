@@ -100,17 +100,17 @@ export function UsersView({
               const locked = !!u.protectedReason;
               return (
                 <li key={u.username} className={cn("flex items-start gap-3 px-4 sm:px-5", locked ? "bg-sunken/40 py-2.5" : "py-3.5")}>
-                  {locked ? <Lock className="mt-0.5 size-4 flex-none text-faint" /> : <UserRound className="mt-0.5 size-4 flex-none text-muted" />}
+                  {locked ? <Lock className="mt-0.5 size-4 flex-none text-faint" /> : <UserRound className="mt-0.5 size-4 flex-none text-muted-foreground" />}
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className={cn("truncate font-mono", locked ? "text-[12.5px] text-fg-2" : "text-[13.5px] font-medium text-fg")}>{u.username}</span>
+                      <span className={cn("truncate font-mono", locked ? "text-xs text-fg-2" : "text-sm font-medium text-fg")}>{u.username}</span>
                       {u.access && (
                         <Badge tone={u.access === "owner" ? "warn" : u.access === "readwrite" ? "info" : "neutral"}>
                           <ShieldCheck className="size-3" /> {accessLabel(u.access)}
                         </Badge>
                       )}
                     </span>
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-muted-foreground">
                       {u.protectedReason
                         ? `${u.protectedReason}. Not changed here.`
                         : u.access
@@ -183,7 +183,7 @@ export function UsersView({
           </ul>
         )}
       </Card>
-      <p className="px-1 text-xs leading-relaxed text-muted">
+      <p className="px-1 text-xs leading-relaxed text-muted-foreground">
         Serve keeps the password of each user it makes, so you can copy its connection URL later. Logins of branches and Serve&apos;s own login are managed on their own pages.
       </p>
       {dialog && (
@@ -255,7 +255,7 @@ function UserDialog({
                     onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_"))}
                     placeholder="app_reader"
                     maxLength={32}
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                     spellCheck={false}
                     required
                     autoFocus
@@ -268,13 +268,13 @@ function UserDialog({
                     type="password"
                     autoComplete="new-password"
                     placeholder="Generate"
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                   />
                 </Field>
               </>
             )}
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-fg">Access</span>
+              <span className="text-sm font-medium text-fg">Access</span>
               <div role="radiogroup" aria-label="Access" className="flex flex-col gap-1.5">
                 {ACCESS.map((a) => (
                   <button
@@ -285,23 +285,23 @@ function UserDialog({
                     onClick={() => setAccess(a.value)}
                     className={cn(
                       "flex flex-col gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors",
-                      access === a.value ? "border-accent bg-accent/5" : "border-line hover:border-line-strong",
+                      access === a.value ? "border-primary bg-primary/5" : "border-line hover:border-line-strong",
                     )}
                   >
-                    <span className="text-[13px] font-medium text-fg">{a.label}</span>
-                    <span className="text-[12px] leading-snug text-muted">{a.describe(engine)}</span>
+                    <span className="text-sm font-medium text-fg">{a.label}</span>
+                    <span className="text-xs leading-snug text-muted-foreground">{a.describe(engine)}</span>
                   </button>
                 ))}
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-fg">Databases</span>
+              <span className="text-sm font-medium text-fg">Databases</span>
               <div className="flex max-h-44 flex-col gap-2 overflow-y-auto rounded-lg border border-line px-3 py-2.5">
-                {databases.length === 0 && <span className="text-[12.5px] text-muted">There are no databases yet.</span>}
+                {databases.length === 0 && <span className="text-xs text-muted-foreground">There are no databases yet.</span>}
                 {databases.map((d) => (
                   <label key={d} className="flex cursor-pointer items-center gap-2.5">
                     <Checkbox checked={chosen.includes(d)} onCheckedChange={(on) => toggle(d, on)} />
-                    <span className="truncate font-mono text-[12.5px] text-fg-2">{d}</span>
+                    <span className="truncate font-mono text-xs text-fg-2">{d}</span>
                   </label>
                 ))}
               </div>

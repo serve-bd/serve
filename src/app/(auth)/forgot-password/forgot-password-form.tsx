@@ -18,7 +18,9 @@ export function ForgotPasswordForm({ emailEnabled }: { emailEnabled: boolean }) 
     return (
       <AuthCard title="Reset your password" description="This instance cannot send email yet.">
         <div className="flex flex-col gap-4">
-          <p className="text-[14px] leading-relaxed text-muted">Ask an admin of the Root organization for a reset link. They can create one on the Members page.</p>
+          <p className="text-center text-sm leading-relaxed text-muted-foreground">
+            Ask an admin of the Root organization for a reset link. They can create one on the Members page.
+          </p>
           <Link href="/login" className={buttonVariants({ size: "lg", className: "w-full" })}>
             Back to sign in
           </Link>
@@ -31,7 +33,7 @@ export function ForgotPasswordForm({ emailEnabled }: { emailEnabled: boolean }) 
     return (
       <AuthCard title="Check your email" description={`If ${sentTo} has an account, a reset link is on its way. It expires in 1 hour.`}>
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-[13px] text-muted">
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
             <MailCheck className="size-4 flex-none text-ok" />
             Nothing arrived? Check your spam folder, or try again in a few minutes.
           </div>
@@ -65,7 +67,7 @@ export function ForgotPasswordForm({ emailEnabled }: { emailEnabled: boolean }) 
         <Button type="submit" variant="primary" size="lg" loading={pending} className="mt-1 w-full">
           Send reset link
         </Button>
-        <Link href="/login" className="self-center text-[13px] text-muted transition-colors hover:text-fg">
+        <Link href="/login" className="self-center text-sm text-muted-foreground transition-colors hover:text-fg">
           Back to sign in
         </Link>
       </form>

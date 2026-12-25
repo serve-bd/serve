@@ -182,7 +182,7 @@ export function TemplateEditor({ initial, categories }: { initial: EditorInitial
                   value={importUrl}
                   onChange={(e) => setImportUrl(e.target.value)}
                   placeholder="Import from a URL, e.g. a GitHub link to docker-compose.yml"
-                  className="font-mono text-[12.5px]"
+                  className="font-mono text-xs"
                   aria-label="Compose file URL"
                 />
                 <Button type="button" size="md" loading={fetchUrl.pending} disabled={!importUrl.trim()} onClick={() => fetchUrl.run(importUrl)} className="flex-none">
@@ -199,9 +199,9 @@ export function TemplateEditor({ initial, categories }: { initial: EditorInitial
                 placeholder={"services:\n  app:\n    image: ghcr.io/owner/app:latest\n    environment:\n      SECRET_KEY: ${SECRET_KEY}\n"}
               />
               {parsed.error ? (
-                <p className={cn("text-xs", compose.trim() ? "text-bad" : "text-muted")}>{compose.trim() ? parsed.error : "Paste a compose file or import one."}</p>
+                <p className={cn("text-xs", compose.trim() ? "text-bad" : "text-muted-foreground")}>{compose.trim() ? parsed.error : "Paste a compose file or import one."}</p>
               ) : (
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   {parsed.services.length} service{parsed.services.length === 1 ? "" : "s"}: {parsed.services.map((s) => s.name).join(", ")}
                 </p>
               )}
@@ -224,7 +224,7 @@ export function TemplateEditor({ initial, categories }: { initial: EditorInitial
                   return (
                     <div key={r.key} className="grid grid-cols-1 gap-2 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_11rem_minmax(0,1fr)] sm:items-center">
                       <span
-                        className={cn("truncate font-mono text-[12.5px]", unused.includes(r) ? "text-faint line-through" : "text-fg")}
+                        className={cn("truncate font-mono text-xs", unused.includes(r) ? "text-faint line-through" : "text-fg")}
                         title={unused.includes(r) ? "Not used in the compose file" : undefined}
                       >
                         {r.key}
@@ -235,7 +235,7 @@ export function TemplateEditor({ initial, categories }: { initial: EditorInitial
                           value={r.value}
                           onChange={(e) => set({ value: e.target.value })}
                           placeholder="Default value"
-                          className="h-8 font-mono text-[12.5px]"
+                          className="h-8 font-mono text-xs"
                           aria-label={`${r.key} default`}
                         />
                       ) : (
@@ -243,7 +243,7 @@ export function TemplateEditor({ initial, categories }: { initial: EditorInitial
                           value={r.label}
                           onChange={(e) => set({ label: e.target.value })}
                           placeholder="Label (optional)"
-                          className="h-8 text-[12.5px]"
+                          className="h-8 text-xs"
                           aria-label={`${r.key} label`}
                         />
                       )}
@@ -252,14 +252,14 @@ export function TemplateEditor({ initial, categories }: { initial: EditorInitial
                 })}
               </div>
             ) : (
-              <CardBody className="py-5 text-[13px] text-muted">No ${"{VARIABLES}"} in the compose file.</CardBody>
+              <CardBody className="py-5 text-sm text-muted-foreground">No ${"{VARIABLES}"} in the compose file.</CardBody>
             )}
             {missing.length > 0 && (
               <CardBody className="border-t border-line py-3 text-xs text-warn">Not listed yet: {missing.map((m) => m.name).join(", ")}. Click Detect.</CardBody>
             )}
           </Card>
         </div>
-        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6">
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-[4.5rem]">
           <Card>
             <CardHeader title="Details" description="How the template appears in the New service catalog." />
             <CardBody className="flex flex-col gap-4 py-5">
@@ -274,8 +274,8 @@ export function TemplateEditor({ initial, categories }: { initial: EditorInitial
               </Field>
               <Field label="Icon" optional description="URL of a square PNG or SVG. Leave empty for a lettered tile.">
                 <div className="flex items-center gap-3">
-                  <TemplateLogo id={initial.id ?? "new"} name={name || "?"} iconUrl={iconUrl.trim() || null} custom className="size-9 flex-none rounded-[10px]" />
-                  <Input value={iconUrl} onChange={(e) => setIconUrl(e.target.value)} placeholder="https://example.com/logo.svg" className="font-mono text-[13px]" />
+                  <TemplateLogo id={initial.id ?? "new"} name={name || "?"} iconUrl={iconUrl.trim() || null} custom className="size-9 flex-none rounded-lg" />
+                  <Input value={iconUrl} onChange={(e) => setIconUrl(e.target.value)} placeholder="https://example.com/logo.svg" className="font-mono text-sm" />
                 </div>
               </Field>
             </CardBody>

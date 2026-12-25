@@ -67,14 +67,14 @@ function RecordDialog({
               </Field>
               <Field label="Name" description="Use @ for the root domain.">
                 <div className="flex items-center gap-2">
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="app" className="font-mono text-[13px]" />
-                  <span className="shrink-0 text-[13px] text-muted">.{zoneName}</span>
+                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="app" className="font-mono text-sm" />
+                  <span className="shrink-0 text-sm text-muted-foreground">.{zoneName}</span>
                 </div>
               </Field>
             </div>
             <Field label={type === "A" || type === "AAAA" ? "IP address" : type === "CNAME" ? "Target" : "Content"}>
               <div className="flex gap-2">
-                <Input value={content} onChange={(e) => setContent(e.target.value)} required className="font-mono text-[13px]" />
+                <Input value={content} onChange={(e) => setContent(e.target.value)} required className="font-mono text-sm" />
                 {type === "A" && serverIp && content !== serverIp && (
                   <Button size="sm" onClick={() => setContent(serverIp)} className="h-9">
                     This server
@@ -164,7 +164,7 @@ export function ZoneManager({
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search records" placeholder="Search records" className="h-8 w-56 pl-8 text-[13px]" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search records" placeholder="Search records" className="h-8 w-56 pl-8 text-sm" />
           </div>
           <Select
             size="sm"
@@ -184,13 +184,13 @@ export function ZoneManager({
           <EmptyState title="No records" description={records.length ? "No records match your search." : "This zone has no DNS records yet."} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-line bg-surface-2 text-[11px] text-faint">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-line bg-surface-2 text-xs text-faint">
                 <tr>
-                  <th className="w-16 px-5 py-2 font-semibold">Type</th>
-                  <th className="px-3 py-2 font-semibold">Name</th>
-                  <th className="px-3 py-2 font-semibold">Content</th>
-                  <th className="w-20 px-3 py-2 font-semibold">Proxy</th>
+                  <th className="w-16 px-5 py-2 font-medium">Type</th>
+                  <th className="px-3 py-2 font-medium">Name</th>
+                  <th className="px-3 py-2 font-medium">Content</th>
+                  <th className="w-20 px-3 py-2 font-medium">Proxy</th>
                   <th className="w-20 px-3 py-2" />
                 </tr>
               </thead>
@@ -198,14 +198,14 @@ export function ZoneManager({
                 {filtered.map((r) => (
                   <tr key={r.id} className="group transition-colors hover:bg-hover/40">
                     <td className="px-5 py-2.5">
-                      <span className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-fg-2 ring-1 ring-line">{r.type}</span>
+                      <span className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-xs font-medium text-fg-2 ring-1 ring-line">{r.type}</span>
                     </td>
-                    <td className="max-w-48 truncate px-3 py-2.5 font-mono text-[12.5px] text-fg">{short(r.name)}</td>
-                    <td className="max-w-72 truncate px-3 py-2.5 font-mono text-[12.5px] text-muted" title={r.content}>
+                    <td className="max-w-48 truncate px-3 py-2.5 font-mono text-xs text-fg">{short(r.name)}</td>
+                    <td className="max-w-72 truncate px-3 py-2.5 font-mono text-xs text-muted-foreground" title={r.content}>
                       {r.priority !== null && r.type === "MX" && <span className="mr-1 text-faint">{r.priority}</span>}
                       {r.content}
                       {serverIp && r.content === serverIp && (
-                        <span className="ml-2 rounded bg-accent-soft px-1.5 py-px font-sans text-[10px] font-semibold text-accent">THIS SERVER</span>
+                        <span className="ml-2 rounded bg-primary-soft px-1.5 py-px font-sans text-xs font-medium text-primary">THIS SERVER</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
@@ -271,11 +271,11 @@ export function ZoneManager({
                 onClick={() => ssl.run(m.value)}
                 className={cn(
                   "flex flex-col rounded-xl border px-3 py-2 text-left transition-all",
-                  sslMode === m.value ? "border-accent bg-accent-soft" : "border-line hover:border-line-strong",
+                  sslMode === m.value ? "border-primary bg-primary-soft" : "border-line hover:border-line-strong",
                 )}
               >
-                <span className="text-[13px] font-medium text-fg">{m.label}</span>
-                <span className="text-xs text-muted">{m.body}</span>
+                <span className="text-sm font-medium text-fg">{m.label}</span>
+                <span className="text-xs text-muted-foreground">{m.body}</span>
               </button>
             ))}
           </CardBody>
@@ -285,16 +285,16 @@ export function ZoneManager({
             {alwaysHttps !== null && (
               <label className="flex items-center justify-between gap-4">
                 <span className="flex flex-col">
-                  <span className="text-[13px] font-medium text-fg">Always use HTTPS</span>
-                  <span className="text-xs text-muted">Redirect HTTP requests at the edge.</span>
+                  <span className="text-sm font-medium text-fg">Always use HTTPS</span>
+                  <span className="text-xs text-muted-foreground">Redirect HTTP requests at the edge.</span>
                 </span>
                 <Switch checked={alwaysHttps} disabled={!isAdmin || https.pending} onCheckedChange={(on) => https.run(on)} />
               </label>
             )}
             <div className="flex items-center justify-between gap-4">
               <span className="flex flex-col">
-                <span className="text-[13px] font-medium text-fg">Purge cache</span>
-                <span className="text-xs text-muted">Clear everything cached at Cloudflare.</span>
+                <span className="text-sm font-medium text-fg">Purge cache</span>
+                <span className="text-xs text-muted-foreground">Clear everything cached at Cloudflare.</span>
               </span>
               <Button
                 size="sm"
@@ -310,10 +310,10 @@ export function ZoneManager({
           </CardBody>
         </Card>
         <Card className="p-5">
-          <p className="text-[13px] font-medium text-fg">Name servers</p>
+          <p className="text-sm font-medium text-fg">Name servers</p>
           <div className="mt-2 flex flex-col gap-1">
             {zone.nameServers.map((n) => (
-              <code key={n} className="font-mono text-xs text-muted">
+              <code key={n} className="font-mono text-xs text-muted-foreground">
                 {n}
               </code>
             ))}

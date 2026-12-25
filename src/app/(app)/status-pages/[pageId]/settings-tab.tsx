@@ -56,7 +56,7 @@ function NameCard({ data, canManage }: { data: EditorData; canManage: boolean })
           label="Address"
           description={data.page.domain ? `Also at /status/${data.page.slug} on the dashboard's domain.` : "Give it its own domain below to drop the /status part."}
         >
-          <InputGroup prefix={<span className="text-muted">/status/</span>}>
+          <InputGroup prefix={<span className="text-muted-foreground">/status/</span>}>
             <Input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} maxLength={48} disabled={!canManage} className="font-mono" />
           </InputGroup>
         </Field>
@@ -98,13 +98,13 @@ function AccessCard({ data, canManage }: { data: EditorData; canManage: boolean 
               onClick={() => setVisibility(v.value)}
               className={cn(
                 "flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors [&_svg]:size-4",
-                visibility === v.value ? "border-accent bg-accent-soft/50 ring-1 ring-accent" : "border-line hover:border-line-strong hover:bg-hover/50",
+                visibility === v.value ? "border-primary bg-primary-soft/50 ring-1 ring-primary" : "border-line hover:border-line-strong hover:bg-hover/50",
               )}
             >
               <span className="flex items-center gap-2 text-[13px] font-semibold text-fg">
                 {v.icon} {v.title}
               </span>
-              <span className="text-xs leading-relaxed text-muted">{v.text}</span>
+              <span className="text-xs leading-relaxed text-muted-foreground">{v.text}</span>
             </button>
           ))}
         </div>
@@ -261,7 +261,7 @@ function DomainCard({ data, canManage }: { data: EditorData; canManage: boolean 
               ) : dns ? (
                 <DnsResult domain={data.page.domain} dns={dns} />
               ) : (
-                <span className="text-muted">Check that the record is in place.</span>
+                <span className="text-muted-foreground">Check that the record is in place.</span>
               )}
               <div className="ml-auto flex gap-2">
                 {canManage && dns?.canCreate && (
@@ -275,7 +275,7 @@ function DomainCard({ data, canManage }: { data: EditorData; canManage: boolean 
               </div>
             </div>
             {data.page.https && !data.page.tunnelId && (data.domain.proxy === "nginx" || data.page.certificateId) && (
-              <p className={cn("text-xs", saved?.status === "failed" ? "text-bad" : "text-muted")}>
+              <p className={cn("text-xs", saved?.status === "failed" ? "text-bad" : "text-muted-foreground")}>
                 Certificate:{" "}
                 {saved
                   ? saved.status === "active"

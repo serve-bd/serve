@@ -104,7 +104,7 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
       />
       <PageBody className="flex flex-col gap-6">
         {!apiEnabled && (
-          <p className="flex items-start gap-2 rounded-xl border border-warn/20 bg-warn-soft px-4 py-3 text-[13px] text-warn">
+          <p className="flex items-start gap-2 rounded-xl border border-warn/20 bg-warn-soft px-4 py-3 text-sm text-warn">
             <AlertTriangle className="mt-0.5 size-4 flex-none" /> The API is turned off, so AI tools cannot connect. An admin of this Serve instance can turn it on in Settings →
             Security.
           </p>
@@ -115,7 +115,7 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
           <div className="flex flex-col gap-4 px-5 py-4">
             <CopyField value={mcpUrl} />
             {local && (
-              <p className="text-[12.5px] text-muted">
+              <p className="text-xs text-muted-foreground">
                 Claude and ChatGPT on the web reach Serve from the internet: they need a dashboard domain with HTTPS. Tools on your computer (Claude Code, Cursor, VS Code) work
                 with this address.
               </p>
@@ -129,8 +129,8 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
                   aria-selected={tab === c.id}
                   onClick={() => setTab(c.id)}
                   className={cn(
-                    "rounded-full border px-3 py-1 text-[12.5px] transition-colors",
-                    tab === c.id ? "border-accent bg-accent-soft/60 text-fg" : "border-line text-muted hover:bg-hover hover:text-fg",
+                    "rounded-full border px-3 py-1 text-xs transition-colors",
+                    tab === c.id ? "border-primary bg-primary-soft/60 text-fg" : "border-line text-muted-foreground hover:bg-hover hover:text-fg",
                   )}
                 >
                   {c.label}
@@ -140,17 +140,17 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
             <div className="flex flex-col gap-3" role="tabpanel">
               {client.command && (
                 <div className="relative">
-                  <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 pr-14 font-mono text-[12px] leading-relaxed text-log-fg">{client.command}</pre>
+                  <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 pr-14 font-mono text-xs leading-relaxed text-log-fg">{client.command}</pre>
                   <CopyButton value={client.command} className="absolute top-2 right-2" />
                 </div>
               )}
-              <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] text-fg-2">
+              <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-fg-2">
                 {client.steps.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
               </ol>
             </div>
-            <p className="text-[12.5px] text-muted">
+            <p className="text-xs text-muted-foreground">
               A tool without sign-in support uses an API token instead: make one in{" "}
               <Link href="/keys/api-tokens" className="text-fg-2 underline-offset-2 hover:underline">
                 Keys & tokens
@@ -170,11 +170,11 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
                 <div key={a.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-4">
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-[14px] font-medium text-fg">{a.name}</span>
+                      <span className="truncate text-sm font-medium text-fg">{a.name}</span>
                       <Badge tone="accent">{accessLabel(a.scopes)}</Badge>
                       <Badge>{a.projectIds?.length ? `${a.projectIds.length} project${a.projectIds.length === 1 ? "" : "s"}` : "All projects"}</Badge>
                     </div>
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-muted-foreground">
                       Allowed by {a.userName} <TimeAgo date={a.createdAt} />
                       {" · "}
                       {a.lastUsedAt ? (

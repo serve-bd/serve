@@ -11,7 +11,7 @@ import { duration } from "@/lib/duration";
 
 export const metadata = { title: "Monitoring" };
 
-const statusTone = { up: "text-ok", down: "text-bad", pending: "text-muted", paused: "text-faint" } as const;
+const statusTone = { up: "text-ok", down: "text-bad", pending: "text-muted-foreground", paused: "text-faint" } as const;
 const statusText = { up: "Up", down: "Down", pending: "Checking", paused: "Paused" } as const;
 
 export default async function MonitoringPage() {
@@ -37,7 +37,7 @@ export default async function MonitoringPage() {
         <Card>
           <CardHeader title="Open incidents" description={open.length ? `${open.length} ongoing` : "Everything is running."} />
           {open.length === 0 ? (
-            <div className="flex items-center gap-2.5 px-5 py-4 text-[13px] text-fg-2">
+            <div className="flex items-center gap-2.5 px-5 py-4 text-sm text-fg-2">
               <CircleCheck className="size-4 text-ok" /> No open incidents.
             </div>
           ) : (
@@ -48,10 +48,10 @@ export default async function MonitoringPage() {
                   <div key={i.id} className="flex items-start gap-3 px-5 py-3">
                     <span className={cn("mt-1.5 size-2 flex-none rounded-full", i.severity === "warning" ? "bg-warn" : "bg-bad")} />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-medium text-fg">{i.title}</p>
-                      {i.detail && <p className="text-xs leading-relaxed text-muted">{i.detail}</p>}
+                      <p className="text-sm font-medium text-fg">{i.title}</p>
+                      {i.detail && <p className="text-xs leading-relaxed text-muted-foreground">{i.detail}</p>}
                     </div>
-                    <div className="flex flex-none flex-col items-end gap-1 text-xs text-muted">
+                    <div className="flex flex-none flex-col items-end gap-1 text-xs text-muted-foreground">
                       <Badge tone={i.severity === "warning" ? "warn" : "bad"}>{i.kind === "resource" ? "Server" : i.kind === "crashloop" ? "Restarting" : "Down"}</Badge>
                       <span>for {duration(i.startedAt, new Date().toISOString())}</span>
                     </div>
@@ -82,12 +82,12 @@ export default async function MonitoringPage() {
                   className="grid grid-cols-1 items-center gap-x-5 gap-y-2 px-5 py-3 transition-colors hover:bg-hover/50 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_5rem_5rem]"
                 >
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-[13px] font-medium text-fg">{m.serviceName}</span>
-                    <span className="truncate text-xs text-muted">{m.projectName}</span>
+                    <span className="truncate text-sm font-medium text-fg">{m.serviceName}</span>
+                    <span className="truncate text-xs text-muted-foreground">{m.projectName}</span>
                   </span>
                   <UptimeBars bars={m.bars} height={22} />
-                  <span className="text-right text-[13px] text-fg-2 tabular-nums">{formatUptime(uptimePercent(m.bars))}</span>
-                  <span className={cn("text-right text-[13px] font-medium", statusTone[m.enabled ? m.status : "paused"])}>{statusText[m.enabled ? m.status : "paused"]}</span>
+                  <span className="text-right text-sm text-fg-2 tabular-nums">{formatUptime(uptimePercent(m.bars))}</span>
+                  <span className={cn("text-right text-sm font-medium", statusTone[m.enabled ? m.status : "paused"])}>{statusText[m.enabled ? m.status : "paused"]}</span>
                 </Link>
               ))}
             </div>
@@ -99,10 +99,10 @@ export default async function MonitoringPage() {
             <CardHeader title="Recent incidents" />
             <div className="divide-y divide-line">
               {resolved.map((i) => (
-                <div key={i.id} className="flex items-center gap-3 px-5 py-2.5 text-[13px]">
+                <div key={i.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                   <span className="size-1.5 flex-none rounded-full bg-idle" />
                   <span className="min-w-0 flex-1 truncate text-fg-2">{i.title}</span>
-                  <span className="hidden flex-none text-xs text-muted sm:inline">{duration(i.startedAt, i.resolvedAt!)}</span>
+                  <span className="hidden flex-none text-xs text-muted-foreground sm:inline">{duration(i.startedAt, i.resolvedAt!)}</span>
                   <span className="flex-none text-xs text-faint">
                     <TimeAgo date={i.startedAt} />
                   </span>

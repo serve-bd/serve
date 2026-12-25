@@ -43,8 +43,8 @@ export function HostTerminal({ serverId, hostname, user }: { serverId: string; h
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={cn("flex flex-col overflow-hidden bg-log-bg", fs.full ? "fixed inset-0 z-40" : "rounded-2xl border border-line shadow-sm")}>
-        <div className="flex h-10 items-center gap-3 border-b border-white/[0.06] pr-2 pl-4 text-[11.5px] text-white/45">
+      <div className={cn("flex flex-col overflow-hidden bg-log-bg", fs.full ? "fixed inset-0 z-40" : "rounded-xl border border-line")}>
+        <div className="flex h-10 items-center gap-3 border-b border-white/[0.06] pr-2 pl-4 text-xs text-white/45">
           <span className="flex min-w-0 items-center gap-2">
             <span className={cn("size-1.5 flex-none rounded-full", status === "connecting" && "animate-led")} style={{ background: STATUS[status].color }} />
             <span className="truncate font-mono">
@@ -104,7 +104,7 @@ export function HostTerminal({ serverId, hostname, user }: { serverId: string; h
                 terminal.current?.send(`${s}\r`);
                 terminal.current?.focus();
               }}
-              className="flex-none rounded-md bg-white/[0.06] px-2 py-1 font-mono text-[11.5px] whitespace-nowrap text-white/70 hover:bg-white/[0.1] hover:text-white disabled:opacity-40"
+              className="flex-none rounded-md bg-white/[0.06] px-2 py-1 font-mono text-xs whitespace-nowrap text-white/70 hover:bg-white/[0.1] hover:text-white disabled:opacity-40"
             >
               {s}
             </button>
@@ -119,7 +119,7 @@ export function HostTerminal({ serverId, hostname, user }: { serverId: string; h
                 terminal.current?.send(k.data);
                 terminal.current?.focus();
               }}
-              className="flex-none rounded-md border border-white/10 px-2 py-1 font-mono text-[11px] text-white/60 hover:bg-white/[0.08] disabled:opacity-40 sm:hidden"
+              className="flex-none rounded-md border border-white/10 px-2 py-1 font-mono text-xs text-white/60 hover:bg-white/[0.08] disabled:opacity-40 sm:hidden"
             >
               {k.label}
             </button>

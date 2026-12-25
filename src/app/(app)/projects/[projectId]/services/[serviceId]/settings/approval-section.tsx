@@ -42,9 +42,9 @@ export function ApprovalSection({
             ]}
           />
         </Field>
-        <p className="text-xs leading-relaxed text-muted">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Pushes, hooks, API calls and manual deploys wait. People who can approve deploys start their own right away. The project&apos;s rule is in{" "}
-          <Link href={`/projects/${projectId}/settings/deploys`} className="text-accent hover:underline">
+          <Link href={`/projects/${projectId}/settings/deploys`} className="text-primary hover:underline">
             Project settings → Deploys
           </Link>
           .

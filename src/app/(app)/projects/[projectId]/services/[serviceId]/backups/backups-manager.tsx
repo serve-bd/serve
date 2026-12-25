@@ -59,7 +59,7 @@ function SafetyToggle({ valueRef, usersRef }: { valueRef: React.RefObject<boolea
   const [users, setUsers] = React.useState(false);
   return (
     <div className="flex flex-col gap-2">
-      <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-2">
+      <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-fg-2">
         <Checkbox
           checked={on}
           onCheckedChange={(c) => {
@@ -70,11 +70,11 @@ function SafetyToggle({ valueRef, usersRef }: { valueRef: React.RefObject<boolea
         />
         <span>
           Back up the current data first
-          <span className="block text-xs text-muted">If that backup fails, nothing is restored.</span>
+          <span className="block text-xs text-muted-foreground">If that backup fails, nothing is restored.</span>
         </span>
       </label>
       {usersRef && (
-        <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-2">
+        <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-fg-2">
           <Checkbox
             checked={users}
             onCheckedChange={(c) => {
@@ -89,7 +89,7 @@ function SafetyToggle({ valueRef, usersRef }: { valueRef: React.RefObject<boolea
               <TriangleAlert className="mt-px size-3.5 flex-none" /> Only when moving a whole server. The old server&apos;s accounts come back with their passwords and rights, and
               anyone who had them can sign in to this database.
             </span>
-            <span className="block text-xs text-muted">Serve&apos;s own accounts keep their passwords. Leave this off when you only want the data.</span>
+            <span className="block text-xs text-muted-foreground">Serve&apos;s own accounts keep their passwords. Leave this off when you only want the data.</span>
           </span>
         </label>
       )}
@@ -125,13 +125,13 @@ function BackupRow({
       <div className="flex items-center gap-3 px-5 py-3">
         <Led color={b.status === "success" ? "var(--ok)" : b.status === "failed" ? "var(--bad)" : "var(--info)"} pulse={busy} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-mono text-[12.5px] text-fg-2">{b.filename ?? (b.status === "running" ? "Backing up…" : "Failed backup")}</span>
+          <span className="truncate font-mono text-xs text-fg-2">{b.filename ?? (b.status === "running" ? "Backing up…" : "Failed backup")}</span>
           {b.databases && b.databases.length > 0 && (
-            <span className="truncate text-xs text-muted" title={b.databases.join(", ")}>
+            <span className="truncate text-xs text-muted-foreground" title={b.databases.join(", ")}>
               {b.databases.length === 1 ? "Database" : `${b.databases.length} databases`}: {b.databases.join(", ")}
             </span>
           )}
-          <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+          <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
             <TimeAgo date={b.createdAt} />
             {b.size !== null && <span>· {formatBytes(b.size)}</span>}
             <span>· {triggerLabel[b.trigger] ?? b.trigger}</span>
@@ -189,7 +189,7 @@ function BackupRow({
           <button
             type="button"
             onClick={() => setChoice(!open)}
-            className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-hover hover:text-fg"
+            className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-hover hover:text-fg"
             aria-expanded={open}
           >
             Log
@@ -198,7 +198,7 @@ function BackupRow({
         )}
         {!busy && (
           <Menu>
-            <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Backup actions">
+            <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label="Backup actions">
               <MoreHorizontal className="size-4" />
             </MenuTrigger>
             <MenuContent>
@@ -229,7 +229,7 @@ function BackupRow({
       </div>
       {open && b.log && (
         <Copyable value={b.log.trim()} className="mx-5 mb-3">
-          <pre ref={logRef} className="max-h-64 overflow-auto rounded-lg bg-sunken py-2 pr-9 pl-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-fg-2">
+          <pre ref={logRef} className="max-h-64 overflow-auto rounded-lg bg-sunken py-2 pr-9 pl-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-fg-2">
             {b.log.trim()}
           </pre>
         </Copyable>

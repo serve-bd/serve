@@ -164,7 +164,7 @@ export function AccountView({
         {dialog}
         {locked && (
           <div className="flex flex-col gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[13px] leading-relaxed text-fg-2">Confirm it's you to see the devices signed in to your account.</p>
+            <p className="text-sm leading-relaxed text-fg-2">Confirm it's you to see the devices signed in to your account.</p>
             <Button
               size="sm"
               className="self-start sm:self-auto"
@@ -179,12 +179,12 @@ export function AccountView({
         <div className="divide-y divide-line">
           {sessions.map((s) => (
             <div key={s.id} className="flex items-center gap-3 px-5 py-3">
-              <Laptop className="size-4 text-muted" />
+              <Laptop className="size-4 text-muted-foreground" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-2 text-[13px] font-medium text-fg">
+                <span className="flex items-center gap-2 text-sm font-medium text-fg">
                   {device(s.userAgent)} {s.token === currentToken && <Badge tone="ok">This device</Badge>}
                 </span>
-                <span className="text-xs text-muted">
+                <span className="text-xs text-muted-foreground">
                   {s.ipAddress ?? "Unknown IP"} · active <TimeAgo date={s.updatedAt} />
                 </span>
               </div>
@@ -216,7 +216,7 @@ function SetPasswordCard({ email, canEmail }: { email: string; canEmail: boolean
   return (
     <Card>
       <CardHeader title="Password" description="You sign in through a linked provider. This account has no password yet." />
-      <CardBody className="py-5 text-[13px] leading-relaxed text-fg-2">
+      <CardBody className="py-5 text-sm leading-relaxed text-fg-2">
         {canEmail
           ? `To set one, we email a link to ${email}. Setting the password signs you out of every device.`
           : "Email is not set up or password sign-in is off, so a link cannot be sent. An instance admin can create a password reset link for you."}
@@ -310,11 +310,11 @@ function TwoFactorCard({ enabled, hasPassword }: { enabled: boolean; hasPassword
         }
       />
       <CardBody>
-        <p className="flex items-center gap-2 text-[13px] text-fg-2">
+        <p className="flex items-center gap-2 text-sm text-fg-2">
           <span className={`size-2 rounded-full ${enabled ? "bg-ok" : "bg-idle"}`} />
           {enabled ? "Enabled" : "Not enabled"}
         </p>
-        {!hasPassword && <p className="mt-2 text-[13px] text-muted">It protects password sign-in and needs your password to turn on or off. Set a password first.</p>}
+        {!hasPassword && <p className="mt-2 text-sm text-muted-foreground">It protects password sign-in and needs your password to turn on or off. Set a password first.</p>}
       </CardBody>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent size="sm">
@@ -344,7 +344,7 @@ function TwoFactorCard({ enabled, hasPassword }: { enabled: boolean; hasPassword
                   </Field>
                   <div className="rounded-xl border border-line bg-surface-2 p-3">
                     <p className="mb-2 text-xs font-medium text-fg-2">Backup codes — store them somewhere safe</p>
-                    <div className="grid grid-cols-2 gap-1 font-mono text-xs text-muted">
+                    <div className="grid grid-cols-2 gap-1 font-mono text-xs text-muted-foreground">
                       {backupCodes.map((c) => (
                         <span key={c}>{c}</span>
                       ))}

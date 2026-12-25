@@ -274,7 +274,7 @@ export function EditableGrid({
             }}
             spellCheck={false}
             aria-label={`New value of ${column}`}
-            className="block h-[30px] w-full min-w-40 bg-surface px-3 pr-14 font-mono text-[12.5px] text-fg outline-none ring-2 ring-accent ring-inset placeholder:text-faint placeholder:italic"
+            className="block h-[30px] w-full min-w-40 bg-surface px-3 pr-14 font-mono text-xs text-fg outline-none ring-2 ring-primary ring-inset placeholder:text-faint placeholder:italic"
           />
           {col?.nullable && editing.spot.kind === "row" && (
             <button
@@ -284,7 +284,7 @@ export function EditableGrid({
               onClick={() => setEditing({ ...editing, isNull: true, text: "" })}
               className={cn(
                 "absolute top-1/2 right-1.5 -translate-y-1/2 rounded px-1.5 py-0.5 font-mono text-[10.5px] transition-colors",
-                editing.isNull ? "bg-accent/20 text-accent" : "bg-sunken text-muted hover:text-fg",
+                editing.isNull ? "bg-primary/20 text-primary" : "bg-sunken text-muted-foreground hover:text-fg",
               )}
               title="Set NULL"
             >
@@ -302,16 +302,16 @@ export function EditableGrid({
         className={cn(
           "max-w-[22rem] cursor-default border-b border-line/70 px-3 py-1.5 font-mono whitespace-nowrap",
           changed && "bg-warn/10 shadow-[inset_2px_0_0_var(--warn)]",
-          isActive && "outline-2 -outline-offset-2 outline-accent",
+          isActive && "outline-2 -outline-offset-2 outline-primary",
           locked && spot.kind === "row" && "text-fg-2",
         )}
         title={locked ? (info.get(column)?.primaryKey ? "Part of the primary key: change it in the Query tab" : undefined) : "Double-click to edit"}
       >
         <span className="block truncate">
           {v === null && spot.kind === "new" ? (
-            <span className="text-[11px] text-faint italic">{info.get(column)?.default ? "default" : info.get(column)?.nullable ? "empty" : "needed"}</span>
+            <span className="text-xs text-faint italic">{info.get(column)?.default ? "default" : info.get(column)?.nullable ? "empty" : "needed"}</span>
           ) : v === null ? (
-            <span className="rounded bg-sunken px-1 text-[11px] text-faint">NULL</span>
+            <span className="rounded bg-sunken px-1 text-xs text-faint">NULL</span>
           ) : v === "" ? (
             <span className="text-faint">''</span>
           ) : (
@@ -333,10 +333,10 @@ export function EditableGrid({
             <Trash2 /> Delete {selected.size} {selected.size === 1 ? "row" : "rows"}
           </Button>
         )}
-        <span className="ml-auto hidden text-[11.5px] text-faint sm:inline">Double-click or Enter to edit · Tab moves on · Esc cancels</span>
+        <span className="ml-auto hidden text-xs text-faint sm:inline">Double-click or Enter to edit · Tab moves on · Esc cancels</span>
       </div>
       {!keyable && (
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           This table has no primary key Serve can use, so its rows cannot be changed or deleted here. New rows can be added, and the Query tab changes the rest.
         </p>
       )}
@@ -351,7 +351,7 @@ export function EditableGrid({
         }}
         className={cn("scrollbar-thin max-h-[36rem] overflow-auto rounded-lg border border-line outline-none transition-opacity", loading && "opacity-60")}
       >
-        <table className="w-max min-w-full border-separate border-spacing-0 text-[12.5px]">
+        <table className="w-max min-w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr>
               <th className="sticky top-0 left-0 z-20 w-16 border-b border-line bg-surface-2 px-2 py-2">
@@ -394,7 +394,7 @@ export function EditableGrid({
               <tr key={`new-${r.id}`} className="bg-ok/[0.06]">
                 <td className="sticky left-0 z-[5] border-b border-line/70 bg-surface px-2 py-1">
                   <span className="flex items-center gap-1">
-                    <Badge tone="ok" className="px-1.5 py-0 text-[10px]">
+                    <Badge tone="ok" className="px-1.5 py-0 text-xs">
                       new
                     </Badge>
                     <RowButton label="Open the row" onClick={() => setPanel({ kind: "new", index: i })} icon={<Maximize2 />} />
@@ -407,7 +407,7 @@ export function EditableGrid({
             {rows.map((_, i) => {
               const gone = deleted.has(i);
               return (
-                <tr key={i} className={cn(gone ? "bg-bad/[0.06] text-faint line-through" : "hover:bg-hover/50", selected.has(i) && !gone && "bg-accent/[0.06]")}>
+                <tr key={i} className={cn(gone ? "bg-bad/[0.06] text-faint line-through" : "hover:bg-hover/50", selected.has(i) && !gone && "bg-primary/[0.06]")}>
                   <td className="sticky left-0 z-[5] border-b border-line/70 bg-surface px-2 py-1">
                     <span className="flex items-center gap-1">
                       {keyable && !gone && (
@@ -447,13 +447,13 @@ export function EditableGrid({
             })}
           </tbody>
         </table>
-        {!rows.length && !inserts.length && <p className="px-3 py-6 text-center text-[13px] text-muted">{empty}</p>}
+        {!rows.length && !inserts.length && <p className="px-3 py-6 text-center text-sm text-muted-foreground">{empty}</p>}
       </div>
 
       {dirty && (
         <div className="sticky bottom-3 z-30 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface-2/95 px-4 py-2.5 shadow-lg backdrop-blur">
-          <span className="text-[13px] text-fg">{summary.join(" · ")}</span>
-          {error && <span className="w-full text-[12.5px] break-words text-bad sm:order-last">{error}</span>}
+          <span className="text-sm text-fg">{summary.join(" · ")}</span>
+          {error && <span className="w-full text-xs break-words text-bad sm:order-last">{error}</span>}
           <span className="ml-auto flex items-center gap-2">
             <Button size="sm" variant="ghost" onClick={discard} disabled={saving}>
               <RotateCcw /> Discard
@@ -526,14 +526,14 @@ function RowPanel({
             const can = editable(c);
             return (
               <div key={c} className="flex flex-col gap-1">
-                <span className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
+                <span className="flex flex-wrap items-center gap-1.5 text-xs">
                   {col?.primaryKey && <KeyRound className="size-3 text-warn" />}
                   <span className="font-mono font-medium text-fg">{c}</span>
                   <span className="text-faint">{col?.type}</span>
                   {col && !col.nullable && <span className="text-faint">· not null</span>}
                   {isNew && col?.default && <span className="truncate text-faint">· default {col.default}</span>}
                   {can && !isNew && col?.nullable && (
-                    <label className="ml-auto flex items-center gap-1.5 text-[12px] text-muted">
+                    <label className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Checkbox checked={v === null} onCheckedChange={(on) => setDraft((d) => ({ ...d, [c]: on ? null : "" }))} /> NULL
                     </label>
                   )}
@@ -547,7 +547,7 @@ function RowPanel({
                   rows={Math.min(8, Math.max(1, (v ?? "").split("\n").length, Math.ceil((v ?? "").length / 90)))}
                   spellCheck={false}
                   aria-label={c}
-                  className={cn("min-h-9 resize-y py-1.5 font-mono text-[12.5px]", !can && "resize-none border-transparent bg-sunken text-fg-2 focus-visible:ring-0")}
+                  className={cn("min-h-9 resize-y py-1.5 font-mono text-xs", !can && "resize-none border-transparent bg-sunken text-fg-2 focus-visible:ring-0")}
                 />
               </div>
             );

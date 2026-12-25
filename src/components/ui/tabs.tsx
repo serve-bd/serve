@@ -9,9 +9,9 @@ export const TabsPanel = BaseTabs.Panel;
 
 export function TabsList({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <BaseTabs.List className={cn("relative z-0 flex w-fit gap-1 rounded-lg border border-line bg-sunken p-1", className)}>
+    <BaseTabs.List className={cn("relative z-0 flex h-8 w-fit items-center rounded-lg bg-muted p-[3px] text-muted-foreground", className)}>
       {children}
-      <BaseTabs.Indicator className="absolute top-1/2 left-0 -z-10 h-[var(--active-tab-height)] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] -translate-y-1/2 rounded-md bg-surface shadow-sm transition-all duration-200 ease-[var(--ease-out-quint)]" />
+      <BaseTabs.Indicator className="absolute top-1/2 left-0 -z-10 h-[var(--active-tab-height)] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] -translate-y-1/2 rounded-md border border-transparent bg-background shadow-sm transition-all duration-200 ease-[var(--ease-out-quint)] dark:border-input dark:bg-input/30" />
     </BaseTabs.List>
   );
 }
@@ -20,7 +20,7 @@ export function Tab({ className, ...props }: React.ComponentProps<typeof BaseTab
   return (
     <BaseTabs.Tab
       className={cn(
-        "flex h-7 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap text-muted outline-none transition-colors hover:text-fg data-[selected]:text-fg [&_svg]:size-3.5",
+        "flex h-full items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[active]:text-foreground data-[selected]:text-foreground dark:text-muted-foreground [&_svg]:size-3.5",
         className as string,
       )}
       {...props}

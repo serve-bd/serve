@@ -100,7 +100,7 @@ export function DatabaseOverview(props: {
                     db !== props.creds.database ? (
                       <>
                         The URL above names {db}; apps get {props.creds.database}.{" "}
-                        <button type="button" className="text-accent hover:underline" disabled={makeMain.pending} onClick={() => makeMain.run(db)}>
+                        <button type="button" className="text-primary hover:underline" disabled={makeMain.pending} onClick={() => makeMain.run(db)}>
                           Make {db} the main database
                         </button>
                       </>
@@ -128,21 +128,21 @@ export function DatabaseOverview(props: {
             title="Public access"
             description={props.publicAddress || props.domain?.hostname ? "Reachable from outside Serve." : "Only reachable from services in this project environment."}
             actions={
-              <Link href={`/projects/${props.projectId}/services/${props.serviceId}/settings/public-access`} className="text-[13px] text-accent hover:underline">
+              <Link href={`/projects/${props.projectId}/services/${props.serviceId}/settings/public-access`} className="text-sm text-primary hover:underline">
                 Manage
               </Link>
             }
           />
           {(props.publicAddress || props.domain?.hostname) && (
-            <CardBody className="flex flex-col gap-1.5 text-[13px] text-fg-2">
+            <CardBody className="flex flex-col gap-1.5 text-sm text-fg-2">
               {props.domain?.hostname && (
                 <span className="flex items-center gap-2">
-                  <Globe className="size-3.5 text-muted" /> {props.domain.hostname}
+                  <Globe className="size-3.5 text-muted-foreground" /> {props.domain.hostname}
                 </span>
               )}
               {props.publicAddress && (
                 <span className="flex items-center gap-2">
-                  <Lock className="size-3.5 text-muted" /> Port {props.publicAddress}
+                  <Lock className="size-3.5 text-muted-foreground" /> Port {props.publicAddress}
                   {props.publicAllow.length ? ` · ${props.publicAllow.length} allowed address${props.publicAllow.length === 1 ? "" : "es"}` : " · open to everyone"}
                 </span>
               )}
@@ -165,29 +165,29 @@ export function DatabaseOverview(props: {
               >
                 <StatusDot status={c.state === "running" ? "running" : c.state === "restarting" ? "restarting" : "stopped"} />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-mono text-[12px] text-fg-2">{c.image}</span>
-                  <span className="text-[11px] text-faint">{c.status}</span>
+                  <span className="truncate font-mono text-xs text-fg-2">{c.image}</span>
+                  <span className="text-xs text-faint">{c.status}</span>
                 </div>
-                <ChevronRight className="size-3.5 flex-none text-faint transition-colors group-hover:text-muted" />
+                <ChevronRight className="size-3.5 flex-none text-faint transition-colors group-hover:text-muted-foreground" />
               </button>
             ))}
             {!data?.containers.length && (
-              <p className="px-5 py-4 text-[13px] text-muted">
+              <p className="px-5 py-4 text-sm text-muted-foreground">
                 {data?.status === "idle" ? "Not deployed yet. Click Deploy to start it." : data?.status === "stopped" ? "Stopped." : "Starting soon…"}
               </p>
             )}
             {!!props.branches?.length && (
               <div className="flex flex-col py-2">
-                <span className="px-5 pt-1 pb-1.5 text-[11px] font-medium text-faint">Branches in this container</span>
+                <span className="px-5 pt-1 pb-1.5 text-xs font-medium text-faint">Branches in this container</span>
                 {props.branches.map((b) => (
                   <Link
                     key={b.id}
                     href={`/projects/${props.projectId}/services/${props.serviceId}/branches`}
                     className="group flex items-center gap-3 px-5 py-2 transition-colors hover:bg-hover"
                   >
-                    <GitBranch className="size-3.5 flex-none text-muted" />
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-fg-2">{b.name}</span>
-                    <span className={cn("flex-none text-[11px]", b.status === "failed" ? "text-bad" : "text-faint")}>
+                    <GitBranch className="size-3.5 flex-none text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate text-sm text-fg-2">{b.name}</span>
+                    <span className={cn("flex-none text-xs", b.status === "failed" ? "text-bad" : "text-faint")}>
                       {b.status === "ready" ? (b.sizeBytes !== null ? formatBytes(b.sizeBytes) : "Ready") : b.status === "failed" ? "Failed" : "Copying…"}
                     </span>
                   </Link>

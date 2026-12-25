@@ -112,14 +112,14 @@ export function LogDrains({ drains, projects }: { drains: DrainItem[]; projects:
             {drains.map((d) => (
               <Card key={d.id} className="flex flex-col gap-3 p-5">
                 <div className="flex items-start gap-3">
-                  <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-fg/[0.05] text-muted" aria-hidden>
+                  <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-fg/[0.05] text-muted-foreground" aria-hidden>
                     <ScrollText className="size-[18px]" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="flex items-center gap-2 truncate text-[15px] font-semibold text-fg">
+                    <h3 className="flex items-center gap-2 truncate text-base font-medium text-fg">
                       {d.name} {!d.enabled && <Badge>Paused</Badge>}
                     </h3>
-                    <p className="mt-0.5 truncate text-xs text-muted">
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                       {kindLabel[d.kind]} · <span className="font-mono">{shortHost(d.url)}</span>
                     </p>
                   </div>
@@ -172,12 +172,12 @@ export function LogDrains({ drains, projects }: { drains: DrainItem[]; projects:
                     </Menu>
                   </div>
                 </div>
-                <p className="line-clamp-2 text-xs text-muted">{scopeText(d)}</p>
+                <p className="line-clamp-2 text-xs text-muted-foreground">{scopeText(d)}</p>
               </Card>
             ))}
           </div>
         )}
-        <p className="mt-6 text-xs leading-relaxed text-muted">
+        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
           Each server runs Vector next to Docker and sends what containers write from then on, with the project, environment, service and server of each line. Build logs stay in
           the dashboard.
         </p>
@@ -239,23 +239,25 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                 value={form.url}
                 onChange={(e) => set({ url: e.target.value })}
                 placeholder={urlHelp[form.kind].placeholder}
-                className="font-mono text-[13px]"
+                className="font-mono text-sm"
                 spellCheck={false}
               />
             </Field>
             {/^(https|tls):\/\//.test(form.url) && (
-              <label className="-mt-1 flex items-start gap-2.5 text-[13px] text-fg-2">
+              <label className="-mt-1 flex items-start gap-2.5 text-sm text-fg-2">
                 <Checkbox className="mt-0.5" checked={form.insecure} onCheckedChange={(c) => set({ insecure: !!c })} />
                 <span>
                   Accept a self-signed certificate
-                  <span className="block text-xs text-muted">For your own Splunk or Elasticsearch. The connection stays encrypted, but its certificate is not checked.</span>
+                  <span className="block text-xs text-muted-foreground">
+                    For your own Splunk or Elasticsearch. The connection stays encrypted, but its certificate is not checked.
+                  </span>
                 </span>
               </label>
             )}
             {form.kind === "http" && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <Field label="Header" optional>
-                  <Input value={form.headerName} onChange={(e) => set({ headerName: e.target.value })} placeholder="Authorization" className="font-mono text-[13px]" />
+                  <Input value={form.headerName} onChange={(e) => set({ headerName: e.target.value })} placeholder="Authorization" className="font-mono text-sm" />
                 </Field>
                 <Field label="Value" description={keeps ? "Leave empty to keep the saved value." : undefined}>
                   <Input
@@ -264,7 +266,7 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                     placeholder={keeps ? "••••••••" : "Bearer your-token"}
                     type="password"
                     autoComplete="off"
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                   />
                 </Field>
               </div>
@@ -287,7 +289,7 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                   type="password"
                   autoComplete="off"
                   placeholder={keeps ? "••••••••" : ""}
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                 />
               </Field>
             )}
@@ -302,20 +304,20 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                     value={form.index}
                     onChange={(e) => set({ index: e.target.value })}
                     placeholder={form.kind === "elasticsearch" ? "serve-logs" : "main"}
-                    className="font-mono text-[13px]"
+                    className="font-mono text-sm"
                     spellCheck={false}
                   />
                 </Field>
                 {form.kind === "splunk" && (
                   <Field label="Source type" optional>
-                    <Input value={form.sourcetype} onChange={(e) => set({ sourcetype: e.target.value })} placeholder="serve" className="font-mono text-[13px]" spellCheck={false} />
+                    <Input value={form.sourcetype} onChange={(e) => set({ sourcetype: e.target.value })} placeholder="serve" className="font-mono text-sm" spellCheck={false} />
                   </Field>
                 )}
               </div>
             )}
             {/* From a service's settings the drain is for that service: more can be picked on the Log drains page. */}
             {preset ? (
-              <p className="text-xs leading-relaxed text-muted">Sends this service&apos;s logs. To send others too, edit the drain in Integrations → Log drains.</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">Sends this service&apos;s logs. To send others too, edit the drain in Integrations → Log drains.</p>
             ) : (
               <Field
                 label="What to send"
@@ -341,7 +343,7 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                                 type="button"
                                 onClick={() => setExpanded((e) => toggle(e, p.id, !open))}
                                 aria-expanded={open}
-                                className="flex min-w-0 flex-1 items-center gap-2 text-left text-[13px] font-medium text-fg"
+                                className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm font-medium text-fg"
                               >
                                 <span className="truncate">{p.name}</span>
                                 <span className="flex-none text-xs font-normal text-faint">
@@ -351,12 +353,12 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                                       ? `${picked} of ${p.services.length}`
                                       : `${p.services.length} service${p.services.length === 1 ? "" : "s"}`}
                                 </span>
-                                <ChevronDown className={cn("ml-auto size-4 flex-none text-muted transition-transform", open && "rotate-180")} />
+                                <ChevronDown className={cn("ml-auto size-4 flex-none text-muted-foreground transition-transform", open && "rotate-180")} />
                               </button>
                             </div>
                             {open &&
                               p.services.map((sv) => (
-                                <label key={sv.id} className="flex items-center gap-2.5 pl-6 text-[13px] text-fg-2">
+                                <label key={sv.id} className="flex items-center gap-2.5 pl-6 text-sm text-fg-2">
                                   <Checkbox
                                     checked={whole || form.serviceIds.includes(sv.id)}
                                     disabled={whole}

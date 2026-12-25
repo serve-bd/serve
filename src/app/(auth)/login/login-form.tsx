@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "@/hooks/use-router";
+import { useProductName } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ export function LoginForm({
   ssoError?: string | null;
 }) {
   const router = useRouter();
+  const name = useProductName();
   const [pending, setPending] = React.useState(false);
   // A provider sign-in of a user with two-factor authentication comes back here for the code.
   const codeAfterSso = ssoError === "two_factor_required";
@@ -164,11 +166,11 @@ export function LoginForm({
               setUseBackup((b) => !b);
               setError(null);
             }}
-            className="text-[13px] text-muted transition-colors hover:text-fg"
+            className="text-sm text-muted-foreground transition-colors hover:text-fg"
           >
             {useBackup ? "Use authenticator app" : "Use a backup code"}
           </button>
-          <button type="button" onClick={() => backToStart()} className="text-[13px] text-muted transition-colors hover:text-fg">
+          <button type="button" onClick={() => backToStart()} className="text-sm text-muted-foreground transition-colors hover:text-fg">
             Back to sign in
           </button>
         </form>
@@ -177,9 +179,11 @@ export function LoginForm({
   }
 
   return (
-    <AuthCard greeting title="Welcome back" description="Sign in to manage your deployments.">
+    <AuthCard greeting title={`Sign in to ${name}`}>
       {!password && providers.length === 0 && (
-        <p className="text-[13px] leading-relaxed text-muted">No sign-in method is available. An admin can allow password sign-in again with SERVE_ALLOW_PASSWORD_LOGIN=1.</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          No sign-in method is available. An admin can allow password sign-in again with SERVE_ALLOW_PASSWORD_LOGIN=1.
+        </p>
       )}
       {password && (
         <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -187,10 +191,10 @@ export function LoginForm({
             <Input name="email" type="email" required autoFocus autoComplete="email webauthn" placeholder="you@company.com" className="h-10" />
           </Field>
           <Field label="Password">
-            <PasswordInput name="password" required autoComplete="current-password" className="h-10" />
+            <PasswordInput name="password" required autoComplete="current-password" placeholder="Enter your password" className="h-10" />
           </Field>
           {canReset && (
-            <Link href="/forgot-password" className="-mt-1 self-end text-[13px] text-muted transition-colors hover:text-accent">
+            <Link href="/forgot-password" className="-mt-1 self-end text-sm text-muted-foreground transition-colors hover:text-primary">
               Forgot password?
             </Link>
           )}

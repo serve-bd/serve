@@ -151,13 +151,13 @@ export function PortsCard({
                       href={p.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-accent-soft px-2.5 py-1.5 font-mono text-[12.5px] text-accent hover:underline"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary-soft px-2.5 py-1.5 font-mono text-xs text-primary hover:underline"
                     >
                       {p.label}
                       <ArrowUpRight className="size-3.5" />
                     </a>
                   ) : (
-                    <span key={`${p.host}/${p.protocol}`} className="rounded-lg bg-surface-2 px-2.5 py-1.5 font-mono text-[12.5px] text-fg-2">
+                    <span key={`${p.host}/${p.protocol}`} className="rounded-lg bg-surface-2 px-2.5 py-1.5 font-mono text-xs text-fg-2">
                       {p.label}/udp
                     </span>
                   ),
@@ -168,8 +168,8 @@ export function PortsCard({
             {canEdit && available.length > 0 && (
               <div className="overflow-hidden rounded-xl border border-line">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-line bg-surface-2/50 px-4 py-2.5">
-                  <span className="text-[13px] font-medium text-fg">Detected ports</span>
-                  <span className="text-xs text-muted">Click a port to publish it</span>
+                  <span className="text-sm font-medium text-fg">Detected ports</span>
+                  <span className="text-xs text-muted-foreground">Click a port to publish it</span>
                 </div>
                 <div className="flex flex-col divide-y divide-line">
                   {available.map((g) => (
@@ -190,13 +190,13 @@ export function PortsCard({
                               onClick={() => expose(g.name, l)}
                               title={done ? "Already published" : `Publish ${l.port}/${l.protocol}`}
                               className={cn(
-                                "inline-flex h-7 items-center gap-1 rounded-md border px-2 font-mono text-[12px] transition-colors",
-                                done ? "cursor-default border-transparent bg-accent-soft text-accent" : "border-line bg-surface text-fg hover:border-line-strong hover:bg-hover",
+                                "inline-flex h-7 items-center gap-1 rounded-md border px-2 font-mono text-xs transition-colors",
+                                done ? "cursor-default border-transparent bg-primary-soft text-primary" : "border-line bg-surface text-fg hover:border-line-strong hover:bg-hover",
                               )}
                             >
-                              {done ? <Check className="size-3" /> : <Plus className="size-3 text-muted" />}
+                              {done ? <Check className="size-3" /> : <Plus className="size-3 text-muted-foreground" />}
                               {l.port}
-                              {l.protocol === "udp" && <span className="text-muted">/udp</span>}
+                              {l.protocol === "udp" && <span className="text-muted-foreground">/udp</span>}
                             </button>
                           );
                         })}
@@ -205,7 +205,7 @@ export function PortsCard({
                   ))}
                 </div>
                 {taken.length > 0 && (
-                  <details className="group border-t border-line bg-surface-2/30 px-4 py-2.5 text-xs text-muted">
+                  <details className="group border-t border-line bg-surface-2/30 px-4 py-2.5 text-xs text-muted-foreground">
                     <summary className="flex cursor-pointer list-none items-center gap-1.5 select-none hover:text-fg-2 [&::-webkit-details-marker]:hidden">
                       <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
                       {busyCount} {busyCount === 1 ? "port is" : "ports are"} already used on {isLocalServer ? "this machine" : serverName}; new ports skip them
@@ -214,7 +214,7 @@ export function PortsCard({
                       {busy
                         .filter((p) => p > 0)
                         .map((p) => (
-                          <span key={p} className="rounded bg-fg/[0.05] px-1.5 py-0.5 font-mono text-[11px] text-fg-2">
+                          <span key={p} className="rounded bg-fg/[0.05] px-1.5 py-0.5 font-mono text-xs text-fg-2">
                             {p}
                           </span>
                         ))}
@@ -227,7 +227,7 @@ export function PortsCard({
             {ports.length > 0 && (
               <div
                 className={cn(
-                  "hidden gap-2 px-0.5 text-[11px] font-medium text-faint sm:grid",
+                  "hidden gap-2 px-0.5 text-xs font-medium text-faint sm:grid",
                   pickService ? "grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_78px_150px_32px]" : "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_78px_150px_32px]",
                 )}
               >
@@ -258,7 +258,7 @@ export function PortsCard({
                   </div>
                 )}
                 <label className="flex min-w-0 flex-col gap-1">
-                  <span className="text-[11px] font-medium text-faint sm:hidden">{isLocalServer ? "Local port" : "Server port"}</span>
+                  <span className="text-xs font-medium text-faint sm:hidden">{isLocalServer ? "Local port" : "Server port"}</span>
                   <Input
                     value={String(p.host || "")}
                     onChange={(e) => update(i, { host: digits(e.target.value) })}
@@ -270,7 +270,7 @@ export function PortsCard({
                   />
                 </label>
                 <label className="flex min-w-0 flex-col gap-1">
-                  <span className="text-[11px] font-medium text-faint sm:hidden">Container port</span>
+                  <span className="text-xs font-medium text-faint sm:hidden">Container port</span>
                   <Input
                     value={String(p.container || "")}
                     onChange={(e) => update(i, { container: digits(e.target.value) })}
@@ -320,7 +320,7 @@ export function PortsCard({
                   <span className="flex size-9 flex-none items-center justify-center rounded-lg bg-surface-2 text-fg-2">
                     <Laptop className="size-4" />
                   </span>
-                  <span className="text-[13px] text-muted">No ports published.</span>
+                  <span className="text-sm text-muted-foreground">No ports published.</span>
                 </span>
                 {canEdit && (
                   <Button size="sm" onClick={add}>
@@ -334,7 +334,7 @@ export function PortsCard({
                 Port {clash.host} is already used on {isLocalServer ? "this machine" : serverName}. Try {firstFree(clash.host)}.
               </p>
             )}
-            {ports.length > 0 && !clash && <p className="text-xs text-muted">One replica only: two containers cannot share a port.</p>}
+            {ports.length > 0 && !clash && <p className="text-xs text-muted-foreground">One replica only: two containers cannot share a port.</p>}
           </fieldset>
         </CardBody>
         {!canEdit ? (
@@ -347,7 +347,7 @@ export function PortsCard({
                   <Plus /> Add port
                 </Button>
               )}
-              {dirty && <span className="truncate text-xs text-muted">Unsaved changes</span>}
+              {dirty && <span className="truncate text-xs text-muted-foreground">Unsaved changes</span>}
             </div>
             <div className="flex flex-none gap-2">
               {dirty && (

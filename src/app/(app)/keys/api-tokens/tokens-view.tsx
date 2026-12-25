@@ -69,11 +69,11 @@ function Snippet({ label, copy, shown, hint }: { label: string; copy: string; sh
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted">{label}</span>
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
         <CopyButton value={copy} />
       </div>
-      <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 font-mono text-[12px] leading-relaxed text-log-fg">{shown}</pre>
-      {hint && <p className="text-xs text-muted">{hint}</p>}
+      <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 font-mono text-xs leading-relaxed text-log-fg">{shown}</pre>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -89,7 +89,7 @@ function TokenRow({ token: t, projects, canRevoke, onRevoke }: { token: Token; p
       <div className="flex min-w-0 flex-1 items-start gap-3.5">
         <span
           className={cn(
-            "mt-0.5 flex size-9 flex-none items-center justify-center rounded-[10px] border",
+            "mt-0.5 flex size-9 flex-none items-center justify-center rounded-lg border",
             expired ? "border-bad/20 bg-bad-soft text-bad" : "border-line bg-surface-2 text-fg-2",
           )}
         >
@@ -97,14 +97,14 @@ function TokenRow({ token: t, projects, canRevoke, onRevoke }: { token: Token; p
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="truncate text-[14px] font-medium text-fg">{t.name}</span>
+            <span className="truncate text-sm font-medium text-fg">{t.name}</span>
             {t.oauthClientId && <Badge tone="accent">Connected app</Badge>}
             {expiry && <Badge tone={expiry.tone}>{expiry.label}</Badge>}
             {!t.expiresAt && <span className="text-xs text-faint">No expiry</span>}
           </div>
           <GrantBadges scopes={t.scopes} />
-          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
-            <code className="font-mono text-[11.5px] text-fg-2">{t.prefix}…</code>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+            <code className="font-mono text-xs text-fg-2">{t.prefix}…</code>
             <span className="text-faint">·</span>
             <span className="truncate">{projectNames ? projectNames.join(", ") : "All projects"}</span>
           </div>
@@ -114,7 +114,7 @@ function TokenRow({ token: t, projects, canRevoke, onRevoke }: { token: Token; p
         </div>
       </div>
       <div className="flex flex-none items-center justify-between gap-3 pl-[50px] sm:justify-end sm:pl-0">
-        <span className="text-xs text-muted">
+        <span className="text-xs text-muted-foreground">
           {t.lastUsedAt ? (
             <Tooltip content={t.lastUsedIp ? `From ${t.lastUsedIp}` : "Last request"}>
               <span>

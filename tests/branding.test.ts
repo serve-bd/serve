@@ -85,7 +85,7 @@ describe("accent colour", () => {
   });
 
   it("builds CSS only from a valid colour", () => {
-    expect(accentCss("#0a84ff")).toContain("--accent:");
+    expect(accentCss("#0a84ff")).toContain("--primary:");
     expect(accentCss("#0a84ff")).toContain('[data-theme="dark"]');
     expect(accentCss("javascript:alert(1)")).toBeNull();
     expect(accentCss(null)).toBeNull();

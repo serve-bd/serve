@@ -17,8 +17,8 @@ export const grantsSnippet = (tag: string) => `"grants": [
 
 const adminUrl = "https://console.tailscale.com/admin";
 
-const linkClass = "inline-flex items-center gap-1 text-accent hover:underline";
-const chip = "rounded-md border border-line bg-surface-2 px-1.5 py-px font-mono text-[11.5px] text-fg";
+const linkClass = "inline-flex items-center gap-1 text-primary hover:underline";
+const chip = "rounded-md border border-line bg-surface-2 px-1.5 py-px font-mono text-xs text-fg";
 
 function CopyLink({ value, children }: { value: string; children: React.ReactNode }) {
   const [copied, setCopied] = React.useState(false);
@@ -52,7 +52,7 @@ function Open({ path, children }: { path: string; children: React.ReactNode }) {
 function Step({ n, title, children }: { n: number; title: string; children?: React.ReactNode }) {
   return (
     <li className="flex gap-3 px-3.5 py-3">
-      <span className="mt-px flex size-5 flex-none items-center justify-center rounded-full border border-line-strong text-[11px] text-muted tabular-nums">{n}</span>
+      <span className="mt-px flex size-5 flex-none items-center justify-center rounded-full border border-line-strong text-xs text-muted-foreground tabular-nums">{n}</span>
       <div className="flex min-w-0 flex-col gap-1.5">
         <span className="font-medium text-fg">{title}</span>
         {children}
@@ -64,13 +64,13 @@ function Step({ n, title, children }: { n: number; title: string; children?: Rea
 /** What to set up in the Tailscale admin console before connecting, as a short checklist. */
 export function TailscaleSetupSteps({ tag = "tag:serve", authType = "oauth" }: { tag?: string; authType?: "oauth" | "apikey" }) {
   return (
-    <ol className="flex flex-col divide-y divide-line rounded-xl border border-line text-[13px] leading-relaxed text-fg-2">
+    <ol className="flex flex-col divide-y divide-line rounded-xl border border-line text-sm leading-relaxed text-fg-2">
       <Step n={1} title="Add the tag to your policy">
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           <CopyLink value={`${tagOwnersSnippet(tag)},\n${grantsSnippet(tag)}`}>Copy policy lines</CopyLink>
           <Open path="acls">Open Access controls</Open>
         </span>
-        <span className="text-xs text-muted">
+        <span className="text-xs text-muted-foreground">
           Merge them into your <span className={chip}>tagOwners</span> and <span className={chip}>grants</span>. The grants line lets servers reach each other; skip it if your
           policy allows all traffic.
         </span>
@@ -78,14 +78,14 @@ export function TailscaleSetupSteps({ tag = "tag:serve", authType = "oauth" }: {
       {authType === "oauth" ? (
         <Step n={2} title="Create an OAuth client">
           <Open path="settings/trust-credentials">Open Trust credentials</Open>
-          <span className="text-xs text-muted">
+          <span className="text-xs text-muted-foreground">
             Scopes <span className={chip}>auth_keys</span> and <span className={chip}>devices:core</span>, both write, both with the tag <span className={chip}>{tag}</span>.
           </span>
         </Step>
       ) : (
         <Step n={2} title="Generate an API access key">
           <Open path="settings/keys">Open Keys</Open>
-          <span className="text-xs text-muted">It expires after at most 90 days. Serve then shows an error here, and you paste a new key.</span>
+          <span className="text-xs text-muted-foreground">It expires after at most 90 days. Serve then shows an error here, and you paste a new key.</span>
         </Step>
       )}
       <Step n={3} title={authType === "oauth" ? "Paste the client id and secret below" : "Paste the key below"} />

@@ -191,19 +191,19 @@ export function ImportCard(props: {
               }}
               className={cn(
                 "flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center transition-colors",
-                drag ? "border-accent bg-accent-soft/40" : "border-line-strong hover:bg-hover",
+                drag ? "border-primary bg-primary-soft/40" : "border-line-strong hover:bg-hover",
               )}
             >
-              <Upload className="size-5 text-muted" />
+              <Upload className="size-5 text-muted-foreground" />
               {file ? (
                 <>
-                  <span className="max-w-full truncate font-mono text-[13px] text-fg">{file.name}</span>
-                  <span className="text-xs text-muted">{formatBytes(file.size)} · click to choose another file</span>
+                  <span className="max-w-full truncate font-mono text-sm text-fg">{file.name}</span>
+                  <span className="text-xs text-muted-foreground">{formatBytes(file.size)} · click to choose another file</span>
                 </>
               ) : (
                 <>
-                  <span className="text-[13px] font-medium text-fg-2">Drop a dump here or click to choose</span>
-                  <span className="text-xs text-muted">Up to 20 GB{props.maxUpload ? `; through the dashboard domain the proxy allows ${props.maxUpload}` : ""}.</span>
+                  <span className="text-sm font-medium text-fg-2">Drop a dump here or click to choose</span>
+                  <span className="text-xs text-muted-foreground">Up to 20 GB{props.maxUpload ? `; through the dashboard domain the proxy allows ${props.maxUpload}` : ""}.</span>
                 </>
               )}
             </button>
@@ -218,22 +218,22 @@ export function ImportCard(props: {
             {progress !== null && (
               <div className="flex flex-col gap-1">
                 <div className="h-1.5 overflow-hidden rounded-full bg-sunken">
-                  <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+                  <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
                 </div>
-                <span className="text-xs text-muted tabular-nums">Uploading {Math.round(progress * 100)}%</span>
+                <span className="text-xs text-muted-foreground tabular-nums">Uploading {Math.round(progress * 100)}%</span>
               </div>
             )}
           </>
         )}
         {source === "url" && (
           <Field label="File URL" description={<>A public or pre-signed http(s) link. The server downloads it.</>}>
-            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/backups/app.dump" className="font-mono text-[13px]" />
+            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/backups/app.dump" className="font-mono text-sm" />
           </Field>
         )}
         {source === "s3" && !props.destinations.length && (
-          <p className="text-[13px] text-muted">
+          <p className="text-sm text-muted-foreground">
             No S3 storage yet. Add one in{" "}
-            <Link href="/integrations/storage" className="text-accent hover:underline">
+            <Link href="/integrations/storage" className="text-primary hover:underline">
               S3 storage
             </Link>{" "}
             to import a backup from a bucket.
@@ -245,17 +245,17 @@ export function ImportCard(props: {
               <Select value={dest} onValueChange={setDest} options={props.destinations.map((d) => ({ value: d.id, label: d.name, description: d.bucket }))} />
             </Field>
             <Field label="Object path" description="The full key inside the bucket.">
-              <Input value={key} onChange={(e) => setKey(e.target.value)} placeholder="serve/app/app-2026-09-01.dump" className="font-mono text-[13px]" />
+              <Input value={key} onChange={(e) => setKey(e.target.value)} placeholder="serve/app/app-2026-09-01.dump" className="font-mono text-sm" />
             </Field>
           </div>
         )}
 
         {!twoStep && (
-          <label className="flex items-start gap-2 text-[13px] text-fg-2">
+          <label className="flex items-start gap-2 text-sm text-fg-2">
             <Checkbox checked={backupFirst} onCheckedChange={(c) => setBackupFirst(!!c)} className="mt-0.5" />
             <span>
               Keep a backup of the current data
-              <span className="block text-xs text-muted">A backup is always made first, and put back if the restore fails. Keep it to undo this restore later.</span>
+              <span className="block text-xs text-muted-foreground">A backup is always made first, and put back if the restore fails. Keep it to undo this restore later.</span>
             </span>
           </label>
         )}
@@ -265,7 +265,7 @@ export function ImportCard(props: {
           </Field>
         )}
         {!twoStep && props.restoresUsers && (
-          <label className="flex items-start gap-2 text-[13px] text-fg-2">
+          <label className="flex items-start gap-2 text-sm text-fg-2">
             <Checkbox checked={users} onCheckedChange={(c) => setUsers(!!c)} className="mt-0.5" />
             <span>
               Also restore the dump&apos;s users and passwords
@@ -273,7 +273,7 @@ export function ImportCard(props: {
                 <TriangleAlert className="mt-px size-3.5 flex-none" /> Only when moving a whole server. The old server&apos;s accounts come back with their passwords and rights,
                 and anyone who had them can sign in to this database.
               </span>
-              <span className="block text-xs text-muted">Serve&apos;s own accounts keep their passwords. Leave this off when you only want the data.</span>
+              <span className="block text-xs text-muted-foreground">Serve&apos;s own accounts keep their passwords. Leave this off when you only want the data.</span>
             </span>
           </label>
         )}
@@ -284,7 +284,7 @@ export function ImportCard(props: {
         )}
       </CardBody>
       <CardFooter>
-        <span className="truncate text-xs text-muted">{twoStep ? "Next, choose what to restore and where." : "Existing data is overwritten."}</span>
+        <span className="truncate text-xs text-muted-foreground">{twoStep ? "Next, choose what to restore and where." : "Existing data is overwritten."}</span>
         <Button size="sm" variant={twoStep ? "primary" : "danger"} disabled={!ready || progress !== null} loading={remote.pending || progress !== null} onClick={start}>
           {twoStep ? "Import" : "Import and restore"}
         </Button>

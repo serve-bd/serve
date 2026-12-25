@@ -71,7 +71,7 @@ export function PreviewDatabaseSection({
               disabled={!databases.length}
               onCheckedChange={(c) => set({ enabled: c })}
             />
-            {!databases.length && <p className="text-[13px] text-muted">Add a database to this environment first.</p>}
+            {!databases.length && <p className="text-sm text-muted-foreground">Add a database to this environment first.</p>}
             {v.enabled && databases.length > 0 && (
               <>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -83,7 +83,7 @@ export function PreviewDatabaseSection({
                     />
                   </Field>
                   <Field label="Variable" description="The preview gets the copy's connection URL in this variable.">
-                    <Input value={v.variable} onChange={(e) => set({ variable: e.target.value })} className="font-mono text-[13px]" />
+                    <Input value={v.variable} onChange={(e) => set({ variable: e.target.value })} className="font-mono text-sm" />
                   </Field>
                 </div>
                 {!!engine && !["redis", "valkey"].includes(engine) && (
@@ -101,10 +101,10 @@ export function PreviewDatabaseSection({
                           role="radio"
                           aria-checked={v.mode === value}
                           onClick={() => set({ mode: value })}
-                          className={`flex flex-1 flex-col gap-0.5 rounded-xl border p-3 text-left transition-colors ${v.mode === value ? "border-accent bg-accent-soft/40" : "border-line hover:border-line-strong"}`}
+                          className={`flex flex-1 flex-col gap-0.5 rounded-xl border p-3 text-left transition-colors ${v.mode === value ? "border-primary bg-primary-soft/40" : "border-line hover:border-line-strong"}`}
                         >
-                          <span className="text-[13px] font-medium text-fg">{title}</span>
-                          <span className="text-xs leading-relaxed text-muted">{body}</span>
+                          <span className="text-sm font-medium text-fg">{title}</span>
+                          <span className="text-xs leading-relaxed text-muted-foreground">{body}</span>
                         </button>
                       ))}
                     </div>
@@ -132,7 +132,7 @@ export function PreviewDatabaseSection({
                     )}
                   </>
                 ) : (
-                  <p className="text-[13px] text-muted">Clean-up SQL is available for PostgreSQL, MySQL, MariaDB and ClickHouse.</p>
+                  <p className="text-sm text-muted-foreground">Clean-up SQL is available for PostgreSQL, MySQL, MariaDB and ClickHouse.</p>
                 )}
               </>
             )}

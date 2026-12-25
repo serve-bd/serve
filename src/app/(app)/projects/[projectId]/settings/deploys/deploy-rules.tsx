@@ -32,14 +32,14 @@ function EnvironmentsField({ envs, value, onChange, disabled }: { envs: Env[]; v
   return (
     <Field label="Environments">
       <div className="flex flex-col gap-2">
-        <label className="flex items-center gap-2.5 text-[13px] text-fg-2">
+        <label className="flex items-center gap-2.5 text-sm text-fg-2">
           <Checkbox checked={all} onCheckedChange={(c) => onChange(c ? [] : envs.slice(0, 1).map((e) => e.id))} disabled={disabled} />
           Every environment
         </label>
         {!all && (
           <div className="flex flex-wrap gap-x-5 gap-y-2 pl-6">
             {envs.map((e) => (
-              <label key={e.id} className="flex items-center gap-2.5 text-[13px] text-fg-2">
+              <label key={e.id} className="flex items-center gap-2.5 text-sm text-fg-2">
                 <Checkbox
                   checked={value.includes(e.id)}
                   onCheckedChange={(c) => {
@@ -75,7 +75,7 @@ function DaysPicker({ value, onChange, disabled }: { value: number[]; onChange: 
             onClick={() => (on ? value.length > 1 && onChange(value.filter((x) => x !== d)) : onChange([...value, d].sort()))}
             className={cn(
               "h-8 w-11 rounded-lg border text-xs font-medium transition-colors",
-              on ? "border-accent bg-accent/10 text-fg" : "border-line text-muted hover:text-fg",
+              on ? "border-primary bg-primary/10 text-fg" : "border-line text-muted-foreground hover:text-fg",
               disabled && "opacity-50",
             )}
           >
@@ -138,7 +138,7 @@ export function DeployRulesSettings({ projectId, rules, envs, canManage }: { pro
               disabled={!canManage}
             />
             {v.enabled && <EnvironmentsField envs={envs} value={v.environmentIds} onChange={(environmentIds) => set({ environmentIds })} disabled={!canManage} />}
-            <p className="text-xs leading-relaxed text-muted">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Owners and admins can approve. Give other roles the Approve deploys permission in the organization&apos;s roles. Rollbacks, a new service&apos;s first deploy,
               databases and pull request previews never wait.
             </p>
@@ -169,7 +169,7 @@ export function DeployRulesSettings({ projectId, rules, envs, canManage }: { pro
         {(v, set) => (
           <>
             {frozen.length > 0 && (
-              <p className="flex items-start gap-2 rounded-xl bg-info/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-fg-2">
+              <p className="flex items-start gap-2 rounded-xl bg-info/10 px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
                 <Snowflake className="mt-0.5 size-3.5 flex-none text-info" />
                 <span>
                   {frozen.length === envs.length ? "Deploys are frozen" : `Deploys to ${frozen.map((s) => s.env.name).join(", ")} are frozen`}{" "}
@@ -210,7 +210,7 @@ export function DeployRulesSettings({ projectId, rules, envs, canManage }: { pro
               <div className="flex items-start justify-between gap-6 py-1">
                 <span className="flex flex-col gap-0.5">
                   <span className="text-sm font-medium text-fg">Every week</span>
-                  <span className="text-xs leading-relaxed text-muted">
+                  <span className="text-xs leading-relaxed text-muted-foreground">
                     {v.windows.length
                       ? "An end before the start runs past midnight: Friday 18:00 to 09:00 ends Saturday morning."
                       : "Hours deploys stop every week, like Friday evening to Monday morning."}
@@ -233,7 +233,7 @@ export function DeployRulesSettings({ projectId, rules, envs, canManage }: { pro
                     <DaysPicker value={w.days} onChange={(days) => change({ days })} disabled={!canManage} />
                     <div className="flex items-center gap-2">
                       <TimeInput value={w.start} onChange={(start) => change({ start })} disabled={!canManage} />
-                      <span className="text-xs text-muted">to</span>
+                      <span className="text-xs text-muted-foreground">to</span>
                       <TimeInput value={w.end} onChange={(end) => change({ end })} disabled={!canManage} />
                     </div>
                     <Button
@@ -263,7 +263,7 @@ export function DeployRulesSettings({ projectId, rules, envs, canManage }: { pro
             {(v.windows.length > 0 || v.now) && (
               <EnvironmentsField envs={envs} value={v.environmentIds} onChange={(environmentIds) => set({ environmentIds })} disabled={!canManage} />
             )}
-            <p className="text-xs leading-relaxed text-muted">Rollbacks, a new service&apos;s first deploy, databases and pull request previews are not frozen.</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">Rollbacks, a new service&apos;s first deploy, databases and pull request previews are not frozen.</p>
           </>
         )}
       </Section>

@@ -18,8 +18,8 @@ export default async function NoOrganizationPage() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 text-center">
       <Logo />
       <div className="flex max-w-sm flex-col gap-2">
-        <h1 className="text-2xl font-semibold">You&apos;re not in an organization</h1>
-        <p className="text-[13px] leading-relaxed text-muted">
+        <h1 className="text-2xl font-medium">You&apos;re not in an organization</h1>
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {canCreate ? "Ask an admin for an invite link, or create your own organization." : "Ask an admin of this server to invite you. Your invite link brings you straight in."}
         </p>
       </div>

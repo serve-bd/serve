@@ -26,12 +26,12 @@ export function ProjectRow({ project }: { project: ProjectSummary }) {
   const running = project.services.filter((s) => s.up).length;
   return (
     <Link href={`/projects/${project.id}`} className={cn("flex items-center gap-3 py-3 transition-colors hover:bg-hover/60", ROW_PAD)}>
-      <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-fg">{project.name}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{project.name}</span>
       {/* The health in words: a row of colored dots told it by color alone. */}
-      <span className="flex-none text-[12px] text-muted">
+      <span className="flex-none text-xs text-muted-foreground">
         <Health services={project.services} />
       </span>
-      <span className="w-9 flex-none text-right font-mono text-[12px] text-faint tabular-nums">{total ? `${running}/${total}` : "0"}</span>
+      <span className="w-9 flex-none text-right font-mono text-xs text-faint tabular-nums">{total ? `${running}/${total}` : "0"}</span>
     </Link>
   );
 }
@@ -40,7 +40,7 @@ function Meter({ label, value }: { label: string; value: number | null }) {
   const pct = value === null ? null : Math.max(0, Math.min(100, value));
   return (
     <span className="flex min-w-0 flex-col gap-1">
-      <span className="flex items-baseline justify-between gap-2 text-[11px]">
+      <span className="flex items-baseline justify-between gap-2 text-xs">
         <span className="text-faint">{label}</span>
         <span className="font-mono text-fg-2 tabular-nums">{pct === null ? "–" : `${Math.round(pct)}%`}</span>
       </span>
@@ -62,7 +62,7 @@ export function ServerRow({ server: s }: { server: ServerCardData }) {
     <Link href={`/servers/${s.id}`} className={cn("flex flex-col gap-2.5 py-3 transition-colors hover:bg-hover/60", ROW_PAD)}>
       <span className="flex items-center gap-2.5">
         <StatusDot status={status} kind="server" />
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-fg">{s.name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{s.name}</span>
         <span className="flex-none text-xs text-faint">
           {!reachable ? `${statusText(s.status, "server")} · ${s.services} ${s.services === 1 ? "service" : "services"}` : `${s.running}/${s.services} running`}
         </span>

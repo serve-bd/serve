@@ -46,18 +46,18 @@ export function OrgLimitsView({ orgs, defaults, servers }: { orgs: Org[]; defaul
             return (
               <div key={o.id} className="flex flex-col gap-3 px-5 py-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-fg/[0.05] text-muted">
+                  <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-fg/[0.05] text-muted-foreground">
                     <Building2 className="size-4" />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-fg">
+                    <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-fg">
                       <Link href={`/settings/organizations/${o.id}`} className="hover:underline">
                         {o.name}
                       </Link>
                       {o.root && <Badge tone="info">Root</Badge>}
                       {o.custom ? <Badge>Own limits</Badge> : !o.root && hasAnyLimit(o.limits) ? <Badge>Default limits</Badge> : null}
                     </span>
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-muted-foreground">
                       {o.members} member{o.members === 1 ? "" : "s"} · {o.usage.projects ?? 0} project{o.usage.projects === 1 ? "" : "s"} · {o.usage.services ?? 0} service
                       {o.usage.services === 1 ? "" : "s"}
                       {hot.length > 0 && (
@@ -103,7 +103,7 @@ export function OrgLimitsView({ orgs, defaults, servers }: { orgs: Org[]; defaul
 
 export function LimitSummary({ limits, empty }: { limits: OrgLimits; empty: string }) {
   const set = limitCatalog.filter((l) => limits[l.key] != null);
-  if (!set.length && !limits.allowedServers) return <p className="text-[13px] text-muted">{empty}</p>;
+  if (!set.length && !limits.allowedServers) return <p className="text-sm text-muted-foreground">{empty}</p>;
   return (
     <div className="flex flex-wrap gap-1.5">
       {set.map((l) => (
@@ -168,7 +168,7 @@ export function LimitsDialog({ org, initial, servers, onClose }: { org: Org | nu
             </fieldset>
             {(limits.cpu != null || limits.memory != null) && !locked && (
               <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface-2 p-4">
-                <p className="text-[13px] leading-relaxed text-fg-2">
+                <p className="text-sm leading-relaxed text-fg-2">
                   New services without their own limits get these, so the totals stay honest. Existing services without limits count as the same.
                 </p>
                 <div className="grid grid-cols-2 gap-4">
@@ -196,7 +196,7 @@ export function LimitsDialog({ org, initial, servers, onClose }: { org: Org | nu
                 {allowed !== null && (
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {servers.map((s) => (
-                      <label key={s.id} className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-[13px] text-fg-2">
+                      <label key={s.id} className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-sm text-fg-2">
                         <Checkbox checked={allowed.includes(s.id)} onCheckedChange={(c) => setAllowed((a) => (c ? [...(a ?? []), s.id] : (a ?? []).filter((x) => x !== s.id)))} />
                         {s.name}
                       </label>

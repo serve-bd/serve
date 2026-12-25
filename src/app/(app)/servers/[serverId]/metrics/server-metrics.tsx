@@ -29,13 +29,13 @@ function uptime(seconds: number) {
 function Live({ icon, label, value, sub, meter }: { icon: React.ReactNode; label: string; value: string; sub?: string; meter?: [number, number] }) {
   return (
     <div className="flex flex-col gap-2 bg-surface px-5 py-4">
-      <span className="flex items-center gap-1.5 text-xs font-medium text-muted [&_svg]:size-3.5">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground [&_svg]:size-3.5">
         {icon}
         {label}
       </span>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="flex-none text-[20px] font-semibold whitespace-nowrap tabular-nums text-fg">{value}</span>
-        {sub && <span className="min-w-0 truncate text-[11px] text-faint tabular-nums">{sub}</span>}
+        <span className="flex-none text-[20px] font-medium whitespace-nowrap tabular-nums text-fg">{value}</span>
+        {sub && <span className="min-w-0 truncate text-xs text-faint tabular-nums">{sub}</span>}
       </div>
       {meter && <Meter value={meter[0]} max={meter[1]} />}
     </div>
@@ -46,8 +46,8 @@ function Panel({ title, value, children }: { title: string; value: string; child
   return (
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] font-medium text-muted">{title}</span>
-        <span className="text-[18px] font-semibold tabular-nums text-fg">{value}</span>
+        <span className="text-sm font-medium text-muted-foreground">{title}</span>
+        <span className="text-[18px] font-medium tabular-nums text-fg">{value}</span>
       </div>
       {children}
     </Card>
@@ -61,9 +61,9 @@ function TopList({ services, metric }: { services: Top[]; metric: "cpu" | "memor
     <div className="flex flex-col divide-y divide-line">
       {sorted.map((s) => (
         <Link key={s.id} href={`/projects/${s.projectId}/services/${s.id}/metrics`} className="group flex flex-col gap-1.5 px-5 py-2.5 transition-colors hover:bg-hover">
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
+          <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0 truncate">
-              <span className="font-medium text-fg group-hover:text-accent">{s.name}</span>
+              <span className="font-medium text-fg group-hover:text-primary">{s.name}</span>
               <span className="text-faint"> · {s.projectName}</span>
             </span>
             <span className="flex-none tabular-nums text-fg-2">{metric === "cpu" ? `${s.cpu.toFixed(1)}%` : formatBytes(s.memory)}</span>
@@ -114,21 +114,21 @@ export function ServerMetrics({ serverId, retentionHours, canManage }: { serverI
           />
         </div>
         {now && (
-          <div className="flex items-center gap-1.5 border-t border-line bg-surface-2/60 px-5 py-2 text-[11.5px] text-muted">
+          <div className="flex items-center gap-1.5 border-t border-line bg-surface-2/60 px-5 py-2 text-xs text-muted-foreground">
             <Clock className="size-3" /> Up {uptime(now.uptime)}
           </div>
         )}
       </Card>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-1.5 text-xs text-muted">
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {hours > retentionHours ? (
             <>
               <Info className="size-3.5 flex-none text-warn" />
               <span>
                 Only the last {retentionHours} hours are kept.{" "}
                 {canManage && (
-                  <Link href={`/servers/${serverId}`} className="text-accent hover:underline">
+                  <Link href={`/servers/${serverId}`} className="text-primary hover:underline">
                     Keep more history
                   </Link>
                 )}
@@ -144,7 +144,7 @@ export function ServerMetrics({ serverId, retentionHours, canManage }: { serverI
               key={r.hours}
               type="button"
               onClick={() => setHours(r.hours)}
-              className={cn("h-7 rounded-lg px-3 text-xs font-medium transition-all", hours === r.hours ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+              className={cn("h-7 rounded-lg px-3 text-xs font-medium transition-all", hours === r.hours ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
             >
               {r.label}
             </button>
@@ -173,11 +173,11 @@ export function ServerMetrics({ serverId, retentionHours, canManage }: { serverI
         ) : (
           <div className="grid grid-cols-1 @xl/page:grid-cols-2 @xl/page:divide-x @xl/page:divide-line">
             <div className="flex flex-col py-2">
-              <p className="px-5 pt-1 pb-1.5 text-[11px] font-medium text-faint">By CPU</p>
+              <p className="px-5 pt-1 pb-1.5 text-xs font-medium text-faint">By CPU</p>
               <TopList services={top.services} metric="cpu" />
             </div>
             <div className="flex flex-col border-t border-line py-2 @xl/page:border-t-0">
-              <p className="px-5 pt-1 pb-1.5 text-[11px] font-medium text-faint">By memory</p>
+              <p className="px-5 pt-1 pb-1.5 text-xs font-medium text-faint">By memory</p>
               <TopList services={top.services} metric="memory" />
             </div>
           </div>

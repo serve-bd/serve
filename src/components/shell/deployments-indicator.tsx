@@ -74,34 +74,35 @@ export function DeploymentsIndicator() {
       : `${done.length} deployments finished`;
 
   return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] justify-end">
+    <div className="flex min-w-0">
       <Popover>
         <PopoverTrigger
           className={cn(
-            "pointer-events-auto flex max-w-full items-center gap-2 rounded-full border bg-surface/95 py-2 pr-3 pl-3.5 text-[13px] font-medium text-fg shadow-lg backdrop-blur-xl transition-colors hover:bg-surface",
-            running.length ? "border-accent/40" : failed ? "border-bad/40" : "border-ok/40",
+            "pointer-events-auto flex max-w-full items-center gap-2 h-10 rounded-full bg-popover pr-3 pl-3.5 text-sm font-medium shadow-md ring-1 ring-foreground/10 transition-colors hover:bg-accent",
           )}
           aria-live="polite"
         >
           {running.length ? (
-            <Loader2 className="size-4 flex-none animate-spin text-accent" />
+            <Loader2 className="size-4 flex-none animate-spin text-primary" />
           ) : failed ? (
             <CircleX className="size-4 flex-none text-bad" />
           ) : (
             <CircleCheck className="size-4 flex-none text-ok" />
           )}
           <span className="truncate">{title}</span>
-          {running.length === 1 && <span className="flex-none text-xs font-normal text-muted tabular-nums">{elapsed(running[0].startedAt ?? running[0].createdAt, now)}</span>}
+          {running.length === 1 && (
+            <span className="flex-none text-xs font-normal text-muted-foreground tabular-nums">{elapsed(running[0].startedAt ?? running[0].createdAt, now)}</span>
+          )}
           <ChevronRight className="size-3.5 flex-none -rotate-90 text-faint" />
         </PopoverTrigger>
         <PopoverContent side="top" align="end" className="w-[min(22rem,calc(100vw-2rem))] p-1">
           <div className="flex items-center justify-between px-2.5 pt-1.5 pb-1">
-            <span className="text-[11px] font-medium text-faint">Deployments</span>
+            <span className="text-xs font-medium text-faint">Deployments</span>
             {done.length > 0 && (
               <button
                 type="button"
                 onClick={() => setDismissed((s) => new Set([...s, ...done.map((d) => d.id)]))}
-                className="inline-flex items-center gap-1 text-[11px] text-muted hover:text-fg"
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-fg"
               >
                 <X className="size-3" /> Clear finished
               </button>
@@ -117,19 +118,19 @@ export function DeploymentsIndicator() {
                     className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-hover"
                   >
                     {active ? (
-                      <Loader2 className="size-4 flex-none animate-spin text-accent" />
+                      <Loader2 className="size-4 flex-none animate-spin text-primary" />
                     ) : d.status === "success" ? (
                       <CircleCheck className="size-4 flex-none text-ok" />
                     ) : (
                       <CircleX className="size-4 flex-none text-bad" />
                     )}
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[13px] font-medium text-fg">{d.serviceName}</span>
-                      <span className="truncate text-xs text-muted">{d.projectName}</span>
+                      <span className="truncate text-sm font-medium text-fg">{d.serviceName}</span>
+                      <span className="truncate text-xs text-muted-foreground">{d.projectName}</span>
                     </span>
                     <span className="flex flex-none flex-col items-end">
-                      <span className={cn("text-xs", active ? "text-accent" : d.status === "success" ? "text-ok" : "text-bad")}>{label[d.status] ?? d.status}</span>
-                      {active && <span className="text-[11px] text-faint tabular-nums">{elapsed(d.startedAt ?? d.createdAt, now)}</span>}
+                      <span className={cn("text-xs", active ? "text-primary" : d.status === "success" ? "text-ok" : "text-bad")}>{label[d.status] ?? d.status}</span>
+                      {active && <span className="text-xs text-faint tabular-nums">{elapsed(d.startedAt ?? d.createdAt, now)}</span>}
                     </span>
                   </Link>
                 </li>

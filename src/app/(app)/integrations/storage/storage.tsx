@@ -158,10 +158,10 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
                     <ProviderMark provider={provider} />
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-center gap-2">
-                        <h3 className="truncate text-[15px] font-semibold text-fg">{d.name}</h3>
+                        <h3 className="truncate text-base font-medium text-fg">{d.name}</h3>
                         <Badge>{provider.label}</Badge>
                       </div>
-                      <p className="mt-0.5 truncate font-mono text-xs text-muted" title={d.endpoint}>
+                      <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground" title={d.endpoint}>
                         {host(d.endpoint)}
                       </p>
                     </div>
@@ -213,12 +213,12 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
                     </div>
                   </div>
 
-                  <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line px-5 py-4 text-[13px] sm:grid-cols-4">
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line px-5 py-4 text-sm sm:grid-cols-4">
                     <div className="min-w-0">
                       <dt className="text-xs text-faint">Bucket</dt>
-                      <dd className="truncate font-mono text-[12px] text-fg-2" title={`${d.bucket}${d.pathPrefix ? `/${d.pathPrefix}` : ""}`}>
+                      <dd className="truncate font-mono text-xs text-fg-2" title={`${d.bucket}${d.pathPrefix ? `/${d.pathPrefix}` : ""}`}>
                         {d.bucket}
-                        {d.pathPrefix && <span className="text-muted">/{d.pathPrefix}</span>}
+                        {d.pathPrefix && <span className="text-muted-foreground">/{d.pathPrefix}</span>}
                       </dd>
                     </div>
                     <div className="min-w-0">
@@ -235,7 +235,7 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
                     </div>
                   </dl>
 
-                  <div className="mt-auto flex min-w-0 flex-wrap items-center gap-1.5 border-t border-line px-5 py-3 text-xs text-muted">
+                  <div className="mt-auto flex min-w-0 flex-wrap items-center gap-1.5 border-t border-line px-5 py-3 text-xs text-muted-foreground">
                     <Database className="size-3.5 flex-none text-faint" />
                     {d.databases.length ? (
                       <>
@@ -316,7 +316,7 @@ function DestinationDialog({ destination, onClose }: { destination: Dest | null;
               <Input value={form.name} onChange={set("name")} required placeholder={provider.label} />
             </Field>
             <Field label="Endpoint">
-              <Input value={form.endpoint} onChange={set("endpoint")} required placeholder={provider.endpoint} className="font-mono text-[13px]" />
+              <Input value={form.endpoint} onChange={set("endpoint")} required placeholder={provider.endpoint} className="font-mono text-sm" />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Bucket">

@@ -71,7 +71,7 @@ export function DesignTab({ data, canManage, poweredBy }: { data: EditorData; ca
               <LogoSlot pageId={data.page.id} kind="logoDark" title="Logo on dark" url={data.logos.logoDark} surface="dark" disabled={!canManage} />
               <LogoSlot pageId={data.page.id} kind="favicon" title="Favicon" url={data.logos.favicon} surface="light" disabled={!canManage} />
             </div>
-            <p className="-mt-2 text-xs leading-relaxed text-muted">The favicon is the tab icon. Without one the logo stands in, then your instance's branding.</p>
+            <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">The favicon is the tab icon. Without one the logo stands in, then your instance's branding.</p>
             <SwitchRow title="Show the name next to the logo" checked={form.showName} onCheckedChange={(v) => set("showName", v)} disabled={!canManage} />
             <Field label="Description" optional>
               <Textarea
@@ -330,7 +330,7 @@ export function DesignTab({ data, canManage, poweredBy }: { data: EditorData; ca
 
         {canManage && (
           <div className="sticky bottom-4 z-10 flex items-center justify-end gap-3 rounded-xl border border-line bg-glass px-4 py-3 shadow-md backdrop-blur-xl">
-            <span className="mr-auto text-[13px] text-muted">{dirty ? "Unsaved changes" : "Saved"}</span>
+            <span className="mr-auto text-[13px] text-muted-foreground">{dirty ? "Unsaved changes" : "Saved"}</span>
             <Button size="sm" variant="ghost" disabled={!dirty || save.pending} onClick={() => setForm(saved)}>
               Discard
             </Button>
@@ -341,7 +341,7 @@ export function DesignTab({ data, canManage, poweredBy }: { data: EditorData; ca
         )}
       </div>
 
-      <div className="flex flex-col gap-3 xl:sticky xl:top-4">
+      <div className="flex flex-col gap-3 xl:sticky xl:top-16">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] font-medium text-fg-2">Preview</p>
           <div className="flex items-center gap-1 rounded-lg border border-line bg-sunken p-0.5">
@@ -357,7 +357,7 @@ export function DesignTab({ data, canManage, poweredBy }: { data: EditorData; ca
                 aria-label={label}
                 aria-pressed={device === key}
                 onClick={() => setDevice(key)}
-                className={cn("rounded-md p-1.5 text-muted transition-colors hover:text-fg", device === key && "bg-surface text-fg shadow-sm")}
+                className={cn("rounded-md p-1.5 text-muted-foreground transition-colors hover:text-fg", device === key && "bg-surface text-fg shadow-sm")}
               >
                 <Icon className="size-3.5" />
               </button>
@@ -385,7 +385,10 @@ export function DesignTab({ data, canManage, poweredBy }: { data: EditorData; ca
 function ThemeHint({ theme }: { theme: StatusDesign["theme"] }) {
   const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   return (
-    <span className="flex items-center gap-1 px-1.5 text-[11px] text-muted" title={theme === "auto" ? "Follows the visitor's device; the preview follows yours" : undefined}>
+    <span
+      className="flex items-center gap-1 px-1.5 text-[11px] text-muted-foreground"
+      title={theme === "auto" ? "Follows the visitor's device; the preview follows yours" : undefined}
+    >
       <Icon className="size-3.5" /> {theme === "auto" ? "Auto" : theme === "dark" ? "Dark" : "Light"}
     </span>
   );
@@ -421,7 +424,7 @@ function LogoSlot({
         disabled={disabled || upload.pending}
         onClick={() => input.current?.click()}
         className={cn(
-          "flex h-16 items-center justify-center rounded-lg border border-dashed border-line-strong px-3 transition-colors hover:border-accent",
+          "flex h-16 items-center justify-center rounded-lg border border-dashed border-line-strong px-3 transition-colors hover:border-primary",
           surface === "light" ? "bg-[#f6f7f9]" : "bg-[#0c0d10]",
         )}
         aria-label={url ? `Replace the ${title.toLowerCase()}` : `Upload a ${title.toLowerCase()}`}
@@ -541,7 +544,7 @@ function WordsCard({ form, set, disabled }: { form: Form; set: <K extends keyof 
                 onClick={() => setOpen(open === g.title ? null : g.title)}
               >
                 {g.title}
-                <span className="text-xs text-muted">{g.keys.filter((k) => form.labels[k]).length || ""}</span>
+                <span className="text-xs text-muted-foreground">{g.keys.filter((k) => form.labels[k]).length || ""}</span>
               </button>
               {open === g.title && (
                 <div className="flex flex-col gap-2 px-3 pb-3">
@@ -557,7 +560,7 @@ function WordsCard({ form, set, disabled }: { form: Form; set: <K extends keyof 
                     />
                   ))}
                   {g.keys.some((k) => DEFAULT_LABELS[k].includes("{")) && (
-                    <p className="text-xs text-muted">
+                    <p className="text-xs text-muted-foreground">
                       <code className="font-mono">{"{days}"}</code> and <code className="font-mono">{"{name}"}</code> are filled in.
                     </p>
                   )}

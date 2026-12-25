@@ -6,105 +6,127 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * Serve design tokens.
- * Graphite surfaces, one sodium-amber accent, status colors reserved for state.
+ * shadcn/ui tokens (neutral), unchanged. Files added with `shadcn add` use them directly.
+ * An organization's brand colour replaces --primary and --ring (lib/branding.ts).
  */
 :root {
-  --bg: #f5f5f7;
-  --bg-sunken: #ececf0;
-  --surface: #ffffff;
-  --surface-2: #fafafc;
-  --surface-hover: #f0f0f3;
-  --line: rgb(0 0 0 / 0.075);
-  --line-strong: rgb(0 0 0 / 0.13);
-  --fg: #1d1d1f;
-  --fg-2: #3a3a3c;
-  --muted: #6e6e73;
-  --faint: #a1a1a6;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
 
-  --accent: #0071e3;
-  --accent-strong: #0062c4;
-  --accent-fg: #ffffff;
-  --accent-soft: rgb(0 113 227 / 0.1);
-
-  --ok: #1f9d55;
-  --ok-soft: rgb(31 157 85 / 0.1);
-  --info: #0071e3;
-  --info-soft: rgb(0 113 227 / 0.1);
-  --warn: #c77700;
-  --warn-soft: rgb(199 119 0 / 0.11);
-  --bad: #e0352b;
-  --bad-soft: rgb(224 53 43 / 0.09);
-  --idle: #aeaeb2;
-
-  --ring: rgb(0 113 227 / 0.45);
-  --shadow-sm: 0 0.5px 1px rgb(0 0 0 / 0.05), 0 1px 3px rgb(0 0 0 / 0.04);
-  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.08);
-  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.04), 0 24px 60px -12px rgb(0 0 0 / 0.2);
-  --backdrop: rgb(0 0 0 / 0.22);
-  --glass: rgb(250 250 252 / 0.72);
-
-  --log-bg: #1c1c1e;
-  --log-fg: #e5e5ea;
+  /* Serve's additions: states, logs, and the primary's hover and tint. */
+  --primary-strong: oklch(0.32 0 0);
+  --primary-soft: oklch(0 0 0 / 6%);
+  --ok: oklch(0.55 0.14 150);
+  --ok-soft: oklch(0.55 0.14 150 / 10%);
+  --info: oklch(0.55 0.19 258);
+  --info-soft: oklch(0.55 0.19 258 / 10%);
+  --warn: oklch(0.6 0.14 65);
+  --warn-soft: oklch(0.6 0.14 65 / 11%);
+  --bad: var(--destructive);
+  --bad-soft: oklch(0.577 0.245 27.325 / 9%);
+  --idle: oklch(0.72 0 0);
+  --faint: oklch(0.63 0 0);
+  --surface-2: oklch(0.985 0 0);
+  --sunken: oklch(0.97 0 0);
+  --backdrop: oklch(0 0 0 / 30%);
+  --log-bg: oklch(0.17 0 0);
+  --log-fg: oklch(0.92 0 0);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0b0b0d;
-  --bg-sunken: #050506;
-  --surface: #161618;
-  --surface-2: #1c1c1e;
-  --surface-hover: #232326;
-  --line: rgb(255 255 255 / 0.075);
-  --line-strong: rgb(255 255 255 / 0.13);
-  --fg: #f5f5f7;
-  --fg-2: #d1d1d6;
-  --muted: #98989d;
-  --faint: #636366;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.175 0 0);
 
-  --accent: #0a84ff;
-  --accent-strong: #409cff;
-  --accent-fg: #ffffff;
-  --accent-soft: rgb(10 132 255 / 0.16);
-
-  --ok: #30d158;
-  --ok-soft: rgb(48 209 88 / 0.13);
-  --info: #0a84ff;
-  --info-soft: rgb(10 132 255 / 0.15);
-  --warn: #ffb340;
-  --warn-soft: rgb(255 179 64 / 0.13);
-  --bad: #ff453a;
-  --bad-soft: rgb(255 69 58 / 0.13);
-  --idle: #636366;
-
-  --ring: rgb(10 132 255 / 0.55);
-  --shadow-sm: 0 0.5px 1px rgb(0 0 0 / 0.5);
-  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -10px rgb(0 0 0 / 0.6);
-  --shadow-lg: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 28px 64px -16px rgb(0 0 0 / 0.8);
-  --backdrop: rgb(0 0 0 / 0.5);
-  --glass: rgb(22 22 24 / 0.72);
-
-  --log-bg: #0a0a0b;
-  --log-fg: #d1d1d6;
+  --primary-strong: oklch(0.985 0 0);
+  --primary-soft: oklch(1 0 0 / 9%);
+  --ok: oklch(0.76 0.16 152);
+  --ok-soft: oklch(0.76 0.16 152 / 13%);
+  --info: oklch(0.72 0.13 255);
+  --info-soft: oklch(0.72 0.13 255 / 14%);
+  --warn: oklch(0.8 0.14 75);
+  --warn-soft: oklch(0.8 0.14 75 / 13%);
+  --bad-soft: oklch(0.704 0.191 22.216 / 13%);
+  --idle: oklch(0.55 0 0);
+  --faint: oklch(0.6 0 0);
+  --surface-2: oklch(0.235 0 0);
+  --sunken: oklch(0.165 0 0);
+  --backdrop: oklch(0 0 0 / 55%);
+  --log-bg: oklch(0.125 0 0);
+  --log-fg: oklch(0.87 0 0);
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-sunken: var(--bg-sunken);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-hover: var(--surface-hover);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-fg: var(--fg);
-  --color-fg-2: var(--fg-2);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
-  --color-faint: var(--faint);
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-fg: var(--accent-fg);
-  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+
+  /* Serve's shorter names for the same colours, used across the pages. */
+  --color-bg: var(--background);
+  --color-sunken: var(--sunken);
+  --color-surface: var(--card);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--accent);
+  --color-line: var(--border);
+  --color-line-strong: var(--input);
+  --color-fg: var(--foreground);
+  --color-fg-2: color-mix(in oklab, var(--foreground) 82%, transparent);
+  --color-faint: var(--faint);
+  --color-glass: color-mix(in oklab, var(--background) 85%, transparent);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-info: var(--info);
@@ -117,19 +139,15 @@
   --color-log-bg: var(--log-bg);
   --color-log-fg: var(--log-fg);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body), "Segoe UI", system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-body), "Segoe UI", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, var(--font-code), Menlo, monospace;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-body), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, Menlo, monospace;
 
-  --shadow-sm: var(--shadow-sm);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --color-glass: var(--glass);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.2);
+  --radius-2xl: calc(var(--radius) * 1.4);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -177,29 +195,27 @@
 
 @layer base {
   * {
-    border-color: var(--line);
+    border-color: var(--border);
   }
   html {
-    background: var(--bg);
+    background: var(--background);
     -webkit-tap-highlight-color: transparent;
   }
   body {
     position: relative;
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
-    letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv11", "ss03";
   }
   .root {
     isolation: isolate;
   }
   ::selection {
-    background: color-mix(in oklab, var(--accent) 35%, transparent);
+    background: color-mix(in oklab, var(--primary) 20%, transparent);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -213,7 +229,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.022em;
+    letter-spacing: -0.015em;
   }
   code,
   kbd,
@@ -227,7 +243,7 @@
 }
 
 @layer components {
-  /* Status lamp: the signature element. */
+  /* Status dot. */
   .led {
     --led: var(--idle);
     position: relative;
@@ -237,17 +253,13 @@
     flex: none;
     border-radius: 999px;
     background: var(--led);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--led) 16%, transparent);
-  }
-  .led[data-state="off"] {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--led) 14%, transparent);
   }
   .led[data-pulse] {
     animation: var(--animate-led);
   }
 
   .skeleton {
-    background: linear-gradient(90deg, var(--surface-hover) 25%, var(--line) 50%, var(--surface-hover) 75%);
+    background: linear-gradient(90deg, var(--muted) 25%, var(--border) 50%, var(--muted) 75%);
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
     border-radius: var(--radius-sm);
@@ -255,7 +267,7 @@
 
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-color: var(--input) transparent;
   }
 
   .scrollbar-none {
@@ -270,7 +282,7 @@
     position: fixed;
     z-index: 60;
     right: 16px;
-    bottom: calc(16px + var(--deploy-pill, 0px));
+    bottom: calc(16px + max(var(--deploy-pill, 0px), var(--health-pill, 0px)));
     width: min(380px, calc(100vw - 32px));
     transition: bottom 0.2s ease;
   }

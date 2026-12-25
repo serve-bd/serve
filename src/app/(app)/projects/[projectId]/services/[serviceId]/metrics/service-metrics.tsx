@@ -22,8 +22,8 @@ function Panel({ title, value, children }: { title: string; value: string; child
   return (
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-baseline justify-between">
-        <span className="text-[13px] font-medium text-muted">{title}</span>
-        <span className="text-[20px] font-semibold tabular-nums text-fg">{value}</span>
+        <span className="text-sm font-medium text-muted-foreground">{title}</span>
+        <span className="text-[20px] font-medium tabular-nums text-fg">{value}</span>
       </div>
       {children}
     </Card>
@@ -71,7 +71,7 @@ function StatusBars({ series, picked, setPicked }: { series: Req["series"]; pick
           </button>
         ))}
       </div>
-      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground">
         {shown ? (
           <>
             <span className="font-medium text-fg">{new Date(shown.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
@@ -157,7 +157,7 @@ export function ServiceMetrics({
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => pick(id)}
-                className={cn("h-7 rounded-lg px-3 text-[13px] font-medium transition-all", tab === id ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+                className={cn("h-7 rounded-lg px-3 text-sm font-medium transition-all", tab === id ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
               >
                 {label}
               </button>
@@ -176,7 +176,7 @@ export function ServiceMetrics({
                 // A bar picked in another range is not on the chart any more.
                 setPicked(null);
               }}
-              className={cn("h-7 rounded-lg px-3 text-xs font-medium transition-all", hours === r.hours ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+              className={cn("h-7 rounded-lg px-3 text-xs font-medium transition-all", hours === r.hours ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
             >
               {r.label}
             </button>
@@ -187,7 +187,7 @@ export function ServiceMetrics({
         <div className="grid grid-cols-1 gap-4 @4xl/page:grid-cols-[2fr_1fr]">
           <Panel title="Requests" value={req ? compact(req.totals.requests) : "—"}>
             <StatusBars series={points} picked={picked} setPicked={setPicked} />
-            <div className="flex flex-wrap gap-4 text-xs text-muted">
+            <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
               {[
                 ["2xx", "bg-ok"],
                 ["3xx", "bg-info"],
@@ -203,10 +203,10 @@ export function ServiceMetrics({
           </Panel>
           <div className="grid gap-4">
             <Panel title="Avg response" value={req ? `${Math.round(req.totals.avgMs)} ms` : "—"}>
-              <AreaChart data={(req?.series ?? []).map((p) => ({ t: p.t, v: p.avgMs }))} color="var(--accent)" format={(v) => `${Math.round(v)} ms`} height={56} />
+              <AreaChart data={(req?.series ?? []).map((p) => ({ t: p.t, v: p.avgMs }))} color="var(--primary)" format={(v) => `${Math.round(v)} ms`} height={56} />
             </Panel>
             <Panel title="Server errors" value={req ? compact(req.totals.errors) : "—"}>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 {req?.totals.requests
                   ? `${((req.totals.errors / req.totals.requests) * 100).toFixed(2)}% of requests · ${formatBytes(req.totals.bytes)} sent`
                   : "5xx responses from this service."}
@@ -226,7 +226,7 @@ export function ServiceMetrics({
         />
       )}
       {tab !== "resources" ? null : !resources ? (
-        <p className="px-1 text-xs text-muted">
+        <p className="px-1 text-xs text-muted-foreground">
           Its server does not collect metrics, so CPU, memory and network use are not shown. Admins turn them on in the server&apos;s settings.
         </p>
       ) : (
@@ -237,7 +237,7 @@ export function ServiceMetrics({
             </Panel>
             <Panel title="Memory" value={last && !memUnknown ? formatBytes(last.memory) : "—"}>
               {memUnknown ? (
-                <p className="flex h-[160px] items-center justify-center px-4 text-center text-[13px] text-muted">
+                <p className="flex h-[160px] items-center justify-center px-4 text-center text-sm text-muted-foreground">
                   Docker on this server does not report memory use. This happens when Docker runs inside another container.
                 </p>
               ) : (

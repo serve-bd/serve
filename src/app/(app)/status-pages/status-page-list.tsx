@@ -72,7 +72,7 @@ export function StatusPageList({ pages, canManage }: { pages: Row[]; canManage: 
           <span className={cn("size-2.5 flex-none rounded-full", levelDot[p.overall])} title={LEVEL_TEXT[p.overall]} />
           <Link href={`/status-pages/${p.id}`} className="min-w-0 flex-1 after:absolute after:inset-0">
             <p className="truncate text-[14px] font-semibold text-fg">{p.name}</p>
-            <p className="truncate text-xs text-muted">
+            <p className="truncate text-xs text-muted-foreground">
               {p.domain ?? `/status/${p.slug}`} · {p.components} component{p.components === 1 ? "" : "s"}
               {p.openIncidents > 0 && (
                 <span className="text-bad">
@@ -88,7 +88,7 @@ export function StatusPageList({ pages, canManage }: { pages: Row[]; canManage: 
               href={p.url}
               target="_blank"
               rel="noopener"
-              className="relative z-10 rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+              className="relative z-10 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-hover hover:text-fg"
               aria-label={`Open ${p.name}`}
             >
               <ExternalLink className="size-4" />

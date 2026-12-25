@@ -151,7 +151,7 @@ export function DataBrowser({
                     <ShieldAlert /> Changes allowed
                   </Badge>
                 )}
-                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-fg-2">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-fg-2">
                   <Switch checked={readOnly} onCheckedChange={(v) => void toggleReadOnly(v)} aria-label="Read only" />
                   Read only
                 </label>
@@ -247,7 +247,7 @@ export function DataBrowser({
           </Tabs>
         )}
       </Card>
-      <p className="px-1 text-xs leading-relaxed text-muted">
+      <p className="px-1 text-xs leading-relaxed text-muted-foreground">
         Like the console, this page needs the console permission{canWrite ? "" : "; changing the data also needs the permission to manage services"}. Queries run as Serve&apos;s
         own login, stop after 30 seconds and show up to 1,000 rows.
       </p>
@@ -306,7 +306,7 @@ function TableBrowser({
         <div className="flex items-center gap-1.5 border-b border-line p-2">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Find a ${noun}`} className="h-8 pl-8 text-[13px]" aria-label={`Find a ${noun}`} />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Find a ${noun}`} className="h-8 pl-8 text-sm" aria-label={`Find a ${noun}`} />
           </div>
           <Button size="icon-sm" variant="ghost" onClick={onRefresh} aria-label={`Refresh the ${noun}s`} title="Refresh">
             <RotateCw />
@@ -315,7 +315,7 @@ function TableBrowser({
         <nav className="scrollbar-thin flex-1 overflow-y-auto p-1.5">
           {schemas.map((schema) => (
             <div key={schema ?? ""} className="mb-1">
-              {schema !== null && overview.schemas.length > 1 && <p className="px-2 pt-2 pb-1 text-[11px] font-medium text-faint">{schema}</p>}
+              {schema !== null && overview.schemas.length > 1 && <p className="px-2 pt-2 pb-1 text-xs font-medium text-faint">{schema}</p>}
               {shown
                 .filter((t) => t.schema === schema)
                 .map((t) => {
@@ -326,8 +326,8 @@ function TableBrowser({
                       type="button"
                       onClick={() => setSelected({ schema: t.schema, name: t.name })}
                       className={cn(
-                        "flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors",
-                        active ? "bg-accent-soft text-accent-strong" : "text-fg-2 hover:bg-hover hover:text-fg",
+                        "flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+                        active ? "bg-primary-soft text-primary-strong" : "text-fg-2 hover:bg-hover hover:text-fg",
                       )}
                     >
                       {t.kind.includes("view") ? (
@@ -337,14 +337,14 @@ function TableBrowser({
                       ) : (
                         <Table2 className="size-3.5 flex-none opacity-60" />
                       )}
-                      <span className="min-w-0 flex-1 truncate font-mono text-[12.5px]">{t.name}</span>
-                      {t.rows !== null && <span className="flex-none text-[11px] text-faint tabular-nums">{compact(t.rows)}</span>}
+                      <span className="min-w-0 flex-1 truncate font-mono text-xs">{t.name}</span>
+                      {t.rows !== null && <span className="flex-none text-xs text-faint tabular-nums">{compact(t.rows)}</span>}
                     </button>
                   );
                 })}
             </div>
           ))}
-          {!shown.length && <p className="px-2 py-3 text-[13px] text-muted">No {noun} matches.</p>}
+          {!shown.length && <p className="px-2 py-3 text-sm text-muted-foreground">No {noun} matches.</p>}
         </nav>
       </aside>
       <div className="min-w-0">
@@ -421,11 +421,11 @@ function TableView({
     <div className="flex min-w-0 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4 sm:px-5">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h4 className="min-w-0 font-mono text-[14px] font-semibold break-all text-fg">
-            {showSchema && table.schema ? <span className="text-muted">{table.schema}.</span> : null}
+          <h4 className="min-w-0 font-mono text-sm font-medium break-all text-fg">
+            {showSchema && table.schema ? <span className="text-muted-foreground">{table.schema}.</span> : null}
             {table.name}
           </h4>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             {[info.kind, info.rows !== null ? `about ${count(info.rows)} ${family === "mongo" ? "documents" : "rows"}` : null, info.bytes ? formatBytes(info.bytes) : null]
               .filter(Boolean)
               .join(" · ")}
@@ -557,7 +557,7 @@ function RowsView({
             value={draft.value}
             onChange={(e) => setDraft((d) => ({ ...d, value: e.target.value }))}
             placeholder="Value"
-            className="h-8 min-w-32 flex-1 text-[13px]"
+            className="h-8 min-w-32 flex-1 text-sm"
             aria-label="Value"
           />
         )}
@@ -589,7 +589,7 @@ function RowsView({
         </Button>
       </form>
       {filter && (
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Rows where <span className="font-mono text-fg-2">{filter.column}</span> {FILTER_LABELS.find((f) => f.value === filter.op)?.label}
           {filter.op !== "null" && filter.op !== "notnull" && (
             <>
@@ -673,14 +673,14 @@ function DocumentsView({ serviceId, reference, readOnly }: { serviceId: string; 
           value={draft.filter}
           onChange={(e) => setDraft((d) => ({ ...d, filter: e.target.value }))}
           placeholder='Filter, like { "status": "active" }'
-          className="h-8 min-w-48 flex-[2] font-mono text-[12.5px]"
+          className="h-8 min-w-48 flex-[2] font-mono text-xs"
           aria-label="Filter"
         />
         <Input
           value={draft.sort}
           onChange={(e) => setDraft((d) => ({ ...d, sort: e.target.value }))}
           placeholder='Sort, like { "_id": -1 }'
-          className="h-8 min-w-36 flex-1 font-mono text-[12.5px]"
+          className="h-8 min-w-36 flex-1 font-mono text-xs"
           aria-label="Sort"
         />
         <Button size="sm" type="submit">
@@ -786,11 +786,11 @@ function StructureView({ state, family }: { state: { data: Structure | null; err
   return (
     <div className="flex min-w-0 flex-col gap-5 p-4 sm:p-5">
       <section className="flex min-w-0 flex-col gap-2">
-        <h5 className="text-[13px] font-semibold text-fg">{family === "mongo" ? "Fields" : "Columns"}</h5>
-        {family === "mongo" && <p className="text-xs text-muted">Seen in the first 100 documents, with their types.</p>}
+        <h5 className="text-sm font-medium text-fg">{family === "mongo" ? "Fields" : "Columns"}</h5>
+        {family === "mongo" && <p className="text-xs text-muted-foreground">Seen in the first 100 documents, with their types.</p>}
         <div className="scrollbar-thin overflow-x-auto rounded-lg border border-line">
-          <table className="w-full min-w-max text-[13px]">
-            <thead className="bg-surface-2 text-left text-xs text-muted">
+          <table className="w-full min-w-max text-sm">
+            <thead className="bg-surface-2 text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Name</th>
                 <th className="px-3 py-2 font-medium">Type</th>
@@ -801,7 +801,7 @@ function StructureView({ state, family }: { state: { data: Structure | null; err
             <tbody className="divide-y divide-line">
               {columns.map((c) => (
                 <tr key={c.name}>
-                  <td className="px-3 py-2 font-mono text-[12.5px] text-fg">
+                  <td className="px-3 py-2 font-mono text-xs text-fg">
                     <span className="flex items-center gap-2">
                       {c.name}
                       {c.primaryKey && (
@@ -811,34 +811,32 @@ function StructureView({ state, family }: { state: { data: Structure | null; err
                       )}
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-mono text-[12.5px] text-fg-2">{c.type}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-fg-2">{c.type}</td>
                   {family !== "mongo" && <td className="px-3 py-2 text-fg-2">{c.nullable ? "yes" : "no"}</td>}
-                  {family !== "mongo" && <td className="max-w-80 truncate px-3 py-2 font-mono text-[12.5px] text-muted">{c.default ?? ""}</td>}
+                  {family !== "mongo" && <td className="max-w-80 truncate px-3 py-2 font-mono text-xs text-muted-foreground">{c.default ?? ""}</td>}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {!columns.length && <p className="text-[13px] text-muted">No {family === "mongo" ? "documents to read fields from" : "columns"}.</p>}
+        {!columns.length && <p className="text-sm text-muted-foreground">No {family === "mongo" ? "documents to read fields from" : "columns"}.</p>}
       </section>
       <section className="flex min-w-0 flex-col gap-2">
-        <h5 className="text-[13px] font-semibold text-fg">
-          {indexes.some((i) => ["Primary key", "Sorting key", "Partition key"].includes(i.name)) ? "Keys and indexes" : "Indexes"}
-        </h5>
+        <h5 className="text-sm font-medium text-fg">{indexes.some((i) => ["Primary key", "Sorting key", "Partition key"].includes(i.name)) ? "Keys and indexes" : "Indexes"}</h5>
         {indexes.length ? (
           <ul className="divide-y divide-line rounded-lg border border-line">
             {indexes.map((i) => (
               <li key={i.name} className="flex flex-col gap-1 px-3 py-2.5">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[12.5px] font-medium text-fg">{i.name}</span>
+                  <span className="font-mono text-xs font-medium text-fg">{i.name}</span>
                   {i.primary ? <Badge tone="accent">primary</Badge> : i.unique ? <Badge tone="info">unique</Badge> : null}
                 </span>
-                <code className="font-mono text-xs break-all text-muted">{i.definition}</code>
+                <code className="font-mono text-xs break-all text-muted-foreground">{i.definition}</code>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-muted">No indexes.</p>
+          <p className="text-sm text-muted-foreground">No indexes.</p>
         )}
       </section>
     </div>
@@ -848,7 +846,7 @@ function StructureView({ state, family }: { state: { data: Structure | null; err
 /* ------------------------------------------------------------- Shared pieces */
 
 function ErrorBox({ message }: { message: string }) {
-  return <pre className="rounded-lg border border-bad/30 bg-bad-soft px-3 py-2.5 font-mono text-[12.5px] leading-relaxed break-words whitespace-pre-wrap text-bad">{message}</pre>;
+  return <pre className="rounded-lg border border-bad/30 bg-bad-soft px-3 py-2.5 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-bad">{message}</pre>;
 }
 
 function TableSkeleton() {
@@ -881,7 +879,7 @@ function Pager({
   const from = page * PAGE_SIZE;
   const more = total === null ? shown === PAGE_SIZE : capped || from + shown < total;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
       <span className="tabular-nums">
         {shown ? `${count(from + 1)}–${count(from + shown)}` : "0"}
         {total !== null && ` of ${count(total)}${capped ? "+" : ""} ${noun}`}
@@ -921,7 +919,7 @@ function ResultTable({
   return (
     <>
       <div className={cn("scrollbar-thin max-h-[36rem] overflow-auto rounded-lg border border-line transition-opacity", loading && "opacity-60")}>
-        <table className="w-max min-w-full border-separate border-spacing-0 text-[12.5px]">
+        <table className="w-max min-w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr>
               {columns.map((c, i) => {
@@ -957,7 +955,7 @@ function ResultTable({
                         onClick={() => setOpen({ column: c, value: v, row })}
                         className={cn(
                           "block max-w-[22rem] min-w-0 truncate px-3 py-1.5 text-left font-mono",
-                          v === null ? "text-faint italic" : first === "label" && i === 0 ? "text-muted" : "text-fg",
+                          v === null ? "text-faint italic" : first === "label" && i === 0 ? "text-muted-foreground" : "text-fg",
                         )}
                         title={v !== null && v.length > 40 ? "Show all" : undefined}
                       >
@@ -970,7 +968,7 @@ function ResultTable({
             ))}
           </tbody>
         </table>
-        {!rows.length && <p className="px-3 py-6 text-center text-[13px] text-muted">{empty}</p>}
+        {!rows.length && <p className="px-3 py-6 text-center text-sm text-muted-foreground">{empty}</p>}
       </div>
       {open && <ValueDialog title={open.column} value={open.value} onClose={() => setOpen(null)} />}
     </>
@@ -994,7 +992,7 @@ function ValueDialog({ title, value, onClose }: { title: string; value: Cell; on
         <DialogHeader title={<span className="font-mono break-all">{title}</span>} description={value === null ? "NULL" : `${count(value.length)} characters`} />
         <DialogBody className="flex flex-col gap-2">
           {pretty !== null && (
-            <pre className="scrollbar-thin max-h-[60vh] overflow-auto rounded-lg border border-line bg-sunken p-3 font-mono text-[12.5px] leading-relaxed break-words whitespace-pre-wrap text-fg">
+            <pre className="scrollbar-thin max-h-[60vh] overflow-auto rounded-lg border border-line bg-sunken p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg">
               {pretty}
             </pre>
           )}
@@ -1010,14 +1008,12 @@ function ValueDialog({ title, value, onClose }: { title: string; value: Cell; on
 }
 
 function DocumentList({ documents, loading, empty, onEdit }: { documents: string[]; loading?: boolean; empty: string; onEdit?: (document: string, index: number) => void }) {
-  if (!documents.length) return <p className="rounded-lg border border-line px-3 py-6 text-center text-[13px] text-muted">{empty}</p>;
+  if (!documents.length) return <p className="rounded-lg border border-line px-3 py-6 text-center text-sm text-muted-foreground">{empty}</p>;
   return (
     <ul className={cn("flex flex-col gap-2 transition-opacity", loading && "opacity-60")}>
       {documents.map((d, i) => (
         <li key={i} className="group relative">
-          <pre className="scrollbar-thin max-h-80 overflow-auto rounded-lg border border-line bg-sunken/60 p-3 font-mono text-[12px] leading-relaxed whitespace-pre text-fg">
-            {d}
-          </pre>
+          <pre className="scrollbar-thin max-h-80 overflow-auto rounded-lg border border-line bg-sunken/60 p-3 font-mono text-xs leading-relaxed whitespace-pre text-fg">{d}</pre>
           <span className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
             {onEdit && (
               <Button size="icon-sm" variant="ghost" onClick={() => onEdit(d, i)} aria-label="Edit the document" title="Edit">
@@ -1091,7 +1087,7 @@ function KvBrowser({ serviceId, database }: { serviceId: string; database: strin
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
               placeholder="Pattern, like user:*"
-              className="h-8 pl-8 font-mono text-[12.5px]"
+              className="h-8 pl-8 font-mono text-xs"
               aria-label="Key pattern"
             />
           </div>
@@ -1099,7 +1095,7 @@ function KvBrowser({ serviceId, database }: { serviceId: string; database: strin
             Scan
           </Button>
         </form>
-        {scan.error && <p className="px-3 py-2 text-[13px] text-bad">{scan.error}</p>}
+        {scan.error && <p className="px-3 py-2 text-sm text-bad">{scan.error}</p>}
         <nav className="scrollbar-thin max-h-72 flex-1 overflow-y-auto p-1.5 @3xl/page:max-h-none">
           {keys.map((k) => (
             <button
@@ -1108,17 +1104,19 @@ function KvBrowser({ serviceId, database }: { serviceId: string; database: strin
               onClick={() => setSelected(k.key)}
               className={cn(
                 "flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors",
-                selected === k.key ? "bg-accent-soft text-accent-strong" : "text-fg-2 hover:bg-hover hover:text-fg",
+                selected === k.key ? "bg-primary-soft text-primary-strong" : "text-fg-2 hover:bg-hover hover:text-fg",
               )}
             >
-              <span className="min-w-0 flex-1 truncate font-mono text-[12.5px]">{k.key}</span>
-              {k.ttl >= 0 && <span className="flex-none text-[11px] text-faint">TTL</span>}
+              <span className="min-w-0 flex-1 truncate font-mono text-xs">{k.key}</span>
+              {k.ttl >= 0 && <span className="flex-none text-xs text-faint">TTL</span>}
               <Badge tone={KV_TONES[k.type] ?? "neutral"} className="flex-none">
                 {k.type}
               </Badge>
             </button>
           ))}
-          {!keys.length && !scan.loading && !scan.error && <p className="px-2 py-3 text-[13px] text-muted">{applied === "*" ? "This database has no keys." : "No keys match."}</p>}
+          {!keys.length && !scan.loading && !scan.error && (
+            <p className="px-2 py-3 text-sm text-muted-foreground">{applied === "*" ? "This database has no keys." : "No keys match."}</p>
+          )}
           {!keys.length && scan.loading && (
             <div className="flex flex-col gap-2 p-1.5">
               {[0, 1, 2, 3].map((i) => (
@@ -1180,8 +1178,8 @@ function KeyView({ serviceId, database, name }: { serviceId: string; database: s
   return (
     <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-5">
       <div className="flex flex-col gap-1">
-        <h4 className="font-mono text-[14px] font-semibold break-all whitespace-pre-wrap text-fg">{value.key}</h4>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+        <h4 className="font-mono text-sm font-medium break-all whitespace-pre-wrap text-fg">{value.key}</h4>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <Badge tone={KV_TONES[value.type] ?? "neutral"}>{value.type}</Badge>
           <span>{ttlText(value.ttl)}</span>
           {value.size >= 0 && (
@@ -1195,11 +1193,11 @@ function KeyView({ serviceId, database, name }: { serviceId: string; database: s
         </p>
       </div>
       {value.type === "none" ? (
-        <p className="text-[13px] text-muted">This key is gone. It may have expired.</p>
+        <p className="text-sm text-muted-foreground">This key is gone. It may have expired.</p>
       ) : value.type === "string" ? (
         <>
           <div className="relative">
-            <pre className="scrollbar-thin max-h-[32rem] overflow-auto rounded-lg border border-line bg-sunken/60 p-3 font-mono text-[12.5px] leading-relaxed break-words whitespace-pre-wrap text-fg">
+            <pre className="scrollbar-thin max-h-[32rem] overflow-auto rounded-lg border border-line bg-sunken/60 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg">
               {value.entries[0]?.[0] ?? ""}
             </pre>
             <CopyButton value={value.entries[0]?.[0] ?? ""} label="Copy the value" className="absolute top-2 right-2" />
@@ -1215,7 +1213,7 @@ function KeyView({ serviceId, database, name }: { serviceId: string; database: s
             empty="Empty."
             first={value.type === "list" || value.type === "hash" ? "label" : undefined}
           />
-          <div className="flex items-center justify-between text-xs text-muted">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="tabular-nums">
               {count(value.entries.length)} of {count(value.size)}
             </span>
@@ -1227,7 +1225,7 @@ function KeyView({ serviceId, database, name }: { serviceId: string; database: s
           </div>
         </>
       ) : (
-        <p className="text-[13px] text-muted">Values of type {value.type} cannot be shown here. Use the Query tab.</p>
+        <p className="text-sm text-muted-foreground">Values of type {value.type} cannot be shown here. Use the Query tab.</p>
       )}
     </div>
   );
@@ -1336,7 +1334,7 @@ function QueryPanel({ serviceId, engine, family, overview, readOnly }: { service
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder='A command, like GET "user:1"'
-            className="min-w-48 flex-1 font-mono text-[13px]"
+            className="min-w-48 flex-1 font-mono text-sm"
             aria-label="Command"
             spellCheck={false}
           />
@@ -1370,7 +1368,7 @@ function QueryPanel({ serviceId, engine, family, overview, readOnly }: { service
                 }))}
               />
               {operation === "distinct" && (
-                <Input value={field} onChange={(e) => setField(e.target.value)} placeholder="Field" className="h-8 w-40 font-mono text-[12.5px]" aria-label="Field" />
+                <Input value={field} onChange={(e) => setField(e.target.value)} placeholder="Field" className="h-8 w-40 font-mono text-xs" aria-label="Field" />
               )}
             </div>
           )}
@@ -1394,12 +1392,12 @@ function QueryPanel({ serviceId, engine, family, overview, readOnly }: { service
               <Kbd>Ctrl</Kbd>
               <Kbd>Enter</Kbd>
             </span>
-            <span className="text-xs text-muted">{family === "mongo" ? op.hint : limits}</span>
+            <span className="text-xs text-muted-foreground">{family === "mongo" ? op.hint : limits}</span>
           </div>
         </>
       )}
       {family === "kv" && (
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           {readOnly ? "Read only: read commands run (GET, HGETALL, SCAN, TTL…), commands that write are refused." : "Changes allowed: every command runs, and is logged."} {limits}
         </p>
       )}
@@ -1413,7 +1411,7 @@ function QueryPanel({ serviceId, engine, family, overview, readOnly }: { service
                 setText(h);
                 void runQuery(h);
               }}
-              className="max-w-full truncate rounded-md border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11.5px] text-fg-2 hover:bg-hover hover:text-fg"
+              className="max-w-full truncate rounded-md border border-line bg-surface-2 px-2 py-0.5 font-mono text-xs text-fg-2 hover:bg-hover hover:text-fg"
             >
               {h}
             </button>
@@ -1439,14 +1437,14 @@ function QueryResultView({ result }: { result: ExplorerQueryResult }) {
   if (result.error) {
     return (
       <div className="flex flex-col gap-1.5">
-        <p className="text-xs text-muted">Failed after {time}</p>
+        <p className="text-xs text-muted-foreground">Failed after {time}</p>
         <ErrorBox message={result.error} />
       </div>
     );
   }
   const r = result.result;
   if (!r) return null;
-  const status = (text: string) => <p className="text-xs text-muted tabular-nums">{text}</p>;
+  const status = (text: string) => <p className="text-xs text-muted-foreground tabular-nums">{text}</p>;
   switch (r.kind) {
     case "rows":
       return (
@@ -1464,7 +1462,7 @@ function QueryResultView({ result }: { result: ExplorerQueryResult }) {
       );
     case "done":
       return (
-        <p className="rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-[13px] text-fg-2">
+        <p className="rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-sm text-fg-2">
           {r.message
             ? `Done. ${r.message}.`
             : r.affected === null
@@ -1472,7 +1470,7 @@ function QueryResultView({ result }: { result: ExplorerQueryResult }) {
               : r.affected === 0
                 ? "Done. No rows changed."
                 : `Done. ${count(r.affected)} ${r.affected === 1 ? "row" : "rows"} changed.`}{" "}
-          <span className="text-muted">{time}</span>
+          <span className="text-muted-foreground">{time}</span>
         </p>
       );
     case "value":
@@ -1481,7 +1479,7 @@ function QueryResultView({ result }: { result: ExplorerQueryResult }) {
         <div className="flex min-w-0 flex-col gap-2">
           {status(time)}
           <div className="relative">
-            <pre className="scrollbar-thin max-h-[32rem] overflow-auto rounded-lg border border-line bg-sunken/60 p-3 font-mono text-[12.5px] leading-relaxed break-words whitespace-pre-wrap text-fg">
+            <pre className="scrollbar-thin max-h-[32rem] overflow-auto rounded-lg border border-line bg-sunken/60 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg">
               {r.kind === "value" ? r.value : r.text}
             </pre>
             <CopyButton value={r.kind === "value" ? r.value : r.text} className="absolute top-2 right-2" />

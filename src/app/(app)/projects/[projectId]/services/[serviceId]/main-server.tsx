@@ -33,19 +33,19 @@ export function EntryServerOption({ server, selected, onSelect, domains }: { ser
       onClick={onSelect}
       className={cn(
         "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
-        selected ? "border-accent bg-accent-soft/40 ring-1 ring-accent/30" : "border-line bg-surface hover:border-line-strong",
+        selected ? "border-primary bg-primary-soft/40 ring-1 ring-primary/30" : "border-line bg-surface hover:border-line-strong",
       )}
     >
-      <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", selected ? "border-accent" : "border-line-strong")}>
-        {selected && <span className="size-2 rounded-full bg-accent" />}
+      <span className={cn("mt-0.5 flex size-4 flex-none items-center justify-center rounded-full border", selected ? "border-primary" : "border-line-strong")}>
+        {selected && <span className="size-2 rounded-full bg-primary" />}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-fg">
+        <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-fg">
           {server.name}
           {server.main && <Badge tone="info">Main now</Badge>}
           {problem && <Badge tone="bad">Can&apos;t take visitors</Badge>}
         </span>
-        <span className="flex items-start gap-1.5 text-xs text-muted">
+        <span className="flex items-start gap-1.5 text-xs text-muted-foreground">
           {server.tunnels.length ? <Waypoints className="mt-0.5 size-3 flex-none text-[#f38020]" /> : <Globe className="mt-0.5 size-3 flex-none" />}
           {/* One run of text, so a long line wraps under itself with the proxy at its end. */}
           <span className="min-w-0">

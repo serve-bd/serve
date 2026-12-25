@@ -86,8 +86,8 @@ export function AddKeyDialog({
                     aria-checked={mode === value}
                     onClick={() => setMode(value)}
                     className={cn(
-                      "h-8 rounded-lg text-[13px] font-medium transition-colors",
-                      mode === value ? "bg-surface text-fg shadow-sm ring-1 ring-line" : "text-muted hover:text-fg",
+                      "h-8 rounded-lg text-sm font-medium transition-colors",
+                      mode === value ? "bg-surface text-fg ring-1 ring-line" : "text-muted-foreground hover:text-fg",
                     )}
                   >
                     {label}
@@ -104,12 +104,12 @@ export function AddKeyDialog({
                     onChange={(e) => setPem(e.target.value)}
                     rows={7}
                     placeholder={"-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----"}
-                    className="font-mono text-[12px]"
+                    className="font-mono text-xs"
                     spellCheck={false}
                   />
                 </Field>
               ) : (
-                <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] leading-relaxed text-muted">
+                <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
                   An ed25519 key pair is created. You copy the public key to your servers; the private key never leaves the dashboard.
                 </p>
               )}
@@ -154,12 +154,12 @@ export function KeysView({ keys }: { keys: Key[] }) {
           <div className="divide-y divide-line">
             {keys.map((k) => (
               <div key={k.id} className="flex items-center gap-3.5 px-5 py-3.5">
-                <span className="flex size-9 flex-none items-center justify-center rounded-[10px] border border-line bg-surface-2 text-fg-2">
+                <span className="flex size-9 flex-none items-center justify-center rounded-lg border border-line bg-surface-2 text-fg-2">
                   <KeyRound className="size-4" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="truncate text-[14px] font-medium text-fg">{k.name}</span>
+                    <span className="truncate text-sm font-medium text-fg">{k.name}</span>
                     {k.servers.length > 0 ? (
                       <Tooltip content={k.servers.join(", ")}>
                         <span>
@@ -172,13 +172,13 @@ export function KeysView({ keys }: { keys: Key[] }) {
                       <Badge>Unused</Badge>
                     )}
                   </div>
-                  <span className="truncate font-mono text-[11.5px] text-muted">{k.fingerprint}</span>
+                  <span className="truncate font-mono text-xs text-muted-foreground">{k.fingerprint}</span>
                   <span className="text-xs text-faint">
                     Added <TimeAgo date={k.createdAt} />
                   </span>
                 </div>
                 <Menu>
-                  <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Key actions">
+                  <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label="Key actions">
                     <MoreHorizontal className="size-4" />
                   </MenuTrigger>
                   <MenuContent>

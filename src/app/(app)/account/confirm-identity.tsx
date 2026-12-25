@@ -157,9 +157,9 @@ export function ConfirmIdentity({
       />
       <DialogBody>
         {signedOut ? (
-          <p className="text-[13px] leading-relaxed text-fg-2">{loadError instanceof Error ? loadError.message : "You were signed out. Sign in again to continue."}</p>
+          <p className="text-sm leading-relaxed text-fg-2">{loadError instanceof Error ? loadError.message : "You were signed out. Sign in again to continue."}</p>
         ) : !methods ? (
-          <p className="text-[13px] text-muted">Checking how you sign in…</p>
+          <p className="text-sm text-muted-foreground">Checking how you sign in…</p>
         ) : methods.password ? (
           <Field label="Password">
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus autoComplete="current-password" />
@@ -180,7 +180,7 @@ export function ConfirmIdentity({
             ))}
           </div>
         ) : (
-          <p className="text-[13px] leading-relaxed text-fg-2">
+          <p className="text-sm leading-relaxed text-fg-2">
             None of the sign-in methods linked to your account is turned on right now. Sign out and sign in again, then try once more.
           </p>
         )}

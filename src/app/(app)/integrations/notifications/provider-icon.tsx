@@ -49,7 +49,7 @@ export function ProviderIcon({ kind, size = "md", className }: { kind: string; s
     <span
       className={cn(
         "flex flex-none items-center justify-center text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]",
-        size === "sm" ? "size-6 rounded-md [&_svg]:size-3.5" : size === "lg" ? "size-11 rounded-xl [&_svg]:size-5" : "size-9 rounded-[10px] [&_svg]:size-[18px]",
+        size === "sm" ? "size-6 rounded-md [&_svg]:size-3.5" : size === "lg" ? "size-11 rounded-xl [&_svg]:size-5" : "size-9 rounded-lg [&_svg]:size-[18px]",
         className,
       )}
       style={{ backgroundColor: color }}

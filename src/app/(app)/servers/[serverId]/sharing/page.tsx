@@ -10,7 +10,9 @@ export default async function SharingPage(props: PageProps<"/servers/[serverId]/
   const { row, ctx } = await loadServer(serverId);
   if (!ctx.isInstanceAdmin)
     return (
-      <p className="px-1 text-[13px] text-muted">This server belongs to {ctx.org.name}. Only this organization deploys to it, unless a Root admin shares it with another one.</p>
+      <p className="px-1 text-sm text-muted-foreground">
+        This server belongs to {ctx.org.name}. Only this organization deploys to it, unless a Root admin shares it with another one.
+      </p>
     );
   const [orgs, [{ services }]] = await Promise.all([
     db.select({ id: schema.organization.id, name: schema.organization.name }).from(schema.organization).orderBy(asc(schema.organization.createdAt)),

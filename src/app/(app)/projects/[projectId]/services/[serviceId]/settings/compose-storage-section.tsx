@@ -27,7 +27,7 @@ const KIND = {
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <span className="text-[11px] font-medium text-faint">{label}</span>
+      <span className="text-xs font-medium text-faint">{label}</span>
       {children}
     </label>
   );
@@ -148,10 +148,10 @@ export function ComposeStorageSection({
           ) : (
             <Select value={current} onValueChange={setSelected} disabled={dirty} options={services.map((s) => ({ value: s, label: s }))} className="max-w-xs" size="sm" />
           ))}
-        {dirty && services.length > 1 && <p className="-mt-2 text-[11px] text-faint">Save or discard to switch services.</p>}
+        {dirty && services.length > 1 && <p className="-mt-2 text-xs text-faint">Save or discard to switch services.</p>}
 
         {draft.length === 0 && (
-          <p className="text-[13px] text-muted">
+          <p className="text-sm text-muted-foreground">
             {current} has no storage. Files written inside its containers are lost when they are recreated.
             {!readOnly && " Add a volume to keep them."}
           </p>
@@ -165,19 +165,13 @@ export function ComposeStorageSection({
             return (
               <div key={i} className="flex flex-col gap-2.5 rounded-xl border border-line p-3">
                 <div className="flex items-start gap-3">
-                  <span className="mt-5 hidden size-8 flex-none place-items-center rounded-lg bg-surface-2 text-muted sm:grid">
+                  <span className="mt-5 hidden size-8 flex-none place-items-center rounded-lg bg-surface-2 text-muted-foreground sm:grid">
                     <Icon className="size-4" />
                   </span>
                   <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
                     {m.kind === "volume" && (
                       <Field label="Volume">
-                        <Input
-                          value={m.source}
-                          onChange={(e) => update(i, { source: e.target.value })}
-                          placeholder="data"
-                          disabled={locked}
-                          className="h-8 font-mono text-[12.5px]"
-                        />
+                        <Input value={m.source} onChange={(e) => update(i, { source: e.target.value })} placeholder="data" disabled={locked} className="h-8 font-mono text-xs" />
                       </Field>
                     )}
                     {m.kind === "bind" && (
@@ -187,24 +181,18 @@ export function ComposeStorageSection({
                           onChange={(e) => update(i, { source: e.target.value })}
                           placeholder={m.hostType === "file" ? "/etc/ssl/certs/ca.pem" : "/srv/media"}
                           disabled={locked || !isRootAdmin}
-                          className="h-8 font-mono text-[12.5px]"
+                          className="h-8 font-mono text-xs"
                         />
                       </Field>
                     )}
                     {m.kind === "file" && (
                       <Field label="File name">
-                        <Input
-                          value={m.name}
-                          onChange={(e) => update(i, { name: e.target.value })}
-                          placeholder="app.conf"
-                          disabled={locked}
-                          className="h-8 font-mono text-[12.5px]"
-                        />
+                        <Input value={m.name} onChange={(e) => update(i, { name: e.target.value })} placeholder="app.conf" disabled={locked} className="h-8 font-mono text-xs" />
                       </Field>
                     )}
                     {m.kind === "other" && (
                       <Field label="Mount">
-                        <Input value={m.label} readOnly disabled className="h-8 text-[12.5px]" />
+                        <Input value={m.label} readOnly disabled className="h-8 text-xs" />
                       </Field>
                     )}
                     <Field label="Mounted at">
@@ -213,7 +201,7 @@ export function ComposeStorageSection({
                         onChange={(e) => update(i, { target: e.target.value })}
                         placeholder="/var/lib/app"
                         disabled={locked}
-                        className="h-8 font-mono text-[12.5px]"
+                        className="h-8 font-mono text-xs"
                       />
                     </Field>
                   </div>
@@ -241,7 +229,7 @@ export function ComposeStorageSection({
                     )}
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted sm:pl-11">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:pl-11">
                   <Badge>{m.kind === "bind" ? (m.hostType === "file" ? "Server file" : "Server directory") : KIND[m.kind].label}</Badge>
                   {(m.kind === "file" || ("readOnly" in m && m.readOnly)) && (
                     <span className="inline-flex items-center gap-1">
@@ -262,7 +250,7 @@ export function ComposeStorageSection({
                     placeholder="File content"
                     spellCheck={false}
                     disabled={readOnly}
-                    className="font-mono text-[12.5px] sm:ml-11 sm:w-[calc(100%-2.75rem)]"
+                    className="font-mono text-xs sm:ml-11 sm:w-[calc(100%-2.75rem)]"
                   />
                 )}
               </div>
@@ -271,13 +259,13 @@ export function ComposeStorageSection({
         </div>
 
         {usage && usage.leftovers.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] text-fg-2">
+          <div className="flex flex-col gap-2 rounded-xl bg-surface-2 px-3.5 py-3 text-sm text-fg-2">
             <p className="font-medium text-fg">Volumes no longer in the compose file</p>
             {usage.leftovers.map((v) => (
               <div key={v.dockerName} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0">
                   <span className="font-mono">{v.dockerName}</span>
-                  <span className="text-muted">
+                  <span className="text-muted-foreground">
                     {" "}
                     · {v.size != null ? formatBytes(v.size) : "size unknown"}
                     {v.containers ? " · still used by a container" : ""}
@@ -310,14 +298,14 @@ export function ComposeStorageSection({
       {!readOnly && (
         <CardFooter>
           {deployHint && !dirty ? (
-            <span className="flex min-w-0 items-center gap-2 text-xs text-muted">
+            <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
               <span className="truncate">Saved. Deploy to apply.</span>
               <Button size="xs" onClick={() => deploy.run()} loading={deploy.pending}>
                 <Rocket /> Deploy
               </Button>
             </span>
           ) : (
-            <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : "Applies on the next deploy."}</span>
+            <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : "Applies on the next deploy."}</span>
           )}
           <div className="flex flex-none gap-2">
             {dirty && (

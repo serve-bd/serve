@@ -80,7 +80,7 @@ export function ComposeBackups(props: {
         {props.stack && (
           <>
             <MenuLabel>Database backup</MenuLabel>
-            {props.databases.length === 0 && <p className="px-2.5 py-1.5 text-xs text-muted">No database containers found in the compose file.</p>}
+            {props.databases.length === 0 && <p className="px-2.5 py-1.5 text-xs text-muted-foreground">No database containers found in the compose file.</p>}
             {props.databases.map((o) => (
               <OptionItem key={o.key} option={o} slug={props.slug} added={!!props.configs[o.key]} onPick={() => add.run(props.serviceId, o.key)} />
             ))}
@@ -89,7 +89,7 @@ export function ComposeBackups(props: {
         )}
         <MenuLabel>Storage backup</MenuLabel>
         {props.storage.length === 0 && (
-          <p className="px-2.5 py-1.5 text-xs text-muted">
+          <p className="px-2.5 py-1.5 text-xs text-muted-foreground">
             {props.stack ? "Start the stack once to list its volumes and folders." : "This app mounts no volumes or folders. Add one in Settings → Persistent storage."}
           </p>
         )}
@@ -121,10 +121,12 @@ export function ComposeBackups(props: {
           actions={props.isAdmin ? addMenu : null}
         />
         <div className="flex flex-col items-center gap-3 px-5 pt-6 pb-8 text-center">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-fg/[0.05] text-muted [&_svg]:size-5">{props.stack ? <Database /> : <HardDrive />}</span>
+          <span className="flex size-10 items-center justify-center rounded-xl bg-fg/[0.05] text-muted-foreground [&_svg]:size-5">
+            {props.stack ? <Database /> : <HardDrive />}
+          </span>
           <div className="flex flex-col gap-1">
-            <p className="text-[14px] font-medium text-fg">Nothing is backed up yet</p>
-            <p className="max-w-md text-[13px] text-muted">
+            <p className="text-sm font-medium text-fg">Nothing is backed up yet</p>
+            <p className="max-w-md text-sm text-muted-foreground">
               {suggested.length
                 ? `This stack runs ${suggested.map((o) => o.name).join(", ")}. Add a database backup to dump it on a schedule.`
                 : props.stack
@@ -175,13 +177,13 @@ export function ComposeBackups(props: {
                 title={p.name}
                 className={cn(
                   "flex min-w-0 flex-none items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
-                  active ? "border-accent/40 bg-accent-soft/50" : "border-line bg-surface hover:border-line-strong hover:bg-hover",
+                  active ? "border-primary/40 bg-primary-soft/50" : "border-line bg-surface hover:border-line-strong hover:bg-hover",
                 )}
               >
-                <Icon className={cn("size-4 flex-none", active ? "text-accent" : "text-muted")} />
+                <Icon className={cn("size-4 flex-none", active ? "text-primary" : "text-muted-foreground")} />
                 <span className="flex min-w-0 flex-col">
-                  <span className="max-w-[12rem] truncate text-[13px] font-medium text-fg">{shortName(p, props.slug)}</span>
-                  <span className="text-[11px] text-muted">
+                  <span className="max-w-[12rem] truncate text-sm font-medium text-fg">{shortName(p, props.slug)}</span>
+                  <span className="text-xs text-muted-foreground">
                     {kindLabel[p.kind]} · {props.configs[key] ? describeSchedule(props.configs[key]) : "Removed"}
                   </span>
                 </span>
@@ -260,7 +262,7 @@ function OptionItem({ option, slug, added, databases, onPick }: { option: Backup
         <span className="truncate" title={option.name}>
           {option.kind === "db" ? `${option.name} database` : `${option.kind === "volume" ? "Volume" : "Folder"} ${shortName(option, slug)}`}
         </span>
-        <span className="truncate text-[11px] text-muted">
+        <span className="truncate text-xs text-muted-foreground">
           {option.kind === "db" ? (
             <span className="font-mono">{option.detail}</span>
           ) : (
@@ -269,9 +271,9 @@ function OptionItem({ option, slug, added, databases, onPick }: { option: Backup
             </>
           )}
         </span>
-        {dbFiles && <span className="text-[11px] text-warn">Live database files. Prefer the database backup.</span>}
+        {dbFiles && <span className="text-xs text-warn">Live database files. Prefer the database backup.</span>}
       </span>
-      {added && <Check className="mt-0.5 text-accent" />}
+      {added && <Check className="mt-0.5 text-primary" />}
     </MenuItem>
   );
 }

@@ -93,8 +93,8 @@ export function SignInMethods({ providers, error }: { providers: { id: string; l
               {r.id === "credential" ? <KeyRound className="size-4" /> : <SsoMark provider={r.id} />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[13px] font-medium text-fg">{names[r.id] ?? providers.find((p) => p.id === r.id)?.label ?? r.id}</span>
-              <span className="text-xs text-muted">
+              <span className="text-sm font-medium text-fg">{names[r.id] ?? providers.find((p) => p.id === r.id)?.label ?? r.id}</span>
+              <span className="text-xs text-muted-foreground">
                 {r.linked ? (
                   <>
                     Linked <TimeAgo date={r.linked.createdAt} />

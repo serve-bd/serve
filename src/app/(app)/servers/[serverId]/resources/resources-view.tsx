@@ -35,12 +35,12 @@ const kindBadge: Record<ContainerKind, { label: string; tone: "accent" | "neutra
 function Tile({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: React.ReactNode; sub?: string }) {
   return (
     <div className="flex flex-col gap-1.5 bg-surface px-5 py-4">
-      <span className="flex items-center gap-1.5 text-xs font-medium text-muted [&_svg]:size-3.5">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground [&_svg]:size-3.5">
         {icon}
         {label}
       </span>
-      <span className="text-[20px] font-semibold tabular-nums text-fg">{value}</span>
-      {sub && <span className="text-[11px] text-faint">{sub}</span>}
+      <span className="text-[20px] font-medium tabular-nums text-fg">{value}</span>
+      {sub && <span className="text-xs text-faint">{sub}</span>}
     </div>
   );
 }
@@ -104,7 +104,7 @@ export function ResourcesView({
             value={
               <>
                 {running}
-                <span className="text-[14px] font-medium text-faint"> / {containers.length}</span>
+                <span className="text-sm font-medium text-faint"> / {containers.length}</span>
               </>
             }
             sub={data ? `${(totals.cpu / cpus).toFixed(0)}% CPU · ${formatBytes(totals.memory)}` : "running"}
@@ -125,7 +125,7 @@ export function ResourcesView({
                 onClick={() => setFilter(f)}
                 className={cn(
                   "flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
-                  filter === f ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
+                  filter === f ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg",
                 )}
               >
                 {f === "all" ? "All" : f === "serve" ? "Managed" : "Unmanaged"}
@@ -135,7 +135,7 @@ export function ResourcesView({
           </div>
           <div className="relative sm:w-64">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search containers" placeholder="Search containers" className="h-8 pl-8 text-[13px]" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search containers" placeholder="Search containers" className="h-8 pl-8 text-sm" />
           </div>
         </div>
 
@@ -143,7 +143,7 @@ export function ResourcesView({
           <EmptyState icon={<Boxes />} title="No containers" description={q ? "Nothing matches your search." : "No containers in this view."} />
         ) : (
           <>
-            <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_140px_100px_32px] gap-4 border-b border-line bg-surface-2/50 px-5 py-2 text-[11px] font-medium text-faint @2xl/page:grid">
+            <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_140px_100px_32px] gap-4 border-b border-line bg-surface-2/50 px-5 py-2 text-xs font-medium text-faint @2xl/page:grid">
               <span>Container</span>
               <span>Image</span>
               <span>Usage</span>
@@ -162,14 +162,14 @@ export function ResourcesView({
                       <span className="mt-1.5 size-2 flex-none rounded-full" style={{ background: stateColor[c.state] ?? "var(--idle)" }} title={c.state} />
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <div className="flex min-w-0 items-center gap-2">
-                          <span className="truncate font-mono text-[12.5px] font-medium text-fg">{c.name}</span>
+                          <span className="truncate font-mono text-xs font-medium text-fg">{c.name}</span>
                           <Badge tone={kindBadge[c.kind].tone} className="flex-none">
                             {kindBadge[c.kind].label}
                           </Badge>
                         </div>
-                        <span className="truncate text-xs text-muted">
+                        <span className="truncate text-xs text-muted-foreground">
                           {c.service ? (
-                            <Link href={`/projects/${c.service.projectId}/services/${c.service.id}`} className="text-fg-2 hover:text-accent hover:underline">
+                            <Link href={`/projects/${c.service.projectId}/services/${c.service.id}`} className="text-fg-2 hover:text-primary hover:underline">
                               {c.service.organizationName} / {c.service.projectName} / {c.service.name}
                               {c.composeService ? ` · ${c.composeService}` : ""}
                             </Link>
@@ -184,7 +184,7 @@ export function ResourcesView({
                     <div className="col-start-2 row-start-1 @2xl/page:col-start-5">
                       {c.kind === "unmanaged" && (
                         <Menu>
-                          <MenuTrigger className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label={`Actions for ${c.name}`}>
+                          <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label={`Actions for ${c.name}`}>
                             <MoreHorizontal className="size-4" />
                           </MenuTrigger>
                           <MenuContent>
@@ -231,19 +231,19 @@ export function ResourcesView({
                       )}
                     </div>
                     <div className="col-span-2 flex min-w-0 flex-col gap-0.5 pl-5 @2xl/page:col-span-1 @2xl/page:col-start-2 @2xl/page:row-start-1 @2xl/page:pl-0">
-                      <span className="truncate font-mono text-[11.5px] text-fg-2" title={c.image}>
+                      <span className="truncate font-mono text-xs text-fg-2" title={c.image}>
                         {c.image}
                       </span>
-                      {c.ports.length > 0 && <span className="truncate font-mono text-[11px] text-faint">{c.ports.join("  ")}</span>}
+                      {c.ports.length > 0 && <span className="truncate font-mono text-xs text-faint">{c.ports.join("  ")}</span>}
                     </div>
                     <div className="col-span-2 flex items-center gap-3 pl-5 text-xs @2xl/page:col-span-1 @2xl/page:col-start-3 @2xl/page:row-start-1 @2xl/page:pl-0">
                       <Usage stats={stats[c.id]} running={isRunning} cpus={cpus} />
                       <span className="text-faint @2xl/page:hidden">·</span>
-                      <span className="text-muted @2xl/page:hidden">
+                      <span className="text-muted-foreground @2xl/page:hidden">
                         <TimeAgo date={c.created} />
                       </span>
                     </div>
-                    <span className="hidden text-xs text-muted @2xl/page:col-start-4 @2xl/page:row-start-1 @2xl/page:block">
+                    <span className="hidden text-xs text-muted-foreground @2xl/page:col-start-4 @2xl/page:row-start-1 @2xl/page:block">
                       <TimeAgo date={c.created} />
                     </span>
                   </div>

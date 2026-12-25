@@ -95,9 +95,9 @@ function compact(n: number) {
 
 function Row({ label, children, mono }: { label: string; children: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-[13px]">
-      <span className="flex-none text-muted">{label}</span>
-      <span className={cn("min-w-0 truncate text-right text-fg-2", mono && "font-mono text-[12px]")}>{children}</span>
+    <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-sm">
+      <span className="flex-none text-muted-foreground">{label}</span>
+      <span className={cn("min-w-0 truncate text-right text-fg-2", mono && "font-mono text-xs")}>{children}</span>
     </div>
   );
 }
@@ -105,13 +105,13 @@ function Row({ label, children, mono }: { label: string; children: React.ReactNo
 function Stat({ icon, label, value, sub, children }: { icon: React.ReactNode; label: string; value: string; sub?: string; children?: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1 bg-surface px-4 pt-3.5 pb-2">
-      <span className="flex items-center gap-1.5 text-xs text-muted [&_svg]:size-3.5">
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5">
         {icon}
         {label}
       </span>
-      <span className="text-[18px] font-semibold tabular-nums text-fg">{value}</span>
+      <span className="text-[18px] font-medium tabular-nums text-fg">{value}</span>
       {/* The line is always there, so every tile's chart starts at the same height. */}
-      <span className="truncate text-[11px] text-faint">{sub || "\u00a0"}</span>
+      <span className="truncate text-xs text-faint">{sub || "\u00a0"}</span>
       <div className="mt-auto pt-1">{children}</div>
     </div>
   );
@@ -192,7 +192,7 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <p className="truncate text-[15px] font-medium text-fg">
+                    <p className="truncate text-base font-medium text-fg">
                       {current.commitMessage ||
                         (service.source?.kind === "image"
                           ? service.source.image
@@ -206,11 +206,11 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
                     </p>
                     <StatusLabel status={current.status} kind="deployment" className="flex-none rounded-full bg-surface-2 px-2 py-0.5 text-xs" />
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
                     {current.commitSha && (
                       <>
                         {current.commitUrl ? (
-                          <a href={current.commitUrl} target="_blank" rel="noreferrer" className="font-mono hover:text-accent">
+                          <a href={current.commitUrl} target="_blank" rel="noreferrer" className="font-mono hover:text-primary">
                             {current.commitSha.slice(0, 7)}
                           </a>
                         ) : (
@@ -251,7 +251,7 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
                 <Link
                   href={`${base}/deployments/${data.latest.id}`}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] transition-colors",
+                    "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm transition-colors",
                     data.latest.status === "failed" ? "bg-bad-soft text-fg hover:bg-bad-soft/80" : "bg-surface-2 text-fg-2 hover:bg-hover",
                   )}
                 >
@@ -278,8 +278,8 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
                 <Badge tone="info" className="flex-none">
                   PR #{p.pr}
                 </Badge>
-                <span className="min-w-0 flex-1 truncate text-[13px] text-fg">{d.commitMessage || "Preview"}</span>
-                {d.commitSha && <span className="hidden flex-none font-mono text-xs text-muted sm:inline">{d.commitSha.slice(0, 7)}</span>}
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">{d.commitMessage || "Preview"}</span>
+                {d.commitSha && <span className="hidden flex-none font-mono text-xs text-muted-foreground sm:inline">{d.commitSha.slice(0, 7)}</span>}
                 <StatusLabel status={d.status} kind="deployment" className="flex-none rounded-full bg-surface-2 px-2 py-0.5 text-xs" />
               </Link>
             );
@@ -333,13 +333,13 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
                   key={`${c.server?.id ?? ""}:${c.id}`}
                   type="button"
                   onClick={() => setOpenContainer({ id: c.id, name: c.name, server: c.server })}
-                  className="group flex w-full items-center gap-3 px-5 py-2.5 text-left text-[13px] transition-colors hover:bg-hover"
+                  className="group flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm transition-colors hover:bg-hover"
                 >
                   <span className={cn("size-1.5 flex-none rounded-full", c.state === "running" ? "bg-ok" : c.state === "restarting" ? "bg-warn" : "bg-idle")} />
-                  <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-fg-2">{c.composeService ?? c.name}</span>
+                  <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg-2">{c.composeService ?? c.name}</span>
                   {service.serverCount > 1 && <Badge>{c.server?.name ?? data.server.name}</Badge>}
-                  <span className="hidden flex-none text-xs text-muted sm:inline">{c.status}</span>
-                  <ChevronRight className="size-3.5 flex-none text-faint transition-colors group-hover:text-muted" />
+                  <span className="hidden flex-none text-xs text-muted-foreground sm:inline">{c.status}</span>
+                  <ChevronRight className="size-3.5 flex-none text-faint transition-colors group-hover:text-muted-foreground" />
                 </button>
               ))}
               {(live?.previews ?? []).flatMap((p) =>
@@ -349,13 +349,13 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
                     <Link
                       key={c.id}
                       href={`/projects/${data.projectId}/services/${p.id}`}
-                      className="group flex w-full items-center gap-3 px-5 py-2.5 text-left text-[13px] transition-colors hover:bg-hover"
+                      className="group flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm transition-colors hover:bg-hover"
                     >
                       <span className={cn("size-1.5 flex-none rounded-full", c.state === "running" ? "bg-ok" : c.state === "restarting" ? "bg-warn" : "bg-idle")} />
-                      <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-fg-2">{c.name}</span>
+                      <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg-2">{c.name}</span>
                       <Badge tone="info">PR #{p.pr}</Badge>
-                      <span className="hidden flex-none text-xs text-muted sm:inline">{c.status}</span>
-                      <ChevronRight className="size-3.5 flex-none text-faint transition-colors group-hover:text-muted" />
+                      <span className="hidden flex-none text-xs text-muted-foreground sm:inline">{c.status}</span>
+                      <ChevronRight className="size-3.5 flex-none text-faint transition-colors group-hover:text-muted-foreground" />
                     </Link>
                   )),
               )}
@@ -387,7 +387,7 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
                 value={req?.totals.requests ? `${Math.round(req.totals.avgMs)} ms` : "—"}
                 sub={req?.totals.requests ? "Average time per request" : "No requests yet"}
               >
-                <AreaChart data={(req?.series ?? []).map((p) => ({ t: p.t, v: p.avgMs }))} color="var(--accent)" format={(v) => `${Math.round(v)} ms`} height={44} />
+                <AreaChart data={(req?.series ?? []).map((p) => ({ t: p.t, v: p.avgMs }))} color="var(--primary)" format={(v) => `${Math.round(v)} ms`} height={44} />
               </Stat>
               <Stat
                 icon={<Box />}
@@ -416,47 +416,47 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
             }
           />
           <div className="flex flex-col gap-3 px-5 py-4">
-            {data.domains.length === 0 && data.published.length === 0 && <p className="text-[13px] text-muted">No public address yet. Add a domain or a localhost port.</p>}
+            {data.domains.length === 0 && data.published.length === 0 && <p className="text-sm text-muted-foreground">No public address yet. Add a domain or a localhost port.</p>}
             {data.domains.map((d) => (
-              <a key={d.id} href={`${d.secure ? "https" : "http"}://${d.hostname}`} target="_blank" rel="noreferrer" className="group flex min-w-0 items-center gap-2 text-[13px]">
+              <a key={d.id} href={`${d.secure ? "https" : "http"}://${d.hostname}`} target="_blank" rel="noreferrer" className="group flex min-w-0 items-center gap-2 text-sm">
                 {d.tunnel ? (
                   <Waypoints className="size-3.5 flex-none text-[#f38020]" />
                 ) : d.secure ? (
                   <Lock className="size-3.5 flex-none text-ok" />
                 ) : (
-                  <LockOpen className="size-3.5 flex-none text-muted" />
+                  <LockOpen className="size-3.5 flex-none text-muted-foreground" />
                 )}
-                <span className={cn("min-w-0 truncate group-hover:text-accent", d === primary ? "font-medium text-fg" : "text-fg-2")}>{d.hostname}</span>
+                <span className={cn("min-w-0 truncate group-hover:text-primary", d === primary ? "font-medium text-fg" : "text-fg-2")}>{d.hostname}</span>
                 <ArrowUpRight className="size-3.5 flex-none text-faint" />
               </a>
             ))}
             {data.published.map((p) => (
-              <a key={`${p.host}/${p.protocol}`} href={p.url ?? undefined} target="_blank" rel="noreferrer" className="group flex items-center gap-2 text-[13px]">
-                <Laptop className="size-3.5 flex-none text-muted" />
-                <span className="font-mono text-[12.5px] text-fg-2 group-hover:text-accent">{p.label}</span>
+              <a key={`${p.host}/${p.protocol}`} href={p.url ?? undefined} target="_blank" rel="noreferrer" className="group flex items-center gap-2 text-sm">
+                <Laptop className="size-3.5 flex-none text-muted-foreground" />
+                <span className="font-mono text-xs text-fg-2 group-hover:text-primary">{p.label}</span>
                 <span className="text-xs text-faint">
                   → {p.container}/{p.protocol}
                 </span>
               </a>
             ))}
             {data.wall && (
-              <p className="flex items-center gap-2 text-xs text-muted">
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Users className="size-3.5 flex-none" /> {data.wall}: visitors sign in first
               </p>
             )}
             {data.redirects > 0 && (
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 {data.redirects} redirect{data.redirects === 1 ? "" : "s"} to other URLs
               </p>
             )}
             {service.privateAddresses.length > 0 && (
               <div className="space-y-2 border-t border-line pt-3">
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   Private address{service.privateAddresses.length > 1 ? "es" : ""} · for services in {data.environment}
                 </p>
                 {service.privateAddresses.map((a) => (
                   <div key={a.address}>
-                    {a.name && <p className="mb-1 font-mono text-[11px] text-faint">{a.name}</p>}
+                    {a.name && <p className="mb-1 font-mono text-xs text-faint">{a.name}</p>}
                     <CopyField value={a.address} />
                   </div>
                 ))}
@@ -471,7 +471,7 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
           {/* Only what differs from the defaults: the header shows the status. */}
           <div className="flex flex-col divide-y divide-line">
             <Row label="Server">
-              <Link href={`/servers/${data.server.id}`} className="inline-flex items-center gap-1.5 hover:text-accent">
+              <Link href={`/servers/${data.server.id}`} className="inline-flex items-center gap-1.5 hover:text-primary">
                 <Server className="size-3.5" />
                 {data.server.name}
               </Link>
@@ -481,7 +481,7 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
               <>
                 <Row label="Repository" mono>
                   {repoWebUrl(service.source.repository) ? (
-                    <a href={repoWebUrl(service.source.repository)!} target="_blank" rel="noreferrer" className="hover:text-accent">
+                    <a href={repoWebUrl(service.source.repository)!} target="_blank" rel="noreferrer" className="hover:text-primary">
                       {repoWebUrl(service.source.repository)!.replace(/^https?:\/\/(www\.)?/, "")}
                     </a>
                   ) : (
@@ -574,9 +574,9 @@ export function ServiceOverview({ previewsCard, ...data }: OverviewData & { prev
             ].map((c) => (
               <Tooltip key={c.label} content={`Open ${c.label.toLowerCase()}`}>
                 <Link href={c.href} className="flex flex-col gap-0.5 bg-surface px-4 py-3 transition-colors hover:bg-hover/60">
-                  <span className="text-xs text-muted">{c.label}</span>
-                  <span className="text-[18px] font-semibold tabular-nums text-fg">{c.value}</span>
-                  <span className="truncate text-[11px] text-faint">{c.sub}</span>
+                  <span className="text-xs text-muted-foreground">{c.label}</span>
+                  <span className="text-[18px] font-medium tabular-nums text-fg">{c.value}</span>
+                  <span className="truncate text-xs text-faint">{c.sub}</span>
                 </Link>
               </Tooltip>
             ))}

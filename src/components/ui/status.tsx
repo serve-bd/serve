@@ -74,7 +74,7 @@ export function StatusLabel({ status, kind = "service", className }: { status: s
       </Tooltip>
     );
   return (
-    <span className={cn("inline-flex items-center gap-2 text-[13px] font-medium text-fg-2", className)}>
+    <span className={cn("inline-flex items-center gap-2 text-sm", className)}>
       {tone.mark ? <Mark tone={tone} /> : <Led color={tone.led} pulse={tone.pulse} off={tone.off} />}
       {tone.label}
     </span>

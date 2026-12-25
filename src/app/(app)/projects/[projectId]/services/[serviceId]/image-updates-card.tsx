@@ -39,24 +39,24 @@ export function ImageUpdatesCard({
   const name = (i: ImageCheck["images"][number]) => (i.composeService ? `${i.composeService} (${i.ref})` : i.ref);
   const deny = cannot("services.deploy");
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3 text-[13px]", className)}>
-      <ArrowUpCircle className={cn("size-4 flex-none", builds.length ? "text-warn" : "text-muted")} />
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm", className)}>
+      <ArrowUpCircle className={cn("size-4 flex-none", builds.length ? "text-warn" : "text-muted-foreground")} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {builds.length > 0 && (
           <p className="text-fg">
-            Newer build of <span className="font-mono text-[12.5px]">{builds.map(name).join(", ")}</span>
-            <span className="text-muted"> · same version, usually security fixes</span>
+            Newer build of <span className="font-mono text-xs">{builds.map(name).join(", ")}</span>
+            <span className="text-muted-foreground"> · same version, usually security fixes</span>
           </p>
         )}
         {versions.length > 0 && (
-          <p className="text-muted">
+          <p className="text-muted-foreground">
             {versions.map((i) => (
               <span key={name(i)} className="mr-3">
-                Version <span className="font-mono text-[12.5px] text-fg-2">{i.newerVersion}</span> of {name(i)} is out
+                Version <span className="font-mono text-xs text-fg-2">{i.newerVersion}</span> of {name(i)} is out
               </span>
             ))}
             {isDatabase && (
-              <Link href={`${base}/settings/details`} className="text-accent hover:underline">
+              <Link href={`${base}/settings/details`} className="text-primary hover:underline">
                 Change version
               </Link>
             )}

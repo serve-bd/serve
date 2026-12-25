@@ -41,7 +41,7 @@ function ImpactNote({ description, impact }: { description: string; impact: Mesh
     <span className="flex flex-col gap-3">
       <span>{description}</span>
       <span className="flex flex-col gap-2 rounded-xl border border-warn/30 bg-warn-soft px-3.5 py-3">
-        <span className="flex items-center gap-2 text-[13px] font-medium text-fg">
+        <span className="flex items-center gap-2 text-sm font-medium text-fg">
           <AlertTriangle className="size-4 flex-none text-warn" />
           {impact.length === 1 ? "1 service stops reaching" : `${impact.length} services stop reaching`} what it uses
         </span>
@@ -56,14 +56,16 @@ function ImpactNote({ description, impact }: { description: string; impact: Mesh
                 <span className="font-medium text-fg">{i.consumer}</span>
               )}{" "}
               on {i.consumerServer} uses <span className="font-medium text-fg">{i.provider}</span> on {i.providerServer}
-              <span className="text-muted">
+              <span className="text-muted-foreground">
                 {" "}
                 · {i.project} · {i.variables.join(", ")}
               </span>
             </span>
           ))}
         </span>
-        <span className="text-xs text-muted">Their private names stop resolving right away. Keep a shared network, or switch those variables to a public domain or port.</span>
+        <span className="text-xs text-muted-foreground">
+          Their private names stop resolving right away. Keep a shared network, or switch those variables to a public domain or port.
+        </span>
       </span>
     </span>
   );

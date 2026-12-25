@@ -90,9 +90,9 @@ export function ProxyView({
         </Card>
       )}
       {kind !== "none" && !switching && stopped && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-warn/25 bg-warn-soft px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warn/25 bg-warn-soft px-5 py-4">
           <Square className="size-4 flex-none text-warn" />
-          <p className="min-w-0 flex-1 text-[13px] text-fg-2">
+          <p className="min-w-0 flex-1 text-sm text-fg-2">
             <span className="font-medium text-fg">The proxy is stopped.</span> Every site on this server is offline. It does not start again on its own.
           </p>
           <Button size="sm" variant="primary" onClick={() => start.run()} loading={start.pending}>
@@ -156,8 +156,8 @@ export function ProxyView({
             }
           />
           {switching ? (
-            <div className="flex items-center gap-2.5 px-5 py-4 text-[13px] text-fg-2">
-              <Loader2 className="size-4 flex-none animate-spin text-muted" />
+            <div className="flex items-center gap-2.5 px-5 py-4 text-sm text-fg-2">
+              <Loader2 className="size-4 flex-none animate-spin text-muted-foreground" />
               Follow the progress in the log above. Sites on this server are unreachable for a few seconds.
             </div>
           ) : (
@@ -171,7 +171,7 @@ export function ProxyView({
                         <>
                           Running
                           {status.startedAt && (
-                            <span className="text-muted">
+                            <span className="text-muted-foreground">
                               · <TimeAgo date={status.startedAt} />
                             </span>
                           )}
@@ -204,13 +204,13 @@ export function ProxyView({
                   </Row>
                 </div>
               </dl>
-              <div className={cn("flex items-start gap-2.5 border-t border-line px-5 py-3 text-[13px]", test.state === "failed" ? "bg-bad-soft/50" : "text-fg-2")}>
+              <div className={cn("flex items-start gap-2.5 border-t border-line px-5 py-3 text-sm", test.state === "failed" ? "bg-bad-soft/50" : "text-fg-2")}>
                 {test.state === "ok" ? (
                   <Check className="mt-0.5 size-4 flex-none text-ok" />
                 ) : test.state === "failed" ? (
                   <TriangleAlert className="mt-0.5 size-4 flex-none text-bad" />
                 ) : (
-                  <Info className="mt-0.5 size-4 flex-none text-muted" />
+                  <Info className="mt-0.5 size-4 flex-none text-muted-foreground" />
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className={test.state === "failed" ? "font-medium text-fg" : undefined}>
@@ -222,7 +222,7 @@ export function ProxyView({
                   </span>
                   {test.state === "failed" && (
                     <Copyable value={test.output}>
-                      <pre className="overflow-x-auto pr-8 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-muted">{test.output}</pre>
+                      <pre className="overflow-x-auto pr-8 font-mono text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">{test.output}</pre>
                     </Copyable>
                   )}
                 </div>
@@ -263,8 +263,8 @@ export function ProxyView({
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-[13px]">
-      <dt className="flex-none text-muted">{label}</dt>
+    <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-sm">
+      <dt className="flex-none text-muted-foreground">{label}</dt>
       <dd className="flex min-w-0 justify-end text-right text-fg-2">{children}</dd>
     </div>
   );
@@ -299,8 +299,8 @@ function CustomConfigCard({ initial }: { initial: string }) {
           title="Shared nginx directives"
           description={
             <>
-              Extra directives for nginx&apos;s <code className="font-mono text-[12px]">http</code> block, like timeouts, headers or rate limit zones. They are tested with{" "}
-              <code className="font-mono text-[12px]">nginx -t</code> before applying. They apply to every server that runs nginx.
+              Extra directives for nginx&apos;s <code className="font-mono text-xs">http</code> block, like timeouts, headers or rate limit zones. They are tested with{" "}
+              <code className="font-mono text-xs">nginx -t</code> before applying. They apply to every server that runs nginx.
             </>
           }
         />
@@ -318,13 +318,13 @@ function CustomConfigCard({ initial }: { initial: string }) {
             <Copyable value={error}>
               <div className="flex items-start gap-2.5 rounded-xl border border-bad/15 bg-bad-soft/60 py-3 pr-10 pl-3.5">
                 <TriangleAlert className="mt-0.5 size-4 flex-none text-bad" />
-                <pre className="min-w-0 flex-1 font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap text-fg-2">{error}</pre>
+                <pre className="min-w-0 flex-1 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg-2">{error}</pre>
               </div>
             </Copyable>
           )}
         </CardBody>
         <CardFooter>
-          <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : saved.trim() ? "Applied" : "No custom directives"}</span>
+          <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : saved.trim() ? "Applied" : "No custom directives"}</span>
           <div className="flex flex-none gap-2">
             {dirty && (
               <Button
@@ -374,8 +374,8 @@ function ProxyLogs({ serverId }: { serverId: string }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
-          <h2 className="text-[15px] font-semibold text-fg">Logs</h2>
-          <p className="text-[13px] text-muted">Proxy output, newest last.</p>
+          <h2 className="text-base font-medium text-fg">Logs</h2>
+          <p className="text-sm text-muted-foreground">Proxy output, newest last.</p>
         </div>
         <Button size="sm" onClick={load} loading={loading}>
           <RotateCw /> Refresh

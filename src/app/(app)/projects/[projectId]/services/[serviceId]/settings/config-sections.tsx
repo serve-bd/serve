@@ -14,9 +14,11 @@ import { useConfirm } from "@/components/ui/confirm";
 import { deployWithoutCache, type updateService } from "@/server/actions/services";
 import { type BuildConfig, DEFAULT_CRASH_LIMIT, type KeyValue, type RuntimeConfig } from "@/server/services/types";
 import { CAPABILITIES, DROP_CAPABILITIES, joinArgs, PLATFORMS, splitArgs } from "@/server/deploy/options";
+import { CapabilityPicker } from "./capability-picker";
 import { digits, KeyValueEditor, linesOf, num, Section } from "./section";
 import { NixpacksHint } from "@/components/nixpacks-hint";
 import { FromFile } from "./serve-config";
+import { UlimitEditor, ulimitRows, ulimitValues } from "./ulimit-editor";
 
 type Save = (patch: Parameters<typeof updateService>[1]) => Promise<unknown>;
 
@@ -121,7 +123,7 @@ export function BuildSection({
                   value={v.buildpacksBuilder}
                   onChange={(e) => set({ buildpacksBuilder: e.target.value })}
                   placeholder="heroku/builder:24"
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                   spellCheck={false}
                 />
               </Field>
@@ -136,7 +138,7 @@ export function BuildSection({
                     </>
                   }
                 >
-                  <Input value={v.dockerfile} onChange={(e) => set({ dockerfile: e.target.value })} className="font-mono text-[13px]" />
+                  <Input value={v.dockerfile} onChange={(e) => set({ dockerfile: e.target.value })} className="font-mono text-sm" />
                 </Field>
                 <Field
                   label={
@@ -147,7 +149,7 @@ export function BuildSection({
                   }
                   optional
                 >
-                  <Input value={v.target} onChange={(e) => set({ target: e.target.value })} className="font-mono text-[13px]" />
+                  <Input value={v.target} onChange={(e) => set({ target: e.target.value })} className="font-mono text-sm" />
                 </Field>
               </>
             )}
@@ -192,7 +194,7 @@ export function BuildSection({
                     }
                     optional
                   >
-                    <Input value={v.installCommand} onChange={(e) => set({ installCommand: e.target.value })} placeholder="npm ci" className="font-mono text-[13px]" />
+                    <Input value={v.installCommand} onChange={(e) => set({ installCommand: e.target.value })} placeholder="npm ci" className="font-mono text-sm" />
                   </Field>
                   <Field
                     label={
@@ -203,7 +205,7 @@ export function BuildSection({
                     }
                     optional
                   >
-                    <Input value={v.buildCommand} onChange={(e) => set({ buildCommand: e.target.value })} placeholder="npm run build" className="font-mono text-[13px]" />
+                    <Input value={v.buildCommand} onChange={(e) => set({ buildCommand: e.target.value })} placeholder="npm run build" className="font-mono text-sm" />
                   </Field>
                 </>
               )}
@@ -217,7 +219,7 @@ export function BuildSection({
                   }
                   optional
                 >
-                  <Input value={v.startCommand} onChange={(e) => set({ startCommand: e.target.value })} placeholder="npm start" className="font-mono text-[13px]" />
+                  <Input value={v.startCommand} onChange={(e) => set({ startCommand: e.target.value })} placeholder="npm start" className="font-mono text-sm" />
                 </Field>
               )}
               {(build.builder === "auto" || build.builder === "static") && (
@@ -231,7 +233,7 @@ export function BuildSection({
                   optional
                   description="For static sites."
                 >
-                  <Input value={v.publishDir} onChange={(e) => set({ publishDir: e.target.value })} placeholder="dist" className="font-mono text-[13px]" />
+                  <Input value={v.publishDir} onChange={(e) => set({ publishDir: e.target.value })} placeholder="dist" className="font-mono text-sm" />
                 </Field>
               )}
             </div>
@@ -272,18 +274,20 @@ export function BuildSection({
       >
         {(v, set) => (
           <>
-            <Field
+            <KeyValueEditor
               label={
                 <>
                   Build arguments
                   <FromFile field="build.buildArgs" />
                 </>
               }
-              optional
               description="Passed as --build-arg. Use variables marked Build time for secrets."
-            >
-              <KeyValueEditor value={v.buildArgs} onChange={(buildArgs) => set({ buildArgs })} keyPlaceholder="NODE_VERSION" valuePlaceholder="22" addLabel="Add argument" />
-            </Field>
+              value={v.buildArgs}
+              onChange={(buildArgs) => set({ buildArgs })}
+              keyPlaceholder="NODE_VERSION"
+              valuePlaceholder="22"
+              addLabel="Add argument"
+            />
             <Field
               label={
                 <>
@@ -299,7 +303,7 @@ export function BuildSection({
                 onChange={(e) => set({ watchPaths: e.target.value })}
                 rows={3}
                 placeholder={"apps/web/**\npackages/ui/**"}
-                className="font-mono text-[12.5px]"
+                className="font-mono text-xs"
               />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -387,7 +391,7 @@ export function DeploySection({ runtime, save, databases = [] }: { runtime: Runt
             >
               <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {databases.map((d) => (
-                  <label key={d.id} className="flex items-center gap-2 text-[13px] text-fg-2">
+                  <label key={d.id} className="flex items-center gap-2 text-sm text-fg-2">
                     <Checkbox
                       checked={v.backupBeforeDeploy.includes(d.id)}
                       onCheckedChange={(c) => set({ backupBeforeDeploy: c ? [...v.backupBeforeDeploy, d.id] : v.backupBeforeDeploy.filter((x) => x !== d.id) })}
@@ -408,7 +412,7 @@ export function DeploySection({ runtime, save, databases = [] }: { runtime: Runt
             optional
             description="Runs once in a container from the new image, with its variables, before traffic switches. For migrations."
           >
-            <Input value={v.preDeployCommand} onChange={(e) => set({ preDeployCommand: e.target.value })} placeholder="npm run migrate" className="font-mono text-[13px]" />
+            <Input value={v.preDeployCommand} onChange={(e) => set({ preDeployCommand: e.target.value })} placeholder="npm run migrate" className="font-mono text-sm" />
           </Field>
           <Field
             label={
@@ -420,12 +424,7 @@ export function DeploySection({ runtime, save, databases = [] }: { runtime: Runt
             optional
             description="Runs once in the new version's first container, after it is live. A failure is shown in the deploy log and the new version keeps running."
           >
-            <Input
-              value={v.postDeployCommand}
-              onChange={(e) => set({ postDeployCommand: e.target.value })}
-              placeholder="php artisan cache:clear"
-              className="font-mono text-[13px]"
-            />
+            <Input value={v.postDeployCommand} onChange={(e) => set({ postDeployCommand: e.target.value })} placeholder="php artisan cache:clear" className="font-mono text-sm" />
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
@@ -480,9 +479,9 @@ export function DeploySection({ runtime, save, databases = [] }: { runtime: Runt
             optional
             description="Cron expression in the server timezone, like 0 4 * * * for 04:00 every day."
           >
-            <Input value={v.restartSchedule} onChange={(e) => set({ restartSchedule: e.target.value })} placeholder="0 4 * * *" className="font-mono text-[13px]" />
+            <Input value={v.restartSchedule} onChange={(e) => set({ restartSchedule: e.target.value })} placeholder="0 4 * * *" className="font-mono text-sm" />
           </Field>
-          <p className="text-xs leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Rollback is automatic: when the pre-deploy command or a health check fails, the new containers are removed and the previous version keeps serving.
           </p>
         </>
@@ -535,7 +534,7 @@ export function HealthSection({ runtime, save }: { runtime: RuntimeConfig; save:
             optional
             description={<>Without a path, the deploy waits for the port to accept connections.</>}
           >
-            <Input value={v.path} onChange={(e) => set({ path: e.target.value })} placeholder="/health" className="font-mono text-[13px]" />
+            <Input value={v.path} onChange={(e) => set({ path: e.target.value })} placeholder="/health" className="font-mono text-sm" />
           </Field>
           <Field
             label={
@@ -559,7 +558,7 @@ export function HealthSection({ runtime, save }: { runtime: RuntimeConfig; save:
             optional
             description="Default: any status below 500."
           >
-            <Input value={v.status} onChange={(e) => set({ status: e.target.value })} placeholder="200-399" className="font-mono text-[13px]" />
+            <Input value={v.status} onChange={(e) => set({ status: e.target.value })} placeholder="200-399" className="font-mono text-sm" />
           </Field>
           <Field
             label={
@@ -708,7 +707,7 @@ export function RuntimeSection({ runtime, save }: { runtime: RuntimeConfig; save
             optional
             description="Overrides the image's command."
           >
-            <Input value={v.command} onChange={(e) => set({ command: e.target.value })} placeholder="node server.js" className="font-mono text-[13px]" />
+            <Input value={v.command} onChange={(e) => set({ command: e.target.value })} placeholder="node server.js" className="font-mono text-sm" />
           </Field>
           <Field
             label={
@@ -720,7 +719,7 @@ export function RuntimeSection({ runtime, save }: { runtime: RuntimeConfig; save
             optional
             description="Replaces the image's entrypoint. Quote arguments with spaces."
           >
-            <Input value={v.entrypoint} onChange={(e) => set({ entrypoint: e.target.value })} placeholder="/docker-entrypoint.sh" className="font-mono text-[13px]" />
+            <Input value={v.entrypoint} onChange={(e) => set({ entrypoint: e.target.value })} placeholder="/docker-entrypoint.sh" className="font-mono text-sm" />
           </Field>
           <Field label="Platform" description="Architecture to pull or build for. Another one than the server's runs under emulation.">
             <Select
@@ -748,7 +747,7 @@ export function RuntimeSection({ runtime, save }: { runtime: RuntimeConfig; save
             }
             optional
           >
-            <Input value={v.workingDir} onChange={(e) => set({ workingDir: e.target.value })} placeholder="/app" className="font-mono text-[13px]" />
+            <Input value={v.workingDir} onChange={(e) => set({ workingDir: e.target.value })} placeholder="/app" className="font-mono text-sm" />
           </Field>
           <Field
             label={
@@ -760,7 +759,7 @@ export function RuntimeSection({ runtime, save }: { runtime: RuntimeConfig; save
             optional
             description="Name or uid:gid."
           >
-            <Input value={v.user} onChange={(e) => set({ user: e.target.value })} placeholder="1000:1000" className="font-mono text-[13px]" />
+            <Input value={v.user} onChange={(e) => set({ user: e.target.value })} placeholder="1000:1000" className="font-mono text-sm" />
           </Field>
           <Field
             label={
@@ -921,7 +920,7 @@ export function ResourcesSection({ runtime, save }: { runtime: RuntimeConfig; sa
             </InputGroup>
           </Field>
           <Field label="CPU cores" optional description="Only these cores, like 0-3 or 0,2. Empty: any core.">
-            <Input value={v.cpuset} onChange={(e) => set({ cpuset: e.target.value.replace(/[^\d,-]/g, "") })} placeholder="0-3" className="font-mono text-[13px]" />
+            <Input value={v.cpuset} onChange={(e) => set({ cpuset: e.target.value.replace(/[^\d,-]/g, "") })} placeholder="0-3" className="font-mono text-sm" />
           </Field>
           <Field label="CPU weight" optional description="Share of CPU time when the server is busy. 1024 is normal, 2048 twice as much.">
             <Input value={v.cpuWeight} onChange={(e) => set({ cpuWeight: digits(e.target.value) })} placeholder="1024" inputMode="numeric" />
@@ -952,28 +951,6 @@ export function ResourcesSection({ runtime, save }: { runtime: RuntimeConfig; sa
 
 /* -------------------------------- Advanced -------------------------------- */
 
-/** Pressable chips for a list of Linux capabilities. */
-function CapabilityPicker({ all, value, onChange }: { all: readonly string[]; value: string[]; onChange: (v: string[]) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {all.map((cap) => {
-        const on = value.includes(cap);
-        return (
-          <button
-            key={cap}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onChange(on ? value.filter((c) => c !== cap) : [...value, cap])}
-            className={`rounded-md px-2 py-1 font-mono text-[11.5px] ring-1 transition-colors ${on ? "bg-accent-soft text-accent ring-accent/40" : "text-muted ring-line hover:text-fg"}`}
-          >
-            {cap}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
  * Container options most apps never need, one card per topic (each saves on its own): the
  * process, logs, network, labels, security, and host access for the Root organization.
@@ -988,14 +965,14 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
         footerNote={REDEPLOY}
         initial={{
           init: runtime.init ?? true,
-          ulimits: (runtime.ulimits ?? []).map((u) => `${u.name}=${u.soft === u.hard ? u.soft : `${u.soft}:${u.hard}`}`).join("\n"),
+          ulimits: ulimitRows(runtime.ulimits ?? []),
           sysctls: Object.entries(runtime.sysctls ?? {}).map(([key, value]) => ({ key, value })),
         }}
         onSave={(v) =>
           save({
             runtime: {
               init: v.init,
-              ulimits: linesOf(v.ulimits).map(parseUlimit),
+              ulimits: ulimitValues(v.ulimits),
               sysctls: Object.fromEntries(v.sysctls.filter((s) => s.key.trim()).map((s) => [s.key.trim(), s.value.trim()])),
             },
           })
@@ -1010,16 +987,22 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
                   <FromFile field="runtime.init" />
                 </>
               }
-              description="Runs a tiny init as PID 1 that forwards signals and reaps zombie processes."
+              description="Passes stop signals to the app and cleans up finished child processes."
               checked={v.init}
               onCheckedChange={(c) => set({ init: c })}
             />
-            <Field label="Resource limits (ulimits)" optional description="One per line: name=limit or name=soft:hard, like nofile=65536. -1 is unlimited.">
-              <Textarea value={v.ulimits} onChange={(e) => set({ ulimits: e.target.value })} rows={2} placeholder="nofile=65536" className="font-mono text-[12.5px]" />
-            </Field>
-            <Field label="Kernel parameters (sysctls)" optional description="Only the container's own: net.*, kernel.shm*, kernel.msg*, kernel.sem and fs.mqueue.*.">
-              <KeyValueEditor value={v.sysctls} onChange={(sysctls) => set({ sysctls })} keyPlaceholder="net.core.somaxconn" valuePlaceholder="1024" addLabel="Add parameter" />
-            </Field>
+            <hr className="border-line" />
+            <UlimitEditor value={v.ulimits} onChange={(ulimits) => set({ ulimits })} />
+            <hr className="border-line" />
+            <KeyValueEditor
+              label="Kernel parameters"
+              description="Sysctls of this container only: net.*, kernel.shm*, kernel.msg*, kernel.sem and fs.mqueue.*."
+              value={v.sysctls}
+              onChange={(sysctls) => set({ sysctls })}
+              keyPlaceholder="net.core.somaxconn"
+              valuePlaceholder="1024"
+              addLabel="Add parameter"
+            />
           </>
         )}
       </Section>
@@ -1077,24 +1060,18 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
         {(v, set) => (
           <>
             <Field label="Extra hosts" optional description="Entries added to /etc/hosts, one hostname:ip per line.">
-              <Textarea
-                value={v.extraHosts}
-                onChange={(e) => set({ extraHosts: e.target.value })}
-                rows={2}
-                placeholder="db.internal:10.0.0.5"
-                className="font-mono text-[12.5px]"
-              />
+              <Textarea value={v.extraHosts} onChange={(e) => set({ extraHosts: e.target.value })} rows={2} placeholder="db.internal:10.0.0.5" className="font-mono text-xs" />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="DNS servers" optional description="IP addresses, one per line (at most 3). Empty: Docker's resolver.">
-                <Textarea value={v.dns} onChange={(e) => set({ dns: e.target.value })} rows={2} placeholder="1.1.1.1" className="font-mono text-[12.5px]" />
+                <Textarea value={v.dns} onChange={(e) => set({ dns: e.target.value })} rows={2} placeholder="1.1.1.1" className="font-mono text-xs" />
               </Field>
               <div className="flex flex-col gap-4">
                 <Field label="DNS search domains" optional>
-                  <Input value={v.dnsSearch} onChange={(e) => set({ dnsSearch: e.target.value })} placeholder="corp.internal" className="font-mono text-[13px]" />
+                  <Input value={v.dnsSearch} onChange={(e) => set({ dnsSearch: e.target.value })} placeholder="corp.internal" className="font-mono text-sm" />
                 </Field>
                 <Field label="DNS options" optional>
-                  <Input value={v.dnsOptions} onChange={(e) => set({ dnsOptions: e.target.value })} placeholder="ndots:2 timeout:1" className="font-mono text-[13px]" />
+                  <Input value={v.dnsOptions} onChange={(e) => set({ dnsOptions: e.target.value })} placeholder="ndots:2 timeout:1" className="font-mono text-sm" />
                 </Field>
               </div>
             </div>
@@ -1111,16 +1088,21 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
         onSave={(v) => save({ runtime: { labels: v.labels.filter((l) => l.key.trim()) } })}
       >
         {(v, set) => (
-          <Field label="Labels" optional description="Labels starting with serve. are reserved.">
-            <KeyValueEditor value={v.labels} onChange={(labels) => set({ labels })} keyPlaceholder="com.example.team" valuePlaceholder="web" addLabel="Add label" />
-          </Field>
+          <KeyValueEditor
+            description="Names that start with serve. are reserved."
+            value={v.labels}
+            onChange={(labels) => set({ labels })}
+            keyPlaceholder="com.example.team"
+            valuePlaceholder="web"
+            addLabel="Add label"
+          />
         )}
       </Section>
 
       <Section
         id="advanced-security"
         title="Security"
-        description="Take rights away from the container. Safe to try: an app that needs a right fails at start."
+        description="Take rights away from the container. An app that needs a missing right can fail."
         footerNote={REDEPLOY}
         initial={{ noNewPrivileges: runtime.noNewPrivileges ?? false, capDrop: runtime.capDrop ?? ([] as string[]) }}
         onSave={(v) => save({ runtime: { noNewPrivileges: v.noNewPrivileges, capDrop: v.capDrop as (typeof DROP_CAPABILITIES)[number][] } })}
@@ -1129,13 +1111,30 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
           <>
             <SwitchRow
               title="No new privileges"
-              description="Processes cannot gain rights after the start, such as through setuid programs. Safe for most apps."
+              description="The app cannot gain more rights after it starts. Safe for most apps."
               checked={v.noNewPrivileges}
               onCheckedChange={(c) => set({ noNewPrivileges: c })}
             />
-            <Field label="Drop capabilities" optional description="Rights taken away from Docker's defaults. ALL drops every one: add back only what the app needs.">
-              <CapabilityPicker all={DROP_CAPABILITIES} value={v.capDrop} onChange={(capDrop) => set({ capDrop })} />
-            </Field>
+            <hr className="border-line" />
+            <SwitchRow
+              title="Drop all capabilities"
+              description="Takes away every special right that Docker gives by default. The strictest choice."
+              checked={v.capDrop.includes("ALL")}
+              onCheckedChange={(on) => set({ capDrop: on ? ["ALL", ...v.capDrop] : v.capDrop.filter((c) => c !== "ALL") })}
+            />
+            {/* With all of them dropped, single ones change nothing. They stay stored for when the switch goes off. */}
+            {!v.capDrop.includes("ALL") && (
+              <>
+                <hr className="border-line" />
+                <CapabilityPicker
+                  label="Drop single capabilities"
+                  description="Take away only the rights you tick."
+                  all={DROP_CAPABILITIES.filter((c) => c !== "ALL")}
+                  value={v.capDrop}
+                  onChange={(capDrop) => set({ capDrop })}
+                />
+              </>
+            )}
           </>
         )}
       </Section>
@@ -1173,17 +1172,17 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
                 checked={v.privileged}
                 onCheckedChange={(c) => set({ privileged: c })}
               />
-              <Field label="Linux capabilities" optional description="Added on top of Docker's defaults.">
-                <CapabilityPicker all={CAPABILITIES} value={v.capAdd} onChange={(capAdd) => set({ capAdd })} />
-              </Field>
+              <hr className="border-line" />
+              <CapabilityPicker
+                label="Extra capabilities"
+                description="Tick a right to give it on top of Docker's defaults."
+                all={CAPABILITIES}
+                value={v.capAdd}
+                onChange={(capAdd) => set({ capAdd })}
+              />
+              <hr className="border-line" />
               <Field label="Security options" optional description="One per line, like apparmor=my-profile, seccomp=unconfined or label=disable.">
-                <Textarea
-                  value={v.securityOpt}
-                  onChange={(e) => set({ securityOpt: e.target.value })}
-                  rows={2}
-                  placeholder="seccomp=unconfined"
-                  className="font-mono text-[12.5px]"
-                />
+                <Textarea value={v.securityOpt} onChange={(e) => set({ securityOpt: e.target.value })} rows={2} placeholder="seccomp=unconfined" className="font-mono text-xs" />
               </Field>
               <Field label="GPUs" optional description="NVIDIA GPUs for the container. The server needs the NVIDIA driver and Container Toolkit.">
                 <Select
@@ -1194,7 +1193,7 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
                 />
               </Field>
               <Field label="Devices" optional description="One per line: host path, then optionally :container path and :permissions (r, rw or rwm).">
-                <Textarea value={v.devices} onChange={(e) => set({ devices: e.target.value })} rows={2} placeholder="/dev/ttyUSB0" className="font-mono text-[12.5px]" />
+                <Textarea value={v.devices} onChange={(e) => set({ devices: e.target.value })} rows={2} placeholder="/dev/ttyUSB0" className="font-mono text-xs" />
               </Field>
             </>
           )}
@@ -1205,14 +1204,6 @@ export function AdvancedSection({ runtime, save, isRootAdmin }: { runtime: Runti
 }
 
 const words = (text: string) => text.split(/[\s,]+/).filter(Boolean);
-
-/** "nofile=65536" or "nofile=1024:4096"; the server explains anything invalid. */
-function parseUlimit(line: string) {
-  const [name, value = ""] = line.split("=");
-  // An empty number is NaN (Number("") is 0), so the server refuses it instead of setting 0.
-  const [soft, hard = soft] = value.split(":").map((n) => (n.trim() ? Number(n.trim()) : Number.NaN));
-  return { name: name.trim(), soft, hard };
-}
 
 /** "/dev/ttyUSB0", "/dev/ttyUSB0:/dev/serial" or "/dev/ttyUSB0:/dev/serial:rw". */
 function parseDevice(line: string) {

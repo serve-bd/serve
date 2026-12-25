@@ -43,7 +43,7 @@ export function NoticesTab({ data, canManage }: { data: EditorData; canManage: b
   const list = (title: string, items: Notice[]) =>
     items.length > 0 && (
       <div>
-        <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold text-muted">{title}</p>
+        <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold text-muted-foreground">{title}</p>
         <div className="divide-y divide-line">
           {items.map((n) => (
             <NoticeRow key={n.id} notice={n} data={data} canManage={canManage} mounted={mounted} onEdit={() => setEditing(n)} onUpdate={() => setUpdating(n)} />
@@ -118,9 +118,9 @@ function NoticeRow({
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-[13px] font-semibold text-fg">{notice.title}</p>
           <Badge tone={tone}>{state}</Badge>
-          {notice.kind === "incident" && phase !== "completed" && <span className="text-xs text-muted">{IMPACT_TEXT[notice.impact]}</span>}
+          {notice.kind === "incident" && phase !== "completed" && <span className="text-xs text-muted-foreground">{IMPACT_TEXT[notice.impact]}</span>}
         </div>
-        <p className="mt-0.5 text-xs text-muted">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {mounted &&
             (notice.kind === "maintenance" && notice.startsAt && notice.endsAt
               ? `${when(notice.startsAt)} – ${when(notice.endsAt)}`
@@ -190,12 +190,12 @@ function NotifyPicker({ data, value, onChange }: { data: EditorData; value: Audi
       <div className="flex flex-col gap-3 rounded-lg border border-line p-3">
         {kinds.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted">Subscribers</span>
+            <span className="text-[11px] font-semibold text-muted-foreground">Subscribers</span>
             <div className="flex flex-wrap gap-x-5 gap-y-1.5">
               {kinds.map(([k, n]) => (
                 <label key={k} className="flex items-center gap-2 text-[13px] text-fg-2">
                   <Checkbox checked={value.kinds.includes(k)} onCheckedChange={(on) => onChange({ ...value, kinds: toggle(value.kinds, k, !!on) })} />
-                  {KIND_TEXT[k]} <span className="text-xs text-muted tabular-nums">{n}</span>
+                  {KIND_TEXT[k]} <span className="text-xs text-muted-foreground tabular-nums">{n}</span>
                 </label>
               ))}
             </div>
@@ -203,13 +203,13 @@ function NotifyPicker({ data, value, onChange }: { data: EditorData; value: Audi
         )}
         {enabled.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted">Team channels</span>
+            <span className="text-[11px] font-semibold text-muted-foreground">Team channels</span>
             <div className="grid gap-1.5 sm:grid-cols-2">
               {enabled.map((c) => (
                 <label key={c.id} className="flex min-w-0 items-center gap-2 text-[13px] text-fg-2">
                   <Checkbox checked={value.channels.includes(c.id)} onCheckedChange={(on) => onChange({ ...value, channels: toggle(value.channels, c.id, !!on) })} />
                   <span className="truncate">{c.name}</span>
-                  <span className="text-xs text-muted">{c.kind}</span>
+                  <span className="text-xs text-muted-foreground">{c.kind}</span>
                 </label>
               ))}
             </div>
@@ -374,7 +374,7 @@ function NoticeDialog({ data, kind, notice, onClose }: { data: EditorData; kind:
             <div className="flex flex-col gap-1.5">
               <Label>Affected components</Label>
               {data.components.length === 0 ? (
-                <p className="text-xs text-muted">The page has no components yet.</p>
+                <p className="text-xs text-muted-foreground">The page has no components yet.</p>
               ) : (
                 <div className="grid gap-1.5 rounded-lg border border-line p-3 sm:grid-cols-2">
                   {data.components.map((c) => (
@@ -486,13 +486,13 @@ function Templates({ data, canManage }: { data: EditorData; canManage: boolean }
   const remove = useAction((id: string) => deleteStatusTemplate(data.page.id, id));
   return (
     <div className="border-t border-line">
-      <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold text-muted">Templates</p>
+      <p className="border-b border-line bg-surface-2 px-5 py-1.5 text-[11px] font-semibold text-muted-foreground">Templates</p>
       <div className="divide-y divide-line">
         {data.templates.map((t) => (
           <div key={t.id} className="flex items-center gap-3 px-5 py-2.5">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-medium text-fg">{t.name}</p>
-              <p className="truncate text-xs text-muted">{t.title || t.body}</p>
+              <p className="truncate text-xs text-muted-foreground">{t.title || t.body}</p>
             </div>
             {canManage && (
               <Button variant="ghost" size="icon-sm" aria-label={`Delete the template ${t.name}`} loading={remove.pending} onClick={() => remove.run(t.id)}>

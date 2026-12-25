@@ -14,10 +14,10 @@ export function UsageBars({ usage, limits, only, compact }: { usage: Usage; limi
         return (
           <div key={key} className="flex min-w-0 flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="truncate text-[13px] font-medium text-fg" title={description}>
+              <span className="truncate text-sm font-medium text-fg" title={description}>
                 {label}
               </span>
-              <span className={cn("flex-none text-xs tabular-nums", level === "full" ? "text-bad" : level === "warn" ? "text-warn" : "text-muted")}>
+              <span className={cn("flex-none text-xs tabular-nums", level === "full" ? "text-bad" : level === "warn" ? "text-warn" : "text-muted-foreground")}>
                 {formatLimitValue(key, used)}
                 {limit == null ? <span className="text-faint"> · no limit</span> : ` of ${formatLimitValue(key, limit)}`}
               </span>
@@ -25,12 +25,12 @@ export function UsageBars({ usage, limits, only, compact }: { usage: Usage; limi
             <div className="h-1.5 overflow-hidden rounded-full bg-fg/[0.07]" role="meter" aria-label={label} aria-valuenow={used} aria-valuemax={limit ?? undefined}>
               {limit != null && (
                 <div
-                  className={cn("h-full rounded-full transition-[width]", level === "full" ? "bg-bad" : level === "warn" ? "bg-warn" : "bg-accent")}
+                  className={cn("h-full rounded-full transition-[width]", level === "full" ? "bg-bad" : level === "warn" ? "bg-warn" : "bg-primary")}
                   style={{ width: `${Math.max(pct, used > 0 ? 2 : 0)}%` }}
                 />
               )}
             </div>
-            {!compact && <span className="text-[11px] text-faint">{description}</span>}
+            {!compact && <span className="text-xs text-faint">{description}</span>}
           </div>
         );
       })}

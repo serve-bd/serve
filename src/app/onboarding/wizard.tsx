@@ -39,11 +39,11 @@ type StepId = (typeof steps)[number]["id"];
 function CheckRow({ ok, label, detail }: { ok: boolean; label: string; detail?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2.5">
-      <span className="flex shrink-0 items-center gap-3 text-[13px] text-fg-2">
+      <span className="flex shrink-0 items-center gap-3 text-sm text-fg-2">
         <Led color={ok ? "var(--ok)" : "var(--warn)"} />
         {label}
       </span>
-      <span className="truncate text-right text-xs text-muted">{detail}</span>
+      <span className="truncate text-right text-xs text-muted-foreground">{detail}</span>
     </div>
   );
 }
@@ -110,9 +110,9 @@ export function OnboardingWizard({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <p className="text-[13px] font-semibold text-accent">Setup guide</p>
-        <h1 className="text-[32px] leading-tight font-semibold tracking-tight">Welcome, {userName.split(" ")[0]}.</h1>
-        <p className="max-w-xl text-[14px] leading-relaxed text-muted">
+        <p className="text-sm font-medium text-primary">Setup guide</p>
+        <h1 className="text-[32px] leading-tight font-medium tracking-tight">Welcome, {userName.split(" ")[0]}.</h1>
+        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
           Pick where your apps run and create a project. Domains, HTTPS, Cloudflare and Git can be set up later in Settings.
         </p>
       </div>
@@ -121,14 +121,14 @@ export function OnboardingWizard({
         {/* Compact progress for small screens */}
         <div className="flex flex-col gap-2.5 md:hidden">
           <div className="flex items-baseline justify-between">
-            <span className="text-[13px] font-medium text-fg">{steps[index].title}</span>
+            <span className="text-sm font-medium text-fg">{steps[index].title}</span>
             <span className="text-xs text-faint tabular-nums">
               Step {index + 1} of {steps.length}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             {steps.map((s, i) => (
-              <span key={s.id} className={cn("h-1.5 rounded-full transition-colors duration-300", i === index ? "bg-accent" : done.has(s.id) ? "bg-ok" : "bg-line")} />
+              <span key={s.id} className={cn("h-1.5 rounded-full transition-colors duration-300", i === index ? "bg-primary" : done.has(s.id) ? "bg-ok" : "bg-line")} />
             ))}
           </div>
         </div>
@@ -153,9 +153,9 @@ export function OnboardingWizard({
                 >
                   <span
                     className={cn(
-                      "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold tabular-nums transition-all duration-300",
+                      "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-all duration-300",
                       active
-                        ? "border-accent bg-accent text-accent-fg shadow-[0_0_0_4px_var(--accent-soft)]"
+                        ? "border-primary bg-primary text-primary-foreground shadow-[0_0_0_4px_var(--primary-soft)]"
                         : complete
                           ? "border-transparent bg-ok text-bg"
                           : "border-line-strong bg-surface text-faint",
@@ -164,8 +164,8 @@ export function OnboardingWizard({
                     {complete && !active ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
                   </span>
                   <span className="flex min-w-0 flex-col leading-tight">
-                    <span className={cn("text-[13px] font-medium", active ? "text-fg" : complete ? "text-fg-2" : "text-muted")}>{s.title}</span>
-                    <span className="text-[11px] text-faint">{s.hint}</span>
+                    <span className={cn("text-sm font-medium", active ? "text-fg" : complete ? "text-fg-2" : "text-muted-foreground")}>{s.title}</span>
+                    <span className="text-xs text-faint">{s.hint}</span>
                   </span>
                 </button>
               </li>
@@ -193,13 +193,13 @@ export function OnboardingWizard({
                       onClick={() => setWhere(value)}
                       className={cn(
                         "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow]",
-                        where === value ? "border-accent bg-accent-soft/50 ring-3 ring-[var(--ring)]/25" : "border-line bg-surface hover:bg-surface-2",
+                        where === value ? "border-primary bg-primary-soft/50 ring-3 ring-[var(--ring)]/25" : "border-line bg-surface hover:bg-surface-2",
                       )}
                     >
-                      <Icon className={cn("size-4 flex-none", where === value ? "text-accent" : "text-muted")} />
+                      <Icon className={cn("size-4 flex-none", where === value ? "text-primary" : "text-muted-foreground")} />
                       <span className="flex min-w-0 flex-col">
-                        <span className="text-[13px] font-medium text-fg">{label}</span>
-                        <span className="truncate text-[11.5px] text-muted">{hint}</span>
+                        <span className="text-sm font-medium text-fg">{label}</span>
+                        <span className="truncate text-xs text-muted-foreground">{hint}</span>
                       </span>
                     </button>
                   ))}
@@ -247,7 +247,7 @@ export function OnboardingWizard({
             <StepHeader icon={Rocket} title="Create your first project" description="Projects group related apps and databases, like a website and its database." />
             <div className="flex flex-col gap-5 px-5 py-6 sm:px-6">
               {hasProject ? (
-                <div className="flex items-start gap-3 rounded-lg border border-ok/30 bg-ok-soft p-4 text-[13px] text-fg-2">
+                <div className="flex items-start gap-3 rounded-lg border border-ok/30 bg-ok-soft p-4 text-sm text-fg-2">
                   <Check className="mt-0.5 size-4 text-ok" />
                   You already have a project. Finish to open your dashboard.
                 </div>
@@ -279,8 +279,8 @@ function StepHeader({ icon: Icon, title, description }: { icon: typeof Server; t
         <Icon className="size-4" />
       </span>
       <div className="flex flex-col">
-        <h2 className="text-[17px] font-semibold">{title}</h2>
-        <p className="text-[13px] text-muted">{description}</p>
+        <h2 className="text-base font-medium">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </div>
     </div>
   );

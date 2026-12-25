@@ -4,24 +4,25 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent bg-clip-padding font-medium outline-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-fg shadow-sm hover:bg-accent-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]",
-        secondary: "border border-line-strong bg-surface text-fg shadow-sm hover:bg-hover",
-        ghost: "text-fg-2 hover:bg-hover hover:text-fg",
-        danger: "bg-bad text-white shadow-sm hover:brightness-110",
-        "danger-ghost": "border border-bad/35 bg-bad/[0.08] text-bad hover:border-bad/60 hover:bg-bad/[0.14]",
-        link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
+        primary: "bg-primary text-primary-foreground hover:bg-primary/80",
+        secondary: "border-border bg-background hover:bg-muted aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        ghost: "hover:bg-muted aria-expanded:bg-muted dark:hover:bg-muted/50",
+        danger: "bg-destructive text-white hover:bg-destructive/85 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:text-background",
+        "danger-ghost":
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30",
+        link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
       },
       size: {
-        xs: "h-7 px-2 text-xs [&_svg]:size-3.5",
-        sm: "h-8 px-3 text-[13px]",
-        md: "h-9 px-3.5 text-sm",
-        lg: "h-10 px-5 text-sm",
+        xs: "h-6 gap-1 rounded-md px-2 text-xs [&_svg]:size-3",
+        sm: "h-7 gap-1 rounded-md px-2.5 text-[0.8rem] [&_svg]:size-3.5",
+        md: "h-8 px-2.5 text-sm",
+        lg: "h-9 px-3 text-sm",
         icon: "size-8",
-        "icon-sm": "size-7 [&_svg]:size-3.5",
+        "icon-sm": "size-7 rounded-md [&_svg]:size-3.5",
       },
     },
     defaultVariants: { variant: "secondary", size: "md" },

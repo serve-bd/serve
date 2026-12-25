@@ -5,7 +5,7 @@ export function CodeView({ code, className, maxHeight = "60vh" }: { code: string
   const lines = code.replace(/\n$/, "").split("\n");
   const width = String(lines.length).length;
   return (
-    <div className={cn("scrollbar-thin overflow-auto rounded-xl bg-log-bg py-3 font-mono text-[12px] leading-relaxed text-log-fg", className)} style={{ maxHeight }}>
+    <div className={cn("scrollbar-thin overflow-auto rounded-xl bg-log-bg py-3 font-mono text-xs leading-relaxed text-log-fg", className)} style={{ maxHeight }}>
       <table className="border-collapse">
         <tbody>
           {lines.map((line, i) => (

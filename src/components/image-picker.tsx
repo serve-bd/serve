@@ -129,7 +129,7 @@ export function ImagePicker({
           label="Image"
           description={
             listed ? (
-              <button type="button" className="text-accent" onClick={() => setTypeName(true)}>
+              <button type="button" className="text-primary" onClick={() => setTypeName(true)}>
                 Type a name instead
               </button>
             ) : saved ? (
@@ -140,7 +140,7 @@ export function ImagePicker({
           }
         >
           {loadingImages ? (
-            <div className="flex h-9 items-center gap-2 text-[13px] text-muted">
+            <div className="flex h-9 items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-3.5 animate-spin" /> Loading images…
             </div>
           ) : listed ? (
@@ -162,14 +162,14 @@ export function ImagePicker({
               placeholder={saved ? `${saved.host}/team/app:latest` : "traefik/whoami:latest"}
               required
               autoFocus={autoFocus}
-              className="font-mono text-[13px]"
+              className="font-mono text-sm"
               aria-label="Image"
             />
           )}
         </Field>
         <Field label="Tag" description={tagsError ? "Could not list the tags." : tags && !tags.length ? "No tags found." : undefined}>
           {loadingTags ? (
-            <div className="flex h-9 items-center gap-2 text-[13px] text-muted">
+            <div className="flex h-9 items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-3.5 animate-spin" /> Loading tags…
             </div>
           ) : tags?.length ? (
@@ -186,7 +186,7 @@ export function ImagePicker({
               onChange={(e) => onChange(registry, e.target.value.trim() ? `${repo}:${e.target.value.trim()}` : repo)}
               placeholder="latest"
               disabled={!repo}
-              className="font-mono text-[13px]"
+              className="font-mono text-sm"
               aria-label="Tag"
             />
           )}

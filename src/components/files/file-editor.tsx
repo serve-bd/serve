@@ -134,12 +134,12 @@ export function FileEditor({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2 text-[12.5px]">
+      <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2 text-xs">
         <span className="min-w-0 flex-1 truncate font-mono text-fg-2">
           {path}
           {dirty && <span className="ml-2 font-sans text-warn">· Not saved</span>}
         </span>
-        <span className="hidden text-muted sm:inline">
+        <span className="hidden text-muted-foreground sm:inline">
           <Kbd>{typeof navigator !== "undefined" && /Mac/.test(navigator.platform) ? "⌘" : "Ctrl"}</Kbd> <Kbd>S</Kbd> saves
         </span>
         <Button size="xs" variant="ghost" onClick={() => void close()}>

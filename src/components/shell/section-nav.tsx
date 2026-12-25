@@ -85,10 +85,10 @@ export function SectionNav({ groups }: { groups: SectionNavGroup[] }) {
         groups={groups.map((g) => ({ title: g.title, items: g.items.map((item) => ({ href: item.href, label: item.label, warn: item.warn, active: isActive(item) })) }))}
       />
 
-      <nav className="sticky top-6 hidden w-[208px] flex-none flex-col gap-5 self-start lg:flex">
+      <nav className="sticky top-[4.5rem] hidden w-[208px] flex-none flex-col gap-5 self-start lg:flex">
         {groups.map((g, gi) => (
           <div key={g.title ?? gi} className="flex flex-col gap-0.5">
-            {g.title && <p className="px-2.5 pb-1 text-[11px] font-medium text-faint">{g.title}</p>}
+            {g.title && <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">{g.title}</p>}
             {g.items.map((item) => {
               const active = isActive(item);
               const Icon = icons[item.icon];
@@ -97,17 +97,17 @@ export function SectionNav({ groups }: { groups: SectionNavGroup[] }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "group flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors",
+                    "flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors",
                     item.danger
                       ? active
                         ? "bg-bad/10 text-bad"
                         : "text-bad/80 hover:bg-bad/10 hover:text-bad"
                       : active
-                        ? "bg-fg/[0.06] text-fg"
-                        : "text-fg-2/80 hover:bg-fg/[0.04] hover:text-fg",
+                        ? "bg-muted font-medium"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
-                  <Icon className={cn("size-4 shrink-0", item.danger ? "text-bad" : active ? "text-accent" : "text-muted group-hover:text-fg-2")} />
+                  <Icon className={cn("size-4 shrink-0", item.danger && "text-bad")} />
                   <span className="flex-1">{item.label}</span>
                   {item.warn && <NeedsAttention />}
                 </Link>

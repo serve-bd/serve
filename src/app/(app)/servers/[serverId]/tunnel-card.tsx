@@ -44,26 +44,26 @@ export function TunnelCard({ serverId, user, sshPort, tunnel }: { serverId: stri
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            <Cable className="size-4 text-muted" /> Tunnel
+            <Cable className="size-4 text-muted-foreground" /> Tunnel
           </span>
         }
         description="This server has no public IP. It keeps an encrypted SSH tunnel open to this dashboard, which reaches it through that tunnel."
       />
       <CardBody className="flex flex-col gap-4 py-5">
         {tunnel.listenerError && (
-          <p className="flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-[13px] leading-relaxed text-bad">
+          <p className="flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-sm leading-relaxed text-bad">
             <AlertTriangle className="mt-0.5 size-4 flex-none" />
             <span>Servers cannot connect: {tunnel.listenerError}</span>
           </p>
         )}
         <dl className="grid gap-x-6 gap-y-4 @xl/page:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-[11px] font-medium text-faint">Status</dt>
-            <dd className="flex items-center gap-2 text-[13px] text-fg">
+            <dt className="text-xs font-medium text-faint">Status</dt>
+            <dd className="flex items-center gap-2 text-sm text-fg">
               <span className={cn("size-2 rounded-full", connected ? "bg-ok" : tunnel.joined ? "bg-bad" : "animate-led bg-warn")} />
               {connected ? (
                 <span>
-                  Connected <TimeAgo date={tunnel.connectedAt} className="text-muted" />
+                  Connected <TimeAgo date={tunnel.connectedAt} className="text-muted-foreground" />
                 </span>
               ) : tunnel.joined ? (
                 "Not connected"
@@ -73,16 +73,16 @@ export function TunnelCard({ serverId, user, sshPort, tunnel }: { serverId: stri
             </dd>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-[11px] font-medium text-faint">Connects to</dt>
-            <dd className="truncate font-mono text-[13px] text-fg">{`${tunnel.address}:${tunnel.port}`}</dd>
+            <dt className="text-xs font-medium text-faint">Connects to</dt>
+            <dd className="truncate font-mono text-sm text-fg">{`${tunnel.address}:${tunnel.port}`}</dd>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-[11px] font-medium text-faint">Signs in as</dt>
-            <dd className="truncate font-mono text-[13px] text-fg">{`${user} · port ${sshPort}`}</dd>
+            <dt className="text-xs font-medium text-faint">Signs in as</dt>
+            <dd className="truncate font-mono text-sm text-fg">{`${user} · port ${sshPort}`}</dd>
           </div>
         </dl>
         {!connected && tunnel.joined && (
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             The server is off, has no internet, or its tunnel stopped. On the server, check <span className="font-mono text-fg-2">systemctl status serve-tunnel</span>. If it was
             reinstalled, run a new join command.
           </p>

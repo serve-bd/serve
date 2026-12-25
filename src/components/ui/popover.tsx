@@ -21,10 +21,10 @@ export function PopoverContent({
 }) {
   return (
     <BasePopover.Portal>
-      <BasePopover.Positioner sideOffset={8} align={align} side={side} className="z-50">
+      <BasePopover.Positioner sideOffset={4} align={align} side={side} className="z-50">
         <BasePopover.Popup
           className={cn(
-            "origin-[var(--transform-origin)] rounded-lg border border-line bg-surface p-3 shadow-lg outline-none transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+            "origin-[var(--transform-origin)] rounded-lg bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
             className,
           )}
         >

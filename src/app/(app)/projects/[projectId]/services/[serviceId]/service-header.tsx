@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { ServicePicker, type ServiceNavItem, ServiceSidebar } from "./service-nav";
 import { AlertTriangle } from "lucide-react";
-import { Breadcrumbs } from "@/components/shell/page-header";
+import { TopBar } from "@/components/shell/page-header";
 import { ServiceSwitcher, type SiblingService } from "./service-switcher";
 import { MoveServicesDialog } from "@/components/move-services-dialog";
 import { CloneServiceDialog } from "@/components/clone-service-dialog";
@@ -215,34 +215,30 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
   return (
     <>
       {/* Thin header: breadcrumbs only. Title, actions and tabs belong to the page. */}
-      <header className="border-b border-line bg-bg">
-        <div className="w-full px-4 py-3 sm:px-8">
-          <Breadcrumbs
-            items={[
-              { label: "Projects", href: "/projects" },
-              { label: project.name, href: `/projects/${project.id}` },
-              { label: environment, href: `/projects/${project.id}?env=${environment}` },
-              {
-                label: (
-                  <ServiceSwitcher
-                    projectId={project.id}
-                    current={parentMe ?? me}
-                    environment={environment}
-                    services={siblings.some((s) => s.id === (parentMe ?? me).id) ? siblings : [...siblings, parentMe ?? me]}
-                  />
-                ),
-              },
-              // A preview is part of its app: shown as a step below it, not as a service of its own.
-              ...(service.parent && preview ? [{ label: `PR #${preview}`, href: `/projects/${project.id}/services/${service.parent.id}/previews` }] : []),
-            ]}
-          />
-        </div>
-      </header>
+      <TopBar
+        items={[
+          { label: "Projects", href: "/projects" },
+          { label: project.name, href: `/projects/${project.id}` },
+          { label: environment, href: `/projects/${project.id}?env=${environment}` },
+          {
+            label: (
+              <ServiceSwitcher
+                projectId={project.id}
+                current={parentMe ?? me}
+                environment={environment}
+                services={siblings.some((s) => s.id === (parentMe ?? me).id) ? siblings : [...siblings, parentMe ?? me]}
+              />
+            ),
+          },
+          // A preview is part of its app: shown as a step below it, not as a service of its own.
+          ...(service.parent && preview ? [{ label: `PR #${preview}`, href: `/projects/${project.id}/services/${service.parent.id}/previews` }] : []),
+        ]}
+      />
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 pt-7 sm:px-8">
         {service.parent && (
           <Link
             href={`/projects/${project.id}/services/${service.parent.id}`}
-            className="-mb-1 inline-flex w-fit items-center gap-1.5 rounded-lg text-[13px] font-medium text-muted transition-colors hover:text-fg"
+            className="-mb-1 inline-flex w-fit items-center gap-1.5 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-fg"
           >
             <ArrowLeft className="size-4" /> Back to {service.parent.name}
           </Link>
@@ -252,33 +248,33 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
             <ServiceIcon type={service.type} engine={service.engine} icon={service.icon} source={service.sourceType} size="lg" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className={cn("flex min-w-0 items-center gap-3", preview && "flex-wrap gap-y-1.5")}>
-                <h1 className="truncate text-[22px] leading-tight font-semibold">{service.parent?.name ?? service.name}</h1>
-                {preview && <span className="shrink-0 rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info">Preview · PR #{preview}</span>}
+                <h1 className="truncate text-xl leading-tight font-medium">{service.parent?.name ?? service.name}</h1>
+                {preview && <span className="shrink-0 rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-medium text-info">Preview · PR #{preview}</span>}
                 <StatusLabel status={live.status} className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs ring-1 ring-line" />
                 {service.tags?.map((t) => (
                   <Link
                     key={t.name}
                     href="/tags"
-                    className={cn("hidden h-5 shrink-0 items-center rounded-full px-2 text-[11px] font-medium ring-1 sm:inline-flex", tagColorClass(t.color))}
+                    className={cn("hidden h-5 shrink-0 items-center rounded-full px-2 text-xs font-medium ring-1 sm:inline-flex", tagColorClass(t.color))}
                   >
                     {t.name}
                   </Link>
                 ))}
               </div>
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                 {service.stack && (
                   <span className="inline-flex items-center gap-1" title={`Part of the ${service.stack} stack (serve-compose.yml)`}>
                     <Boxes className="size-3 shrink-0 text-faint" />
                     {service.stack}
                   </span>
                 )}
-                {service.sourceLabel && <span className="max-w-full truncate font-mono text-[12px]">{service.sourceLabel}</span>}
+                {service.sourceLabel && <span className="max-w-full truncate font-mono text-xs">{service.sourceLabel}</span>}
                 {primary && (
                   <a
                     href={`${primary.https ? "https" : "http"}://${primary.hostname}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-w-0 max-w-full items-center gap-0.5 text-accent hover:underline"
+                    className="inline-flex min-w-0 max-w-full items-center gap-0.5 text-primary hover:underline"
                   >
                     <span className="truncate">{primary.hostname}</span>
                     <ArrowUpRight className="size-3 shrink-0" />
@@ -292,13 +288,13 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
                       target="_blank"
                       rel="noreferrer"
                       title="Published port"
-                      className="inline-flex min-w-0 max-w-full items-center gap-1 font-mono text-[12px] text-fg-2 hover:text-accent"
+                      className="inline-flex min-w-0 max-w-full items-center gap-1 font-mono text-xs text-fg-2 hover:text-primary"
                     >
                       <Plug className="size-3 shrink-0 text-faint" />
                       <span className="truncate">{portOnly(p.label)}</span>
                     </a>
                   ) : (
-                    <span key={p.label} title="Published UDP port" className="inline-flex min-w-0 items-center gap-1 font-mono text-[12px] text-fg-2">
+                    <span key={p.label} title="Published UDP port" className="inline-flex min-w-0 items-center gap-1 font-mono text-xs text-fg-2">
                       <Plug className="size-3 shrink-0 text-faint" />
                       <span className="truncate">{portOnly(p.label)}/udp</span>
                     </span>
@@ -421,9 +417,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
           )}
         </div>
         {banner.length > 0 && (
-          <div
-            className={cn("flex items-start gap-3 rounded-xl border px-4 py-3 text-[13px]", issues[0].tone === "bad" ? "border-bad/30 bg-bad-soft" : "border-warn/30 bg-warn-soft")}
-          >
+          <div className={cn("flex items-start gap-3 rounded-xl border px-4 py-3 text-sm", issues[0].tone === "bad" ? "border-bad/30 bg-bad-soft" : "border-warn/30 bg-warn-soft")}>
             <AlertTriangle className={cn("mt-0.5 size-4 flex-none", issues[0].tone === "bad" ? "text-bad" : "text-warn")} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className="font-medium text-fg">{banner.length === 1 ? "This service needs attention" : `${banner.length} problems need attention`}</p>
@@ -432,7 +426,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
                   <li key={`${i.tab}:${i.text}`} className="flex flex-wrap items-baseline gap-x-2 text-fg-2">
                     <span className="min-w-0">{i.text}</span>
                     {!(i.tab === "overview" ? pathname === base : pathname.startsWith(tabHref(i.tab))) && (
-                      <Link href={tabHref(i.tab)} className="font-medium whitespace-nowrap text-accent hover:underline">
+                      <Link href={tabHref(i.tab)} className="font-medium whitespace-nowrap text-primary hover:underline">
                         {i.tab === "domains" ? "Open Domains & ports" : i.tab === "deployments" ? "See deployments" : "Open overview"}
                       </Link>
                     )}
@@ -443,7 +437,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
           </div>
         )}
         {maintenance?.enabled && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm">
             <Construction className="size-4 flex-none text-warn" />
             <p className="min-w-0 flex-[1_1_16rem] text-fg-2">
               <span className="font-medium text-fg">Maintenance mode is on.</span> Visitors see the maintenance page on every domain
@@ -458,7 +452,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
             {(can("services.manage") || can("services.deploy")) && (
               <div className="flex flex-none items-center gap-2">
                 {can("services.manage") && can("services.deploy") && (
-                  <Link href={`${base}/settings/maintenance`} className="text-[13px] font-medium text-fg-2 hover:text-fg">
+                  <Link href={`${base}/settings/maintenance`} className="text-sm font-medium text-fg-2 hover:text-fg">
                     Edit page
                   </Link>
                 )}

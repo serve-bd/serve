@@ -177,8 +177,8 @@ export function SharedVariables({
             key={s.value}
             href={href({ scope: s.value })}
             className={cn(
-              "flex min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium transition-colors",
-              s.value === scope ? "bg-surface text-fg shadow-sm ring-1 ring-line" : "text-muted hover:text-fg",
+              "flex min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors",
+              s.value === scope ? "bg-surface text-fg ring-1 ring-line" : "text-muted-foreground hover:text-fg",
             )}
           >
             <s.icon className="hidden size-3.5 flex-none sm:block" />
@@ -255,7 +255,7 @@ export function SharedVariables({
                 value={raw}
                 onChange={(e) => setRaw(e.target.value)}
                 rows={Math.max(10, raw.split("\n").length + 2)}
-                className="font-mono text-[12.5px] leading-relaxed"
+                className="font-mono text-xs leading-relaxed"
                 spellCheck={false}
                 autoFocus
                 placeholder={'# Paste a .env file\nAPI_URL=https://api.example.com\nSECRET_KEY="value with spaces"'}
@@ -281,7 +281,7 @@ export function SharedVariables({
             />
           ) : (
             <div className="divide-y divide-line">
-              <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_32px] gap-3 px-5 py-2 text-[11px] font-semibold text-faint sm:grid">
+              <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_32px] gap-3 px-5 py-2 text-xs font-medium text-faint sm:grid">
                 <span>Name</span>
                 <span>Value</span>
                 <span>Reference</span>
@@ -302,7 +302,7 @@ export function SharedVariables({
                       }
                       onPaste={(e) => pasteInto(r.id, e)}
                       placeholder="KEY"
-                      className="font-mono text-[12.5px]"
+                      className="font-mono text-xs"
                       readOnly={!canEdit}
                     />
                     <div className="relative">
@@ -312,7 +312,7 @@ export function SharedVariables({
                         onChange={(e) => update(r.id, { value: e.target.value })}
                         aria-label={r.key ? `Value of ${r.key}` : "Variable value"}
                         placeholder="value"
-                        className="pr-9 font-mono text-[12.5px]"
+                        className="pr-9 font-mono text-xs"
                         autoComplete="off"
                         readOnly={!canEdit}
                         disabled={!canEdit}
@@ -337,7 +337,7 @@ export function SharedVariables({
                     </div>
                     <div className="flex min-w-0 items-center gap-2 sm:contents">
                       <div className="flex h-9 min-w-0 flex-1 items-center rounded-lg bg-surface-2 pl-2.5 ring-1 ring-line">
-                        <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-muted">{ref || "—"}</span>
+                        <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{ref || "—"}</span>
                         {ref && <CopyButton value={ref} label={`Copy ${ref}`} className="size-7 flex-none" />}
                       </div>
                       {canEdit ? (
@@ -368,7 +368,7 @@ export function SharedVariables({
           )}
           {canEdit && target && (
             <CardFooter>
-              <span className="mr-auto hidden text-xs text-muted sm:inline">{dirty ? "Unsaved changes" : "Changes apply on the next deploy."}</span>
+              <span className="mr-auto hidden text-xs text-muted-foreground sm:inline">{dirty ? "Unsaved changes" : "Changes apply on the next deploy."}</span>
               {canDeploy && (
                 <Button size="sm" variant="ghost" onClick={() => redeploy.run()} loading={redeploy.pending} disabled={dirty}>
                   <span>
@@ -385,8 +385,8 @@ export function SharedVariables({
       )}
 
       <Card className="p-5">
-        <p className="text-[13px] font-semibold text-fg">Using shared variables</p>
-        <ul className="mt-2 flex flex-col gap-1.5 text-[13px] leading-relaxed text-muted">
+        <p className="text-sm font-medium text-fg">Using shared variables</p>
+        <ul className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-muted-foreground">
           <li>
             <code className="font-mono text-fg-2">{"${{org.KEY}}"}</code> reads an organization variable. <code className="font-mono text-fg-2">{"${{team.KEY}}"}</code> works too.
           </li>

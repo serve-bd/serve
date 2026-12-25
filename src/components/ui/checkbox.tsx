@@ -11,13 +11,13 @@ export function Checkbox({ className, ref, ...props }: React.ComponentProps<type
   return (
     <BaseCheckbox.Root
       className={cn(
-        "group flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-line-strong bg-surface shadow-sm transition-colors data-[checked]:border-accent data-[checked]:bg-accent data-[indeterminate]:border-accent data-[indeterminate]:bg-accent data-[disabled]:opacity-50",
+        "group flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30 data-[checked]:border-primary data-[checked]:bg-primary data-[indeterminate]:border-primary data-[indeterminate]:bg-primary data-[disabled]:opacity-50",
         className as string,
       )}
       {...props}
       {...named}
     >
-      <BaseCheckbox.Indicator className="text-accent-fg data-[unchecked]:hidden">
+      <BaseCheckbox.Indicator className="text-primary-foreground data-[unchecked]:hidden">
         {/* Some of a group ticked (indeterminate): a dash, not a tick. */}
         <Check className="size-3 group-data-[indeterminate]:hidden" strokeWidth={3} />
         <Minus className="hidden size-3 group-data-[indeterminate]:block" strokeWidth={3} />

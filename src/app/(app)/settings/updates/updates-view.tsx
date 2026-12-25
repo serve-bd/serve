@@ -106,13 +106,19 @@ export function UpdatesView({
           <span
             className={cn(
               "flex size-8 flex-none items-center justify-center rounded-lg [&_svg]:size-4",
-              available || busy ? "bg-accent-soft text-accent" : check?.error ? "bg-warn-soft text-warn" : check?.latest ? "bg-ok-soft text-ok" : "bg-fg/[0.05] text-muted",
+              available || busy
+                ? "bg-primary-soft text-primary"
+                : check?.error
+                  ? "bg-warn-soft text-warn"
+                  : check?.latest
+                    ? "bg-ok-soft text-ok"
+                    : "bg-fg/[0.05] text-muted-foreground",
             )}
           >
             {busy ? <Loader2 className="animate-spin" /> : available ? <Download /> : check?.error ? <CircleAlert /> : check?.latest ? <CircleCheck /> : <Package />}
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p className="text-[15px] font-semibold text-fg">
+            <p className="text-base font-medium text-fg">
               {busy && (run?.to ?? check?.latest)
                 ? `Updating to v${run?.to ?? check?.latest}`
                 : available && check?.latest
@@ -127,7 +133,7 @@ export function UpdatesView({
             </p>
             {/* The versions show in the facts below; the line only explains what they cannot. */}
             {(check?.error || !check?.latest) && (
-              <p className="text-[13px] text-muted">{check?.error ?? `Updates appear here once github.com/${repository} publishes a release.`}</p>
+              <p className="text-sm text-muted-foreground">{check?.error ?? `Updates appear here once github.com/${repository} publishes a release.`}</p>
             )}
           </div>
           {/* Top right on every screen; phones show just the icon. */}
@@ -142,7 +148,7 @@ export function UpdatesView({
             value={
               commit ? (
                 <span className="flex items-center gap-1.5">
-                  <span className="font-mono text-[12.5px]" title={commit}>
+                  <span className="font-mono text-xs" title={commit}>
                     {commit.slice(0, 7)}
                   </span>
                   <CopyButton value={commit} />
@@ -157,7 +163,7 @@ export function UpdatesView({
             value={
               check?.latest ? (
                 check.url ? (
-                  <a href={check.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-accent hover:underline">
+                  <a href={check.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-primary hover:underline">
                     v{check.latest} <ArrowUpRight className="size-3.5" />
                   </a>
                 ) : (
@@ -174,10 +180,10 @@ export function UpdatesView({
           {available && check?.latest ? (
             <div className="flex flex-col gap-3 border-b border-line pb-5">
               {busy && <UpdateProgress state={starting && !active ? "backing-up" : (run?.state ?? "backing-up")} unreachable={unreachable} lastLine={lastLine} />}
-              <div className="flex items-center gap-2 text-[13px]">
-                <span className="text-muted">What changed in v{check.latest}</span>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-muted-foreground">What changed in v{check.latest}</span>
                 {check.url && (
-                  <a href={check.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-0.5 text-accent hover:underline">
+                  <a href={check.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-0.5 text-primary hover:underline">
                     On GitHub <ArrowUpRight className="size-3.5" />
                   </a>
                 )}
@@ -203,7 +209,7 @@ export function UpdatesView({
                   >
                     <Download /> Update to v{check.latest}
                   </Button>
-                  <span className="text-xs text-muted">A backup of this instance is taken before anything changes.</span>
+                  <span className="text-xs text-muted-foreground">A backup of this instance is taken before anything changes.</span>
                 </div>
               ) : (
                 <ManualSteps />
@@ -228,7 +234,7 @@ export function UpdatesView({
           />
           <CardBody className="py-4">
             <Copyable value={log} dark>
-              <pre className="max-h-80 overflow-auto rounded-xl bg-log-bg py-3 pr-10 pl-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-log-fg">
+              <pre className="max-h-80 overflow-auto rounded-xl bg-log-bg py-3 pr-10 pl-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-log-fg">
                 {log || "Waiting for the worker to start the update…"}
               </pre>
             </Copyable>
@@ -242,10 +248,10 @@ export function UpdatesView({
           {components.map((c, i) => (
             <div key={`${c.name}-${i}`} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:gap-4">
               <div className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
-                <span className="text-[13px] font-medium text-fg">{c.name}</span>
-                <span className="text-xs text-muted">{c.note}</span>
+                <span className="text-sm font-medium text-fg">{c.name}</span>
+                <span className="text-xs text-muted-foreground">{c.note}</span>
               </div>
-              <span className={cn("min-w-0 break-all font-mono text-[12px] sm:max-w-[45%] sm:text-right", c.ok ? "text-fg-2" : "text-warn")}>
+              <span className={cn("min-w-0 break-all font-mono text-xs sm:max-w-[45%] sm:text-right", c.ok ? "text-fg-2" : "text-warn")}>
                 {c.value}
                 {!c.ok && c.name === "Worker" && <span className="font-sans"> · restart it to match</span>}
               </span>
@@ -260,19 +266,19 @@ export function UpdatesView({
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 bg-surface px-5 py-3">
-      <span className="text-[11px] text-faint">{label}</span>
-      <span className="truncate text-[13px] text-fg">{value}</span>
+      <span className="text-xs text-faint">{label}</span>
+      <span className="truncate text-sm text-fg">{value}</span>
     </div>
   );
 }
 
 function ManualSteps() {
   return (
-    <p className="flex items-start gap-2 rounded-xl border border-line bg-sunken px-3 py-2.5 text-[13px] leading-relaxed text-fg-2">
-      <Info className="mt-0.5 size-4 flex-none text-muted" />
+    <p className="flex items-start gap-2 rounded-xl border border-line bg-sunken px-3 py-2.5 text-sm leading-relaxed text-fg-2">
+      <Info className="mt-0.5 size-4 flex-none text-muted-foreground" />
       <span>
         One-click updates work on the Docker install. This instance runs outside Docker (a development setup), so it cannot replace itself. Install with{" "}
-        <span className="font-mono text-[12px]">install.sh</span> to update from here.
+        <span className="font-mono text-xs">install.sh</span> to update from here.
       </span>
     </p>
   );
@@ -291,12 +297,12 @@ function UpdateProgress({ state, unreachable, lastLine }: { state: UpdateRun["st
     <div className="flex flex-col gap-3 rounded-xl border border-line px-4 py-3">
       <ol className="flex flex-col gap-2">
         {STEPS.map((step, i) => (
-          <li key={step.id} className={cn("flex items-center gap-2.5 text-[13px]", i === at ? "text-fg" : i < at ? "text-fg-2" : "text-faint")}>
+          <li key={step.id} className={cn("flex items-center gap-2.5 text-sm", i === at ? "text-fg" : i < at ? "text-fg-2" : "text-faint")}>
             <span className="flex size-4 flex-none items-center justify-center">
               {i < at ? (
                 <Check className="size-3.5 text-ok" />
               ) : i === at ? (
-                <Loader2 className="size-3.5 animate-spin text-accent" />
+                <Loader2 className="size-3.5 animate-spin text-primary" />
               ) : (
                 <span className="size-1.5 rounded-full bg-line-strong" />
               )}
@@ -305,7 +311,7 @@ function UpdateProgress({ state, unreachable, lastLine }: { state: UpdateRun["st
           </li>
         ))}
       </ol>
-      <p className="truncate font-mono text-[11.5px] text-muted" title={lastLine}>
+      <p className="truncate font-mono text-xs text-muted-foreground" title={lastLine}>
         {unreachable ? "The dashboard is restarting on the new version. This page reloads when it is back." : lastLine || "Starting…"}
       </p>
     </div>
@@ -317,15 +323,15 @@ function ReleaseNotes({ markdown }: { markdown: string }) {
   const inline = (text: string) =>
     noteSpans(text).map((span, i) =>
       span.kind === "link" ? (
-        <a key={i} href={span.href} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+        <a key={i} href={span.href} target="_blank" rel="noreferrer" className="text-primary hover:underline">
           {span.text}
         </a>
       ) : span.kind === "code" ? (
-        <code key={i} className="font-mono text-[12px] text-fg">
+        <code key={i} className="font-mono text-xs text-fg">
           {span.text}
         </code>
       ) : span.kind === "bold" ? (
-        <strong key={i} className="font-semibold text-fg">
+        <strong key={i} className="font-medium text-fg">
           {span.text}
         </strong>
       ) : (
@@ -333,10 +339,10 @@ function ReleaseNotes({ markdown }: { markdown: string }) {
       ),
     );
   return (
-    <div className="flex max-h-64 flex-col gap-2 overflow-auto rounded-xl border border-line px-4 py-3 text-[13px] leading-relaxed text-fg-2">
+    <div className="flex max-h-64 flex-col gap-2 overflow-auto rounded-xl border border-line px-4 py-3 text-sm leading-relaxed text-fg-2">
       {noteBlocks(markdown).map((block, i) =>
         block.kind === "heading" ? (
-          <h4 key={i} className="mt-1 font-semibold text-fg first:mt-0">
+          <h4 key={i} className="mt-1 font-medium text-fg first:mt-0">
             {inline(block.text)}
           </h4>
         ) : block.kind === "list" ? (

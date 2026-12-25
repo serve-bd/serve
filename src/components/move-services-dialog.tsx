@@ -118,13 +118,13 @@ export function MoveServicesDialog({
           </div>
 
           {!targetEnv ? null : isLoading || !plan ? (
-            <p className="flex items-center gap-2 text-[13px] text-muted">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" /> Checking what changes…
             </p>
           ) : (
             <>
               {plan.blockers.length > 0 && (
-                <div className="flex flex-col gap-1 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-[13px] text-fg-2">
+                <div className="flex flex-col gap-1 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-sm text-fg-2">
                   {plan.blockers.map((b) => (
                     <p key={b} className="flex items-start gap-2">
                       <AlertTriangle className="mt-0.5 size-4 flex-none text-bad" /> {b}
@@ -134,44 +134,44 @@ export function MoveServicesDialog({
               )}
 
               <section className="flex flex-col gap-2">
-                <h3 className="text-[12px] font-medium text-faint">
+                <h3 className="text-xs font-medium text-faint">
                   {count} service{count === 1 ? "" : "s"} to {plan.target.projectName} · {plan.target.environmentName}
                 </h3>
                 <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                   {plan.services.map((s) => (
                     <li key={s.id} className="flex flex-col gap-0.5 px-4 py-2.5">
-                      <span className="flex items-center gap-2 text-[13px] text-fg">
+                      <span className="flex items-center gap-2 text-sm text-fg">
                         <span className="truncate font-medium">{s.name}</span>
                         {s.newName !== s.name && (
                           <>
                             <ArrowRight className="size-3.5 flex-none text-faint" />
-                            <span className="truncate font-medium text-accent">{s.newName}</span>
+                            <span className="truncate font-medium text-primary">{s.newName}</span>
                           </>
                         )}
                       </span>
                       {s.notes.map((n) => (
-                        <span key={n} className="text-xs text-muted">
+                        <span key={n} className="text-xs text-muted-foreground">
                           {n}
                         </span>
                       ))}
                     </li>
                   ))}
                 </ul>
-                {renamed.length === 0 && plan.rewritten.length === 0 && <p className="text-xs text-muted">Names stay the same.</p>}
-                {plan.rewritten.length > 0 && <p className="text-xs text-muted">References between the moved services are updated to the new names.</p>}
+                {renamed.length === 0 && plan.rewritten.length === 0 && <p className="text-xs text-muted-foreground">Names stay the same.</p>}
+                {plan.rewritten.length > 0 && <p className="text-xs text-muted-foreground">References between the moved services are updated to the new names.</p>}
               </section>
 
               {plan.suggestions.length > 0 && (
                 <section className="flex flex-col gap-2">
-                  <h3 className="text-[12px] font-medium text-faint">Move along</h3>
+                  <h3 className="text-xs font-medium text-faint">Move along</h3>
                   <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                     {plan.suggestions.map((s) => (
                       <li key={s.id}>
                         <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-hover">
                           <Checkbox checked={extra.includes(s.id)} onCheckedChange={(c) => setExtra((prev) => (c ? [...prev, s.id] : prev.filter((x) => x !== s.id)))} />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-medium text-fg">Also move {s.name}</span>
-                            <span className="block truncate font-mono text-[11.5px] text-muted">{s.reason}</span>
+                            <span className="block truncate text-sm font-medium text-fg">Also move {s.name}</span>
+                            <span className="block truncate font-mono text-xs text-muted-foreground">{s.reason}</span>
                           </span>
                         </label>
                       </li>
@@ -182,20 +182,20 @@ export function MoveServicesDialog({
 
               {broken.length > 0 && (
                 <section className="flex flex-col gap-2">
-                  <h3 className="flex items-center gap-1.5 text-[12px] font-medium text-warn">
+                  <h3 className="flex items-center gap-1.5 text-xs font-medium text-warn">
                     <Link2Off className="size-3.5" /> {broken.length} reference{broken.length === 1 ? "" : "s"} will stop working
                   </h3>
                   <ul className="divide-y divide-line overflow-hidden rounded-xl border border-warn/25">
                     {broken.map((b) => (
                       <li key={`${b.serviceId}:${b.key}:${b.ref}`} className="flex flex-col gap-0.5 px-4 py-2.5">
-                        <span className="truncate font-mono text-[12px] text-fg-2">
+                        <span className="truncate font-mono text-xs text-fg-2">
                           {b.serviceName} · {b.key}={`\${{${b.ref}}}`}
                         </span>
-                        <span className="text-xs text-muted">{b.reason}</span>
+                        <span className="text-xs text-muted-foreground">{b.reason}</span>
                       </li>
                     ))}
                   </ul>
-                  <p className="text-xs text-muted">Deploys that need them stop with a missing reference until you fix the variable or move the service it points at.</p>
+                  <p className="text-xs text-muted-foreground">Deploys that need them stop with a missing reference until you fix the variable or move the service it points at.</p>
                 </section>
               )}
             </>

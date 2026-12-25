@@ -77,7 +77,7 @@ export default async function CliLoginPage(props: PageProps<"/cli/login">) {
         <>
           The CLI on <span className="text-fg-2">{row.client}</span> (from <span className="text-fg-2">{row.ip ?? "an unknown address"}</span>, asked{" "}
           <TimeAgo date={row.createdAt} className="text-fg-2" />) asks to act as <span className="text-fg-2">{session.user.email}</span>. Only approve a code you see in your own
-          terminal right now, after running <code className="font-mono text-[13px] text-fg-2">serve login</code> yourself.
+          terminal right now, after running <code className="font-mono text-sm text-fg-2">serve login</code> yourself.
         </>
       }
     >

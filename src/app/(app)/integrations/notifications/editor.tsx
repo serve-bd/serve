@@ -124,7 +124,7 @@ export function ChannelEditor(props: {
           <>
             {provider.description}{" "}
             {provider.docs && (
-              <a href={provider.docs} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-accent hover:underline">
+              <a href={provider.docs} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-primary hover:underline">
                 How to set it up <ArrowUpRight className="size-3" />
               </a>
             )}
@@ -157,9 +157,9 @@ export function ChannelEditor(props: {
                   />
                 ))}
                 {props.kind === "email" && !props.emailReady && (
-                  <p className="rounded-xl border border-warn/25 bg-warn-soft px-3 py-2 text-[13px] text-fg-2 sm:col-span-2">
+                  <p className="rounded-xl border border-warn/25 bg-warn-soft px-3 py-2 text-sm text-fg-2 sm:col-span-2">
                     Email is not set up on this instance yet. A Root admin can set it up in{" "}
-                    <Link href="/settings/email" className="font-medium text-accent hover:underline">
+                    <Link href="/settings/email" className="font-medium text-primary hover:underline">
                       Settings → Email
                     </Link>
                     .
@@ -193,7 +193,7 @@ export function ChannelEditor(props: {
                   const on = inGroup.filter((e) => form.events.includes(e.id)).length;
                   return (
                     <div key={g} className="flex flex-col gap-2 bg-surface px-5 py-4">
-                      <label className="flex items-center gap-2 text-[13px] font-semibold text-fg">
+                      <label className="flex items-center gap-2 text-sm font-medium text-fg">
                         <Checkbox
                           checked={on === inGroup.length}
                           indeterminate={on > 0 && on < inGroup.length}
@@ -205,7 +205,7 @@ export function ChannelEditor(props: {
                       </label>
                       <div className="flex flex-col gap-1.5 pl-6">
                         {inGroup.map((ev) => (
-                          <label key={ev.id} className="flex items-center gap-2 text-[13px] text-fg-2">
+                          <label key={ev.id} className="flex items-center gap-2 text-sm text-fg-2">
                             <Checkbox
                               checked={form.events.includes(ev.id)}
                               onCheckedChange={(c) => set({ events: c ? [...form.events, ev.id] : form.events.filter((x) => x !== ev.id) })}
@@ -230,7 +230,9 @@ export function ChannelEditor(props: {
               <CardHeader title="Delivery" description="When messages go out and how repeats are handled." />
               <CardBody className="flex flex-col gap-5 py-5">
                 {alerting ? (
-                  <p className="text-[13px] text-muted">{provider.label} decides who is paged and when. An alert opens for each problem and closes when the problem is fixed.</p>
+                  <p className="text-sm text-muted-foreground">
+                    {provider.label} decides who is paged and when. An alert opens for each problem and closes when the problem is fixed.
+                  </p>
                 ) : (
                   <QuietHoursFields value={form.quietHours} onChange={(quietHours) => set({ quietHours })} />
                 )}
@@ -243,17 +245,17 @@ export function ChannelEditor(props: {
             {props.kind === "webhook" && <WebhookDocs />}
           </fieldset>
 
-          <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
+          <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[4.5rem]">
             <Card>
               <CardBody className="flex flex-col gap-3 py-5">
                 <div className="flex items-center gap-3">
                   <ProviderIcon kind={props.kind} size="lg" />
                   <div className="min-w-0">
-                    <p className="truncate text-[15px] font-semibold text-fg">{form.name || provider.label}</p>
-                    <p className="text-xs text-muted">{provider.label}</p>
+                    <p className="truncate text-base font-medium text-fg">{form.name || provider.label}</p>
+                    <p className="text-xs text-muted-foreground">{provider.label}</p>
                   </div>
                 </div>
-                <dl className="flex flex-col gap-2 border-t border-line pt-3 text-[13px]">
+                <dl className="flex flex-col gap-2 border-t border-line pt-3 text-sm">
                   <Summary label="Events" value={`${form.events.length} of ${events.length}`} />
                   <Summary label="Covers" value={scopeSummary(form.scope, props.tree)} />
                   {!alerting && <Summary label="Quiet hours" value={form.quietHours?.enabled ? `${form.quietHours.start}–${form.quietHours.end}` : "Off"} />}
@@ -271,11 +273,11 @@ export function ChannelEditor(props: {
                   <Button type="button" variant="secondary" loading={test.pending} onClick={() => test.run()}>
                     <Send /> Send test
                   </Button>
-                  {!form.events.length && <p className="text-center text-xs text-muted">Pick at least one event.</p>}
+                  {!form.events.length && <p className="text-center text-xs text-muted-foreground">Pick at least one event.</p>}
                 </CardFooter>
               )}
             </Card>
-            {readOnly && <p className="px-1 text-xs text-muted">Only organization admins can change channels.</p>}
+            {readOnly && <p className="px-1 text-xs text-muted-foreground">Only organization admins can change channels.</p>}
           </aside>
         </form>
       </PageBody>
@@ -286,7 +288,7 @@ export function ChannelEditor(props: {
 function Summary({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-muted">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="min-w-0 truncate text-right font-medium text-fg-2">{value}</dd>
     </div>
   );
@@ -308,7 +310,7 @@ function ConfigField({ field, value, saved, onChange }: { field: ProviderField; 
       {field.type === "select" ? (
         <Select value={value || field.options?.[0]?.value || ""} onValueChange={onChange} options={field.options ?? []} />
       ) : field.type === "textarea" ? (
-        <Textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} className={cn(field.mono && "font-mono text-[12.5px]")} />
+        <Textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} className={cn(field.mono && "font-mono text-xs")} />
       ) : (
         <Input
           value={value}
@@ -316,7 +318,7 @@ function ConfigField({ field, value, saved, onChange }: { field: ProviderField; 
           placeholder={placeholder}
           type={field.secret ? "password" : field.type === "url" ? "url" : "text"}
           required={!field.optional && !saved}
-          className={cn(field.mono && "font-mono text-[13px]")}
+          className={cn(field.mono && "font-mono text-sm")}
         />
       )}
     </Field>
@@ -356,24 +358,24 @@ function ScopeCard({
               }}
               className={cn(
                 "rounded-xl border px-3.5 py-2.5 text-left transition-colors",
-                mode === m ? "border-accent bg-accent-soft/60 ring-1 ring-accent/30" : "border-line hover:border-line-strong hover:bg-hover",
+                mode === m ? "border-primary bg-primary-soft/60 ring-1 ring-primary/30" : "border-line hover:border-line-strong hover:bg-hover",
               )}
             >
-              <p className="text-[13px] font-medium text-fg">{m === "all" ? "All projects" : "Chosen projects"}</p>
-              <p className="text-xs text-muted">{m === "all" ? "Includes new projects." : "Pick projects, environments or services."}</p>
+              <p className="text-sm font-medium text-fg">{m === "all" ? "All projects" : "Chosen projects"}</p>
+              <p className="text-xs text-muted-foreground">{m === "all" ? "Includes new projects." : "Pick projects, environments or services."}</p>
             </button>
           ))}
         </div>
         {mode === "some" &&
           (tree.length === 0 ? (
-            <p className="text-[13px] text-muted">This organization has no projects yet.</p>
+            <p className="text-sm text-muted-foreground">This organization has no projects yet.</p>
           ) : (
             <div className="max-h-96 divide-y divide-line overflow-y-auto rounded-xl border border-line">
               {tree.map((p) => {
                 const projectOn = s.projectIds.includes(p.id);
                 return (
                   <div key={p.id} className="px-4 py-3">
-                    <label className="flex items-center gap-2 text-[13px] font-semibold text-fg">
+                    <label className="flex items-center gap-2 text-sm font-medium text-fg">
                       <Checkbox checked={projectOn} onCheckedChange={(c) => toggle("projectIds", p.id, !!c)} />
                       {p.name}
                       <span className="font-normal text-faint">whole project</span>
@@ -384,14 +386,14 @@ function ScopeCard({
                           const envOn = s.environmentIds.includes(e.id);
                           return (
                             <div key={e.id}>
-                              <label className="flex items-center gap-2 text-[13px] text-fg-2">
+                              <label className="flex items-center gap-2 text-sm text-fg-2">
                                 <Checkbox checked={envOn} onCheckedChange={(c) => toggle("environmentIds", e.id, !!c)} />
                                 <Badge>{e.name}</Badge>
                               </label>
                               {!envOn && e.services.length > 0 && (
                                 <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5 pl-6">
                                   {e.services.map((svc) => (
-                                    <label key={svc.id} className="flex items-center gap-2 text-[13px] text-fg-2">
+                                    <label key={svc.id} className="flex items-center gap-2 text-sm text-fg-2">
                                       <Checkbox checked={s.serviceIds.includes(svc.id)} onCheckedChange={(c) => toggle("serviceIds", svc.id, !!c)} />
                                       {svc.name}
                                     </label>
@@ -485,7 +487,7 @@ function MessageCard({ template, onChange }: { template: MessageTemplate | null;
           />
         </Field>
         <div className="flex flex-col gap-2">
-          <p className="text-xs text-muted">Insert a field:</p>
+          <p className="text-xs text-muted-foreground">Insert a field:</p>
           <div className="flex flex-wrap gap-1.5">
             {placeholders.map((p) => (
               <button
@@ -493,7 +495,7 @@ function MessageCard({ template, onChange }: { template: MessageTemplate | null;
                 type="button"
                 title={p.description}
                 onClick={() => insert(p.key)}
-                className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px] text-fg-2 transition-colors hover:border-line-strong hover:text-fg"
+                className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-fg-2 transition-colors hover:border-line-strong hover:text-fg"
               >
                 {`{${p.key}}`}
               </button>
@@ -501,10 +503,10 @@ function MessageCard({ template, onChange }: { template: MessageTemplate | null;
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs text-muted">Preview, for a failed deployment:</p>
+          <p className="text-xs text-muted-foreground">Preview, for a failed deployment:</p>
           <div className="rounded-xl border border-line bg-sunken px-4 py-3">
-            <p className="text-[13.5px] font-semibold text-fg">⚠️ {title}</p>
-            {body && <p className="mt-1 text-[13px] whitespace-pre-wrap text-fg-2">{body}</p>}
+            <p className="text-sm font-medium text-fg">⚠️ {title}</p>
+            {body && <p className="mt-1 text-sm whitespace-pre-wrap text-fg-2">{body}</p>}
           </div>
         </div>
       </CardBody>
@@ -526,12 +528,12 @@ function QuietHoursFields({ value, onChange }: { value: QuietHours | null; onCha
     <div className="flex flex-col gap-4">
       <label className="flex items-start justify-between gap-6">
         <span className="flex items-start gap-3">
-          <span className="mt-0.5 flex size-8 flex-none items-center justify-center rounded-lg bg-fg/[0.05] text-muted [&_svg]:size-4">
+          <span className="mt-0.5 flex size-8 flex-none items-center justify-center rounded-lg bg-fg/[0.05] text-muted-foreground [&_svg]:size-4">
             <Moon />
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="text-sm font-medium text-fg">Quiet hours</span>
-            <span className="text-xs leading-relaxed text-muted">Hold notifications at night or on your off hours.</span>
+            <span className="text-xs leading-relaxed text-muted-foreground">Hold notifications at night or on your off hours.</span>
           </span>
         </span>
         <Switch checked={q.enabled} onCheckedChange={(enabled) => onChange({ ...q, enabled })} className="mt-1" />
@@ -564,7 +566,7 @@ function QuietHoursFields({ value, onChange }: { value: QuietHours | null; onCha
         </div>
       )}
       {!q.enabled && (
-        <p className="flex items-center gap-2 text-xs text-muted">
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Timer className="size-3.5" /> Notifications are sent at any time.
         </p>
       )}
@@ -591,22 +593,22 @@ function WebhookDocs() {
       <CardHeader title="Payload" description={<>This JSON body is sent. Fields may be added over time; existing ones keep their meaning.</>} />
       <CardBody className="flex flex-col gap-4 py-5">
         <div className="relative">
-          <pre className="max-h-80 overflow-auto rounded-xl border border-line bg-sunken p-4 font-mono text-[12px] leading-5 text-fg-2">{example}</pre>
+          <pre className="max-h-80 overflow-auto rounded-xl border border-line bg-sunken p-4 font-mono text-xs leading-5 text-fg-2">{example}</pre>
           <CopyButton value={example} className="absolute top-2 right-2" />
         </div>
-        <div className="grid grid-cols-1 gap-2 text-[13px] text-fg-2">
+        <div className="grid grid-cols-1 gap-2 text-sm text-fg-2">
           <p>
-            <code className="rounded bg-surface-2 px-1 font-mono text-[12px]">X-Serve-Event</code> holds the event, and{" "}
-            <code className="rounded bg-surface-2 px-1 font-mono text-[12px]">X-Serve-Delivery</code> a unique id for each delivery. Retries keep the same id.
+            <code className="rounded bg-surface-2 px-1 font-mono text-xs">X-Serve-Event</code> holds the event, and{" "}
+            <code className="rounded bg-surface-2 px-1 font-mono text-xs">X-Serve-Delivery</code> a unique id for each delivery. Retries keep the same id.
           </p>
           <p>
-            With a signing secret, <code className="rounded bg-surface-2 px-1 font-mono text-[12px]">X-Serve-Signature</code> is{" "}
-            <code className="rounded bg-surface-2 px-1 font-mono text-[12px]">sha256=</code> and the HMAC-SHA256 of{" "}
-            <code className="rounded bg-surface-2 px-1 font-mono text-[12px]">{"<X-Serve-Timestamp>.<body>"}</code>.
+            With a signing secret, <code className="rounded bg-surface-2 px-1 font-mono text-xs">X-Serve-Signature</code> is{" "}
+            <code className="rounded bg-surface-2 px-1 font-mono text-xs">sha256=</code> and the HMAC-SHA256 of{" "}
+            <code className="rounded bg-surface-2 px-1 font-mono text-xs">{"<X-Serve-Timestamp>.<body>"}</code>.
           </p>
         </div>
         <div className="relative">
-          <pre className="overflow-auto rounded-xl border border-line bg-sunken p-4 font-mono text-[12px] leading-5 text-fg-2">{verifySnippet}</pre>
+          <pre className="overflow-auto rounded-xl border border-line bg-sunken p-4 font-mono text-xs leading-5 text-fg-2">{verifySnippet}</pre>
           <CopyButton value={verifySnippet} className="absolute top-2 right-2" />
         </div>
       </CardBody>

@@ -10,13 +10,13 @@ export function Switch({ className, ref, ...props }: React.ComponentProps<typeof
   return (
     <BaseSwitch.Root
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-line-strong bg-sunken p-0.5 transition-colors duration-200 data-[checked]:border-accent data-[checked]:bg-accent data-[disabled]:opacity-50",
+        "relative inline-flex h-[18.4px] w-8 shrink-0 items-center rounded-full border border-transparent bg-input outline-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[checked]:bg-primary dark:data-[unchecked]:bg-input/80 data-[disabled]:opacity-50",
         className as string,
       )}
       {...props}
       {...named}
     >
-      <BaseSwitch.Thumb className="block size-3.5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease-out-quint)] data-[checked]:translate-x-4" />
+      <BaseSwitch.Thumb className="block size-4 rounded-full bg-background transition-transform data-[checked]:translate-x-[calc(100%-2px)] dark:data-[checked]:bg-primary-foreground dark:data-[unchecked]:bg-foreground" />
     </BaseSwitch.Root>
   );
 }
@@ -45,7 +45,7 @@ export function SwitchRow({
           {title}
         </span>
         {description && (
-          <span id={`${id}-description`} className="text-xs leading-relaxed text-muted">
+          <span id={`${id}-description`} className="text-[13px] leading-normal text-muted-foreground">
             {description}
           </span>
         )}

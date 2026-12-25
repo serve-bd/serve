@@ -80,11 +80,11 @@ function SchedulePicker({
             onChange={(e) => onChange(e.target.value)}
             placeholder="0 3 * * *"
             spellCheck={false}
-            className="h-8 font-mono text-[13px] sm:w-44"
+            className="h-8 font-mono text-sm sm:w-44"
           />
         )}
       </div>
-      <p className={next === null ? "text-xs text-bad" : "text-xs text-muted"}>
+      <p className={next === null ? "text-xs text-bad" : "text-xs text-muted-foreground"}>
         {next === null
           ? "Not a valid cron expression. Use five fields: minute, hour, day of month, month, day of week."
           : next

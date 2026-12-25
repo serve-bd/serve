@@ -15,9 +15,9 @@ export default function Loading() {
       </div>
       <div className="mx-auto grid grid-cols-1 w-full max-w-[1200px] gap-4 px-4 py-6 sm:grid-cols-2 sm:px-8 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+          <div key={i} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
             <div className="flex items-center gap-3">
-              <Skeleton className="size-9 rounded-[10px]" />
+              <Skeleton className="size-9 rounded-lg" />
               <div className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-3.5 w-2/3" />
                 <Skeleton className="h-3 w-1/2" />

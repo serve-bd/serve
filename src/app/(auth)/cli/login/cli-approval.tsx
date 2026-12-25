@@ -35,8 +35,8 @@ export function CliApproval({
       <div className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3.5">
         {approved ? <CheckCircle2 className="mt-0.5 size-5 flex-none text-ok" /> : <XCircle className="mt-0.5 size-5 flex-none text-bad" />}
         <div className="flex flex-col gap-0.5">
-          <p className="text-[14px] font-medium text-fg">{approved ? "The CLI is signed in" : "Sign-in denied"}</p>
-          <p className="text-[13px] leading-relaxed text-muted">
+          <p className="text-sm font-medium text-fg">{approved ? "The CLI is signed in" : "Sign-in denied"}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {approved
               ? `Go back to your terminal. The token "CLI on ${client}" is listed in Keys & tokens, where you can revoke it.`
               : "The CLI was not signed in. You can close this tab."}
@@ -58,8 +58,8 @@ export function CliApproval({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-1 rounded-xl border border-line bg-surface-2 px-4 py-4">
-        <span className="text-[11px] font-medium text-faint">Code</span>
-        <span className="font-mono text-[26px] font-semibold tracking-[0.12em] text-fg">{code}</span>
+        <span className="text-xs font-medium text-faint">Code</span>
+        <span className="font-mono text-[26px] font-medium tracking-[0.12em] text-fg">{code}</span>
       </div>
       {organizations.length > 1 && (
         <Field label="Organization" description="The CLI works in this organization, with what your role there allows.">
@@ -68,7 +68,7 @@ export function CliApproval({
       )}
       {!organizations.length && <AuthError>You are not a member of any organization, so the CLI would have nothing to work on.</AuthError>}
       {selected && !selected.canDeploy && (
-        <p className="rounded-lg border border-warn/20 bg-warn-soft px-3 py-2 text-[13px] text-warn">
+        <p className="rounded-lg border border-warn/20 bg-warn-soft px-3 py-2 text-sm text-warn">
           Your role in {selected.name} cannot deploy. The CLI can look around there, but serve deploy will be refused. Ask an admin for a role that can deploy.
         </p>
       )}

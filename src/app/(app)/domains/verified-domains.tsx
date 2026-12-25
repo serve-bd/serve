@@ -36,11 +36,11 @@ export function VerifiedDomainsCard({ rows }: { rows: Row[] }) {
         {rows.length > 0 ? (
           <div className="divide-y divide-line rounded-xl border border-line">
             {rows.map((r) => (
-              <div key={r.id} className="flex items-center gap-3 px-3.5 py-2.5 text-[13px]">
+              <div key={r.id} className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
                 {r.method === "cloudflare" ? <Cloud className="size-4 flex-none text-[#f38020]" /> : <ShieldCheck className="size-4 flex-none text-ok" />}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-mono text-[12.5px] text-fg">{r.name}</span>
-                  <span className="text-[11px] text-muted">
+                  <span className="block truncate font-mono text-xs text-fg">{r.name}</span>
+                  <span className="text-xs text-muted-foreground">
                     {r.method === "cloudflare" ? "Zone in your Cloudflare account" : "TXT record"} · <TimeAgo date={r.createdAt} />
                   </span>
                 </span>
@@ -68,7 +68,7 @@ export function VerifiedDomainsCard({ rows }: { rows: Row[] }) {
             ))}
           </div>
         ) : (
-          <p className="text-[13px] text-muted">No verified domains yet. Domains in a connected Cloudflare account are verified automatically when you add them.</p>
+          <p className="text-sm text-muted-foreground">No verified domains yet. Domains in a connected Cloudflare account are verified automatically when you add them.</p>
         )}
         {canEdit && (
           <form
@@ -86,7 +86,7 @@ export function VerifiedDomainsCard({ rows }: { rows: Row[] }) {
                   setProof(null);
                 }}
                 placeholder="example.com"
-                className="font-mono text-[13px]"
+                className="font-mono text-sm"
                 aria-label="Domain to verify"
               />
               <Button type="submit" size="sm" className="h-9 sm:w-auto" loading={check.pending} disabled={!name.trim()}>

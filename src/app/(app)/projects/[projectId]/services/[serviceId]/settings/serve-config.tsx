@@ -111,7 +111,7 @@ export function ServeConfigCard({ serviceId, canManage }: { serviceId: string; c
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            <FileCode2 className="size-4 text-muted" /> <span className="font-mono">{file.path}</span>
+            <FileCode2 className="size-4 text-muted-foreground" /> <span className="font-mono">{file.path}</span>
           </span>
         }
         description={
@@ -123,7 +123,7 @@ export function ServeConfigCard({ serviceId, canManage }: { serviceId: string; c
         }
         actions={downloadButton}
       />
-      <CardBody className="flex flex-col gap-3 text-[13px]">
+      <CardBody className="flex flex-col gap-3 text-sm">
         <div className="flex flex-wrap gap-2">
           <Badge>
             {file.settings.length} {file.settings.length === 1 ? "setting" : "settings"}
@@ -147,7 +147,7 @@ export function ServeConfigCard({ serviceId, canManage }: { serviceId: string; c
                       type="button"
                       disabled={restore.pending}
                       onClick={() => restore.run(c.field)}
-                      className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 font-mono text-[12px] text-fg-2 transition-colors hover:bg-hover"
+                      className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 font-mono text-xs text-fg-2 transition-colors hover:bg-hover"
                     >
                       {c.field.split(".")[1]} <RotateCcw className="size-3" />
                     </button>
@@ -174,10 +174,10 @@ export function ServeConfigCard({ serviceId, canManage }: { serviceId: string; c
             </Button>
           </div>
         )}
-        <button type="button" onClick={() => setOpen((o) => !o)} className="self-start text-[13px] text-accent hover:underline">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="self-start text-sm text-primary hover:underline">
           {open ? "Hide the file" : "Show the file"}
         </button>
-        {open && <pre className="max-h-96 overflow-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-fg-2">{file.text}</pre>}
+        {open && <pre className="max-h-96 overflow-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs leading-relaxed text-fg-2">{file.text}</pre>}
       </CardBody>
     </Card>
   );

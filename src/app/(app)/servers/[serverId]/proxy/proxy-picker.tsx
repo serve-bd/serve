@@ -84,11 +84,11 @@ export function ProxyPicker({
           const active = o.kind === kind;
           const target = running && live?.to === o.kind;
           return (
-            <div key={o.kind} className={cn("flex flex-col gap-3 rounded-xl border p-4 transition-colors", active ? "border-accent bg-accent-soft/30" : "border-line")}>
+            <div key={o.kind} className={cn("flex flex-col gap-3 rounded-xl border p-4 transition-colors", active ? "border-primary bg-primary-soft/30" : "border-line")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[14px] font-semibold text-fg">{o.name}</p>
-                  <p className="text-xs text-muted">{o.tagline}</p>
+                  <p className="text-sm font-medium text-fg">{o.name}</p>
+                  <p className="text-xs text-muted-foreground">{o.tagline}</p>
                 </div>
                 {active && (
                   <Badge tone="accent">
@@ -96,10 +96,10 @@ export function ProxyPicker({
                   </Badge>
                 )}
               </div>
-              <ul className="flex flex-1 flex-col gap-1 text-[12.5px] text-fg-2">
+              <ul className="flex flex-1 flex-col gap-1 text-xs text-fg-2">
                 {o.points.map((p) => (
                   <li key={p} className="flex gap-1.5">
-                    <span className="mt-1.5 size-1 flex-none rounded-full bg-muted" />
+                    <span className="mt-1.5 size-1 flex-none rounded-full bg-muted-foreground" />
                     {p}
                   </li>
                 ))}
@@ -115,7 +115,7 @@ export function ProxyPicker({
       </div>
       {live && (live.state !== "success" || running) && (
         <div className="border-t border-line p-5 pt-4">
-          <p className={cn("mb-2 text-[13px] font-medium", live.state === "failed" ? "text-bad" : "text-fg")}>
+          <p className={cn("mb-2 text-sm font-medium", live.state === "failed" ? "text-bad" : "text-fg")}>
             {live.state === "running" ? `Switching to ${proxyLabels[live.to]}…` : `Switch to ${proxyLabels[live.to]} failed${live.error ? `: ${live.error}` : ""}`}
           </p>
           <LogViewer

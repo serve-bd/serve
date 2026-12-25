@@ -138,7 +138,7 @@ function DetailsSection(props: DatabaseSettingsProps) {
                 label="Image reference"
                 description={`Must be a ${engine.label} image, like ${engine.image === "postgres" ? "pgvector/pgvector:pg17 or timescale/timescaledb:latest-pg17" : `${engine.image}:latest`}.`}
               >
-                <Input value={v.image} onChange={(e) => set({ image: e.target.value })} placeholder={`${engine.image}:${config.version}`} className="font-mono text-[13px]" />
+                <Input value={v.image} onChange={(e) => set({ image: e.target.value })} placeholder={`${engine.image}:${config.version}`} className="font-mono text-sm" />
               </Field>
             )}
           </div>
@@ -208,7 +208,7 @@ function CredentialsSection(props: DatabaseSettingsProps) {
                 canPickMain ? (
                   <>
                     The one the connection URL names.{" "}
-                    <button type="button" className="text-accent hover:underline" onClick={() => loadChoices.run()} disabled={loadChoices.pending}>
+                    <button type="button" className="text-primary hover:underline" onClick={() => loadChoices.run()} disabled={loadChoices.pending}>
                       Use another
                     </button>
                   </>
@@ -222,7 +222,7 @@ function CredentialsSection(props: DatabaseSettingsProps) {
           )}
         </div>
         {dependents && dependents.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-xl bg-warn-soft px-3.5 py-3 text-[13px] text-fg-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 rounded-xl bg-warn-soft px-3.5 py-3 text-sm text-fg-2 sm:flex-row sm:items-center sm:justify-between">
             <span>
               {dependents.map((d) => d.name).join(", ")} {dependents.length === 1 ? "connects" : "connect"} with these credentials. Redeploy so{" "}
               {dependents.length === 1 ? "it picks" : "they pick"} them up.
@@ -269,7 +269,9 @@ function CredentialsSection(props: DatabaseSettingsProps) {
                 <TriangleAlert className="mt-px size-3.5 flex-none" /> Start the database first.
               </p>
             )}
-            <p className="text-xs leading-relaxed text-muted">Apps that connect with the old password lose access until they are redeployed. They are listed afterwards.</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Apps that connect with the old password lose access until they are redeployed. They are listed afterwards.
+            </p>
           </DialogBody>
           <DialogFooter>
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
@@ -349,7 +351,7 @@ function InitializationSection(props: DatabaseSettingsProps) {
           {pg && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="initdb arguments" optional description="POSTGRES_INITDB_ARGS, like --data-checksums --locale=en_US.UTF-8">
-                <Input value={v.initdbArgs} onChange={(e) => set({ initdbArgs: e.target.value })} placeholder="--data-checksums" className="font-mono text-[13px]" />
+                <Input value={v.initdbArgs} onChange={(e) => set({ initdbArgs: e.target.value })} placeholder="--data-checksums" className="font-mono text-sm" />
               </Field>
               <Field label="Host authentication" description="POSTGRES_HOST_AUTH_METHOD for network connections.">
                 <Select
@@ -373,18 +375,18 @@ function InitializationSection(props: DatabaseSettingsProps) {
           {mysql && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Character set" optional description="--character-set-server (applies on every start)">
-                <Input value={v.charset} onChange={(e) => set({ charset: e.target.value })} placeholder="utf8mb4" className="font-mono text-[13px]" />
+                <Input value={v.charset} onChange={(e) => set({ charset: e.target.value })} placeholder="utf8mb4" className="font-mono text-sm" />
               </Field>
               <Field label="Collation" optional description="--collation-server">
-                <Input value={v.collation} onChange={(e) => set({ collation: e.target.value })} placeholder="utf8mb4_0900_ai_ci" className="font-mono text-[13px]" />
+                <Input value={v.collation} onChange={(e) => set({ collation: e.target.value })} placeholder="utf8mb4_0900_ai_ci" className="font-mono text-sm" />
               </Field>
             </div>
           )}
           {engine.initScripts && (
             <div className="flex flex-col gap-2">
               <div className="flex flex-col gap-0.5">
-                <span className="text-[13px] font-medium text-fg-2">Initialization scripts</span>
-                <span className="text-xs text-muted">
+                <span className="text-sm font-medium text-fg-2">Initialization scripts</span>
+                <span className="text-xs text-muted-foreground">
                   Run in name order from /docker-entrypoint-initdb.d, only when the data directory is empty. .sql, .sh{config.engine === "mongodb" ? " and .js" : " and .sql.gz"}{" "}
                   files.
                 </span>
@@ -394,7 +396,7 @@ function InitializationSection(props: DatabaseSettingsProps) {
                 return (
                   <div key={i} className="flex flex-col gap-2 rounded-xl border border-line p-3">
                     <div className="flex gap-2">
-                      <Input value={s.name} onChange={(e) => update({ name: e.target.value })} placeholder="01-schema.sql" className="h-8 font-mono text-[12.5px]" />
+                      <Input value={s.name} onChange={(e) => update({ name: e.target.value })} placeholder="01-schema.sql" className="h-8 font-mono text-xs" />
                       <Button variant="ghost" size="icon" onClick={() => set({ initScripts: v.initScripts.filter((_, j) => j !== i) })} aria-label="Remove script">
                         <Trash2 />
                       </Button>
@@ -405,12 +407,12 @@ function InitializationSection(props: DatabaseSettingsProps) {
                       rows={Math.min(18, Math.max(5, s.content.split("\n").length + 1))}
                       placeholder={config.engine === "mongodb" ? 'db.createCollection("events");' : "CREATE EXTENSION IF NOT EXISTS pg_trgm;"}
                       spellCheck={false}
-                      className="font-mono text-[12.5px]"
+                      className="font-mono text-xs"
                     />
                   </div>
                 );
               })}
-              {v.initScripts.length === 0 && <p className="text-[13px] text-muted">No scripts.</p>}
+              {v.initScripts.length === 0 && <p className="text-sm text-muted-foreground">No scripts.</p>}
             </div>
           )}
         </>
@@ -444,7 +446,7 @@ function ConfigurationSection(props: DatabaseSettingsProps) {
               rows={Math.min(24, Math.max(8, v.customConfig.split("\n").length + 1))}
               placeholder={engine.config.placeholder}
               spellCheck={false}
-              className="font-mono text-[12.5px]"
+              className="font-mono text-xs"
             />
           </Field>
           <Field label="Extra server arguments" optional description={`Appended to the ${engine.label} command. Quotes work like in a shell.`}>
@@ -452,7 +454,7 @@ function ConfigurationSection(props: DatabaseSettingsProps) {
               value={v.extraArgs}
               onChange={(e) => set({ extraArgs: e.target.value })}
               placeholder={pg ? "-c log_statement=ddl" : config.engine.startsWith("m") ? "--max-connections=500" : ""}
-              className="font-mono text-[13px]"
+              className="font-mono text-sm"
             />
           </Field>
         </>
@@ -517,7 +519,7 @@ function TlsSection(props: DatabaseSettingsProps) {
       onSave={(v) => saveDb({ tls: v.enabled ? { enabled: true, mode: v.mode } : null })}
       footerNote={
         config.tls?.enabled ? (
-          <a href={`/api/services/${props.serviceId}/database/ca`} className="inline-flex items-center gap-1 text-accent hover:underline">
+          <a href={`/api/services/${props.serviceId}/database/ca`} className="inline-flex items-center gap-1 text-primary hover:underline">
             <Download className="size-3.5" /> Download CA certificate
           </a>
         ) : undefined
@@ -551,7 +553,7 @@ function TlsSection(props: DatabaseSettingsProps) {
             </Field>
           )}
           {v.enabled && (
-            <p className="flex items-start gap-1.5 rounded-xl bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-muted">
+            <p className="flex items-start gap-1.5 rounded-xl bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
               <ShieldCheck className="mt-px size-3.5 flex-none text-ok" />
               Clients that verify certificates need the CA certificate (download it after the first restart). The certificate is valid for the private hostname and the server
               address.
@@ -577,7 +579,7 @@ function HealthSection(props: DatabaseSettingsProps) {
       {(v, set) => (
         <>
           <Field label="Command">
-            <code className="block overflow-x-auto rounded-lg bg-sunken px-3 py-2 font-mono text-[12px] whitespace-pre text-fg-2">{props.engine.healthcheck}</code>
+            <code className="block overflow-x-auto rounded-lg bg-sunken px-3 py-2 font-mono text-xs whitespace-pre text-fg-2">{props.engine.healthcheck}</code>
           </Field>
           <div className="grid grid-cols-2 gap-4 @2xl/page:grid-cols-4">
             <Field label="Interval" description="Seconds">
@@ -783,7 +785,7 @@ function ReplicaSection(props: DatabaseSettingsProps) {
       {(v, set) => (
         <>
           {v.instances.length === 0 ? (
-            <p className="text-[13px] text-muted">
+            <p className="text-sm text-muted-foreground">
               No replicas. Add one: {facts.how}. {facts.restart && !props.config.replica?.primed ? facts.restart : "The database keeps running and its data is not touched."}
             </p>
           ) : (
@@ -794,8 +796,8 @@ function ReplicaSection(props: DatabaseSettingsProps) {
                 return (
                   <div key={r.id ?? `new-${i}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap">
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-[13.5px] font-medium text-fg">{r.id ? `Replica ${r.id}` : "New replica"}</span>
-                      <span className="flex items-center gap-1.5 text-xs text-muted">
+                      <span className="text-sm font-medium text-fg">{r.id ? `Replica ${r.id}` : "New replica"}</span>
+                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <span className={cn("size-1.5 flex-none rounded-full", tone)} />
                         {r.id ? replicaLabel(live) : "Starts after you save"}
                       </span>
@@ -861,12 +863,12 @@ function ReplicaSection(props: DatabaseSettingsProps) {
               >
                 {props.hideSecrets ? <CopyField value={props.replicaUrl} /> : <SecretField value={props.replicaUrl} />}
               </Field>
-              <p className="text-xs leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 One replica only: <code className="font-mono">{`\${{${props.refName}.READ_DATABASE_URL_${v.instances.find((r) => r.id)?.id ?? "1"}}}`}</code> and so on.
                 {v.instances.some((r) => r.serverId !== home) &&
                   ` Replicas on another server reach the database over the private network, and apps on ${homeName} reach them the same way.`}
               </p>
-              <p className="flex items-start gap-1.5 rounded-xl bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-muted">
+              <p className="flex items-start gap-1.5 rounded-xl bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
                 <TriangleAlert className="mt-px size-3.5 flex-none text-warn" />
                 {facts.cost}
               </p>
@@ -907,10 +909,10 @@ export function DatabaseSections({ section, ...props }: DatabaseSettingsProps & 
 export function ApplyBar({ pending, running, onApply, applying }: { pending: string[]; running: boolean; onApply: () => void; applying: boolean }) {
   if (!pending.length) return null;
   return (
-    <div className="sticky top-3 z-20 flex flex-col gap-2 rounded-xl border border-accent/30 bg-surface/95 px-4 py-3 shadow-md backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+    <div className="sticky top-15 z-20 flex flex-col gap-2 rounded-xl border border-primary/30 bg-surface/95 px-4 py-3 shadow-md backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-col">
-        <span className="text-[13px] font-medium text-fg">Restart to apply</span>
-        <span className="truncate text-xs text-muted">
+        <span className="text-sm font-medium text-fg">Restart to apply</span>
+        <span className="truncate text-xs text-muted-foreground">
           {pending.join(", ")} changed. {running ? "The database restarts with a short downtime." : "Applies on the next start."}
         </span>
       </div>

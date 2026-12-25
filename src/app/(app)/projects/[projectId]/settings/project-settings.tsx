@@ -137,7 +137,7 @@ export function ProjectSettings({
               <>
                 Services of the selected environment use them by reference, like <code className="font-mono">{"KEY=${{environment.KEY}}"}</code>, added on a service&apos;s
                 Variables page. Project and organization variables live in{" "}
-                <Link href={`/shared-variables?scope=project&project=${project.id}`} className="text-accent hover:underline">
+                <Link href={`/shared-variables?scope=project&project=${project.id}`} className="text-primary hover:underline">
                   Shared variables
                 </Link>
                 .
@@ -155,7 +155,7 @@ export function ProjectSettings({
           />
           <CardBody className="py-4">
             {!canEditShared ? (
-              <p className="text-[13px] text-muted">
+              <p className="text-sm text-muted-foreground">
                 {shared.length ? `${shared.length} variable${shared.length === 1 ? "" : "s"}: ${shared.map((s) => s.key).join(", ")}. ` : "No shared variables. "}
                 Your role cannot see or edit their values.
               </p>
@@ -165,7 +165,7 @@ export function ProjectSettings({
                 onChange={(e) => setRaw(e.target.value)}
                 rows={Math.max(6, raw.split("\n").length + 1)}
                 placeholder={"APP_ENV=production\nSENTRY_DSN=https://…"}
-                className="font-mono text-[12.5px] leading-relaxed"
+                className="font-mono text-xs leading-relaxed"
                 spellCheck={false}
               />
             )}
@@ -187,8 +187,8 @@ export function ProjectSettings({
           <div className="divide-y divide-line">
             {environments.map((e) => (
               <div key={e.id} className="flex items-center gap-3 px-5 py-3">
-                <span className="flex-1 font-mono text-[13px] text-fg">{e.name}</span>
-                <span className="text-xs text-muted">
+                <span className="flex-1 font-mono text-sm text-fg">{e.name}</span>
+                <span className="text-xs text-muted-foreground">
                   {e.services} service{e.services === 1 ? "" : "s"}
                 </span>
                 {canManage && environments.length > 1 && (

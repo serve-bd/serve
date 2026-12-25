@@ -82,8 +82,8 @@ export function Registries({ registries, isAdmin }: { registries: RegistryItem[]
                 <div className="flex items-start gap-3.5 p-5">
                   <Mark kind={r.kind} />
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-[15px] font-semibold text-fg">{r.name}</h3>
-                    <p className="mt-0.5 truncate text-xs text-muted">
+                    <h3 className="truncate text-base font-medium text-fg">{r.name}</h3>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                       {registryPresets[r.kind].label} · <span className="font-mono">{r.host}</span>
                     </p>
                   </div>
@@ -132,14 +132,14 @@ export function Registries({ registries, isAdmin }: { registries: RegistryItem[]
                     )}
                   </div>
                 </div>
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line px-5 py-4 text-[13px] sm:grid-cols-3">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line px-5 py-4 text-sm sm:grid-cols-3">
                   <div className="min-w-0">
                     <dt className="text-xs text-faint">Username</dt>
                     <dd className="truncate text-fg-2">{r.username}</dd>
                   </div>
                   <div className="min-w-0">
                     <dt className="text-xs text-faint">Namespace</dt>
-                    <dd className="truncate font-mono text-[12px] text-fg-2">{r.namespace || r.username}</dd>
+                    <dd className="truncate font-mono text-xs text-fg-2">{r.namespace || r.username}</dd>
                   </div>
                   <div className="min-w-0">
                     <dt className="text-xs text-faint">Added</dt>
@@ -148,7 +148,7 @@ export function Registries({ registries, isAdmin }: { registries: RegistryItem[]
                     </dd>
                   </div>
                 </dl>
-                <div className="mt-auto flex min-w-0 flex-wrap items-center gap-1.5 border-t border-line px-5 py-3 text-xs text-muted">
+                <div className="mt-auto flex min-w-0 flex-wrap items-center gap-1.5 border-t border-line px-5 py-3 text-xs text-muted-foreground">
                   {r.services.length ? (
                     <>
                       <span className="mr-0.5">Used by</span>
@@ -232,7 +232,7 @@ function RegistryDialog({ registry, onClose }: { registry: RegistryItem | null; 
                   onChange={set("host")}
                   required={form.kind === "generic"}
                   placeholder={preset.host || "registry.example.com"}
-                  className="font-mono text-[13px]"
+                  className="font-mono text-sm"
                 />
               </Field>
             )}
@@ -245,7 +245,7 @@ function RegistryDialog({ registry, onClose }: { registry: RegistryItem | null; 
               </Field>
             </div>
             <Field label="Namespace" optional description="User, organization or group that new repositories go under. Defaults to the username.">
-              <Input value={form.namespace} onChange={set("namespace")} placeholder={form.username || "acme"} className="font-mono text-[13px]" />
+              <Input value={form.namespace} onChange={set("namespace")} placeholder={form.username || "acme"} className="font-mono text-sm" />
             </Field>
           </DialogBody>
           <DialogFooter>

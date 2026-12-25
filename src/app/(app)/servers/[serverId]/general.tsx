@@ -14,20 +14,20 @@ type Host = Awaited<ReturnType<typeof hostInfo>>;
 function Fact({ label, children, mono }: { label: string; children: React.ReactNode; mono?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className={cn("truncate text-[14px] text-fg", mono && "font-mono text-[13px]")}>{children}</dd>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={cn("truncate text-sm text-fg", mono && "font-mono text-sm")}>{children}</dd>
     </div>
   );
 }
 
 function Check({ ok, label, detail, optional }: { ok: boolean; label: string; detail: React.ReactNode; optional?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-[13px]">
+    <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-sm">
       <span className="flex flex-none items-center gap-2.5 text-fg-2">
         <span className={cn("size-1.5 rounded-full", ok ? "bg-ok" : optional ? "bg-idle" : "bg-bad")} />
         {label}
       </span>
-      <span className="min-w-0 truncate text-right text-muted">{detail}</span>
+      <span className="min-w-0 truncate text-right text-muted-foreground">{detail}</span>
     </div>
   );
 }
@@ -62,8 +62,8 @@ export function ServerOverview({
           <Server className="size-5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold text-fg">{host.name}</p>
-          <p className="text-[13px] text-muted">{ready ? "Reachable and ready to run your services." : `Needs attention: ${health.issues.join(", ").toLowerCase()}.`}</p>
+          <p className="truncate text-base font-medium text-fg">{host.name}</p>
+          <p className="text-sm text-muted-foreground">{ready ? "Reachable and ready to run your services." : `Needs attention: ${health.issues.join(", ").toLowerCase()}.`}</p>
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 px-5 py-5 @xl/page:grid-cols-3">
@@ -111,9 +111,9 @@ export function ServerOverview({
         <Check ok={health.worker} label="Worker" detail={health.worker ? "Running" : "Not running, jobs are waiting"} />
         {extra.nixpacks !== null && <Check ok={extra.nixpacks} optional label="Nixpacks" detail={extra.nixpacks ? "Installed" : "Not installed, auto detection is used"} />}
         {extra.dataDir && (
-          <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-[13px]">
+          <div className="flex items-center justify-between gap-4 px-5 py-2.5 text-sm">
             <span className="flex-none text-fg-2">Data directory</span>
-            <code className="min-w-0 truncate font-mono text-xs text-muted">{extra.dataDir}</code>
+            <code className="min-w-0 truncate font-mono text-xs text-muted-foreground">{extra.dataDir}</code>
           </div>
         )}
       </div>

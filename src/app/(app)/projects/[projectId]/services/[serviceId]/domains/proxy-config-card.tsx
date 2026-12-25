@@ -110,28 +110,28 @@ export function ProxyConfigCard({
               }}
               className={cn(
                 "flex flex-col gap-0.5 rounded-xl border px-4 py-3 text-left transition-colors",
-                mode === key ? "border-accent bg-accent-soft/30" : "border-line hover:bg-surface-2",
+                mode === key ? "border-primary bg-primary-soft/30" : "border-line hover:bg-surface-2",
               )}
             >
-              <span className="text-[13px] font-medium text-fg">{title}</span>
-              <span className="text-xs text-muted">{description}</span>
+              <span className="text-sm font-medium text-fg">{title}</span>
+              <span className="text-xs text-muted-foreground">{description}</span>
             </button>
           ))}
         </div>
         {otherCustom.length > 0 && !custom && (
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             A custom {otherCustom.map((k) => LABEL[k]).join(" and ")} configuration is saved for this service. This server runs {LABEL[kind]}, so the generated configuration
             applies. The saved one comes back if you switch the proxy back.
           </p>
         )}
         {mode === "custom" && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-3 text-[13px] text-fg-2">
+          <div className="flex items-start gap-2.5 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-3 text-sm text-fg-2">
             <TriangleAlert className="mt-0.5 size-4 flex-none text-warn" />
             <span>
               Changes to domains and HTTP options on this page do not apply while the configuration is custom. Container names change on every deploy
               {alias ? (
                 <>
-                  ; point the upstream at <code className="font-mono text-[12px]">{alias}</code> instead
+                  ; point the upstream at <code className="font-mono text-xs">{alias}</code> instead
                 </>
               ) : null}
               .
@@ -142,7 +142,7 @@ export function ProxyConfigCard({
           generated ? (
             <CodeView code={generated} maxHeight="480px" />
           ) : (
-            <p className="text-[13px] text-muted">No configuration is written for this service yet.</p>
+            <p className="text-sm text-muted-foreground">No configuration is written for this service yet.</p>
           )
         ) : (
           <Textarea
@@ -151,21 +151,21 @@ export function ProxyConfigCard({
             rows={20}
             spellCheck={false}
             aria-label={`Custom ${LABEL[kind]} configuration`}
-            className="font-mono text-[12.5px] leading-relaxed"
+            className="font-mono text-xs leading-relaxed"
           />
         )}
         {error && (
           <Copyable value={error}>
             <div className="flex items-start gap-2.5 rounded-xl border border-bad/15 bg-bad-soft/60 py-3 pr-10 pl-3.5">
               <TriangleAlert className="mt-0.5 size-4 flex-none text-bad" />
-              <pre className="min-w-0 flex-1 font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap text-fg-2">{error}</pre>
+              <pre className="min-w-0 flex-1 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg-2">{error}</pre>
             </div>
           </Copyable>
         )}
       </CardBody>
       {dirty && (
         <CardFooter>
-          <span className="truncate text-xs text-muted">{mode === "managed" ? "Switch back to the generated configuration" : "Unsaved changes"}</span>
+          <span className="truncate text-xs text-muted-foreground">{mode === "managed" ? "Switch back to the generated configuration" : "Unsaved changes"}</span>
           <div className="flex flex-none gap-2">
             <Button
               variant="ghost"

@@ -7,7 +7,7 @@ export function ServersChip({ s }: { s: Pick<ServiceCardData, "serverName" | "al
   return (
     <span
       title={`Runs on ${[s.serverName, ...s.alsoOn.map((o) => o.name)].join(", ")}`}
-      className="flex flex-none items-center gap-1 rounded-md border border-line bg-surface-2 px-1.5 py-px text-[10.5px] font-medium text-muted"
+      className="flex flex-none items-center gap-1 rounded-md border border-line bg-surface-2 px-1.5 py-px text-[10.5px] font-medium text-muted-foreground"
     >
       <Server className="size-3" />
       {s.alsoOn.length === 1 ? `+ ${s.alsoOn[0].name}` : `+${s.alsoOn.length} servers`}

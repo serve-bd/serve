@@ -99,12 +99,12 @@ function TunnelsSection({ account, servers, tunnels, isAdmin }: { account: Accou
           return (
             <div key={server.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3">
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex min-w-0 items-center gap-2 text-[13px]">
-                  <ServerIcon className="size-3.5 flex-none text-muted" />
+                <span className="flex min-w-0 items-center gap-2 text-sm">
+                  <ServerIcon className="size-3.5 flex-none text-muted-foreground" />
                   <span className="truncate font-medium text-fg">{server.name}</span>
                   {server.isLocal && <span className="flex-none text-xs text-faint">this server</span>}
                 </span>
-                <span className="pl-5.5 text-xs text-muted">{notReady ? "Validate this server before creating a tunnel." : "No tunnel"}</span>
+                <span className="pl-5.5 text-xs text-muted-foreground">{notReady ? "Validate this server before creating a tunnel." : "No tunnel"}</span>
               </span>
               {isAdmin && (
                 <Button
@@ -298,15 +298,15 @@ export function CloudflareAccounts({ accounts, isAdmin, oauth }: { accounts: (Ac
                     <Cloud className="size-4 text-[#f38020]" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-[14px] font-medium text-fg">{a.name}</span>
-                    <span className="truncate text-xs text-muted">
+                    <span className="truncate text-sm font-medium text-fg">{a.name}</span>
+                    <span className="truncate text-xs text-muted-foreground">
                       <ConnectionLine a={a} />
                     </span>
                   </span>
                   {a.error ? (
                     <span className="flex-none text-xs text-bad">{a.oauth ? "Needs reconnecting" : "Cannot connect"}</span>
                   ) : (
-                    <span className="hidden flex-none items-center gap-4 text-xs text-muted sm:flex">
+                    <span className="hidden flex-none items-center gap-4 text-xs text-muted-foreground sm:flex">
                       <span>
                         {a.zoneCount} domain{a.zoneCount === 1 ? "" : "s"}
                       </span>
@@ -369,18 +369,18 @@ export function CloudflareAccount({
       typeToConfirm: offline.length ? a.name : undefined,
       children:
         affected.length > 0 ? (
-          <div className="flex flex-col gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-[13px]">
+          <div className="flex flex-col gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-sm">
             <p className="font-medium text-fg">
               {offline.length ? `${offline.length} site${offline.length === 1 ? "" : "s"} will stop working:` : "No domains use these tunnels."}
             </p>
             {offline.length > 0 && (
-              <ul className="flex flex-col gap-0.5 font-mono text-[12.5px] text-fg-2">
+              <ul className="flex flex-col gap-0.5 font-mono text-xs text-fg-2">
                 {offline.map((h) => (
                   <li key={h}>{h}</li>
                 ))}
               </ul>
             )}
-            <p className="text-xs text-muted">{affected.map((t) => `${t.name} on ${t.serverName}`).join(", ")}</p>
+            <p className="text-xs text-muted-foreground">{affected.map((t) => `${t.name} on ${t.serverName}`).join(", ")}</p>
           </div>
         ) : undefined,
     });
@@ -434,7 +434,7 @@ export function CloudflareAccount({
       />
       <PageBody className="flex flex-col gap-6">
         {a.error && (
-          <div className="rounded-xl border border-bad/20 bg-bad-soft/60 px-4 py-3 text-[13px] text-fg-2">
+          <div className="rounded-xl border border-bad/20 bg-bad-soft/60 px-4 py-3 text-sm text-fg-2">
             <p className="font-medium text-fg">Serve cannot reach this account</p>
             <p className="mt-0.5">{a.error}</p>
           </div>
@@ -442,15 +442,15 @@ export function CloudflareAccount({
         <Card className="overflow-hidden">
           <CardHeader title="Domains" description="Open a domain to manage its DNS records and SSL settings." />
           {zones.length === 0 ? (
-            <p className="px-5 py-4 text-[13px] text-muted">{a.error ? "Domains show once Serve can reach the account again." : "This account has no domains."}</p>
+            <p className="px-5 py-4 text-sm text-muted-foreground">{a.error ? "Domains show once Serve can reach the account again." : "This account has no domains."}</p>
           ) : (
             <div className="divide-y divide-line">
               {zones.map((z) => (
                 <Link key={z.id} href={`/integrations/cloudflare/${a.id}/${z.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-hover/40 sm:px-5">
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-[14px] font-medium text-fg">{z.name}</span>
+                    <span className="truncate text-sm font-medium text-fg">{z.name}</span>
                     {(z.plan || z.status !== "active") && (
-                      <span className="truncate text-xs text-muted">
+                      <span className="truncate text-xs text-muted-foreground">
                         {/* Active is the normal state; only other states are worth a word. */}
                         {z.status !== "active" && <span className="text-warn capitalize">{z.status}</span>}
                         {z.status !== "active" && z.plan && " · "}
@@ -487,18 +487,18 @@ const PERMISSIONS: [string, string, string, string?][] = [
 
 function TokenPermissions() {
   return (
-    <div className="-mt-2 overflow-hidden rounded-xl border border-line text-[12.5px]">
-      <div className="grid grid-cols-[5rem_1fr_4rem] gap-3 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-faint">
+    <div className="-mt-2 overflow-hidden rounded-xl border border-line text-xs">
+      <div className="grid grid-cols-[5rem_1fr_4rem] gap-3 border-b border-line bg-surface-2 px-3 py-1.5 text-xs font-medium text-faint">
         <span>Type</span>
         <span>Permission</span>
         <span>Access</span>
       </div>
       {PERMISSIONS.map(([type, permission, access, note]) => (
         <div key={permission} className="grid grid-cols-[5rem_1fr_4rem] items-baseline gap-3 border-b border-line px-3 py-1.5 last:border-b-0">
-          <span className="text-muted">{type}</span>
+          <span className="text-muted-foreground">{type}</span>
           <span className="text-fg">
             {permission}
-            {note && <span className="ml-1.5 text-[11.5px] text-faint">{note}</span>}
+            {note && <span className="ml-1.5 text-xs text-faint">{note}</span>}
           </span>
           <span className="text-fg-2">{access}</span>
         </div>

@@ -8,7 +8,7 @@ type Point = { t: number; v: number | null };
 /** Minimal responsive SVG area chart with hover readout. */
 export function AreaChart({
   data,
-  color = "var(--accent)",
+  color = "var(--primary)",
   height = 120,
   max,
   format = (v) => v.toFixed(1),
@@ -73,20 +73,20 @@ export function AreaChart({
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75].map((f) => (
-          <line key={f} x1="0" x2={width} y1={height * f} y2={height * f} stroke="var(--line)" strokeDasharray="2 4" />
+          <line key={f} x1="0" x2={width} y1={height * f} y2={height * f} stroke="var(--border)" strokeDasharray="2 4" />
         ))}
         <path d={area} fill={`url(#g${id})`} />
         <path d={line} fill="none" stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
         {h && (
           <>
-            <line x1={x(h.t)} x2={x(h.t)} y1="0" y2={height} stroke="var(--line-strong)" />
-            <circle cx={x(h.t)} cy={y(h.v)} r="3.5" fill={color} stroke="var(--surface)" strokeWidth="2" />
+            <line x1={x(h.t)} x2={x(h.t)} y1="0" y2={height} stroke="var(--input)" />
+            <circle cx={x(h.t)} cy={y(h.v)} r="3.5" fill={color} stroke="var(--card)" strokeWidth="2" />
           </>
         )}
       </svg>
       {h && (
         <div
-          className="pointer-events-none absolute -top-2 rounded-md border border-line bg-surface px-2 py-1 text-[11px] whitespace-nowrap shadow-md"
+          className="pointer-events-none absolute -top-2 rounded-md border border-line bg-surface px-2 py-1 text-xs whitespace-nowrap shadow-md"
           style={{ left: Math.min(Math.max(x(h.t) - 50, 0), width - 110) }}
         >
           <span className="font-medium text-fg">{format(h.v)}</span>
@@ -99,7 +99,7 @@ export function AreaChart({
 
 /** Horizontal usage meter. */
 /** A usage bar: grey, and red only when it is critical (over 90%). */
-export function Meter({ value, max, color = "color-mix(in oklab, var(--fg) 35%, transparent)" }: { value: number; max: number; color?: string }) {
+export function Meter({ value, max, color = "color-mix(in oklab, var(--foreground) 35%, transparent)" }: { value: number; max: number; color?: string }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   const tone = pct > 90 ? "var(--bad)" : color;
   return (

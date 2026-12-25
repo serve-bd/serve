@@ -178,8 +178,8 @@ export function ProxyOptionsCard({
             />
             <div className="flex flex-col gap-2">
               <div>
-                <p className="text-[13px] font-medium text-fg-2">Guest logins</p>
-                <p className="text-xs text-muted">People without a Serve account. They sign in with the email and password you set here.</p>
+                <p className="text-sm font-medium text-fg-2">Guest logins</p>
+                <p className="text-xs text-muted-foreground">People without a Serve account. They sign in with the email and password you set here.</p>
               </div>
               {form.guests.map((g, i) => {
                 const update = (patch: Partial<Guest>) =>
@@ -206,7 +206,7 @@ export function ProxyOptionsCard({
                 if (g.id && !g.change)
                   return (
                     <div key={g.id} className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5">
-                      <span className="min-w-0 flex-1 truncate text-[13px] text-fg-2">{g.email}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-fg-2">{g.email}</span>
                       <Button size="sm" variant="ghost" onClick={() => update({ change: true })}>
                         Change password
                       </Button>
@@ -216,7 +216,7 @@ export function ProxyOptionsCard({
                 // A new guest (saved on Apply), or a saved one getting a new password.
                 return (
                   <div key={g.id ?? `new-${i}`} className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5">
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-fg-2">{g.email}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-fg-2">{g.email}</span>
                     {g.id ? (
                       <Input
                         type="password"
@@ -225,7 +225,7 @@ export function ProxyOptionsCard({
                         onChange={(e) => update({ password: e.target.value })}
                         placeholder="New password, 8+ characters"
                         aria-label={`New password for ${g.email}`}
-                        className="h-7 w-56 text-[13px]"
+                        className="h-7 w-56 text-sm"
                       />
                     ) : (
                       <span className="text-xs text-faint">New</span>
@@ -237,7 +237,7 @@ export function ProxyOptionsCard({
               <GuestAdder taken={form.guests.map((g) => g.email.trim().toLowerCase())} onAdd={(g) => set("guests", [...form.guests, g])} />
             </div>
             {(form.login || form.guests.some((g) => g.email.trim())) && !dashboardDomain && (
-              <p className="text-[12.5px] text-warn">Give the dashboard its own domain in Settings first. Visitors sign in there, and other servers check sign-ins there.</p>
+              <p className="text-xs text-warn">Give the dashboard its own domain in Settings first. Visitors sign in there, and other servers check sign-ins there.</p>
             )}
           </>
         )}
@@ -252,7 +252,7 @@ export function ProxyOptionsCard({
                   onChange={(e) => set("allow", e.target.value)}
                   placeholder={"203.0.113.10\n10.0.0.0/8"}
                   rows={3}
-                  className="min-h-20 font-mono text-[12.5px]"
+                  className="min-h-20 font-mono text-xs"
                 />
               </Field>
               <Field
@@ -266,7 +266,7 @@ export function ProxyOptionsCard({
                       : "One IP or CIDR per line."
                 }
               >
-                <Textarea value={form.deny} onChange={(e) => set("deny", e.target.value)} placeholder="198.51.100.0/24" rows={3} className="min-h-20 font-mono text-[12.5px]" />
+                <Textarea value={form.deny} onChange={(e) => set("deny", e.target.value)} placeholder="198.51.100.0/24" rows={3} className="min-h-20 font-mono text-xs" />
               </Field>
             </div>
           </>
@@ -346,16 +346,10 @@ export function ProxyOptionsCard({
                 onCheckedChange={(v) => set("securityHeaders", v)}
               />
               <Field label="CORS allowed origins" optional description="* or one origin per line, like https://app.example.com. Preflight requests are answered by the proxy.">
-                <Textarea
-                  value={form.cors}
-                  onChange={(e) => set("cors", e.target.value)}
-                  placeholder="https://app.example.com"
-                  rows={2}
-                  className="min-h-16 font-mono text-[12.5px]"
-                />
+                <Textarea value={form.cors} onChange={(e) => set("cors", e.target.value)} placeholder="https://app.example.com" rows={2} className="min-h-16 font-mono text-xs" />
               </Field>
               <div className="flex flex-col gap-2">
-                <span className="text-[13px] font-medium text-fg-2">Custom headers</span>
+                <span className="text-sm font-medium text-fg-2">Custom headers</span>
                 {form.headers.map((h, i) => (
                   <div key={i} className="grid grid-cols-[minmax(0,1fr)_32px] gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_32px]">
                     <Input
@@ -368,7 +362,7 @@ export function ProxyOptionsCard({
                       }
                       placeholder="X-Robots-Tag"
                       aria-label="Header name"
-                      className="h-8 font-mono text-[12.5px]"
+                      className="h-8 font-mono text-xs"
                     />
                     <Button
                       variant="ghost"
@@ -394,7 +388,7 @@ export function ProxyOptionsCard({
                       }
                       placeholder="noindex"
                       aria-label="Header value"
-                      className="col-span-2 h-8 font-mono text-[12.5px] sm:order-2 sm:col-span-1"
+                      className="col-span-2 h-8 font-mono text-xs sm:order-2 sm:col-span-1"
                     />
                   </div>
                 ))}
@@ -463,9 +457,9 @@ export function ProxyOptionsCard({
                 }
                 rows={5}
                 spellCheck={false}
-                className="font-mono text-[12.5px]"
+                className="font-mono text-xs"
               />
-              <p className="text-xs text-muted">Directives for the other proxies are kept and used if this server switches proxy.</p>
+              <p className="text-xs text-muted-foreground">Directives for the other proxies are kept and used if this server switches proxy.</p>
             </>
           )}
         </OptionsCard>
@@ -568,12 +562,12 @@ function OptionsCard({
             {children(form, set)}
           </fieldset>
         )}
-        {error && <p className="border-t border-line bg-bad-soft/50 px-5 py-3 font-mono text-[12px] leading-relaxed break-words text-bad">{error}</p>}
+        {error && <p className="border-t border-line bg-bad-soft/50 px-5 py-3 font-mono text-xs leading-relaxed break-words text-bad">{error}</p>}
         {disabled ? (
           <ReadOnlyFooter message="Only organization admins can change HTTP options." />
         ) : (
           <CardFooter>
-            <span className="truncate text-xs text-muted">{dirty ? "Unsaved changes" : `${proxyLabel} checks the configuration before applying it`}</span>
+            <span className="truncate text-xs text-muted-foreground">{dirty ? "Unsaved changes" : `${proxyLabel} checks the configuration before applying it`}</span>
             <div className="flex flex-none gap-2">
               {dirty && (
                 <Button type="button" variant="ghost" size="sm" onClick={() => setDraft({})}>
@@ -620,7 +614,7 @@ function GuestAdder({ taken, onAdd }: { taken: string[]; onAdd: (g: { email: str
           onKeyDown={onKeyDown}
           placeholder="name@company.com"
           aria-label="Guest email"
-          className="h-8 text-[13px]"
+          className="h-8 text-sm"
         />
         <Input
           type="password"
@@ -629,7 +623,7 @@ function GuestAdder({ taken, onAdd }: { taken: string[]; onAdd: (g: { email: str
           onKeyDown={onKeyDown}
           placeholder="Password, 8+ characters"
           aria-label="Guest password"
-          className="h-8 text-[13px]"
+          className="h-8 text-sm"
         />
         <Button size="sm" variant="secondary" disabled={!ready} onClick={add}>
           <Plus /> Add guest

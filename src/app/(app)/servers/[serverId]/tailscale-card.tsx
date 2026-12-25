@@ -24,8 +24,8 @@ type Props = {
 function Item({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-[11px] font-medium text-faint">{label}</dt>
-      <dd className="min-w-0 truncate text-[13px] text-fg">{children}</dd>
+      <dt className="text-xs font-medium text-faint">{label}</dt>
+      <dd className="min-w-0 truncate text-sm text-fg">{children}</dd>
     </div>
   );
 }
@@ -34,7 +34,7 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
 function RemoveDeviceChoice({ onChange }: { onChange: (v: boolean) => void }) {
   const [on, setOn] = React.useState(false);
   return (
-    <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-[13px] text-fg">
+    <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-fg">
       <Checkbox
         checked={on}
         onCheckedChange={(v) => {
@@ -86,7 +86,7 @@ export function TailscaleCard({ server, view, tailnets }: Props) {
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            <Network className="size-4 text-muted" /> Tailscale
+            <Network className="size-4 text-muted-foreground" /> Tailscale
           </span>
         }
         description={
@@ -99,13 +99,13 @@ export function TailscaleCard({ server, view, tailnets }: Props) {
       />
       <CardBody className="flex flex-col gap-4 py-5">
         {view?.error && (
-          <p className="flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-[13px] leading-relaxed break-words text-bad">
+          <p className="flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-sm leading-relaxed break-words text-bad">
             <AlertTriangle className="mt-0.5 size-4 flex-none" />
             <span>{view.error}</span>
           </p>
         )}
         {lost && (
-          <p className="flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-[13px] leading-relaxed text-bad">
+          <p className="flex items-start gap-2 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-3 text-sm leading-relaxed text-bad">
             <AlertTriangle className="mt-0.5 size-4 flex-none" />
             <span>
               The tailnet this server was in was disconnected from Serve.{" "}
@@ -126,7 +126,7 @@ export function TailscaleCard({ server, view, tailnets }: Props) {
                 <span className={cn("size-2 flex-none rounded-full", view.online ? "bg-ok" : view.online === false ? "bg-bad" : "bg-idle")} />
                 {view.online ? "Online" : view.online === false ? "Offline" : "Unknown"}
                 {view.lastSeen && !view.online && (
-                  <span className="text-muted">
+                  <span className="text-muted-foreground">
                     · seen <TimeAgo date={view.lastSeen} />
                   </span>
                 )}
@@ -148,9 +148,9 @@ export function TailscaleCard({ server, view, tailnets }: Props) {
             )}
           </dl>
         )}
-        {view?.reach && !view.reach.ok && view.reach.hint && <p className="text-[13px] leading-relaxed text-bad">{view.reach.hint}</p>}
+        {view?.reach && !view.reach.ok && view.reach.hint && <p className="text-sm leading-relaxed text-bad">{view.reach.hint}</p>}
         {view?.waiting && !joined && !command && (
-          <p className="text-[13px] leading-relaxed text-muted">Waiting for the join command to run on the server. Lost it? Make a new one; the old one stops working.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">Waiting for the join command to run on the server. Lost it? Make a new one; the old one stops working.</p>
         )}
         {!joined && picker}
         {commandBlock}
@@ -192,7 +192,7 @@ export function TailscaleCard({ server, view, tailnets }: Props) {
           )}
         </div>
         {!joined && !server.isLocal && (
-          <p className="text-xs leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             {left
               ? "Run the join command on the machine (log in to it another way, like SSH at its public address or your provider's console). It joins the tailnet again and Serve reconnects by itself."
               : server.ready
@@ -201,10 +201,12 @@ export function TailscaleCard({ server, view, tailnets }: Props) {
             The dashboard&apos;s machine must be in the tailnet too (Integrations, Tailscale).
           </p>
         )}
-        {view?.only && joined && !server.isLocal && <p className="text-xs leading-relaxed text-muted">Added through Tailscale: Serve has no other address for this server.</p>}
+        {view?.only && joined && !server.isLocal && (
+          <p className="text-xs leading-relaxed text-muted-foreground">Added through Tailscale: Serve has no other address for this server.</p>
+        )}
         {!view && tailnets.length === 0 && (
-          <p className="text-xs text-muted">
-            <Link href="/integrations/tailscale" className="text-accent hover:underline">
+          <p className="text-xs text-muted-foreground">
+            <Link href="/integrations/tailscale" className="text-primary hover:underline">
               Connect a tailnet
             </Link>{" "}
             first.

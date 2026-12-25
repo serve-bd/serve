@@ -75,7 +75,7 @@ export function UpdatesView({ serverId, local, state, sshUser }: { serverId: str
             </Button>
           }
         />
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-5 py-3 text-[13px] text-muted">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-5 py-3 text-sm text-muted-foreground">
           <span>{state?.manager ? MANAGER[state.manager] : "Package manager: not checked yet"}</span>
           {state?.checkedAt && (
             <span>
@@ -89,7 +89,7 @@ export function UpdatesView({ serverId, local, state, sshUser }: { serverId: str
           )}
         </div>
         {state?.error && (
-          <p className="flex items-start gap-2 border-t border-line bg-bad-soft/40 px-5 py-3 text-[13px] text-bad">
+          <p className="flex items-start gap-2 border-t border-line bg-bad-soft/40 px-5 py-3 text-sm text-bad">
             <CircleAlert className="mt-0.5 size-4 flex-none" /> {state.error}
           </p>
         )}
@@ -135,7 +135,7 @@ export function UpdatesView({ serverId, local, state, sshUser }: { serverId: str
                         aria-label={`Pick ${p.name}`}
                       />
                     )}
-                    <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-fg">{p.name}</span>
+                    <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg">{p.name}</span>
                     {p.docker && (
                       <Badge
                         tone="warn"
@@ -144,7 +144,7 @@ export function UpdatesView({ serverId, local, state, sshUser }: { serverId: str
                         <TriangleAlert className="size-3" /> {blocked ? "Docker: update on the host" : "Restarts all containers"}
                       </Badge>
                     )}
-                    <span className="hidden min-w-0 truncate font-mono text-[11.5px] text-muted sm:inline">
+                    <span className="hidden min-w-0 truncate font-mono text-xs text-muted-foreground sm:inline">
                       {p.current ? `${p.current} → ` : ""}
                       {p.next}
                     </span>
@@ -193,8 +193,8 @@ function RunCard({ run }: { run: NonNullable<OsUpdates["run"]> }) {
           </>
         }
       />
-      {run.error && <p className="border-t border-line bg-bad-soft/40 px-5 py-2.5 text-[13px] text-bad">{run.error}</p>}
-      <pre ref={logRef} className={cn("max-h-80 overflow-auto border-t border-line bg-sunken px-5 py-3 font-mono text-[11.5px] leading-relaxed text-fg-2")}>
+      {run.error && <p className="border-t border-line bg-bad-soft/40 px-5 py-2.5 text-sm text-bad">{run.error}</p>}
+      <pre ref={logRef} className={cn("max-h-80 overflow-auto border-t border-line bg-sunken px-5 py-3 font-mono text-xs leading-relaxed text-fg-2")}>
         {run.log.trim() || "…"}
       </pre>
     </Card>

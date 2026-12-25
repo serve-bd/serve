@@ -83,7 +83,7 @@ function SharedCard({ server: s, isDefault }: { server: SharedRow; isDefault: bo
   return (
     <Link
       href={`/servers/${s.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-md"
     >
       <div className="flex items-start gap-3 p-4">
         <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-surface-2 text-fg-2 ring-1 ring-line">
@@ -92,18 +92,20 @@ function SharedCard({ server: s, isDefault }: { server: SharedRow; isDefault: bo
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {/* Badges wrap below a long name instead of squeezing it. */}
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="max-w-full truncate text-[15px] font-semibold text-fg">{s.name}</span>
+            <span className="max-w-full truncate text-base font-medium text-fg">{s.name}</span>
             {s.own ? <Badge>View only</Badge> : <Badge tone="info">Shared</Badge>}
             {isDefault && <DefaultBadge />}
           </div>
-          <span className="truncate text-[12px] text-muted">{s.description || (s.own ? "This organization's server" : "Shared with this organization")}</span>
+          <span className="truncate text-xs text-muted-foreground">{s.description || (s.own ? "This organization's server" : "Shared with this organization")}</span>
         </div>
         <ArrowRight className="size-4 flex-none text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg-2" />
       </div>
       <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4">
-        <p className="text-xs leading-relaxed text-muted">{s.own ? "Admins of this organization manage it." : "You deploy services here. Its owner manages the server."}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {s.own ? "Admins of this organization manage it." : "You deploy services here. Its owner manages the server."}
+        </p>
       </div>
-      <div className="border-t border-line px-4 py-2.5 text-xs text-muted">
+      <div className="border-t border-line px-4 py-2.5 text-xs text-muted-foreground">
         {s.services === 0
           ? "None of your services"
           : serverReachable(s)
@@ -118,12 +120,12 @@ function AddCard() {
   return (
     <Link
       href="/servers/new"
-      className="group flex min-h-[188px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong text-muted transition-colors hover:border-accent/50 hover:bg-accent-soft/40 hover:text-fg"
+      className="group flex min-h-[188px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft/40 hover:text-fg"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-surface-2 ring-1 ring-line transition-colors group-hover:bg-accent group-hover:text-accent-fg group-hover:ring-accent">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-surface-2 ring-1 ring-line transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary">
         <Plus className="size-5" />
       </span>
-      <span className="text-[13px] font-medium">Add server</span>
+      <span className="text-sm font-medium">Add server</span>
     </Link>
   );
 }
@@ -140,7 +142,7 @@ function ServerCard({ server: s, isDefault }: { server: Row; isDefault: boolean 
     <Link
       href={`/servers/${s.id}`}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-2xl border bg-surface shadow-sm transition-[border-color,box-shadow] hover:shadow-md",
+        "group flex flex-col overflow-hidden rounded-xl border bg-surface transition-[border-color,box-shadow] hover:shadow-md",
         problem ? "border-bad/30 hover:border-bad/50" : "border-line hover:border-line-strong",
       )}
     >
@@ -149,7 +151,7 @@ function ServerCard({ server: s, isDefault }: { server: Row; isDefault: boolean 
           <Server className="size-5" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-[15px] font-semibold text-fg">{s.name}</span>
+          <span className="truncate text-base font-medium text-fg">{s.name}</span>
           {/* Own row under the name, so a long name keeps its whole line. */}
           {(s.isLocal || isDefault || s.mesh || s.owner) && (
             <div className="mt-1 flex flex-wrap gap-1">
@@ -164,14 +166,14 @@ function ServerCard({ server: s, isDefault }: { server: Row; isDefault: boolean 
       </div>
       <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4">
         {s.statusMessage && s.status !== "ready" ? (
-          <p className={cn("line-clamp-2 text-xs leading-relaxed", problem ? "text-bad" : "text-muted")}>{s.statusMessage}</p>
+          <p className={cn("line-clamp-2 text-xs leading-relaxed", problem ? "text-bad" : "text-muted-foreground")}>{s.statusMessage}</p>
         ) : (
-          <p className="truncate text-xs text-muted">
+          <p className="truncate text-xs text-muted-foreground">
             {facts.length ? facts.join(" · ") : s.description || (s.isLocal ? "Runs this dashboard" : "Validate to read system details")}
           </p>
         )}
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs text-muted">
+      <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs text-muted-foreground">
         <span className="flex min-w-0 items-center gap-2">
           <StatusLabel status={s.status} kind="server" className="flex-none text-xs" />
           <span className="text-faint">·</span>

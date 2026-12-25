@@ -71,14 +71,14 @@ function EnvironmentSwitcher({
         <MenuTrigger className={buttonVariants({ variant: "secondary", size: "sm" })}>
           <span className="size-1.5 rounded-full bg-ok" />
           {environment.name}
-          <ChevronDown className="!size-3.5 text-muted" />
+          <ChevronDown className="!size-3.5 text-muted-foreground" />
         </MenuTrigger>
         <MenuContent align="start">
           <MenuLabel>Environments</MenuLabel>
           {environments.map((e) => (
             <MenuItem key={e.id} onClick={() => router.push(`/projects/${project.id}?env=${e.name}${suffix}`)}>
               <span className="flex-1">{e.name}</span>
-              {e.id === environment.id && <Check className="!text-accent" />}
+              {e.id === environment.id && <Check className="!text-primary" />}
             </MenuItem>
           ))}
           {can("projects.manage") && (
@@ -173,7 +173,7 @@ function innerLink(open: (e: React.SyntheticEvent) => void) {
   } as const;
 }
 
-const innerFocus = "outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+const innerFocus = "outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 function ServiceCard({ projectId, s }: { projectId: string; s: ServiceCardData }) {
   const router = useRouter();
@@ -181,7 +181,7 @@ function ServiceCard({ projectId, s }: { projectId: string; s: ServiceCardData }
     <Link
       href={`/projects/${projectId}/services/${s.id}`}
       className={cn(
-        "group flex h-full flex-col rounded-2xl border bg-surface shadow-sm transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-md",
+        "group flex h-full flex-col rounded-xl border bg-surface transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-md",
         s.issues[0]?.tone === "bad"
           ? "border-bad/40 hover:border-bad/60"
           : s.issues[0]?.tone === "warn"
@@ -193,23 +193,23 @@ function ServiceCard({ projectId, s }: { projectId: string; s: ServiceCardData }
         <ServiceIcon type={s.type} engine={s.engine} icon={s.icon} source={sourceKind(s)} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <span className="truncate text-[14px] font-semibold text-fg">{s.name}</span>
+            <span className="truncate text-sm font-medium text-fg">{s.name}</span>
             <ServersChip s={s} />
           </span>
-          <span className="truncate text-xs text-muted">{s.source ?? (s.engine ? s.engine : s.type)}</span>
+          <span className="truncate text-xs text-muted-foreground">{s.source ?? (s.engine ? s.engine : s.type)}</span>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 px-4 pb-4">
         {s.domain ? (
           <span
             {...innerLink((e) => openDomain(e, s))}
-            className={cn("inline-flex w-fit max-w-full items-center gap-1 truncate rounded text-[13px] text-accent hover:underline", innerFocus)}
+            className={cn("inline-flex w-fit max-w-full items-center gap-1 truncate rounded text-sm text-primary hover:underline", innerFocus)}
           >
             <span className="truncate">{s.domain}</span>
             <ArrowUpRight className="size-3 shrink-0" />
           </span>
         ) : (
-          <span className="text-[13px] text-faint">{s.type === "database" ? "Private network only" : "No domain"}</span>
+          <span className="text-sm text-faint">{s.type === "database" ? "Private network only" : "No domain"}</span>
         )}
       </div>
       {s.issues.length > 0 && (
@@ -228,7 +228,7 @@ function ServiceCard({ projectId, s }: { projectId: string; s: ServiceCardData }
           <AlertTriangle className="mt-px size-3.5 flex-none" />
           <span className="min-w-0 flex-1 text-fg-2">
             <span className="line-clamp-2">{s.issues[0].text}</span>
-            {s.issues.length > 1 && <span className="text-muted"> · {s.issues.length - 1} more</span>}
+            {s.issues.length > 1 && <span className="text-muted-foreground"> · {s.issues.length - 1} more</span>}
           </span>
         </span>
       )}
@@ -259,7 +259,7 @@ function ServiceRow({ projectId, s }: { projectId: string; s: ServiceCardData })
       <ServiceIcon type={s.type} engine={s.engine} icon={s.icon} source={sourceKind(s)} size="sm" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-[13.5px] font-semibold text-fg">{s.name}</span>
+          <span className="truncate text-sm font-medium text-fg">{s.name}</span>
           <ServersChip s={s} />
           {issue && (
             <span title={s.issues.map((i) => i.text).join("\n")} className={cn("flex-none", issue.tone === "bad" ? "text-bad" : "text-warn")}>
@@ -267,19 +267,19 @@ function ServiceRow({ projectId, s }: { projectId: string; s: ServiceCardData })
             </span>
           )}
         </span>
-        <span className="truncate text-xs text-muted">{s.source ?? (s.engine ? s.engine : s.type)}</span>
+        <span className="truncate text-xs text-muted-foreground">{s.source ?? (s.engine ? s.engine : s.type)}</span>
       </span>
       <span className="hidden w-56 min-w-0 @2xl/list:block">
         {s.domain ? (
-          <span {...innerLink((e) => openDomain(e, s))} className={cn("inline-flex max-w-full items-center gap-1 rounded text-[13px] text-accent hover:underline", innerFocus)}>
+          <span {...innerLink((e) => openDomain(e, s))} className={cn("inline-flex max-w-full items-center gap-1 rounded text-sm text-primary hover:underline", innerFocus)}>
             <span className="truncate">{s.domain}</span>
             <ArrowUpRight className="size-3 shrink-0" />
           </span>
         ) : (
-          <span className="text-[13px] text-faint">{s.type === "database" ? "Private network only" : "No domain"}</span>
+          <span className="text-sm text-faint">{s.type === "database" ? "Private network only" : "No domain"}</span>
         )}
       </span>
-      <span className="hidden w-32 truncate text-[13px] text-fg-2 @4xl/list:block">{s.serverName}</span>
+      <span className="hidden w-32 truncate text-sm text-fg-2 @4xl/list:block">{s.serverName}</span>
       <StatusLabel status={s.status} className="w-24 flex-none text-xs" />
       <span className="hidden w-20 flex-none text-right text-xs text-faint @md/list:block">
         {s.lastDeploy?.status === "waiting" ? <WaitingMark short /> : s.lastDeploy ? <TimeAgo date={s.lastDeploy.createdAt} /> : null}
@@ -372,7 +372,7 @@ export function ProjectView({ project, environments, environment, initialService
       />
       {view === "canvas" && (services.length > 0 || kept.length > 0) ? (
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-8 sm:px-8">
-          <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-2xl border border-line bg-sunken sm:h-[calc(100dvh-16rem)] sm:min-h-[460px]">
+          <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-16rem)] sm:min-h-[460px]">
             <ProjectCanvas
               key={environment.id}
               projectId={project.id}
@@ -394,9 +394,9 @@ export function ProjectView({ project, environments, environment, initialService
                 return (
                   <section key={g.key} className="flex flex-col gap-3">
                     {g.label && (
-                      <h2 className="flex items-center gap-2 text-[13px] font-semibold text-fg-2">
+                      <h2 className="flex items-center gap-2 text-sm font-medium text-fg-2">
                         {g.label}
-                        <span className="rounded-md bg-surface-2 px-1.5 py-px text-[11px] font-medium text-muted tabular-nums">{g.services.length}</span>
+                        <span className="rounded-md bg-surface-2 px-1.5 py-px text-xs font-medium text-muted-foreground tabular-nums">{g.services.length}</span>
                       </h2>
                     )}
                     {view === "list" ? (

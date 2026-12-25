@@ -45,7 +45,7 @@ export function InviteActions({ invitationId, email, signedInAs, hasAccount }: {
 
   if (signedInAs) {
     return (
-      <div className="flex flex-col gap-3 text-[13px] text-muted">
+      <div className="flex flex-col gap-3 text-sm text-muted-foreground">
         <p>
           You are signed in as <span className="text-fg-2">{signedInAs}</span>. This invite is for <span className="text-fg-2">{email}</span>.
         </p>
@@ -65,7 +65,7 @@ export function InviteActions({ invitationId, email, signedInAs, hasAccount }: {
 
   if (hasAccount) {
     return (
-      <div className="flex flex-col gap-3 text-[13px] text-muted">
+      <div className="flex flex-col gap-3 text-sm text-muted-foreground">
         <p>You already have an account with this email. Sign in to accept the invite.</p>
         <Link href={`/login?next=/invite/${invitationId}`} className={buttonVariants({ variant: "primary", size: "lg", className: "w-full" })}>
           Sign in to accept

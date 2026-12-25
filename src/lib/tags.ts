@@ -5,7 +5,7 @@ export const TAG_COLORS = {
   orange: "bg-warn-soft text-warn ring-warn/25",
   green: "bg-ok-soft text-ok ring-ok/25",
   blue: "bg-info-soft text-info ring-info/25",
-  purple: "bg-accent-soft text-accent-strong ring-accent/25",
+  purple: "bg-primary-soft text-primary-strong ring-primary/25",
 } as const;
 
 export type TagColor = keyof typeof TAG_COLORS;
@@ -22,7 +22,7 @@ const TAG_DOTS: Record<TagColor, string> = {
   orange: "bg-warn",
   green: "bg-ok",
   blue: "bg-info",
-  purple: "bg-accent",
+  purple: "bg-primary",
 };
 
 export function tagDotClass(color: string) {

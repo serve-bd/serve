@@ -64,10 +64,10 @@ function Node({
 }) {
   const body = (
     <>
-      <span className="flex size-9 flex-none items-center justify-center rounded-[10px] border border-line bg-surface-2 text-fg-2 [&_svg]:size-4">{icon}</span>
+      <span className="flex size-9 flex-none items-center justify-center rounded-lg border border-line bg-surface-2 text-fg-2 [&_svg]:size-4">{icon}</span>
       <span className="flex min-w-0 flex-col gap-0.5 pr-4">
-        <span className="truncate text-[14px] font-semibold text-fg">{title}</span>
-        <span className="truncate text-[12px] text-muted">{subtitle}</span>
+        <span className="truncate text-sm font-medium text-fg">{title}</span>
+        <span className="truncate text-xs text-muted-foreground">{subtitle}</span>
       </span>
       <Dot tone={tone} />
       {progress && (
@@ -78,7 +78,7 @@ function Node({
     </>
   );
   const className = cn(
-    "absolute flex items-center gap-3 rounded-xl border bg-surface px-3.5 shadow-sm transition-colors",
+    "absolute flex items-center gap-3 rounded-xl border bg-surface px-3.5 transition-colors",
     highlight ? "border-info/60" : "border-line",
     href && "hover:border-line-strong",
   );
@@ -137,7 +137,7 @@ export function BranchDiagram({
   return (
     <div className="relative">
       {/* The dots fill the whole card; the diagram sits centered on them. */}
-      <div className="scrollbar-thin overflow-x-auto py-2 [background-image:radial-gradient(var(--line-strong)_1px,transparent_1px)] [background-size:18px_18px]">
+      <div className="scrollbar-thin overflow-x-auto py-2 [background-image:radial-gradient(var(--input)_1px,transparent_1px)] [background-size:18px_18px]">
         <div className="relative mx-auto" style={{ width, height: height + (anyBusy ? 28 : 0) }}>
           <svg className="pointer-events-none absolute inset-0" width={width} height={height} aria-hidden>
             <style>{"@keyframes serve-dash{to{stroke-dashoffset:-24}}@keyframes serve-progress{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}"}</style>
@@ -174,7 +174,7 @@ export function BranchDiagram({
             })}
           </svg>
 
-          <span className="absolute font-mono text-[11px] text-faint" style={{ left: PAD + 2, top: mainY - 20 }}>
+          <span className="absolute font-mono text-xs text-faint" style={{ left: PAD + 2, top: mainY - 20 }}>
             main
           </span>
           <Node x={PAD + COL[0]} y={mainY} icon={<Database />} title={serviceName} subtitle={`${engineLabel} · main data`} tone={running ? "ok" : "idle"} highlight />
@@ -220,7 +220,7 @@ export function BranchDiagram({
                   return (
                     <div key={c.id}>
                       <span
-                        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[10.5px] text-muted"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[10.5px] text-muted-foreground"
                         style={{ left: (a + z) / 2, top: pillY }}
                         title={c.keys.join(", ")}
                       >
@@ -251,7 +251,7 @@ export function BranchDiagram({
           })}
 
           {anyBusy && (
-            <p className="absolute inset-x-0 text-center text-xs text-muted" style={{ top: height - 6 }}>
+            <p className="absolute inset-x-0 text-center text-xs text-muted-foreground" style={{ top: height - 6 }}>
               The main database keeps serving while the copy runs.
             </p>
           )}

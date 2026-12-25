@@ -8,18 +8,18 @@ export function TailscaleJoinCommand({ command, expiresAt, user, tailnet }: { co
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <span className="flex items-center gap-1.5 text-[13px] font-medium text-fg-2">
-          <Terminal className="size-3.5 text-muted" /> Run this on the server, as a user with sudo
+        <span className="flex items-center gap-1.5 text-sm font-medium text-fg-2">
+          <Terminal className="size-3.5 text-muted-foreground" /> Run this on the server, as a user with sudo
         </span>
         <div className="flex items-start gap-2 rounded-xl border border-line bg-sunken px-3.5 py-3">
-          <code className="min-w-0 flex-1 font-mono text-[12.5px] leading-relaxed break-all text-fg select-all">{command}</code>
+          <code className="min-w-0 flex-1 font-mono text-xs leading-relaxed break-all text-fg select-all">{command}</code>
           <CopyButton value={command} />
         </div>
-        <span className="text-xs text-muted">
+        <span className="text-xs text-muted-foreground">
           Works until the server joined, at most until {new Date(expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}. Running it twice is safe.
         </span>
       </div>
-      <ul className="flex flex-col gap-1 rounded-xl bg-surface-2 px-3.5 py-3 text-xs leading-relaxed text-muted">
+      <ul className="flex flex-col gap-1 rounded-xl bg-surface-2 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
         <li>
           • Installs Tailscale with its official script when it is missing, and joins <span className="font-medium text-fg-2">{tailnet}</span> with a single-use key Serve makes at
           that moment. Nothing needs to be opened on the server&apos;s router.

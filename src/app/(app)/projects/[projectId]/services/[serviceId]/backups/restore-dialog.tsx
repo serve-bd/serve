@@ -113,28 +113,28 @@ export function RestoreDialog({
           {!backup && preparing?.progress != null && (
             <div className="flex flex-col gap-2 py-6">
               <div className="h-1.5 overflow-hidden rounded-full bg-sunken">
-                <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${Math.round(preparing.progress * 100)}%` }} />
+                <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.round(preparing.progress * 100)}%` }} />
               </div>
-              <span className="text-[13px] text-muted tabular-nums">Uploading {Math.round(preparing.progress * 100)}%</span>
+              <span className="text-sm text-muted-foreground tabular-nums">Uploading {Math.round(preparing.progress * 100)}%</span>
             </div>
           )}
           {((!backup && preparing && preparing.progress == null) || (backup && !choices && !loadError)) && (
-            <p className="flex items-center justify-center gap-2 py-8 text-[13px] text-muted">
-              <Loader2 className="size-4 animate-spin text-accent" />
+            <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin text-primary" />
               {backup ? "Reading the databases in the file…" : "Checking the file…"}
             </p>
           )}
-          {loadError && <p className="text-[13px] text-bad">{loadError}</p>}
+          {loadError && <p className="text-sm text-bad">{loadError}</p>}
           {needsPassphrase && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-fg-2">Backup passphrase</span>
+              <span className="text-sm font-medium text-fg-2">Backup passphrase</span>
               <div className="flex gap-2">
                 <Input type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} placeholder="The passphrase it was made with" className="h-9" />
                 <Button size="sm" onClick={() => void unlock()} loading={unlocking} disabled={!passphrase}>
                   Open
                 </Button>
               </div>
-              <span className="text-xs text-muted">This backup is encrypted with a passphrase other than the current one.</span>
+              <span className="text-xs text-muted-foreground">This backup is encrypted with a passphrase other than the current one.</span>
             </div>
           )}
           {choices?.unreadable && !needsPassphrase && (
@@ -146,13 +146,13 @@ export function RestoreDialog({
             <>
               {/* This database, as a rule: another one (staging from production, say) only when asked for. */}
               {choices.others.length > 0 && !elsewhere && backup?.trigger !== "import" && (
-                <button type="button" className="w-fit text-[13px] text-accent hover:underline" onClick={() => setElsewhere(true)}>
+                <button type="button" className="w-fit text-sm text-primary hover:underline" onClick={() => setElsewhere(true)}>
                   Restore into another database…
                 </button>
               )}
               {choices.others.length > 0 && elsewhere && (
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-medium text-fg-2">Restore into</span>
+                  <span className="text-sm font-medium text-fg-2">Restore into</span>
                   <Select
                     value={into || "self"}
                     onValueChange={(v) => setInto(v === "self" ? "" : v)}
@@ -166,39 +166,39 @@ export function RestoreDialog({
 
               {dbs.length > 1 && (
                 <div className="flex flex-col gap-2">
-                  <span className="text-[13px] font-medium text-fg-2">Databases to restore</span>
+                  <span className="text-sm font-medium text-fg-2">Databases to restore</span>
                   <div className="flex flex-col divide-y divide-line rounded-lg border border-line">
-                    <label className="flex items-center gap-2 px-3 py-2 text-[13px] text-fg-2">
+                    <label className="flex items-center gap-2 px-3 py-2 text-sm text-fg-2">
                       <Checkbox checked={all} indeterminate={!all && chosen.length > 0} onCheckedChange={(c) => setPicked(Object.fromEntries(dbs.map((d) => [d.name, !!c])))} />
                       All databases
                     </label>
                     {dbs.map((d) => (
-                      <label key={d.name} className="flex items-center gap-2 px-3 py-2 pl-8 text-[13px] text-fg-2">
+                      <label key={d.name} className="flex items-center gap-2 px-3 py-2 pl-8 text-sm text-fg-2">
                         <Checkbox checked={!!picked[d.name]} onCheckedChange={(c) => setPicked((p) => ({ ...p, [d.name]: !!c }))} />
-                        <span className="truncate font-mono text-[12.5px]">{defaultName(d)}</span>
+                        <span className="truncate font-mono text-xs">{defaultName(d)}</span>
                         {choices.tables && (
                           <span className="flex-none text-xs text-faint">{d.tables.length === 0 ? "empty" : d.tables.length === 1 ? "1 table" : `${d.tables.length} tables`}</span>
                         )}
                       </label>
                     ))}
                   </div>
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     {all ? "Every database on the server is replaced with the backup's." : "Only the ticked databases are replaced; the others stay as they are."}
                   </span>
                 </div>
               )}
 
-              <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-2">
+              <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-fg-2">
                 <Checkbox checked={backupFirst} onCheckedChange={(c) => setBackupFirst(!!c)} className="mt-0.5" />
                 <span>
                   Keep a backup of the current database
-                  <span className="block text-xs text-muted">
+                  <span className="block text-xs text-muted-foreground">
                     A backup of everything in {targetName} is always made first, and put back if the restore fails. Keep it to undo this restore later.
                   </span>
                 </span>
               </label>
               {restoresUsers && (
-                <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-2">
+                <label className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-fg-2">
                   <Checkbox checked={users} onCheckedChange={(c) => setUsers(!!c)} className="mt-0.5" />
                   <span>
                     Also restore the dump&apos;s users and passwords
@@ -206,7 +206,7 @@ export function RestoreDialog({
                       <TriangleAlert className="mt-px size-3.5 flex-none" /> Only when moving a whole server. The old server&apos;s accounts come back with their passwords and
                       rights, and anyone who had them can sign in to this database.
                     </span>
-                    <span className="block text-xs text-muted">Serve&apos;s own accounts keep their passwords. Leave this off when you only want the data.</span>
+                    <span className="block text-xs text-muted-foreground">Serve&apos;s own accounts keep their passwords. Leave this off when you only want the data.</span>
                   </span>
                 </label>
               )}
@@ -215,7 +215,7 @@ export function RestoreDialog({
           <DialogError message={error} />
         </DialogBody>
         <DialogFooter>
-          <span className="mr-auto truncate text-xs text-muted">
+          <span className="mr-auto truncate text-xs text-muted-foreground">
             {choices ? (all || dbs.length <= 1 ? `Everything in ${targetName} is replaced with the backup` : `Replaces the ticked databases in ${targetName}`) : ""}
           </span>
           <DialogClose render={<Button variant="ghost" size="sm" disabled={pending} />}>Cancel</DialogClose>

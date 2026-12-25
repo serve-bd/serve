@@ -45,11 +45,11 @@ function target(d: { composeService: string | null; port: number | null; pathPre
 function Cell({ icon, label, detail, tone = "text-fg-2" }: { icon: React.ReactNode; label: string; detail: string; tone?: string }) {
   return (
     <div className="hidden min-w-0 flex-col gap-0.5 lg:flex">
-      <span className={`inline-flex min-w-0 items-center gap-1.5 text-[13px] ${tone}`}>
+      <span className={`inline-flex min-w-0 items-center gap-1.5 text-sm ${tone}`}>
         {icon}
         <span className="truncate">{label}</span>
       </span>
-      <span className="truncate text-xs text-muted">{detail}</span>
+      <span className="truncate text-xs text-muted-foreground">{detail}</span>
     </div>
   );
 }
@@ -93,7 +93,7 @@ export default async function DomainsPage() {
           ) : (
             <>
               {/* Column names, on screens wide enough for columns. */}
-              <div className={`hidden gap-4 border-b border-line bg-surface-2 px-5 py-2.5 text-[11px] font-semibold text-faint lg:grid ${COLS}`}>
+              <div className={`hidden gap-4 border-b border-line bg-surface-2 px-5 py-2.5 text-xs font-medium text-faint lg:grid ${COLS}`}>
                 <span>Domain</span>
                 <span>Route</span>
                 <span>HTTPS</span>
@@ -109,7 +109,7 @@ export default async function DomainsPage() {
                   const tls = d.tunnelId
                     ? { icon: <Lock className="size-3.5" />, label: "Secured", tone: "text-ok", detail: "HTTPS ends at Cloudflare" }
                     : !d.https
-                      ? { icon: <LockOpen className="size-3.5" />, label: "HTTP only", tone: "text-muted", detail: "No certificate" }
+                      ? { icon: <LockOpen className="size-3.5" />, label: "HTTP only", tone: "text-muted-foreground", detail: "No certificate" }
                       : cert?.status === "active"
                         ? {
                             icon: <Lock className="size-3.5" />,
@@ -119,7 +119,7 @@ export default async function DomainsPage() {
                           }
                         : cert?.status === "failed"
                           ? { icon: <LockOpen className="size-3.5" />, label: "Certificate failed", tone: "text-bad", detail: "Open the domain to see why" }
-                          : { icon: <Lock className="size-3.5" />, label: "Certificate pending", tone: "text-muted", detail: "Being issued" };
+                          : { icon: <Lock className="size-3.5" />, label: "Certificate pending", tone: "text-muted-foreground", detail: "Being issued" };
                   const route = d.redirectTo
                     ? { icon: <CornerUpRight className="size-3.5" />, label: "Redirect", detail: `To ${redirectHost(d.redirectTo)}` }
                     : d.tunnelId || d.wantsTunnel
@@ -144,7 +144,7 @@ export default async function DomainsPage() {
                           </a>
                           {d.generated && <Badge>Generated</Badge>}
                         </div>
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                           <span className="inline-flex min-w-0 items-center gap-1.5">
                             <StatusDot status={service.status} />
                             <span className="truncate">

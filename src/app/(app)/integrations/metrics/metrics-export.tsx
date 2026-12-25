@@ -26,7 +26,7 @@ function download(filename: string, text: string) {
 function CodeBlock({ value, copy }: { value: string; copy?: string }) {
   return (
     <div className="relative">
-      <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 pr-20 font-mono text-[12px] leading-relaxed text-log-fg">{value}</pre>
+      <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-log-bg p-3.5 pr-20 font-mono text-xs leading-relaxed text-log-fg">{value}</pre>
       <CopyButton value={copy ?? value} className="absolute top-2 right-2" />
     </div>
   );
@@ -70,7 +70,7 @@ export function MetricsExport({
       />
       <PageBody className="flex max-w-4xl flex-col gap-6">
         {!apiEnabled && (
-          <p className="flex items-start gap-2 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px] text-warn">
+          <p className="flex items-start gap-2 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm text-warn">
             <AlertTriangle className="mt-0.5 size-4 flex-none" />
             The API is turned off on this Serve instance, so scrapes get an error. An admin of the Root organization can turn it on in Settings, Security.
           </p>
@@ -80,7 +80,7 @@ export function MetricsExport({
           <CardHeader title="Endpoint" description="Prometheus text format. Send a token of this organization as a Bearer token." />
           <div className="flex flex-col gap-3 px-5 py-4">
             <CopyField value={endpoint} />
-            <ul className="flex list-disc flex-col gap-1 pl-5 text-[13px] leading-relaxed text-muted">
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-muted-foreground">
               <li>Every service of this organization the token can reach: CPU, memory, network, running containers, restarts, status and deployments.</li>
               <li>
                 Request and 5xx rates per service, when the token may read logs.
@@ -101,7 +101,7 @@ export function MetricsExport({
               ) : (
                 <>
                   A read-only token that can only view projects{canReadRequests ? " and read logs" : ""}. Revoke it any time in{" "}
-                  <Link href="/keys/api-tokens" className="text-accent hover:underline">
+                  <Link href="/keys/api-tokens" className="text-primary hover:underline">
                     Keys & tokens
                   </Link>
                   .

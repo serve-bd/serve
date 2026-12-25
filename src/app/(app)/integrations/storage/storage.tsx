@@ -7,18 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
+import { SwitchRow } from "@/components/ui/switch";
 import { Select } from "@/components/ui/select";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
+import { STORAGE_KINDS, type StorageKind } from "@/lib/storage-kinds";
 import { formatBytes } from "@/lib/utils";
 import { addS3Destination, deleteS3Destination, testS3Destination, updateS3Destination } from "@/server/actions/integrations";
 
 export type Dest = {
   id: string;
   name: string;
+  kind: StorageKind;
+  /** The server signs its own certificate, and it was accepted. */
+  ownCertificate: boolean;
   endpoint: string;
   bucket: string;
   region: string;
@@ -32,7 +37,7 @@ export type Dest = {
   lastUpload: string | null;
 };
 
-type Provider = { id: string; label: string; color: string; endpoint: string; region: string; hint: string; match: RegExp };
+type Provider = { id: string; kind?: Exclude<StorageKind, "s3">; label: string; color: string; endpoint: string; region: string; hint: string; match: RegExp };
 
 const providers: Provider[] = [
   {
@@ -89,11 +94,42 @@ const providers: Provider[] = [
     hint: "Any MinIO server reachable from this server.",
     match: /minio/i,
   },
+  {
+    id: "sftp",
+    kind: "sftp",
+    label: "SFTP server",
+    color: "#5b6472",
+    endpoint: STORAGE_KINDS.sftp.placeholder,
+    region: "",
+    hint: "Any server you reach with SSH, like a NAS or a storage box.",
+    match: /^sftp:/,
+  },
+  {
+    id: "ftps",
+    kind: "ftps",
+    label: "FTPS server",
+    color: "#5b6472",
+    endpoint: STORAGE_KINDS.ftps.placeholder,
+    region: "",
+    hint: "FTP over TLS. Port 990 uses TLS from the start.",
+    match: /^ftps:/,
+  },
+  {
+    id: "webdav",
+    kind: "webdav",
+    label: "WebDAV",
+    color: "#5b6472",
+    endpoint: STORAGE_KINDS.webdav.placeholder,
+    region: "",
+    hint: "Nextcloud, ownCloud, a NAS or a storage box.",
+    match: /$^/,
+  },
   { id: "other", label: "Other S3-compatible", color: "#8e8e93", endpoint: "https://s3.example.com", region: "auto", hint: "Any service that speaks the S3 API.", match: /$^/ },
 ];
 
-const providerFor = (endpoint: string) => providers.find((p) => p.match.test(endpoint)) ?? providers[providers.length - 1];
-const host = (endpoint: string) => endpoint.replace(/^https?:\/\//, "").replace(/\/$/, "");
+const providerFor = (d: { kind: StorageKind; endpoint: string }) =>
+  providers.find((p) => (d.kind === "s3" ? p.match.test(d.endpoint) : p.kind === d.kind)) ?? providers[providers.length - 1];
+const host = (endpoint: string) => endpoint.replace(/^[a-z]+:\/\//, "").replace(/\/$/, "");
 
 function ProviderMark({ provider, size = "md" }: { provider: Provider; size?: "md" | "sm" }) {
   return (
@@ -109,7 +145,7 @@ function ProviderMark({ provider, size = "md" }: { provider: Provider; size?: "m
   );
 }
 
-const empty = { name: "", endpoint: "", region: "auto", bucket: "", accessKeyId: "", secretAccessKey: "", pathPrefix: "" };
+const empty = { name: "", endpoint: "", region: "auto", bucket: "", accessKeyId: "", secretAccessKey: "", pathPrefix: "", trust: false };
 
 export function StorageDestinations({ destinations, isAdmin }: { destinations: Dest[]; isAdmin: boolean }) {
   const confirm = useConfirm();
@@ -122,7 +158,7 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
   return (
     <>
       <PageHeader
-        title="S3 storage"
+        title="Backup storage"
         actions={
           isAdmin && (
             <Button size="sm" variant="primary" onClick={() => setEditing("new")}>
@@ -150,7 +186,7 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {destinations.map((d) => {
-              const provider = providerFor(d.endpoint);
+              const provider = providerFor(d);
               return (
                 <Card key={d.id} className="flex flex-col">
                   <div className="flex items-start gap-3.5 p-5">
@@ -195,8 +231,8 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
                                   await confirm({
                                     title: `Remove ${d.name}?`,
                                     description: used
-                                      ? `${used} database${used === 1 ? "" : "s"} back up here. They keep backing up on the server only. Files already uploaded stay in the bucket.`
-                                      : "Files already uploaded stay in the bucket.",
+                                      ? `${used} database${used === 1 ? "" : "s"} back up here. They keep backing up on the server only. Files already uploaded stay there.`
+                                      : "Files already uploaded stay there.",
                                     confirmLabel: "Remove storage",
                                     danger: true,
                                   })
@@ -214,15 +250,15 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
 
                   <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line px-5 py-4 text-sm sm:grid-cols-4">
                     <div className="min-w-0">
-                      <dt className="text-xs text-faint">Bucket</dt>
+                      <dt className="text-xs text-faint">{provider.kind ? "Folder" : "Bucket"}</dt>
                       <dd className="truncate font-mono text-xs text-fg-2" title={`${d.bucket}${d.pathPrefix ? `/${d.pathPrefix}` : ""}`}>
                         {d.bucket}
                         {d.pathPrefix && <span className="text-muted-foreground">/{d.pathPrefix}</span>}
                       </dd>
                     </div>
                     <div className="min-w-0">
-                      <dt className="text-xs text-faint">Region</dt>
-                      <dd className="truncate text-fg-2">{d.region || "auto"}</dd>
+                      <dt className="text-xs text-faint">{provider.kind ? "User" : "Region"}</dt>
+                      <dd className="truncate text-fg-2">{provider.kind ? d.accessKeyId : d.region || "auto"}</dd>
                     </div>
                     <div className="min-w-0">
                       <dt className="text-xs text-faint">Uploaded</dt>
@@ -265,7 +301,7 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
 }
 
 function DestinationDialog({ destination, onClose }: { destination: Dest | null; onClose: () => void }) {
-  const [provider, setProvider] = React.useState(destination ? providerFor(destination.endpoint) : providers[0]);
+  const [provider, setProvider] = React.useState(destination ? providerFor(destination) : providers[0]);
   const [form, setForm] = React.useState(
     destination
       ? {
@@ -276,15 +312,21 @@ function DestinationDialog({ destination, onClose }: { destination: Dest | null;
           accessKeyId: "",
           secretAccessKey: "",
           pathPrefix: destination.pathPrefix,
+          trust: destination.ownCertificate,
         }
       : { ...empty, region: providers[0].region },
   );
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const [withKey, setWithKey] = React.useState(false);
+  const { kind } = provider;
   const save = useAction(
-    () =>
-      destination
-        ? updateS3Destination(destination.id, { ...form, accessKeyId: form.accessKeyId || undefined, secretAccessKey: form.secretAccessKey || undefined })
-        : addS3Destination(form),
+    () => {
+      const { region, pathPrefix, trust, ...shared } = form;
+      const input = kind ? { ...shared, kind, trust } : { ...shared, kind: "s3" as const, region, pathPrefix };
+      return destination
+        ? updateS3Destination(destination.id, { ...input, accessKeyId: form.accessKeyId || undefined, secretAccessKey: form.secretAccessKey || undefined })
+        : addS3Destination(input);
+    },
     { onSuccess: onClose },
   );
 
@@ -298,7 +340,7 @@ function DestinationDialog({ destination, onClose }: { destination: Dest | null;
             void save.run();
           }}
         >
-          <DialogHeader title={destination ? `Edit ${destination.name}` : "Add S3-compatible storage"} description={<>Writing to the bucket is checked before saving.</>} />
+          <DialogHeader title={destination ? `Edit ${destination.name}` : "Add backup storage"} description="Serve checks that it can use it before saving." />
           <DialogBody>
             <Field label="Provider" description={provider.hint}>
               <Select
@@ -306,34 +348,85 @@ function DestinationDialog({ destination, onClose }: { destination: Dest | null;
                 onValueChange={(id) => {
                   const p = providers.find((x) => x.id === id)!;
                   setProvider(p);
-                  setForm((f) => ({ ...f, region: f.region && f.region !== provider.region ? f.region : p.region, name: f.name || p.label }));
+                  setForm((f) => ({ ...f, region: f.region && f.region !== provider.region ? f.region : p.region, name: f.name && f.name !== provider.label ? f.name : p.label }));
                 }}
-                options={providers.map((p) => ({ value: p.id, label: p.label }))}
+                options={providers.filter((p) => !destination || (p.kind ?? "s3") === destination.kind).map((p) => ({ value: p.id, label: p.label }))}
               />
             </Field>
             <Field label="Name">
               <Input value={form.name} onChange={set("name")} required placeholder={provider.label} />
             </Field>
-            <Field label="Endpoint">
+            <Field label={kind ? "Address" : "Endpoint"}>
               <Input value={form.endpoint} onChange={set("endpoint")} required placeholder={provider.endpoint} className="font-mono text-sm" />
             </Field>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Bucket">
-                <Input value={form.bucket} onChange={set("bucket")} required placeholder="serve-backups" />
-              </Field>
-              <Field label="Region">
-                <Input value={form.region} onChange={set("region")} placeholder={provider.region} />
-              </Field>
-              <Field label="Access key ID" description={destination ? `Stored: ${destination.accessKeyId}. Leave empty to keep.` : undefined}>
-                <Input value={form.accessKeyId} onChange={set("accessKeyId")} required={!destination} autoComplete="off" />
-              </Field>
-              <Field label="Secret access key" description={destination ? "Leave empty to keep the stored secret." : undefined}>
-                <Input type="password" value={form.secretAccessKey} onChange={set("secretAccessKey")} required={!destination} autoComplete="new-password" />
-              </Field>
-            </div>
-            <Field label="Path prefix" optional description={<>Folder inside the bucket. Useful when several installations share one bucket.</>}>
-              <Input value={form.pathPrefix} onChange={set("pathPrefix")} placeholder="serve" />
-            </Field>
+            {kind ? (
+              <>
+                <Field label="Folder" description="Made if it is not there yet.">
+                  <Input value={form.bucket} onChange={set("bucket")} required placeholder="serve-backups" className="font-mono text-sm" />
+                </Field>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field label="User name" description={destination ? "Leave empty to keep." : undefined}>
+                    <Input value={form.accessKeyId} onChange={set("accessKeyId")} required={!destination} placeholder={destination?.accessKeyId} autoComplete="off" />
+                  </Field>
+                  {!withKey && (
+                    <Field label="Password" description={destination ? "Leave empty to keep the stored one." : undefined}>
+                      <Input type="password" value={form.secretAccessKey} onChange={set("secretAccessKey")} required={!destination} autoComplete="new-password" />
+                    </Field>
+                  )}
+                </div>
+                {kind === "sftp" && (
+                  <SwitchRow
+                    title="Sign in with an SSH key"
+                    checked={withKey}
+                    onCheckedChange={(on) => {
+                      setWithKey(on);
+                      setForm((f) => ({ ...f, secretAccessKey: "" }));
+                    }}
+                  />
+                )}
+                {withKey && (
+                  <Field label="Private key" description="Without a passphrase.">
+                    <Textarea
+                      value={form.secretAccessKey}
+                      onChange={(e) => setForm((f) => ({ ...f, secretAccessKey: e.target.value }))}
+                      required={!destination}
+                      rows={5}
+                      spellCheck={false}
+                      placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+                      className="font-mono text-xs"
+                    />
+                  </Field>
+                )}
+                {(kind !== "sftp" || destination) && (
+                  <SwitchRow
+                    title={kind === "sftp" ? "Accept a new host key" : "Trust its certificate"}
+                    description={kind === "sftp" ? "Only if you changed the server." : "For a server that signs its own certificate. Serve accepts only the one it shows now."}
+                    checked={form.trust}
+                    onCheckedChange={(trust) => setForm((f) => ({ ...f, trust }))}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field label="Bucket">
+                    <Input value={form.bucket} onChange={set("bucket")} required placeholder="serve-backups" />
+                  </Field>
+                  <Field label="Region">
+                    <Input value={form.region} onChange={set("region")} placeholder={provider.region} />
+                  </Field>
+                  <Field label="Access key ID" description={destination ? `Stored: ${destination.accessKeyId}. Leave empty to keep.` : undefined}>
+                    <Input value={form.accessKeyId} onChange={set("accessKeyId")} required={!destination} autoComplete="off" />
+                  </Field>
+                  <Field label="Secret access key" description={destination ? "Leave empty to keep the stored secret." : undefined}>
+                    <Input type="password" value={form.secretAccessKey} onChange={set("secretAccessKey")} required={!destination} autoComplete="new-password" />
+                  </Field>
+                </div>
+                <Field label="Path prefix" optional description={<>Folder inside the bucket. Useful when several installations share one bucket.</>}>
+                  <Input value={form.pathPrefix} onChange={set("pathPrefix")} placeholder="serve" />
+                </Field>
+              </>
+            )}
           </DialogBody>
           <DialogFooter>
             <DialogClose render={<Button variant="ghost" size="sm" />}>Cancel</DialogClose>

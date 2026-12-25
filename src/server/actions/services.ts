@@ -2340,7 +2340,7 @@ export async function createBackup(serviceId: string, target?: string | null, op
           .select({ id: schema.s3Destination.id })
           .from(schema.s3Destination)
           .where(and(inArray(schema.s3Destination.id, buckets), eq(schema.s3Destination.organizationId, ctx.org.id)));
-        if (own.length !== new Set(buckets).size) throw new UserError("Choose S3 storage of this organization.");
+        if (own.length !== new Set(buckets).size) throw new UserError("Choose backup storage of this organization.");
       }
       // Whatever the setting is now: a passphrase set before the job runs must still apply.
       if (choice.encrypt === false && !ctx.isAdmin) throw new UserError("Only organization admins can back up without encryption.");

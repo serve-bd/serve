@@ -543,7 +543,7 @@ export const infraRoutes: ApiRoute[] = [
     method: "GET",
     path: "/s3-destinations",
     tag: "Integrations",
-    summary: "List S3 storage destinations",
+    summary: "List backup storage destinations",
     needs: ["projects.view"],
     handler: async ({ auth }) => {
       const rows = await db.select().from(schema.s3Destination).where(eq(schema.s3Destination.organizationId, auth.organizationId)).orderBy(asc(schema.s3Destination.name));
@@ -551,6 +551,7 @@ export const infraRoutes: ApiRoute[] = [
         destinations: rows.map((d) => ({
           id: d.id,
           name: d.name,
+          kind: d.kind,
           endpoint: d.endpoint,
           region: d.region,
           bucket: d.bucket,
@@ -564,9 +565,13 @@ export const infraRoutes: ApiRoute[] = [
     method: "POST",
     path: "/s3-destinations",
     tag: "Integrations",
-    summary: "Add an S3 storage destination",
+    summary: "Add a backup storage destination",
     needs: ["integrations.manage"],
+    description:
+      "kind s3 (the default) is a bucket. sftp, ftps and webdav are a folder on a server: endpoint is its address, bucket the folder, accessKeyId the user name and secretAccessKey the password (or, for sftp, a private key). trust: accept the certificate an ftps or webdav server signed itself, or a new sftp host key.",
     body: z.object({
+      kind: z.enum(["s3", "sftp", "ftps", "webdav"]).optional(),
+      trust: z.boolean().optional(),
       name: z.string(),
       endpoint: z.string(),
       region: z.string().optional(),
@@ -582,7 +587,7 @@ export const infraRoutes: ApiRoute[] = [
     method: "PUT",
     path: "/s3-destinations/{destinationId}",
     tag: "Integrations",
-    summary: "Change an S3 storage destination",
+    summary: "Change a backup storage destination",
     description: "Leave accessKeyId and secretAccessKey out to keep the stored ones.",
     needs: ["integrations.manage"],
     body: z.looseObject({ name: z.string(), endpoint: z.string(), bucket: z.string() }),
@@ -592,7 +597,7 @@ export const infraRoutes: ApiRoute[] = [
     method: "POST",
     path: "/s3-destinations/{destinationId}/test",
     tag: "Integrations",
-    summary: "Test an S3 storage destination",
+    summary: "Test a backup storage destination",
     needs: ["integrations.manage"],
     handler: async ({ params }) => (await unwrap(integrations.testS3Destination(params.destinationId))) ?? { ok: true },
   }),
@@ -600,7 +605,7 @@ export const infraRoutes: ApiRoute[] = [
     method: "DELETE",
     path: "/s3-destinations/{destinationId}",
     tag: "Integrations",
-    summary: "Delete an S3 storage destination",
+    summary: "Delete a backup storage destination",
     needs: ["integrations.manage"],
     handler: async ({ params }) => (await unwrap(integrations.deleteS3Destination(params.destinationId))) ?? { ok: true },
   }),

@@ -1,4 +1,5 @@
 import type { CiProvider } from "@/lib/ci-login";
+import type { StorageKind } from "@/lib/storage-kinds";
 import { type AnyPgColumn, bigint, bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import type {
@@ -1505,11 +1506,15 @@ export const backup = pgTable(
   (t) => [index("backup_service_idx").on(t.serviceId, t.createdAt)],
 );
 
+/** Off-site storage for backups: an S3 bucket, or a folder on an SFTP, FTPS or WebDAV server. */
 export const s3Destination = pgTable("s3_destination", {
   id: id(),
   organizationId: orgRef(),
   name: text("name").notNull(),
+  kind: text("kind").$type<StorageKind>().notNull().default("s3"),
   endpoint: text("endpoint").notNull(),
+  /** SFTP: the host key to expect. FTPS and WebDAV: a certificate accepted as it is. */
+  hostKey: text("host_key"),
   region: text("region").notNull().default("auto"),
   bucket: text("bucket").notNull(),
   accessKeyId: text("access_key_id").notNull(),

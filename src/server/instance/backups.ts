@@ -167,7 +167,7 @@ export async function runInstanceBackup(id: string, log: (line: string) => void 
       await notify(settings.rootOrganizationId, "instance.backup.success", {
         ok: true,
         title: "Serve backup finished",
-        body: `${filename}${s3Status === "failed" ? " (the S3 upload failed; the local copy is kept)" : ""}`,
+        body: `${filename}${s3Status === "failed" ? " (the off-site copy failed; the local copy is kept)" : ""}`,
         url: "/settings/backups",
         dedupKey: "instance-backup",
         data: { backupId: id, filename, size, s3: s3Status },

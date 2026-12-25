@@ -16,6 +16,7 @@ import { Cloudflare, type CfDnsRecord, type CfSslMode } from "@/server/cloudflar
 import { generateSshKey, listRepositories, tokenScopeWarning, verifyGitToken, type RemoteRepo } from "@/server/git/providers";
 import { listRemoteBranches, normalizeRepoUrl } from "@/server/deploy/git";
 import { logActivity } from "@/server/activity";
+import { STORAGE_KINDS } from "@/lib/storage-kinds";
 import { s3Test } from "@/server/backups/s3";
 import type { GitProviderType } from "@/server/db/schema";
 import { getSettings, updateSettings } from "@/server/settings";
@@ -454,10 +455,11 @@ export async function fetchBranches(repository: string, credentialId: string | n
 }
 
 /* -------------------------------------------------------------------------- */
-/*                                 S3 storage                                 */
+/*                               Backup storage                               */
 /* -------------------------------------------------------------------------- */
 
-const s3Schema = z.object({
+const bucketSchema = z.object({
+  kind: z.literal("s3").default("s3"),
   name: z.string().trim().min(1).max(60),
   endpoint: z
     .string()
@@ -489,6 +491,75 @@ const s3Schema = z.object({
     .default(""),
 });
 
+const oneLine = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((v) => !/[\r\n\0]/.test(v), "Use one line");
+
+/** A folder on an SFTP, FTPS or WebDAV server. Stored in the same columns as a bucket. */
+const folderSchema = z
+  .object({
+    kind: z.enum(["sftp", "ftps", "webdav"]),
+    name: z.string().trim().min(1).max(60),
+    endpoint: z.string().trim().min(3).max(500),
+    bucket: oneLine.refine((v) => !v.split("/").includes("..") && !/^\/*$/.test(v), "Enter a folder, like serve-backups"),
+    accessKeyId: oneLine,
+    secretAccessKey: z.string().trim().min(1),
+    /** SFTP: accept the host key it shows now. FTPS and WebDAV: accept its own certificate. */
+    trust: z.boolean().default(false),
+  })
+  .transform((v, issues) => {
+    const fail = (message: string) => {
+      issues.addIssue({ code: "custom", message });
+      return z.NEVER;
+    };
+    if (v.kind !== "sftp" && /[\r\n]/.test(v.secretAccessKey)) return fail("The password must be one line.");
+    let url: URL;
+    try {
+      url = new URL(v.endpoint.includes("://") ? v.endpoint : `${v.kind === "webdav" ? "https" : v.kind}://${v.endpoint}`);
+    } catch {
+      return fail("Enter the server's address.");
+    }
+    if (url.username || url.password) return fail("Leave the user name and password out of the address.");
+    if (v.kind === "webdav") {
+      if (url.protocol !== "https:" && url.protocol !== "http:") return fail("Enter an http or https address.");
+      return { ...v, endpoint: `${url.origin}${url.pathname.replace(/\/+$/, "")}`, region: "", pathPrefix: "" };
+    }
+    if (url.protocol !== `${v.kind}:` || !url.hostname) return fail(`Enter the server's address, like ${STORAGE_KINDS[v.kind].placeholder}`);
+    if (url.pathname.replace(/\//g, "")) return fail("Put the folder in its own field.");
+    return { ...v, endpoint: `${v.kind}://${url.hostname}:${url.port || STORAGE_KINDS[v.kind].port}`, region: "", pathPrefix: "" };
+  });
+
+const s3Schema = z.union([folderSchema, bucketSchema]);
+type S3Input = z.input<typeof bucketSchema> | z.input<typeof folderSchema>;
+
+/** A union reports every branch's problems; only the chosen kind's are of use. */
+const parseStorage = (input: unknown) => {
+  const kind = (input as { kind?: string } | null)?.kind;
+  return kind && kind !== "s3" ? folderSchema.parse(input) : bucketSchema.parse(input);
+};
+
+/** Checks the storage before it is saved and answers its columns, with the server's pinned key. */
+async function checkStorage(ctx: OrgContext, data: z.output<typeof s3Schema>, stored?: typeof schema.s3Destination.$inferSelect) {
+  await assertS3Endpoint(ctx, data.endpoint);
+  // The connection itself refuses private addresses too (DNS can change after the check).
+  const cfg = { ...data, publicOnly: !ctx.isRoot };
+  let hostKey: string | null = null;
+  try {
+    if (data.kind === "s3") await s3Test(cfg);
+    else {
+      const same = stored?.kind === data.kind && stored.endpoint === data.endpoint;
+      const { remoteTest } = await import("@/server/backups/remote");
+      hostKey = await remoteTest({ ...cfg, hostKey: data.kind === "sftp" && same ? stored.hostKey : null }, data.trust);
+    }
+  } catch (e) {
+    throw new UserError(`Could not use this storage: ${(e as Error).message}`);
+  }
+  const { trust: _, ...columns } = { trust: false, ...data };
+  return { ...columns, hostKey, secretAccessKey: encrypt(data.secretAccessKey) };
+}
+
 /**
  * Storage on a private address (a MinIO next to Serve) is for the Root organization only:
  * for others the dashboard would be sending requests into the server's own network.
@@ -510,33 +581,20 @@ async function assertGitBase(ctx: OrgContext, baseUrl: string | null | undefined
   if (!ctx.isRoot && (await hostIsPrivate(baseUrl))) throw new UserError("That git server is on a private network or does not resolve.");
 }
 
-export async function addS3Destination(input: z.input<typeof s3Schema>) {
+export async function addS3Destination(input: S3Input) {
   return act(async () => {
     const ctx = await requirePermission("integrations.manage");
-    const data = s3Schema.parse(input);
-    await assertS3Endpoint(ctx, data.endpoint);
-    try {
-      // The connection itself refuses private addresses too (DNS can change after the check).
-      await s3Test({ ...data, publicOnly: !ctx.isRoot });
-    } catch (e) {
-      throw new UserError(`Could not access the bucket: ${(e as Error).message}`);
-    }
+    const values = await checkStorage(ctx, parseStorage(input));
     const id = newId();
-    await db.insert(schema.s3Destination).values({
-      id,
-      organizationId: ctx.org.id,
-      ...data,
-      secretAccessKey: encrypt(data.secretAccessKey),
-    });
+    await db.insert(schema.s3Destination).values({ id, organizationId: ctx.org.id, ...values });
     return { id };
   });
 }
 
+type KeepsKeys<T> = T extends unknown ? Omit<T, "secretAccessKey" | "accessKeyId"> & { accessKeyId?: string; secretAccessKey?: string } : never;
+
 /** Edit a destination. Access is checked before saving. */
-export async function updateS3Destination(
-  id: string,
-  input: Omit<z.input<typeof s3Schema>, "secretAccessKey" | "accessKeyId"> & { accessKeyId?: string; secretAccessKey?: string },
-) {
+export async function updateS3Destination(id: string, input: KeepsKeys<S3Input>) {
   return act(async () => {
     const ctx = await requirePermission("integrations.manage");
     const [row] = await db
@@ -546,17 +604,10 @@ export async function updateS3Destination(
     if (!row) throw new UserError("Destination not found.");
     // Empty key fields keep the stored credentials.
     const secret = input.secretAccessKey?.trim() || decrypt(row.secretAccessKey);
-    const data = s3Schema.parse({ ...input, accessKeyId: input.accessKeyId?.trim() || row.accessKeyId, secretAccessKey: secret });
-    await assertS3Endpoint(ctx, data.endpoint);
-    try {
-      // The connection itself refuses private addresses too (DNS can change after the check).
-      await s3Test({ ...data, publicOnly: !ctx.isRoot });
-    } catch (e) {
-      throw new UserError(`Could not access the bucket: ${(e as Error).message}`);
-    }
+    const data = parseStorage({ ...input, kind: input.kind ?? row.kind, accessKeyId: input.accessKeyId?.trim() || row.accessKeyId, secretAccessKey: secret });
     await db
       .update(schema.s3Destination)
-      .set({ ...data, secretAccessKey: encrypt(data.secretAccessKey) })
+      .set(await checkStorage(ctx, data, row))
       .where(eq(schema.s3Destination.id, id));
     return null;
   });
@@ -580,9 +631,11 @@ export async function testS3Destination(id: string) {
     if (!row) throw new UserError("Destination not found.");
     await assertS3Endpoint(ctx, row.endpoint);
     try {
-      await s3Test({ ...row, secretAccessKey: decrypt(row.secretAccessKey), publicOnly: !ctx.isRoot });
+      const cfg = { ...row, secretAccessKey: decrypt(row.secretAccessKey), publicOnly: !ctx.isRoot };
+      if (row.kind === "s3") await s3Test(cfg);
+      else await (await import("@/server/backups/remote")).remoteTest(cfg);
     } catch (e) {
-      throw new UserError(`Could not access the bucket: ${(e as Error).message}`);
+      throw new UserError(`Could not use this storage: ${(e as Error).message}`);
     }
     return null;
   });

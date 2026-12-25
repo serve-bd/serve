@@ -69,7 +69,7 @@ export function InstanceBackups({
           <>
             <SwitchRow
               title="Scheduled backups"
-              description="Recommended. Keeps recent copies on this server and, if chosen, in S3."
+              description="Recommended. Keeps recent copies on this server and, if chosen, off-site."
               checked={v.enabled}
               onCheckedChange={set("enabled")}
             />
@@ -77,7 +77,7 @@ export function InstanceBackups({
               <Field label="When">
                 <Select value={v.preset} onValueChange={set("preset")} disabled={!v.enabled} options={presets} />
               </Field>
-              <Field label="Keep" description="Older backups are deleted, locally and in S3.">
+              <Field label="Keep" description="Older backups are deleted, here and off-site.">
                 <Select
                   value={String(v.retention)}
                   onValueChange={(x) => set("retention")(Number(x))}
@@ -92,7 +92,7 @@ export function InstanceBackups({
             )}
             <Field
               label="Also upload to"
-              description={destinations.length ? "Storage of the Root organization." : "Add S3 storage in the Root organization to keep copies off this server."}
+              description={destinations.length ? "Storage of the Root organization." : "Add backup storage in the Root organization to keep copies off this server."}
             >
               <Select
                 value={v.s3DestinationId}
@@ -125,8 +125,8 @@ export function InstanceBackups({
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="truncate font-mono text-xs text-fg">{b.filename ?? "Preparing…"}</span>
                     <Badge tone={statusTone[b.status]}>{b.status === "running" ? "Running" : b.status === "success" ? "Done" : "Failed"}</Badge>
-                    {b.s3Status === "uploaded" && <Badge>S3</Badge>}
-                    {b.s3Status === "failed" && <Badge tone="warn">S3 failed</Badge>}
+                    {b.s3Status === "uploaded" && <Badge>Off-site</Badge>}
+                    {b.s3Status === "failed" && <Badge tone="warn">Off-site failed</Badge>}
                   </div>
                   <span className="text-xs text-muted-foreground">
                     {triggerLabel[b.trigger]} · <TimeAgo date={b.createdAt} /> · v{b.version}
@@ -145,7 +145,7 @@ export function InstanceBackups({
                     variant="ghost"
                     aria-label="Delete backup"
                     onClick={async () => {
-                      if (await confirm({ title: "Delete this backup?", description: "The file is removed from this server and from S3.", confirmLabel: "Delete", danger: true }))
+                      if (await confirm({ title: "Delete this backup?", description: "The file is removed from this server and off-site.", confirmLabel: "Delete", danger: true }))
                         remove.run(b.id);
                     }}
                   >

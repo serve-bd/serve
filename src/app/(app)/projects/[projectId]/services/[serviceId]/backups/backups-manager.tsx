@@ -171,7 +171,7 @@ function BackupRow({
           )}
           {b.s3Status === "uploaded" && (
             <Badge tone="info">
-              <Cloud /> S3{(b.copies ?? []).filter((c) => c.status === "uploaded").length ? ` ×${1 + (b.copies ?? []).filter((c) => c.status === "uploaded").length}` : ""}
+              <Cloud /> Off-site{(b.copies ?? []).filter((c) => c.status === "uploaded").length ? ` ×${1 + (b.copies ?? []).filter((c) => c.status === "uploaded").length}` : ""}
             </Badge>
           )}
           {(b.copies ?? []).some((c) => c.status === "failed") && (
@@ -181,7 +181,7 @@ function BackupRow({
           )}
           {b.s3Status === "failed" && (
             <Badge tone="bad">
-              <CloudOff /> S3 failed
+              <CloudOff /> Off-site failed
             </Badge>
           )}
         </div>

@@ -30,6 +30,7 @@ import type { DatabaseConfig } from "@/server/services/types";
 import { newId } from "@/server/id";
 import { paths } from "@/server/paths";
 import { notify, orgOfService } from "@/server/notify";
+import { storageLabel } from "@/lib/storage-kinds";
 import { s3Delete, s3Download, s3Stream, s3Upload, type S3Config } from "./s3";
 
 export async function s3For(id: string | null | undefined): Promise<(S3Config & { prefix: string; id: string }) | null> {
@@ -41,6 +42,8 @@ export async function s3For(id: string | null | undefined): Promise<(S3Config & 
     id: row.id,
     // Only the Root organization may keep storage on a private address.
     publicOnly: row.organizationId !== (await getSetting("rootOrganizationId")),
+    kind: row.kind,
+    hostKey: row.hostKey,
     endpoint: row.endpoint,
     region: row.region,
     bucket: row.bucket,
@@ -859,11 +862,11 @@ export async function runBackup(backupId: string, protect?: string, choice?: Bac
       try {
         await s3Upload(s3, s3Key(s3.prefix, service.slug, filename), file);
         s3Status = "uploaded";
-        await logLine(backup.id, `Uploaded to S3 bucket ${s3.bucket}`);
+        await logLine(backup.id, `Uploaded to ${storageLabel(s3)}`);
       } catch (e) {
         s3Status = "failed";
         failedBuckets.push(s3.bucket);
-        await logLine(backup.id, `S3 upload failed: ${(e as Error).message}`);
+        await logLine(backup.id, `Upload to ${storageLabel(s3)} failed: ${(e as Error).message}`);
       }
     }
 
@@ -875,11 +878,11 @@ export async function runBackup(backupId: string, protect?: string, choice?: Bac
       try {
         await s3Upload(extra, s3Key(extra.prefix, service.slug, filename), file);
         copies.push({ destinationId: id, status: "uploaded" });
-        await logLine(backup.id, `Copied to S3 bucket ${extra.bucket}`);
+        await logLine(backup.id, `Copied to ${storageLabel(extra)}`);
       } catch (e) {
         copies.push({ destinationId: id, status: "failed" });
         failedBuckets.push(extra.bucket);
-        await logLine(backup.id, `Copy to S3 bucket ${extra.bucket} failed: ${(e as Error).message}`);
+        await logLine(backup.id, `Copy to ${storageLabel(extra)} failed: ${(e as Error).message}`);
       }
     }
 
@@ -1170,7 +1173,7 @@ export async function localBackupFile(backup: typeof schema.backup.$inferSelect 
     for (const id of s3Copies(backup)) {
       const s3 = await s3For(id).catch(() => null);
       if (!s3) continue;
-      await logLine(backup.id, `Downloading from S3 bucket ${s3.bucket}`);
+      await logLine(backup.id, `Downloading from ${storageLabel(s3)}`);
       done = await s3Download(s3, s3Key(s3.prefix, backup.service.slug, backup.filename!), file).then(
         () => true,
         (e: Error) => (void logLine(backup.id, `Download failed: ${e.message}`), false),
@@ -1469,7 +1472,7 @@ export async function importBackup(
     } else if (opts.s3) {
       const s3 = await s3For(opts.s3.destinationId);
       if (!s3) throw new Error("Backup storage not found.");
-      await logLine(backupId, `Downloading s3://${s3.bucket}/${opts.s3.key}`);
+      await logLine(backupId, `Downloading ${opts.s3.key} from ${storageLabel(s3)}`);
       await fs.promises.mkdir(path.dirname(file), { recursive: true });
       await s3Download(s3, opts.s3.key.replace(/^\/+/, ""), file);
     }

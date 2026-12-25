@@ -6,9 +6,16 @@ import https from "node:https";
 import net from "node:net";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import type { StorageKind } from "@/lib/storage-kinds";
 import { isPrivateAddress } from "@/server/net/public-fetch";
 
+const isRemote = (cfg: S3Config) => !!cfg.kind && cfg.kind !== "s3";
+
 export type S3Config = {
+  /** Another kind of server with the same settings (see ./remote). Unset: S3. */
+  kind?: StorageKind;
+  /** SFTP: the host key to expect. FTPS and WebDAV: the certificate accepted as it is. */
+  hostKey?: string | null;
   endpoint: string;
   region: string;
   bucket: string;
@@ -111,21 +118,25 @@ async function signedFetch(cfg: S3Config, method: string, key: string, body?: Bu
 }
 
 export async function s3Upload(cfg: S3Config, key: string, file: string) {
+  if (isRemote(cfg)) return (await import("./remote")).remoteUpload(cfg, key, file);
   const { size } = await fs.promises.stat(file);
   (await signedFetch(cfg, "PUT", key, fs.createReadStream(file), size)).body.resume();
 }
 
 export async function s3Download(cfg: S3Config, key: string, file: string) {
-  const res = await signedFetch(cfg, "GET", key);
-  if (res.status === 404) {
-    res.body.resume();
-    throw new Error("Backup not found in S3");
-  }
   // Written beside the file and moved in at the end: a download cut off half way must never
   // look like the backup itself (a later restore would read the cut-off file).
   const part = `${file}.part`;
   try {
-    await pipeline(res.body, fs.createWriteStream(part));
+    if (isRemote(cfg)) await (await import("./remote")).remoteDownload(cfg, key, part);
+    else {
+      const res = await signedFetch(cfg, "GET", key);
+      if (res.status === 404) {
+        res.body.resume();
+        throw new Error("Backup not found in S3");
+      }
+      await pipeline(res.body, fs.createWriteStream(part));
+    }
     await fs.promises.rename(part, file);
   } catch (e) {
     await fs.promises.rm(part, { force: true });
@@ -135,6 +146,10 @@ export async function s3Download(cfg: S3Config, key: string, file: string) {
 
 /** Opens an object as a web stream with its size, or null when it is missing. */
 export async function s3Stream(cfg: S3Config, key: string) {
+  if (isRemote(cfg)) {
+    const file = await (await import("./remote")).remoteStream(cfg, key);
+    return file && { body: Readable.toWeb(file.body) as ReadableStream<Uint8Array>, size: file.size };
+  }
   const res = await signedFetch(cfg, "GET", key);
   if (res.status === 404) {
     res.body.resume();
@@ -144,6 +159,7 @@ export async function s3Stream(cfg: S3Config, key: string) {
 }
 
 export async function s3Delete(cfg: S3Config, key: string) {
+  if (isRemote(cfg)) return (await import("./remote")).remoteDelete(cfg, key);
   (await signedFetch(cfg, "DELETE", key)).body.resume();
 }
 

@@ -56,7 +56,7 @@ export const PERMISSION_INFO: Record<Permission, { label: string; description: s
   "members.manage": { label: "Manage members", description: "Invite and remove members, change roles and project access.", verb: "manage members" },
   "integrations.manage": {
     label: "Manage integrations",
-    description: "Git providers, Cloudflare, S3 storage, registries, notifications, templates and certificates.",
+    description: "Git providers, Cloudflare, backup storage, registries, notifications, templates and certificates.",
     verb: "manage integrations",
   },
 };

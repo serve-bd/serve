@@ -537,7 +537,7 @@ export function StoragePlaces({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-fg">{d.name}</span>
               <span className="block truncate text-xs text-muted-foreground">
-                {d.bucket ? `Bucket ${d.bucket}${copies.includes(d.id) ? " · a copy" : ""}` : "Kept in the data directory; lost if the server is lost"}
+                {d.bucket ? `In ${d.bucket}${copies.includes(d.id) ? " · a copy" : ""}` : "Kept in the data directory; lost if the server is lost"}
               </span>
             </span>
             {on && <Check className="size-4 flex-none text-primary" />}
@@ -545,13 +545,13 @@ export function StoragePlaces({
         );
       })}
       {bucket && !local && (
-        <p className="text-xs leading-relaxed text-muted-foreground">In the bucket only: each copy leaves the server once it is uploaded. Restores download it first.</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">Off-site only: each copy leaves the server once it is uploaded. Restores download it first.</p>
       )}
       {destinations.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          Add S3, R2 or B2 in{" "}
+          Add S3, SFTP or WebDAV in{" "}
           <Link href="/integrations/storage" className="text-primary hover:underline">
-            S3 storage
+            Backup storage
           </Link>{" "}
           for off-site copies.
         </p>

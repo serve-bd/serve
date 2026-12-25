@@ -4,7 +4,7 @@ import { NoAccess } from "@/components/no-access";
 import { db, schema } from "@/server/db";
 import { StorageDestinations, type Dest } from "./storage";
 
-export const metadata = { title: "S3 storage" };
+export const metadata = { title: "Backup storage" };
 
 export default async function StoragePage() {
   const ctx = await requireOrg();
@@ -14,6 +14,8 @@ export default async function StoragePage() {
       .select({
         id: schema.s3Destination.id,
         name: schema.s3Destination.name,
+        kind: schema.s3Destination.kind,
+        hostKey: schema.s3Destination.hostKey,
         endpoint: schema.s3Destination.endpoint,
         bucket: schema.s3Destination.bucket,
         region: schema.s3Destination.region,
@@ -57,7 +59,10 @@ export default async function StoragePage() {
     const last = stats.map((s) => (s.last ? new Date(s.last).getTime() : 0)).reduce((a, b) => Math.max(a, b), 0);
     return {
       ...r,
-      accessKeyId: `${r.accessKeyId.slice(0, 4)}…${r.accessKeyId.slice(-4)}`,
+      hostKey: undefined,
+      ownCertificate: r.kind !== "sftp" && !!r.hostKey,
+      // A user name is no secret; an access key shows its ends only.
+      accessKeyId: r.kind === "s3" ? `${r.accessKeyId.slice(0, 4)}…${r.accessKeyId.slice(-4)}` : r.accessKeyId,
       createdAt: r.createdAt.toISOString(),
       databases: users.map((d) => ({ id: d.id, name: d.name, projectId: d.projectId })),
       backups: stats.reduce((a, s) => a + s.count, 0),

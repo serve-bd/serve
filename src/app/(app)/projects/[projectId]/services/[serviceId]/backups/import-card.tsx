@@ -168,7 +168,7 @@ export function ImportCard(props: {
               <Link2 /> From URL
             </Tab>
             <Tab value="s3">
-              <Cloud /> From bucket
+              <Cloud /> From storage
             </Tab>
           </TabsList>
         </Tabs>
@@ -232,11 +232,11 @@ export function ImportCard(props: {
         )}
         {source === "s3" && !props.destinations.length && (
           <p className="text-sm text-muted-foreground">
-            No S3 storage yet. Add one in{" "}
+            No backup storage yet. Add one in{" "}
             <Link href="/integrations/storage" className="text-primary hover:underline">
-              S3 storage
+              Backup storage
             </Link>{" "}
-            to import a backup from a bucket.
+            to import a backup from there.
           </p>
         )}
         {source === "s3" && props.destinations.length > 0 && (
@@ -244,7 +244,7 @@ export function ImportCard(props: {
             <Field label="Storage">
               <Select value={dest} onValueChange={setDest} options={props.destinations.map((d) => ({ value: d.id, label: d.name, description: d.bucket }))} />
             </Field>
-            <Field label="Object path" description="The full key inside the bucket.">
+            <Field label="Path" description="The full path inside the bucket or folder.">
               <Input value={key} onChange={(e) => setKey(e.target.value)} placeholder="serve/app/app-2026-09-01.dump" className="font-mono text-sm" />
             </Field>
           </div>

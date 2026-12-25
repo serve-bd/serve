@@ -250,8 +250,13 @@ async function destroyOnServer(opts: {
       .filter((s) => s.id !== opts.serviceId)
       .map((s) => volumeName(s.slug, ""))
       .filter((p) => p.length > prefix.length && p.startsWith(prefix));
+    // Data kept on purpose (from before a version upgrade): it goes when someone deletes it.
+    const kept = new Set(
+      (await db.select({ volume: schema.keptDatabase.volume }).from(schema.keptDatabase).where(eq(schema.keptDatabase.serverId, server.id))).map((k) => k.volume),
+    );
     const volumes = await docker.listVolumes();
     for (const v of volumes.Volumes ?? []) {
+      if (kept.has(v.Name)) continue;
       if (v.Name.startsWith(prefix) && (mounted.has(v.Name) || !others.some((p) => v.Name.startsWith(p))))
         await docker
           .getVolume(v.Name)

@@ -97,6 +97,15 @@ function useDbSave(props: DatabaseSettingsProps, what: string) {
   };
 }
 
+/** What a change of version does to the data. */
+function versionNote(engine: string, from: string, to: string) {
+  if (engine !== "postgres") return "A new major version may need a manual upgrade. Back up first.";
+  const [a, b] = [Number.parseInt(from, 10), Number.parseInt(to, 10)];
+  if (b > a) return `Serve copies the data to PostgreSQL ${b}, checks the copy, then switches. The database is offline until then. The old data is kept.`;
+  if (b < a) return `PostgreSQL ${b} cannot open data from PostgreSQL ${a}. The database stays on ${a}.`;
+  return undefined;
+}
+
 function DetailsSection(props: DatabaseSettingsProps) {
   const saveDb = useDbSave(props, "Image");
   const saveVersion = useAction((version: string) => updateService(props.serviceId, { database: { version } }), {});
@@ -132,7 +141,7 @@ function DetailsSection(props: DatabaseSettingsProps) {
               />
             </Field>
             {v.mode === "official" ? (
-              <Field label="Version" description="A new major version may need a manual upgrade. Back up first.">
+              <Field label="Version" description={versionNote(config.engine, config.version, v.version)}>
                 <Select value={v.version} onValueChange={(x) => set({ version: x })} options={engine.versions.map((x) => ({ value: x, label: `${engine.image}:${x}` }))} />
               </Field>
             ) : (

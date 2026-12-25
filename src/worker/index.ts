@@ -319,7 +319,7 @@ async function settleTimedOut(job: Job, error: string) {
       await queueCommitStatus(dep.id);
       const [service] = await db.select({ serverId: schema.service.serverId }).from(schema.service).where(eq(schema.service.id, dep.serviceId));
       const server = service ? await getServer(service.serverId).catch(() => null) : null;
-      const up = server ? await recoverInterruptedDeployment(dep, server.docker).catch(() => false) : false;
+      const up = server ? await recoverInterruptedDeployment(dep, server).catch(() => false) : false;
       return setServiceStatus(dep.serviceId, up ? "running" : "failed");
     }
     case "service.start":
@@ -809,7 +809,7 @@ async function recover() {
     await queueCommitStatus(dep.id);
     const [service] = await db.select({ serverId: schema.service.serverId }).from(schema.service).where(eq(schema.service.id, dep.serviceId));
     const server = service ? await getServer(service.serverId).catch(() => null) : null;
-    const up = server ? await recoverInterruptedDeployment(dep, server.docker).catch(() => false) : false;
+    const up = server ? await recoverInterruptedDeployment(dep, server).catch(() => false) : false;
     await setServiceStatus(dep.serviceId, up ? "running" : "failed");
   }
   // An update cut off while backing up or pulling (the job above is failed now) must not block the next one.

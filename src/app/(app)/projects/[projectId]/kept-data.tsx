@@ -107,7 +107,7 @@ export function KeptList({ kept, actions }: { kept: KeptData[]; actions: KeptAct
   return (
     <section className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 text-sm font-medium text-fg-2">
-        Data kept from deleted services
+        Kept data
         <span className="rounded-md bg-surface-2 px-1.5 py-px text-xs font-medium text-muted-foreground tabular-nums">{kept.length}</span>
       </h2>
       <Card className="divide-y divide-line overflow-hidden border-dashed">
@@ -119,7 +119,7 @@ export function KeptList({ kept, actions }: { kept: KeptData[]; actions: KeptAct
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium text-fg">{keptLabel(k)}</span>
               <span className="truncate text-xs text-muted-foreground">
-                From deleted {k.serviceName}
+                From {k.serviceName}
                 {k.engine ? ` · ${k.engine} ${k.version ?? ""}` : ""}
               </span>
             </div>

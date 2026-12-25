@@ -294,7 +294,7 @@ function KeptCardNode({ data }: NodeProps<KeptNode>) {
             {keptLabel(k)}
           </span>
           <span className="truncate text-xs text-muted-foreground">
-            From deleted {k.serviceName}
+            From {k.serviceName}
             {k.engine ? ` · ${k.engine} ${k.version ?? ""}` : ""}
           </span>
         </div>

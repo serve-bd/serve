@@ -96,11 +96,14 @@ export async function setServiceStatus(id: string, status: ServiceStatus) {
  * ran start again. A deployment that had already switched traffic keeps its new containers.
  * Returns whether the service has running containers afterwards.
  */
-export async function recoverInterruptedDeployment(dep: { id: string; serviceId: string; startedAt: Date | null }, d: Docker) {
+export async function recoverInterruptedDeployment(dep: { id: string; serviceId: string; startedAt: Date | null }, server: ServerCtx) {
+  const d = server.docker;
   const [service] = await db
     .select({ currentDeploymentId: schema.service.currentDeploymentId, type: schema.service.type })
     .from(schema.service)
     .where(eq(schema.service.id, dep.serviceId));
+  // A database cut off in the middle of a version upgrade has no network: its old version is put back.
+  if (service?.type === "database") await (await import("@/server/databases/pg-upgrade")).undoPgUpgrade(dep.serviceId, server);
   const containers = await listServiceContainers(dep.serviceId, true, d);
   if (service?.type !== "app" || service.currentDeploymentId === dep.id || !dep.startedAt) return containers.some((c) => c.State === "running");
   const since = dep.startedAt.getTime();
@@ -1287,7 +1290,10 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
   const adopt = copyFrom ? null : handoff;
   const server = await serverOf(service);
   const d = server.docker;
-  const cfg = service.database!;
+  // A version upgrade the worker was stopped in: the old version is put back before anything else.
+  const { undoPgUpgrade, upgradePgData } = await import("@/server/databases/pg-upgrade");
+  if (await undoPgUpgrade(service.id, server, log?.line)) service = (await db.query.service.findFirst({ where: eq(schema.service.id, service.id) })) ?? service;
+  let cfg = service.database!;
   const engine = engines[cfg.engine];
   const serviceDir = server.paths.service(service.id);
   const { databaseDomainCert } = await import("@/server/databases/domain-tls");
@@ -1327,6 +1333,9 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
       line(`Warning: the firewall rules were not refreshed: ${(error as Error).message}`);
     }
   }
+  // A new major version of PostgreSQL: its data is copied into the new format first.
+  const upgraded = cfg.engine === "postgres" && !handoff ? await upgradePgData(service, server, plan, serviceDir, { step: (s) => log?.step(s), line }, signal) : null;
+  if (upgraded) cfg = upgraded.database;
   // A database moved into a project keeps its data where it was: a volume or folder made outside Serve.
   const dataMount: VolumeMount = !cfg.dataVolume
     ? { kind: "volume", source: "data", mountPath: plan.dataMountPath }
@@ -1349,8 +1358,10 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
   const adoptPolicy = adopt ? await restartPolicyOf(d, adopt) : null;
   if (adopt) await retireOld(d, adopt, line, 60);
   try {
-    return await startDatabase();
+    await startDatabase();
+    await upgraded?.finish();
   } catch (error) {
+    if (upgraded) await undoPgUpgrade(service.id, server, line).catch((e: Error) => line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
     if (adopt) {
       await removeContainer(service.slug, 0, d);
       line(`Putting ${adopt.name} back`);

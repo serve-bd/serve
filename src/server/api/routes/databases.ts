@@ -89,7 +89,7 @@ export const databaseRoutes: ApiRoute[] = [
     tag: "Databases",
     summary: "Change database settings",
     description:
-      "image, initdbArgs, hostAuthMethod, charset, collation, initScripts, customConfig, extraArgs, dataMountPath, tls, healthcheck, backupRetentionS3. The public port, IP allowlist, version and backup schedule are changed with PATCH /services/{serviceId} under database. apply: true restarts the database with the new settings.",
+      "image, initdbArgs, hostAuthMethod, charset, collation, initScripts, customConfig, extraArgs, dataMountPath, tls, healthcheck, backupRetentionS3. The public port, IP allowlist, version and backup schedule are changed with PATCH /services/{serviceId} under database. A deploy with a later major version of PostgreSQL copies the data to it, checks the copy and then switches; the old data is kept. apply: true restarts the database with the new settings.",
     needs: ["services.manage"],
     body: z.looseObject({ apply: z.boolean().optional() }),
     handler: async ({ auth, params, body }) => {

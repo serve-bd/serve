@@ -1,10 +1,24 @@
+import type Docker from "dockerode";
 import { and, eq, notInArray, sql } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 
 /** A server that does not answer `docker system df` in time is skipped this round. */
 const SERVER_MS = 5 * 60_000;
 
-type DfVolume = { Name: string; Labels?: Record<string, string> | null; UsageData?: { Size?: number } | null };
+type DfVolume = { Name: string; Labels?: Record<string, string> | null; UsageData?: { Size?: number; RefCount?: number } | null };
+
+/**
+ * `docker system df` for volumes only: measuring containers too fails while one is created or
+ * removed ("rw layer snapshot not found"), and images and build cache can take very long. Docker
+ * before API 1.42 ignores the type and answers everything.
+ */
+export function volumeDf(docker: Docker) {
+  return new Promise<{ Volumes?: DfVolume[] | null }>((resolve, reject) =>
+    docker.modem.dial({ path: "/system/df?", method: "GET", options: { type: "volume" }, statusCodes: { 200: true, 500: "server error" } }, (err: unknown, data: unknown) =>
+      err ? reject(err) : resolve(data as { Volumes?: DfVolume[] | null }),
+    ),
+  );
+}
 
 /**
  * Worker tick: the size of every Docker volume on each reachable server, for the canvas. Sizes are
@@ -23,15 +37,7 @@ export async function measureVolumeSizes() {
         try {
           await withTimeout(
             getServer(s.id).then(async (ctx) => {
-              // Volumes only: measuring containers too fails while one is created or removed
-              // ("rw layer snapshot not found"), and takes longer. Docker before API 1.42 ignores
-              // the type and answers everything, as before.
-              const answer = await new Promise<{ Volumes?: DfVolume[] | null }>((resolve, reject) =>
-                ctx.docker.modem.dial(
-                  { path: "/system/df?", method: "GET", options: { type: "volume" }, statusCodes: { 200: true, 500: "server error" } },
-                  (err: unknown, data: unknown) => (err ? reject(err) : resolve(data as { Volumes?: DfVolume[] | null })),
-                ),
-              );
+              const answer = await volumeDf(ctx.docker);
               // Docker writes no volumes as null; an answer without the field at all says nothing,
               // and the sizes kept so far stay.
               if ("Volumes" in answer) await saveSizes(s.id, answer.Volumes ?? []);

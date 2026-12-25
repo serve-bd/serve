@@ -502,7 +502,7 @@ function ticker(ms: number, name: string, fn: () => Promise<unknown>) {
       await Promise.race([
         fn(),
         new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(new Error("still running after an hour; letting the next tick run")), 3_600_000).unref();
+          timer = setTimeout(() => reject(new Error("No end after an hour, so the next run may start. A server that does not answer is the usual reason.")), 3_600_000).unref();
         }),
       ]);
     } catch (error) {
@@ -1039,7 +1039,7 @@ async function main() {
   every(60_000, "container-health", checkContainerHealth);
   every(60_000, "server-resources", checkServerResources);
   every(3600_000, "monitoring-prune", pruneMonitoring);
-  every(30 * 60_000, "org-disk", measureOrgDisk, true);
+  every(5 * 60_000, "org-disk", measureOrgDisk, 60_000);
   // Sizes shown on the canvas: not urgent, so not in the busy first minutes after a start.
   // Every minute; a slow check (big volumes) makes the next ones skip until it ends.
   every(60_000, "volume-sizes", async () => (await import("@/server/docker/volume-sizes")).measureVolumeSizes(), 30_000);

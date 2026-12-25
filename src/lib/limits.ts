@@ -44,7 +44,7 @@ export const limitCatalog: { key: CountedLimit; label: string; unit?: string; st
   { key: "domains", label: "Domains", description: "Custom and generated domains." },
   { key: "cpu", label: "CPU", unit: "cores", step: 0.25, description: "Sum of the services' CPU limits." },
   { key: "memory", label: "Memory", unit: "MB", description: "Sum of the services' memory limits." },
-  { key: "disk", label: "Volume storage", unit: "GB", step: 0.5, description: "Measured size of volumes, checked every half hour." },
+  { key: "disk", label: "Volume storage", unit: "GB", step: 0.5, description: "Measured size of volumes, checked every few minutes." },
   { key: "backupStorage", label: "Backup storage", unit: "GB", step: 0.5, description: "Size of kept backups." },
   { key: "concurrentBuilds", label: "Builds at once", description: "More builds wait in the queue." },
   { key: "servers", label: "Servers", description: "Different servers the services run on." },

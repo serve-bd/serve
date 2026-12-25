@@ -4,7 +4,7 @@ vi.mock("@/server/db", () => ({ db: {}, schema: {} }));
 vi.mock("@/server/settings", () => ({ getSettings: vi.fn() }));
 
 import { firstOverLimit, formatLimitValue, hasAnyLimit, limitError, normalizeLimits, usageLevel } from "@/lib/limits";
-import { runCopies, serverProblem, serviceReservation, withReservation } from "@/server/limits";
+import { runCopies, serverProblem, serviceReservation, volumeOwner, withReservation } from "@/server/limits";
 
 describe("usageLevel", () => {
   it("is ok without a limit and below 80 %", () => {
@@ -91,5 +91,19 @@ describe("normalizeLimits", () => {
     expect(formatLimitValue("cpu", 1.5)).toBe("1.5 cores");
     expect(formatLimitValue("disk", 0.25)).toBe("0.25 GB");
     expect(formatLimitValue("services", 3)).toBe("3");
+  });
+});
+
+describe("volumeOwner", () => {
+  const services = [{ slug: "api" }, { slug: "api-v2" }, { slug: "shop" }];
+  const owner = (name: string, composeProject: string | null = null) => volumeOwner({ name, composeProject }, services)?.slug;
+  it("finds the service by the volume's name, the longest slug first", () => {
+    expect(owner("serve-api-data")).toBe("api");
+    expect(owner("serve-api-v2-data")).toBe("api-v2");
+  });
+  it("finds a stack by its compose project only", () => {
+    expect(owner("shop_db", "shop")).toBe("shop");
+    expect(owner("serve-api-data", "other")).toBeUndefined();
+    expect(owner("shop_db")).toBeUndefined();
   });
 });

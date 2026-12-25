@@ -69,7 +69,7 @@ export default async function UsagePage() {
               Volume sizes measured <TimeAgo date={row.diskMeasuredAt} />.
             </>
           ) : (
-            " Volume sizes are measured every half hour."
+            " Volume sizes are measured every few minutes."
           )}
         </p>
       </PageBody>

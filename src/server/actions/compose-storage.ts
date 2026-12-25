@@ -1,5 +1,6 @@
 "use server";
 
+import { volumeDf } from "@/server/docker/volume-sizes";
 import { act, UserError } from "@/server/action";
 import { requirePermission } from "@/server/auth";
 import { serviceInOrg } from "@/server/services/access";
@@ -41,10 +42,10 @@ export async function composeVolumeUsage(serviceId: string) {
     const names = new Set<string>();
     for (const s of readComposeMounts(compose.content)) for (const m of s.mounts) if (m.kind === "volume") names.add(m.source);
     const server = await serverOf(service);
-    const df = (await Promise.race([
-      server.docker.df(),
-      new Promise((_, reject) => setTimeout(() => reject(new UserError("The server took too long to report volume sizes.")), 20_000)),
-    ])) as { Volumes?: { Name: string; Labels?: Record<string, string> | null; UsageData?: { Size?: number; RefCount?: number } | null }[] };
+    const df = await Promise.race([
+      volumeDf(server.docker),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new UserError("The server took too long to report volume sizes.")), 20_000)),
+    ]);
     const byName = new Map((df.Volumes ?? []).map((v) => [v.Name, v]));
     const usage: ComposeVolumeUsage[] = [...names].map((volume) => {
       const dockerName = composeVolumeName(compose.content, service.slug, volume);

@@ -1,6 +1,7 @@
 import { and, eq, gt, inArray, notInArray, sql } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import { UserError } from "@/server/action";
+import { volumeName } from "@/server/deploy/containers";
 import { getSettings } from "@/server/settings";
 import { type CountedLimit, DEFAULT_RESERVATION, firstOverLimit, formatLimitValue, limitCatalog, limitError, type OrgLimits, type Usage, usageLevel } from "@/lib/limits";
 
@@ -379,52 +380,40 @@ export async function checkLimitNotices() {
 }
 
 /**
- * Worker tick: measure volume sizes per organization (Docker reports them in `system df`).
- * Volumes are matched to services by Serve's labels or the compose project name (the slug).
+ * The service a Docker volume belongs to: a stack's volumes carry its compose project (the slug),
+ * the others are named serve-<slug>-<source>. The longest slug wins: "serve-api-v2-data" is a
+ * volume of "api-v2", not of "api".
+ */
+export function volumeOwner<S extends { slug: string }>(volume: { name: string; composeProject: string | null }, services: S[]): S | undefined {
+  if (volume.composeProject) return services.find((s) => s.slug === volume.composeProject);
+  return services.filter((s) => volume.name.startsWith(volumeName(s.slug, ""))).sort((a, b) => b.slug.length - a.slug.length)[0];
+}
+
+/**
+ * Worker tick: volume storage per organization, added up from the sizes the volume-sizes tick
+ * saved. Asks no server, so a slow one cannot hold it up; an unreachable one counts as last measured.
  */
 export async function measureOrgDisk() {
-  const { getServer } = await import("@/server/servers/context");
-  const services = await db
-    .select({ id: schema.service.id, slug: schema.service.slug, serverId: schema.service.serverId, organizationId: schema.project.organizationId })
-    .from(schema.service)
-    .innerJoin(schema.project, eq(schema.project.id, schema.service.projectId));
-  const byServer = new Map<string, typeof services>();
-  for (const s of services) byServer.set(s.serverId, [...(byServer.get(s.serverId) ?? []), s]);
-  const totals = new Map<string, number>();
-  const measured = new Set<string>();
-  // An organization with services on an unreachable server keeps its last measurement, not a partial one.
-  const unmeasured = new Set<string>();
-  for (const [serverId, list] of byServer) {
-    try {
-      const ctx = await getServer(serverId);
-      const df = (await ctx.docker.df()) as { Volumes?: { Name: string; Labels?: Record<string, string> | null; UsageData?: { Size?: number } | null }[] };
-      for (const v of df.Volumes ?? []) {
-        const size = v.UsageData?.Size ?? 0;
-        if (size <= 0) continue;
-        const labels = v.Labels ?? {};
-        // Labels first: a name prefix alone could also fit another project's volume ("shop_x" for "shop").
-        const project = labels["com.docker.compose.project"];
-        const owner =
-          list.find((s) => labels["serve.service"] === s.id || project === s.slug) ??
-          list.find((s) => v.Name.startsWith(`serve-${s.id}`) || (!project && v.Name.startsWith(`${s.slug}_`)));
-        if (owner) totals.set(owner.organizationId, (totals.get(owner.organizationId) ?? 0) + size);
-      }
-      for (const s of list) measured.add(s.organizationId);
-    } catch {
-      for (const s of list) unmeasured.add(s.organizationId);
-    }
+  const [services, volumes] = await Promise.all([
+    db
+      .select({ slug: schema.service.slug, organizationId: schema.project.organizationId })
+      .from(schema.service)
+      .innerJoin(schema.project, eq(schema.project.id, schema.service.projectId)),
+    db.select().from(schema.volumeSize),
+  ]);
+  const totals = new Map(services.map((s) => [s.organizationId, 0]));
+  for (const v of volumes) {
+    const owner = volumeOwner(v, services);
+    if (owner) totals.set(owner.organizationId, totals.get(owner.organizationId)! + v.bytes);
   }
   const now = new Date();
-  for (const organizationId of measured) {
-    if (unmeasured.has(organizationId)) continue;
-    const diskBytes = totals.get(organizationId) ?? 0;
+  for (const [organizationId, diskBytes] of totals)
     await db
       .insert(schema.organizationLimit)
       .values({ organizationId, diskBytes, diskMeasuredAt: now })
       .onConflictDoUpdate({ target: schema.organizationLimit.organizationId, set: { diskBytes, diskMeasuredAt: now } });
-  }
   // Organizations with no services left use no disk: their last measurement must not keep the limit full.
-  const withServices = [...new Set(services.map((s) => s.organizationId))];
+  const withServices = [...totals.keys()];
   await db
     .update(schema.organizationLimit)
     .set({ diskBytes: 0, diskMeasuredAt: now })

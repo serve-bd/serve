@@ -30,7 +30,7 @@ export default async function StatusPageEditorPage(props: PageProps<"/status-pag
             {data.page.name} <Badge tone={badge.tone}>{badge.label}</Badge>
           </span>
         }
-        breadcrumbs={[{ label: "Status pages", href: "/status-pages" }, { label: data.page.name }]}
+        breadcrumbs={[{ label: "Status pages", href: "/status-pages" }]}
       />
       <PageBody>
         <StatusPageEditor data={data} canManage={canManage} poweredBy={await poweredBy()} tab={typeof tab === "string" ? tab : undefined} />

@@ -33,7 +33,7 @@ export default async function ServerLayout({ children, params }: LayoutProps<"/s
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ label: "Servers", href: "/servers" }, { label: row.name }]}
+        breadcrumbs={[{ label: "Servers", href: "/servers" }]}
         title={
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="truncate">{row.name}</span>
@@ -54,9 +54,7 @@ export default async function ServerLayout({ children, params }: LayoutProps<"/s
             ) : (
               "Shared with your organization. You deploy services here; its owner manages the server."
             )
-          ) : row.isLocal ? (
-            "The machine this dashboard runs on. Reached through the local Docker socket."
-          ) : (
+          ) : row.isLocal ? undefined : (
             <HiddenIp
               text={
                 row.tailscale?.tailnetId && row.tailscale.address
@@ -86,6 +84,9 @@ export default async function ServerLayout({ children, params }: LayoutProps<"/s
       />
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-4 pb-16 sm:px-8 lg:flex-row lg:gap-10 lg:pt-6">
         <SectionNav
+          title={row.name}
+          root={base}
+          back={{ href: "/servers", label: "All servers" }}
           groups={
             !manage
               ? [

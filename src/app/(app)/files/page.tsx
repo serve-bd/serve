@@ -49,7 +49,7 @@ export default async function FilesPage(props: PageProps<"/files">) {
 
   return (
     <>
-      <PageHeader title="Files" description="Browse, upload, download and edit files on a server or inside a service." />
+      <PageHeader title="Files" />
       <PageBody>
         <TerminalPicker files servers={servers} services={services} canConsole={ctx.can("console.access")} />
       </PageBody>

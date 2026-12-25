@@ -8,7 +8,7 @@ export default async function OrganizationPage() {
   const ctx = await requireOrg();
   return (
     <>
-      <PageHeader title="Organization" description="Settings for this organization." />
+      <PageHeader title="Organization" />
       <PageBody className="max-w-3xl">
         <OrgSettings org={{ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }} role={ctx.role} isRoot={ctx.isRoot} />
       </PageBody>

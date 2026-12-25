@@ -10,9 +10,9 @@ export type SectionPickerGroup = { title?: string; items: SectionPickerItem[] };
 
 /** Section navigation on small screens: one button with the current section that opens the full list. */
 /** Marks a section that needs a look: a shape and a name, not a colored dot alone. */
-export function NeedsAttention() {
+export function NeedsAttention({ tone = "warn" }: { tone?: "bad" | "warn" }) {
   return (
-    <span className="flex flex-none text-warn" title="Needs attention">
+    <span className={cn("flex flex-none", tone === "bad" ? "text-bad" : "text-warn")} title="Needs attention">
       <AlertTriangle className="size-3.5" aria-hidden />
       <span className="sr-only">Needs attention</span>
     </span>

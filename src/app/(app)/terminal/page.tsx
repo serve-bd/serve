@@ -46,7 +46,7 @@ export default async function TerminalPage(props: PageProps<"/terminal">) {
 
   return (
     <>
-      <PageHeader title="Terminal" description="Open a shell on a server or inside a service." />
+      <PageHeader title="Terminal" />
       <PageBody>
         <TerminalPicker servers={servers} services={services} canConsole={ctx.can("console.access")} />
       </PageBody>

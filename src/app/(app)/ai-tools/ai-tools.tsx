@@ -95,7 +95,6 @@ export function AiTools({ mcpUrl, apiEnabled, apps }: { mcpUrl: string; apiEnabl
     <>
       <PageHeader
         title="AI tools"
-        description="Let Claude, ChatGPT, Cursor and other AI tools run Serve for you: deploy, read logs, add databases and more, with only the access you allow."
         actions={
           <a href="https://serve.bd/docs/ai-tools/" target="_blank" rel="noreferrer" className={buttonVariants({ variant: "secondary", size: "sm" })}>
             <BookOpen /> Docs

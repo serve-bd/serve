@@ -7,9 +7,12 @@ export default async function KeysLayout({ children }: LayoutProps<"/keys">) {
   const ctx = await requireOrg();
   return (
     <>
-      <PageHeader title="Keys & tokens" description={<>Credentials for automation and servers: API tokens for automation and SSH keys for servers.</>} />
+      <PageHeader title="Keys & tokens" />
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-4 pb-16 sm:px-8 lg:flex-row lg:gap-10 lg:pt-6">
         <SectionNav
+          title="Keys & tokens"
+          root="/keys"
+          back={{ href: "/", label: "Main menu" }}
           groups={[
             {
               title: ctx.org.name,

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "@/hooks/use-router";
 import useSWR from "swr";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, Play, Plus, Settings, Square } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, Play, Plus, Square } from "lucide-react";
 import { ServersChip } from "./servers-chip";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -15,7 +15,6 @@ import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHea
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ServiceIcon } from "@/components/service-icon";
-import { projectColor } from "@/components/shell/project-color";
 import { useAction } from "@/hooks/use-action";
 import { controlEnvironment, createEnvironment } from "@/server/actions/projects";
 import { controlGroups } from "@/lib/service-control";
@@ -27,7 +26,6 @@ import { ProjectCanvas } from "./project-canvas";
 import { KeptList, useKeptActions } from "./kept-data";
 import { WaitingMark } from "./waiting-mark";
 import { ViewToggle } from "@/components/view-toggle";
-import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useCan } from "@/components/permissions";
 
@@ -330,49 +328,25 @@ export function ProjectView({ project, environments, environment, initialService
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ label: "Projects", href: "/projects" }, { label: project.name }]}
-        title={
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span className="size-3 flex-none rounded-[4px]" style={{ background: projectColor(project.color) }} />
-            <span className="truncate">{project.name}</span>
-          </span>
-        }
-        description={project.description ?? undefined}
-        stackActions
-        // Phones: the environment sits in the breadcrumb bar, leaving one row of actions.
-        crumbActions={
-          <div className="sm:hidden">
-            <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} services={services} onDone={() => void mutate()} />
-          </div>
-        }
+        breadcrumbs={[{ label: "Projects", href: "/projects" }]}
+        title={project.name}
+        description={project.description}
         actions={
           <>
-            {/* Shown with no services too, so the row keeps its shape; an empty project shows its empty state in any view. */}
+            {/* Shown with no services too, so the bar keeps its shape; an empty project shows its empty state in any view. */}
             <ViewToggle view={view} views={["grid", "list", "canvas"]} onChange={setView} />
-            <div className="hidden sm:block">
-              <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} services={services} onDone={() => void mutate()} />
-            </div>
-            {/* Phones: the view toggle on the left, these on the right. */}
-            <div className="ml-auto flex items-center gap-2 sm:ml-0">
-              {can("projects.manage") && (
-                <Tooltip content="Settings">
-                  <Link href={`/projects/${project.id}/settings?env=${environment.name}`} className={buttonVariants({ variant: "secondary", size: "icon" })} aria-label="Settings">
-                    <Settings />
-                  </Link>
-                </Tooltip>
-              )}
-              {can("services.manage") && (
-                <Link href={newHref} className={buttonVariants({ variant: "primary", size: "sm" })}>
-                  <Plus /> New service
-                </Link>
-              )}
-            </div>
+            <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} services={services} onDone={() => void mutate()} />
+            {can("services.manage") && (
+              <Link href={newHref} className={buttonVariants({ variant: "primary", size: "sm" })}>
+                <Plus /> New service
+              </Link>
+            )}
           </>
         }
       />
       {view === "canvas" && (services.length > 0 || kept.length > 0) ? (
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-8 sm:px-8">
-          <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-16rem)] sm:min-h-[460px]">
+          <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-10rem)] sm:min-h-[460px]">
             <ProjectCanvas
               key={environment.id}
               projectId={project.id}

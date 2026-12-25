@@ -26,9 +26,12 @@ export default async function SettingsLayout({ children }: LayoutProps<"/setting
 
   return (
     <>
-      <PageHeader title="Settings" description={<>Settings for this instance, shared by every organization and server.</>} />
+      <PageHeader title="Settings" />
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-4 pb-16 sm:px-8 lg:flex-row lg:gap-10 lg:pt-6">
         <SectionNav
+          title="Settings"
+          root="/settings"
+          back={{ href: "/", label: "Main menu" }}
           groups={[
             {
               items: [

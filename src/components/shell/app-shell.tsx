@@ -16,6 +16,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { Avatar, Kbd } from "@/components/ui/misc";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { SidebarNav, SidebarViewProvider } from "./sidebar-view";
 import { OrgSwitcher, type OrgItem } from "./org-switcher";
 import { CommandPalette, useCommandPalette } from "./command-palette";
 import { useTheme } from "@/hooks/use-client";
@@ -72,8 +73,65 @@ function NavGroup({ title, children }: { title?: string; children: React.ReactNo
   );
 }
 
-function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?: () => void }) {
+/** The menu outside any project, server or settings area. */
+function MainMenu({ props, onNavigate }: { props: ShellProps; onNavigate?: () => void }) {
   const pathname = usePathname();
+  return (
+    <>
+      <NavGroup>
+        {mainNav.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+        ))}
+        {/* Consoles and a service's files need console access; server shells and files, an admin who manages servers. */}
+        {(props.access.permissions.includes("console.access") || props.isInstanceAdmin || props.isOrgAdmin) && (
+          <>
+            <NavLink item={{ href: "/terminal", label: "Terminal", icon: SquareTerminal }} pathname={pathname} onNavigate={onNavigate} />
+            <NavLink item={{ href: "/files", label: "Files", icon: FolderOpen }} pathname={pathname} onNavigate={onNavigate} />
+          </>
+        )}
+      </NavGroup>
+
+      {props.access.permissions.includes("integrations.manage") && (
+        <NavGroup title="Integrations">
+          {integrationNav
+            .filter((item) => item.href !== "/integrations/tailscale" || props.isInstanceAdmin)
+            .map((item) => (
+              <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+            ))}
+        </NavGroup>
+      )}
+
+      <NavGroup title="Organization">
+        {orgNav
+          .filter((item) => item.href !== "/templates" || props.access.permissions.includes("integrations.manage"))
+          .map((item) => (
+            <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+          ))}
+      </NavGroup>
+
+      <NavGroup title="Server">
+        {/* Every member sees the servers read-only; admins also manage networks. */}
+        <NavLink item={{ href: "/servers", label: "Servers", icon: Server }} pathname={pathname} onNavigate={onNavigate} />
+        {(props.isInstanceAdmin || props.isOrgAdmin) && (
+          <NavLink item={{ href: "/private-networks", label: "Private networks", icon: Waypoints }} pathname={pathname} onNavigate={onNavigate} />
+        )}
+        <a
+          href="https://serve.bd/docs"
+          target="_blank"
+          rel="noreferrer"
+          onClick={onNavigate}
+          className="flex h-8 items-center gap-2 rounded-md px-2 text-sm text-fg-2 transition-colors hover:bg-foreground/5"
+        >
+          <BookOpen className="size-4 shrink-0 text-muted-foreground" />
+          Documentation
+        </a>
+        {props.isInstanceAdmin && <NavLink item={{ href: "/settings", label: "Settings", icon: Settings }} pathname={pathname} onNavigate={onNavigate} />}
+      </NavGroup>
+    </>
+  );
+}
+
+function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?: () => void }) {
   const router = useRouter();
   const { theme, toggle } = useTheme();
   const palette = useCommandPalette();
@@ -107,57 +165,7 @@ function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?:
         </button>
       </div>
 
-      <nav className="scrollbar-thin flex-1 overflow-y-auto px-3 pt-3 pb-4">
-        <NavGroup>
-          {mainNav.map((item) => (
-            <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
-          ))}
-          {/* Consoles and a service's files need console access; server shells and files, an admin who manages servers. */}
-          {(props.access.permissions.includes("console.access") || props.isInstanceAdmin || props.isOrgAdmin) && (
-            <>
-              <NavLink item={{ href: "/terminal", label: "Terminal", icon: SquareTerminal }} pathname={pathname} onNavigate={onNavigate} />
-              <NavLink item={{ href: "/files", label: "Files", icon: FolderOpen }} pathname={pathname} onNavigate={onNavigate} />
-            </>
-          )}
-        </NavGroup>
-
-        {props.access.permissions.includes("integrations.manage") && (
-          <NavGroup title="Integrations">
-            {integrationNav
-              .filter((item) => item.href !== "/integrations/tailscale" || props.isInstanceAdmin)
-              .map((item) => (
-                <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
-              ))}
-          </NavGroup>
-        )}
-
-        <NavGroup title="Organization">
-          {orgNav
-            .filter((item) => item.href !== "/templates" || props.access.permissions.includes("integrations.manage"))
-            .map((item) => (
-              <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
-            ))}
-        </NavGroup>
-
-        <NavGroup title="Server">
-          {/* Every member sees the servers read-only; admins also manage networks. */}
-          <NavLink item={{ href: "/servers", label: "Servers", icon: Server }} pathname={pathname} onNavigate={onNavigate} />
-          {(props.isInstanceAdmin || props.isOrgAdmin) && (
-            <NavLink item={{ href: "/private-networks", label: "Private networks", icon: Waypoints }} pathname={pathname} onNavigate={onNavigate} />
-          )}
-          <a
-            href="https://serve.bd/docs"
-            target="_blank"
-            rel="noreferrer"
-            onClick={onNavigate}
-            className="flex h-8 items-center gap-2 rounded-md px-2 text-sm text-fg-2 transition-colors hover:bg-foreground/5"
-          >
-            <BookOpen className="size-4 shrink-0 text-muted-foreground" />
-            Documentation
-          </a>
-          {props.isInstanceAdmin && <NavLink item={{ href: "/settings", label: "Settings", icon: Settings }} pathname={pathname} onNavigate={onNavigate} />}
-        </NavGroup>
-      </nav>
+      <SidebarNav main={<MainMenu props={props} onNavigate={onNavigate} />} onNavigate={onNavigate} />
 
       <div className="border-t p-2">
         <Menu>
@@ -219,31 +227,33 @@ export function AppShell(props: ShellProps) {
         canManageIntegrations={props.access.permissions.includes("integrations.manage")}
       >
         <NavContext.Provider value={nav}>
-          <div className="flex min-h-screen">
-            <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 border-r bg-sidebar lg:block">
-              <SidebarContent props={props} />
-            </aside>
+          <SidebarViewProvider>
+            <div className="flex min-h-screen">
+              <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 border-r bg-sidebar lg:block">
+                <SidebarContent props={props} />
+              </aside>
 
-            <BaseDialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
-              <BaseDialog.Portal>
-                <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-[var(--backdrop)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 lg:hidden" />
-                <BaseDialog.Popup className="fixed inset-y-0 left-0 z-50 w-[280px] border-r bg-sidebar shadow-lg outline-none transition-transform duration-300 ease-[var(--ease-out-quint)] data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full lg:hidden">
-                  <BaseDialog.Title className="sr-only">Navigation</BaseDialog.Title>
-                  <SidebarContent props={props} onNavigate={() => setMobileOpen(false)} />
-                </BaseDialog.Popup>
-              </BaseDialog.Portal>
-            </BaseDialog.Root>
+              <BaseDialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
+                <BaseDialog.Portal>
+                  <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-[var(--backdrop)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 lg:hidden" />
+                  <BaseDialog.Popup className="fixed inset-y-0 left-0 z-50 w-[280px] border-r bg-sidebar shadow-lg outline-none transition-transform duration-300 ease-[var(--ease-out-quint)] data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full lg:hidden">
+                    <BaseDialog.Title className="sr-only">Navigation</BaseDialog.Title>
+                    <SidebarContent props={props} onNavigate={() => setMobileOpen(false)} />
+                  </BaseDialog.Popup>
+                </BaseDialog.Portal>
+              </BaseDialog.Root>
 
-            <div className="flex min-w-0 flex-1 flex-col">
-              <main className="flex-1">{props.children}</main>
-              {/* One corner for live status: running deployments, then instance problems. */}
-              <div className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-end justify-end gap-2">
-                <DeploymentsIndicator />
-                <HealthIndicator workerOnline={props.workerOnline} workerOutdated={props.workerOutdated} />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <main className="flex-1">{props.children}</main>
+                {/* One corner for live status: running deployments, then instance problems. */}
+                <div className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-end justify-end gap-2">
+                  <DeploymentsIndicator />
+                  <HealthIndicator workerOnline={props.workerOnline} workerOutdated={props.workerOutdated} />
+                </div>
+                <LiveUpdates scope={`${props.org.id}|${props.access.roleName}|${props.access.permissions.join(",")}`} />
               </div>
-              <LiveUpdates scope={`${props.org.id}|${props.access.roleName}|${props.access.permissions.join(",")}`} />
             </div>
-          </div>
+          </SidebarViewProvider>
         </NavContext.Provider>
       </CommandPalette>
     </PermissionsProvider>

@@ -86,7 +86,6 @@ export function LogDrains({ drains, projects }: { drains: DrainItem[]; projects:
     <>
       <PageHeader
         title="Log drains"
-        description="Send the logs of your apps, stacks and databases to your own log service as they are written."
         actions={
           <Button size="sm" variant="primary" onClick={() => setEditing("new")}>
             <Plus /> Add log drain

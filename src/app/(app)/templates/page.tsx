@@ -28,7 +28,7 @@ export default async function TemplatesPage() {
 
   return (
     <>
-      <PageHeader title="Templates" description="One-click services for this organization. Built-in templates plus your own compose files." />
+      <PageHeader title="Templates" />
       <PageBody>
         <TemplatesView
           canManage={ctx.can("integrations.manage")}

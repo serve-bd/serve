@@ -113,7 +113,7 @@ export function ChannelEditor(props: {
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ label: "Notifications", href: "/integrations/notifications" }, { label: props.channelId ? props.initial.name : `New ${provider.label} channel` }]}
+        breadcrumbs={[{ label: "Notifications", href: "/integrations/notifications" }]}
         title={
           <span className="flex items-center gap-3">
             <ProviderIcon kind={props.kind} />

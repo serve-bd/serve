@@ -123,7 +123,6 @@ export function StorageDestinations({ destinations, isAdmin }: { destinations: D
     <>
       <PageHeader
         title="S3 storage"
-        description="Off-site storage for database backups: AWS S3, Cloudflare R2, Backblaze B2, MinIO or any S3-compatible service."
         actions={
           isAdmin && (
             <Button size="sm" variant="primary" onClick={() => setEditing("new")}>

@@ -12,10 +12,10 @@ const options = {
   canvas: [Workflow, "Canvas"],
 } as const;
 
-/** Switches between the views a page offers. Icons only; the name shows on hover and to screen readers. */
+/** Switches between the views a page offers, as tall as the small buttons beside it. Icons only; the name shows on hover and to screen readers. */
 export function ViewToggle<V extends View>({ view, views, onChange }: { view: V; views: readonly V[]; onChange: (v: V) => void }) {
   return (
-    <div role="radiogroup" aria-label="View" className="flex items-center rounded-xl border border-line bg-surface-2 p-0.5">
+    <div role="radiogroup" aria-label="View" className="flex h-7 items-center rounded-md border border-line bg-surface-2 p-0.5">
       {views.map((v) => {
         const [Icon, label] = options[v];
         return (
@@ -27,7 +27,7 @@ export function ViewToggle<V extends View>({ view, views, onChange }: { view: V;
               aria-label={label}
               onClick={() => onChange(v)}
               className={cn(
-                "flex h-7 w-8 items-center justify-center rounded-lg transition-colors [&_svg]:size-3.5",
+                "flex h-full w-7 items-center justify-center rounded-sm transition-colors [&_svg]:size-3.5",
                 view === v ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg",
               )}
             >

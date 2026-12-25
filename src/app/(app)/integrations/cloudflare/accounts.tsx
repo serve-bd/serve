@@ -263,7 +263,6 @@ export function CloudflareAccounts({ accounts, isAdmin, oauth }: { accounts: (Ac
     <>
       <PageHeader
         title="Cloudflare"
-        description="Manage DNS records, SSL settings, certificates and tunnels of your Cloudflare domains without leaving the dashboard."
         actions={
           isAdmin &&
           accounts.length > 0 && (
@@ -396,7 +395,7 @@ export function CloudflareAccount({
               "Cloudflare"
             ) : (
               <>
-                <Cloud className="size-5 text-[#f38020]" /> {a.name}
+                <Cloud className="size-4 text-[#f38020]" /> {a.name}
               </>
             )}
           </span>
@@ -410,8 +409,7 @@ export function CloudflareAccount({
             <ConnectionLine a={a} />
           )
         }
-        breadcrumbs={single ? [{ label: "Cloudflare" }] : [{ label: "Cloudflare", href: "/integrations/cloudflare" }, { label: a.name }]}
-        back={single ? undefined : { href: "/integrations/cloudflare", label: "All Cloudflare accounts" }}
+        breadcrumbs={single ? undefined : [{ label: "Cloudflare", href: "/integrations/cloudflare" }]}
         actions={
           isAdmin && (
             <div className="flex items-center gap-2">

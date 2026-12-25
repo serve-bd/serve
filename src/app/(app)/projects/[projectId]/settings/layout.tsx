@@ -1,7 +1,7 @@
 import { requireOrg } from "@/server/auth";
 import { pageProject } from "@/server/services/access";
 import { PageHeader } from "@/components/shell/page-header";
-import { SectionNav } from "@/components/shell/section-nav";
+import { SectionNavPicker } from "@/components/shell/section-nav";
 
 export default async function ProjectSettingsLayout({ children, params }: LayoutProps<"/projects/[projectId]/settings">) {
   const { projectId } = await params;
@@ -11,11 +11,14 @@ export default async function ProjectSettingsLayout({ children, params }: Layout
   return (
     <>
       <PageHeader
-        title="Project settings"
-        breadcrumbs={[{ label: "Projects", href: "/projects" }, { label: project.name, href: `/projects/${project.id}` }, { label: "Settings" }]}
+        title="Settings"
+        breadcrumbs={[
+          { label: "Projects", href: "/projects" },
+          { label: project.name, href: `/projects/${project.id}` },
+        ]}
       />
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-4 pb-16 sm:px-8 lg:flex-row lg:gap-10 lg:pt-6">
-        <SectionNav
+        <SectionNavPicker
           groups={[
             {
               items: [

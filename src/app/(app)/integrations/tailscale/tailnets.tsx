@@ -49,11 +49,7 @@ export function Tailnets({ tailnets, local, root }: { tailnets: TailnetItem[]; l
   );
   return (
     <>
-      <PageHeader
-        title="Tailscale"
-        description="Reach servers through your tailnet: servers behind NAT need no open port and no tunnel, and the private network runs over it between them."
-        actions={tailnets.length > 0 && connect}
-      />
+      <PageHeader title="Tailscale" actions={tailnets.length > 0 && connect} />
       <PageBody>
         {tailnets.length === 0 ? (
           <Card>

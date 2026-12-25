@@ -34,7 +34,7 @@ import {
   Table2,
   Users,
 } from "lucide-react";
-import { ServicePicker, type ServiceNavItem, ServiceSidebar } from "./service-nav";
+import { ServicePicker, type ServiceNavItem, useServiceSidebar } from "./service-nav";
 import { AlertTriangle } from "lucide-react";
 import { TopBar } from "@/components/shell/page-header";
 import { ServiceSwitcher, type SiblingService } from "./service-switcher";
@@ -191,6 +191,13 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
     sub: subPages(p.href.slice(base.length + 1)),
   }));
 
+  useServiceSidebar({
+    items: navItems,
+    base,
+    name: service.parent ? `${service.parent.name} · PR #${service.parent.pr}` : service.name,
+    projectHref: `/projects/${project.id}?env=${encodeURIComponent(environment)}`,
+  });
+
   const primary = pickPrimaryDomain(live.domains);
   const stopped = live.status === "stopped";
   const [moving, setMoving] = React.useState(false);
@@ -216,6 +223,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
     <>
       {/* Thin header: breadcrumbs only. Title, actions and tabs belong to the page. */}
       <TopBar
+        heading={false}
         items={[
           { label: "Projects", href: "/projects" },
           { label: project.name, href: `/projects/${project.id}` },
@@ -234,7 +242,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
           ...(service.parent && preview ? [{ label: `PR #${preview}`, href: `/projects/${project.id}/services/${service.parent.id}/previews` }] : []),
         ]}
       />
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 pt-7 sm:px-8">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pt-7 sm:px-8">
         {service.parent && (
           <Link
             href={`/projects/${project.id}/services/${service.parent.id}`}
@@ -467,12 +475,8 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
         )}
         <ServicePicker items={navItems} />
       </div>
-      {/* Wide screens: the pages beside the content. Narrow ones use the picker above. */}
-      <div className="mx-auto flex w-full max-w-[1400px] lg:px-8">
-        <ServiceSidebar items={navItems} back={{ href: base }} />
-        {/* Pages size their columns by this area, not the window: the menu beside it takes room. */}
-        <div className="@container/page min-w-0 flex-1">{children}</div>
-      </div>
+      {/* Pages size their columns by this area, not the window: the sidebar beside it takes room. */}
+      <div className="@container/page min-w-0">{children}</div>
     </>
   );
 }

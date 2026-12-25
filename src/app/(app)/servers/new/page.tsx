@@ -32,7 +32,7 @@ export default async function NewServerPage() {
   const tunnel = { address: local?.publicIp ?? (/^(localhost|127\.|0\.0\.0\.0$|\[?::1\]?$)/.test(fromUrl) ? "" : fromUrl), port: tunnelPort() };
   return (
     <>
-      <PageHeader title="Add server" breadcrumbs={[{ label: "Servers", href: "/servers" }, { label: "Add server" }]} />
+      <PageHeader title="Add server" breadcrumbs={[{ label: "Servers", href: "/servers" }]} />
       <PageBody>
         <AddServer keys={keys} tunnel={tunnel} tailnets={tailnets} />
       </PageBody>

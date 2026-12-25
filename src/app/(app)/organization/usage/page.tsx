@@ -26,7 +26,7 @@ export default async function UsagePage() {
 
   return (
     <>
-      <PageHeader title="Usage" description={`What ${ctx.org.name} uses, and the limits set for it.`} />
+      <PageHeader title="Usage" />
       <PageBody className="flex flex-col gap-6">
         {(full.length > 0 || warn.length > 0) && (
           <div className={cn("flex items-start gap-3 rounded-xl border px-4 py-3 text-sm", full.length ? "border-bad/30 bg-bad-soft" : "border-warn/30 bg-warn-soft")}>

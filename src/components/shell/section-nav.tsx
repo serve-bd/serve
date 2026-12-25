@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
@@ -29,8 +28,8 @@ import {
   Variable,
   Waypoints,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { NeedsAttention, SectionPicker } from "./section-picker";
+import { SectionPicker } from "./section-picker";
+import { useSidebarView } from "./sidebar-view";
 
 /** Icons by name, so server layouts can describe navigation without passing components. */
 const icons = {
@@ -73,49 +72,46 @@ export type SectionNavItem = {
 /** `title` is left out when a section has only one group. */
 export type SectionNavGroup = { title?: string; items: SectionNavItem[] };
 
-/** Side navigation for a settings-like section; a section picker below `lg`. */
-export function SectionNav({ groups }: { groups: SectionNavGroup[] }) {
+type SectionNavProps = {
+  groups: SectionNavGroup[];
+  /** The area this menu belongs to: its name, the path it covers and the way back. */
+  title: string;
+  root: string;
+  back: { href: string; label: string };
+};
+
+const useIsActive = () => {
   const pathname = usePathname();
-  const isActive = (item: SectionNavItem) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`));
+  return (item: SectionNavItem) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`));
+};
 
+/** The pages of a settings-like area: in the sidebar on wide screens, a section picker below `lg`. */
+export function SectionNav({ groups, title, root, back }: SectionNavProps) {
+  const isActive = useIsActive();
+  useSidebarView({
+    id: root,
+    depth: 1,
+    root,
+    back,
+    title,
+    groups: groups.map((g) => ({
+      title: g.title,
+      items: g.items.map((item) => {
+        const Icon = icons[item.icon];
+        return { href: item.href, label: item.label, icon: <Icon />, active: isActive(item), issue: item.warn ? ("warn" as const) : null, danger: item.danger };
+      }),
+    })),
+  });
+  return <SectionNavPicker groups={groups} />;
+}
+
+/** The section picker alone, for areas whose sidebar lists these pages already. */
+export function SectionNavPicker({ groups }: { groups: SectionNavGroup[] }) {
+  const isActive = useIsActive();
   return (
-    <>
-      <SectionPicker
-        className="lg:hidden"
-        groups={groups.map((g) => ({ title: g.title, items: g.items.map((item) => ({ href: item.href, label: item.label, warn: item.warn, active: isActive(item) })) }))}
-      />
-
-      <nav className="sticky top-[4.5rem] hidden w-[208px] flex-none flex-col gap-5 self-start lg:flex">
-        {groups.map((g, gi) => (
-          <div key={g.title ?? gi} className="flex flex-col gap-0.5">
-            {g.title && <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">{g.title}</p>}
-            {g.items.map((item) => {
-              const active = isActive(item);
-              const Icon = icons[item.icon];
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors",
-                    item.danger
-                      ? active
-                        ? "bg-bad/10 text-bad"
-                        : "text-bad/80 hover:bg-bad/10 hover:text-bad"
-                      : active
-                        ? "bg-muted font-medium"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  <Icon className={cn("size-4 shrink-0", item.danger && "text-bad")} />
-                  <span className="flex-1">{item.label}</span>
-                  {item.warn && <NeedsAttention />}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
-      </nav>
-    </>
+    <SectionPicker
+      className="lg:hidden"
+      groups={groups.map((g) => ({ title: g.title, items: g.items.map((item) => ({ href: item.href, label: item.label, warn: item.warn, active: isActive(item) })) }))}
+    />
   );
 }

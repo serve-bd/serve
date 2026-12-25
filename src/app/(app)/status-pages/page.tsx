@@ -13,11 +13,7 @@ export default async function StatusPagesPage() {
   const canManage = ctx.can("status-pages.manage") && !ctx.projectIds;
   return (
     <>
-      <PageHeader
-        title="Status pages"
-        description="Public pages that show visitors how your services are doing, with incidents and planned maintenance."
-        actions={canManage && pages.length > 0 ? <NewStatusPageButton /> : undefined}
-      />
+      <PageHeader title="Status pages" actions={canManage && pages.length > 0 ? <NewStatusPageButton /> : undefined} />
       <PageBody>
         {pages.length === 0 ? (
           <Card>

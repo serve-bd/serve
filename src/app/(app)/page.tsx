@@ -33,7 +33,7 @@ export default async function OverviewPage() {
 
   return (
     <DashboardProvider>
-      <PageHeader crumb="Overview" crumbActions={<CustomizeButton />} />
+      <PageHeader title="Overview" actions={<CustomizeButton />} />
       <PageBody>
         <Dashboard initial={layout} nodes={nodes} projects={projects.map((p) => ({ id: p.id, name: p.name }))} servers={servers.map((s) => ({ id: s.id, name: s.name }))} />
       </PageBody>

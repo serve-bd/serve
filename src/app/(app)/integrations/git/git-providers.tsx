@@ -334,7 +334,6 @@ export function GitProviders({
     <>
       <PageHeader
         title="Git providers"
-        description="Connect GitHub, GitLab, Gitea or Bitbucket to deploy private repositories, with push-to-deploy and pull request previews set up automatically."
         actions={
           isAdmin && (
             <Menu>

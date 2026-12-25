@@ -73,7 +73,6 @@ export function SecretProviders({ providers, projects }: { providers: Provider[]
   return (
     <>
       <PageHeader
-        crumb="Secret managers"
         title={
           <span className="flex items-center gap-1.5">
             Secret managers
@@ -83,10 +82,9 @@ export function SecretProviders({ providers, projects }: { providers: Provider[]
             </HelpTip>
           </span>
         }
-        description={`${providers.length} connected`}
         actions={
           <Button size="sm" variant="primary" onClick={() => setEditing("new")}>
-            <Plus /> <span className="hidden sm:inline">Add secret manager</span>
+            <Plus /> Add secret manager
           </Button>
         }
       />

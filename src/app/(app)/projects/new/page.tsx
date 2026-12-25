@@ -10,13 +10,13 @@ export default async function NewProjectPage() {
   if (!ctx.can("projects.manage"))
     return (
       <>
-        <PageHeader title="New project" breadcrumbs={[{ label: "Projects", href: "/projects" }, { label: "New" }]} />
+        <PageHeader title="New project" breadcrumbs={[{ label: "Projects", href: "/projects" }]} />
         <NoAccess permission="projects.manage" />
       </>
     );
   return (
     <>
-      <PageHeader title="New project" breadcrumbs={[{ label: "Projects", href: "/projects" }, { label: "New" }]} />
+      <PageHeader title="New project" breadcrumbs={[{ label: "Projects", href: "/projects" }]} />
       <PageBody className="max-w-2xl">
         <NewProjectForm />
       </PageBody>

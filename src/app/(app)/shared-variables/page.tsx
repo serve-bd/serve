@@ -62,7 +62,7 @@ export default async function SharedVariablesPage(props: PageProps<"/shared-vari
 
   return (
     <>
-      <PageHeader title="Shared variables" description="Define a value once and reference it from any service. Values are encrypted at rest." />
+      <PageHeader title="Shared variables" />
       <PageBody>
         <SharedVariables
           key={`${scope}:${project?.id ?? ""}:${environment?.id ?? ""}:${server?.id ?? ""}`}

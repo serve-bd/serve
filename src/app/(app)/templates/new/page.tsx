@@ -13,11 +13,7 @@ export default async function NewTemplatePage(props: PageProps<"/templates/new">
   const initial = await newTemplateInitial(ctx.org.id, typeof from === "string" ? from : undefined, typeof service === "string" ? service : undefined);
   return (
     <>
-      <PageHeader
-        title="New template"
-        description="Save a compose file once and create it from any project in one click."
-        breadcrumbs={[{ label: "Templates", href: "/templates" }, { label: "New template" }]}
-      />
+      <PageHeader title="New template" breadcrumbs={[{ label: "Templates", href: "/templates" }]} />
       <PageBody>
         <TemplateEditor initial={initial} categories={editorCategories} />
       </PageBody>

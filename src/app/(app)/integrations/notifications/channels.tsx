@@ -89,11 +89,7 @@ export function NotificationChannels({ channels, deliveries, isAdmin }: { channe
 
   return (
     <>
-      <PageHeader
-        title="Notifications"
-        description={<>Choose where alerts go, which events each place gets, and when.</>}
-        actions={isAdmin && channels.length > 0 && <AddChannelMenu />}
-      />
+      <PageHeader title="Notifications" actions={isAdmin && channels.length > 0 && <AddChannelMenu />} />
       <PageBody className="flex flex-col gap-6">
         {channels.length === 0 ? (
           <Card>

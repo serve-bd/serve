@@ -581,7 +581,6 @@ export function CertificatesView({
     <>
       <PageHeader
         title="Certificates"
-        description="TLS certificates for your domains. Let's Encrypt certificates renew automatically 30 days before they expire."
         actions={
           isAdmin && (
             <Button

@@ -96,11 +96,9 @@ export function PrivateNetworks({
   // A shared server may be in its owner's networks, which this page does not show.
   const alone = servers.filter((s) => s.joined && !s.shared && !inSome.has(s.id));
 
-  const joined = servers.filter((s) => s.joined).length;
   return (
     <>
       <PageHeader
-        crumb="Private networks"
         title={
           <span className="flex items-center gap-1.5">
             Private networks
@@ -109,12 +107,11 @@ export function PrivateNetworks({
             </HelpTip>
           </span>
         }
-        description={`${networks.length} network${networks.length === 1 ? "" : "s"} · ${joined} of ${servers.length} server${servers.length === 1 ? "" : "s"} joined`}
         actions={
           <>
             {servers.length > 0 && <ViewToggle view={view} views={["list", "canvas"]} onChange={setView} />}
             <Button size="sm" variant="primary" onClick={() => setCreating(true)}>
-              <Plus /> <span className="hidden sm:inline">New network</span>
+              <Plus /> New network
             </Button>
           </>
         }
@@ -122,7 +119,7 @@ export function PrivateNetworks({
       <PageBody>
         <div className="flex flex-col gap-6">
           {view === "canvas" && servers.length > 0 ? (
-            <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-17rem)] sm:min-h-[460px]">
+            <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-12rem)] sm:min-h-[460px]">
               <NetworkCanvas networks={networks} servers={servers} saved={positions} canArrange={canArrange} />
             </div>
           ) : networks.length === 0 ? (

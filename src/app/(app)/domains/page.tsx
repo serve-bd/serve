@@ -85,7 +85,7 @@ export default async function DomainsPage() {
   const manyServers = new Set(rows.map((r) => r.service.serverId)).size > 1;
   return (
     <>
-      <PageHeader title="Domains" description="Every domain connected to a service in this organization." />
+      <PageHeader title="Domains" />
       <PageBody className="flex flex-col gap-6">
         <Card className="overflow-hidden">
           {rows.length === 0 ? (

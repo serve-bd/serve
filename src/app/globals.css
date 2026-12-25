@@ -154,6 +154,13 @@
   --animate-led: led 1.6s ease-in-out infinite;
   --animate-fade-in: fade-in 0.35s var(--ease-out-quint) both;
   --animate-rise: rise 0.4s var(--ease-out-quint) both;
+  /* The sidebar going a level deeper (right to left) or back up. */
+  --animate-nav-enter-right: nav-from-right 0.36s var(--ease-out-quint) both;
+  --animate-nav-leave-left: nav-to-left 0.36s var(--ease-out-quint) both;
+  --animate-nav-enter-left: nav-from-left 0.36s var(--ease-out-quint) both;
+  --animate-nav-leave-right: nav-to-right 0.36s var(--ease-out-quint) both;
+  --animate-nav-fade-in: nav-fade 0.2s ease-out both;
+  --animate-nav-fade-out: nav-fade 0.2s ease-out reverse both;
   --animate-shimmer: shimmer 1.4s linear infinite;
 
   @keyframes led {
@@ -181,6 +188,33 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes nav-from-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes nav-to-left {
+    to {
+      transform: translateX(-30%);
+      opacity: 0;
+    }
+  }
+  @keyframes nav-from-left {
+    from {
+      transform: translateX(-30%);
+      opacity: 0;
+    }
+  }
+  @keyframes nav-to-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes nav-fade {
+    from {
+      opacity: 0;
     }
   }
   @keyframes shimmer {

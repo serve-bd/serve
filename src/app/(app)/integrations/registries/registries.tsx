@@ -50,7 +50,6 @@ export function Registries({ registries, isAdmin }: { registries: RegistryItem[]
     <>
       <PageHeader
         title="Registries"
-        description="Build an image once, push it to a registry, and run the same image on several servers."
         actions={
           isAdmin && (
             <Button size="sm" variant="primary" onClick={() => setEditing("new")}>

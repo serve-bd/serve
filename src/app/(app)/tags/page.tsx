@@ -40,11 +40,7 @@ export default async function TagsPage() {
   const base = await publicBaseUrl();
   return (
     <>
-      <PageHeader
-        title="Tags"
-        description="Labels on services across projects. Redeploy everything with a tag at once, from here or from CI."
-        actions={canManage ? <NewTagButton /> : undefined}
-      />
+      <PageHeader title="Tags" actions={canManage ? <NewTagButton /> : undefined} />
       <PageBody>
         <TagsView
           canManage={canManage}

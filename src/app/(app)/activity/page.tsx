@@ -34,7 +34,7 @@ export default async function ActivityPage() {
   const liveProjects = new Set(projects.map((p) => p.id));
   return (
     <>
-      <PageHeader title="Activity" description="An audit trail of changes made in this organization." />
+      <PageHeader title="Activity" />
       <PageBody>
         <Card className="overflow-hidden">
           {items.length === 0 ? (

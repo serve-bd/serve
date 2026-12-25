@@ -66,15 +66,6 @@ export default async function ServersPage() {
     <>
       <PageHeader
         title="Servers"
-        description={
-          !canAddServers(ctx) ? (
-            <>Servers {ctx.org.name} deploys to. Admins add and manage them.</>
-          ) : ctx.isRoot ? (
-            <>Machines you deploy to. Add a server over SSH and everything it needs is installed.</>
-          ) : (
-            <>Servers {ctx.org.name} brings. Only this organization deploys to them, unless a Root admin shares one. Add a server over SSH and everything it needs is installed.</>
-          )
-        }
         actions={
           canAddServers(ctx) && (
             <Link href="/servers/new" className={buttonVariants({ variant: "primary", size: "sm" })}>

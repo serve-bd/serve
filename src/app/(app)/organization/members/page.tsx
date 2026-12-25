@@ -61,7 +61,7 @@ export default async function MembersPage() {
     : null;
   return (
     <>
-      <PageHeader title="Members" description={`People with access to ${ctx.org.name}.`} />
+      <PageHeader title="Members" />
       <PageBody>
         <MembersView
           baseUrl={await publicBaseUrl()}

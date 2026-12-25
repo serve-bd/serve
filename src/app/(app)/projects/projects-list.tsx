@@ -25,7 +25,6 @@ export function ProjectsScreen({ projects, initialView, canCreate }: { projects:
     <>
       <PageHeader
         title="Projects"
-        description="Each project holds apps, databases and services that belong together, with separate environments."
         actions={
           <>
             {projects.length > 0 && <ViewToggle view={view} views={["grid", "list"]} onChange={choose} />}

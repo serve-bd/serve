@@ -36,7 +36,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
   const hostname = (addresses.hosts.includes(host) ? host : (addresses.hosts[0] ?? host)).replace(/:\d+$/, "");
   return (
     <>
-      <PageHeader title="Account" description="Your profile, password and signed-in devices." />
+      <PageHeader title="Account" />
       <PageBody className="max-w-3xl">
         <AccountView
           user={{ name: ctx.user.name, email: ctx.user.email, twoFactorEnabled: !!(ctx.user as { twoFactorEnabled?: boolean }).twoFactorEnabled }}

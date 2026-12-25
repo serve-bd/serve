@@ -32,7 +32,7 @@ export default async function MonitoringPage() {
 
   return (
     <>
-      <PageHeader title="Monitoring" description="Uptime of your services, open incidents and alerts about servers." />
+      <PageHeader title="Monitoring" />
       <PageBody className="flex flex-col gap-6">
         <Card>
           <CardHeader title="Open incidents" description={open.length ? `${open.length} ongoing` : "Everything is running."} />

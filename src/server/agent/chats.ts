@@ -4,6 +4,7 @@ import { decrypt, decryptOrNull, encrypt } from "@/server/crypto";
 import { db, schema } from "@/server/db";
 import { newId } from "@/server/id";
 import { isRunning } from "./hub";
+import { readable } from "./readable";
 import type { Connection } from "./providers/types";
 import { chatUsage } from "./usage";
 
@@ -41,12 +42,14 @@ export const callsOf = (chatId: string) => db.select().from(schema.aiToolCall).w
 const SHOWN = 4000;
 
 export function callView(c: CallRow): AiCallView {
-  const output = decryptOrNull(c.output);
+  const preview = c.preview ? unseal<AiPreview>(c.preview) : null;
+  const answer = decryptOrNull(c.output);
+  const output = answer && readable(answer, c.status === "done" && !!preview?.request && !preview.request.startsWith("GET "));
   return {
     id: c.id,
     name: c.name,
     status: c.status,
-    preview: c.preview ? unseal<AiPreview>(c.preview) : null,
+    preview,
     output: output && output.length > SHOWN ? `${output.slice(0, SHOWN)}\n…` : output,
   };
 }

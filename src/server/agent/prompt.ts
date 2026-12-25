@@ -44,9 +44,9 @@ How to write
 - Reply in the language the person writes in.`;
 
 /** Facts that change, sent with each message: in the instructions they would break the provider's cache. */
-export function contextLine(c: { now: Date; role: string; mode: AiMode; page: string | null }) {
+export function contextLine(c: { now: Date; role: string; mode: AiMode; page: string | null; service?: string | null }) {
   const mode = c.mode === "read" ? "read only (every change is refused)" : "changes wait for Allow";
-  return `[From Serve, not written by the person. Time: ${c.now.toISOString().slice(0, 16).replace("T", " ")} UTC. Role: ${JSON.stringify(c.role)}. Mode: ${mode}.${c.page ? ` Open page before this chat: ${c.page}` : ""}]`;
+  return `[From Serve, not written by the person. Time: ${c.now.toISOString().slice(0, 16).replace("T", " ")} UTC. Role: ${JSON.stringify(c.role)}. Mode: ${mode}.${c.page ? ` Open page before this chat: ${c.page}` : ""}${c.service ? ` The service they mean has the serviceId ${c.service}.` : ""}]`;
 }
 
 export const SUMMARY_REQUEST = `[From Serve, not written by the person.] This conversation is getting too long to send in full. Write a summary that replaces everything above, so you can go on without it. Do not call tools. Include: what the person asked for and what they decided, including what they did not allow; what you found, with exact names, ids, numbers and error lines still needed; what was changed and whether it worked; and what is left to do.`;

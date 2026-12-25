@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight, Loader2, Minus, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Loader2, Minus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { showError } from "@/hooks/use-action";
@@ -57,13 +57,7 @@ export function Blocks({ chatId, blocks, working }: { chatId: string; blocks: Bl
       case "note":
         return <Note key={b.key} text={b.text} />;
       case "summary":
-        return (
-          <Fold key={b.key} title="Earlier messages were summarized, so the AI can go on">
-            <div className="border-l pl-4 text-muted-foreground">
-              <Markdown text={b.text} />
-            </div>
-          </Fold>
-        );
+        return <Summary key={b.key} text={b.text} />;
       case "steps":
         return <Steps key={b.key} calls={b.calls} working={working && i === blocks.length - 1} />;
       default:
@@ -92,6 +86,32 @@ function Fold({ title, trailing, defaultOpen, children }: { title: React.ReactNo
         {trailing}
       </button>
       {open && <div className="ml-[7px] min-w-0">{children}</div>}
+    </div>
+  );
+}
+
+/** Where the AI's memory starts: a line across the chat. What it still knows opens below. */
+function Summary({ text }: { text: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="flex min-w-0 flex-col gap-3 py-1">
+      <div className="flex items-center gap-3 before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+        <button
+          type="button"
+          aria-expanded={open}
+          title="The AI goes on from a summary of everything above"
+          onClick={() => setOpen(!open)}
+          className="flex flex-none items-center gap-1 rounded-md text-xs text-muted-foreground transition-colors hover:text-fg"
+        >
+          Chat summarized
+          <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+        </button>
+      </div>
+      {open && (
+        <div className="scrollbar-thin max-h-96 overflow-y-auto rounded-xl border px-4 py-3 text-muted-foreground">
+          <Markdown text={text} />
+        </div>
+      )}
     </div>
   );
 }
@@ -163,10 +183,7 @@ function Step({ call, times }: { call: AiCallView; times: number }) {
         </>
       }
     >
-      <div className="flex flex-col gap-2">
-        {call.preview?.request && <code className="font-mono text-xs break-all text-muted-foreground">{call.preview.request}</code>}
-        {call.output && <Output text={call.output} />}
-      </div>
+      {call.output && <Output text={call.output} />}
     </Fold>
   );
 }
@@ -216,10 +233,23 @@ function ChangeCard({ chatId, call }: { chatId: string; call: AiCallView }) {
   if (call.status === "done")
     return (
       <Fold title={<span className="font-medium text-fg">{stepTitle(call)}</span>} trailing={<StatusIcon status="done" />}>
-        <div className="flex flex-col gap-2">
-          {p?.request && <code className="font-mono text-xs break-all text-muted-foreground">{p.request}</code>}
-          {lines && <div className="rounded-lg border">{lines}</div>}
+        <div className="flex flex-col gap-2.5 border-l pl-4">
+          {p?.lines.map((l, i) => (
+            <div key={i} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <span className="text-muted-foreground">{l.key}</span>
+              {l.before !== undefined && (
+                <>
+                  <span className="min-w-0 break-words text-muted-foreground line-through">{l.before}</span>
+                  <span className="text-muted-foreground" aria-hidden>
+                    →
+                  </span>
+                </>
+              )}
+              <span className="min-w-0 break-words whitespace-pre-wrap">{l.after}</span>
+            </div>
+          ))}
           {call.output && <Output text={call.output} />}
+          {!p?.lines.length && !call.output && <span className="text-muted-foreground">Done. It gave no more details.</span>}
         </div>
       </Fold>
     );

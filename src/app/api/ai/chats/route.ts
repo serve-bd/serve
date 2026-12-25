@@ -23,6 +23,11 @@ const input = z.object({
     .regex(/^\/[\w\-./]{0,300}$/)
     .nullish()
     .catch(null),
+  /** The service picked from a command's list, so names that exist twice are no question. The tools check access as always. */
+  service: z
+    .string()
+    .regex(/^[\w-]{1,64}$/)
+    .nullish(),
 });
 
 /** Sends a message: starts a chat, or goes on with one. The answer arrives through the chat's events. */
@@ -54,7 +59,7 @@ export function POST(request: NextRequest) {
         .values({ id: newId(), organizationId: ctx.org.id, userId: ctx.user.id, title, system: SYSTEM, tools: agentTools(), ...picked })
         .returning();
     }
-    const raw = `${contextLine({ now: new Date(), role: ctx.roleName, mode: m.mode, page: m.page ?? null })}\n\n${m.text}`;
+    const raw = `${contextLine({ now: new Date(), role: ctx.roleName, mode: m.mode, page: m.page ?? null, service: m.service ?? null })}\n\n${m.text}`;
     const saved = await saveMessage({ chatId: chat.id, role: "user", parts: [{ type: "text", text: m.text }], raw });
     emit(chat.id, { type: "message", message: messageView(saved, []) });
     const run = startRun(chat.id, request);

@@ -77,9 +77,9 @@ export function turnsFor(messages: MessageRow[], calls: CallRow[], providerId: s
 
 /**
  * Starts work on a chat, unless it is already being worked on. The caller keeps the promise alive
- * (after()): the run goes on when the browser is gone.
+ * (after()): the run goes on when the browser is gone. `compact`: only writes a summary.
  */
-export function startRun(chatId: string, request: Request): Promise<void> | null {
+export function startRun(chatId: string, request: Request, compact = false): Promise<void> | null {
   const run = beginRun(chatId);
   if (!run) return null;
   // Calls inside Serve carry who asked and from where, never the person's session.
@@ -89,7 +89,7 @@ export function startRun(chatId: string, request: Request): Promise<void> | null
     if (v) headers.set(h, v);
   }
   const inner = new Request(new URL("/", request.url), { headers, signal: run.abort.signal });
-  return work(chatId, inner, run.abort.signal).finally(async () => {
+  return work(chatId, inner, run.abort.signal, compact).finally(async () => {
     endRun(chatId);
     // Decided in the moment between the run's last look and its end: that click must not be lost.
     if (await undone(chatId).catch(() => false)) await startRun(chatId, request);
@@ -107,7 +107,7 @@ export async function ready(chatId: string) {
   return calls.some((c) => c.status === "allowed") || !calls.some((c) => c.status === "pending");
 }
 
-async function work(chatId: string, request: Request, signal: AbortSignal) {
+async function work(chatId: string, request: Request, signal: AbortSignal, compact: boolean) {
   try {
     await setState(chatId, "running");
     // Calls marked as running before this run began were cut off by a restart.
@@ -121,6 +121,11 @@ async function work(chatId: string, request: Request, signal: AbortSignal) {
       const auth = await agentAuth(chat.organizationId, chat.userId);
       if (!auth) throw new Pause("Your role no longer allows the AI agent.");
 
+      if (compact) {
+        await askOnce(chat, auth, request, signal, true);
+        return await setState(chatId, "idle");
+      }
+
       if (await runCalls(chat, auth, request, signal, failures, seen)) return await setState(chatId, "waiting");
       if (signal.aborted) return await setState(chatId, "idle");
       if (step >= MAX_STEPS) throw new Pause(`The agent stopped after ${MAX_STEPS} steps.`, "interrupted");
@@ -132,9 +137,11 @@ async function work(chatId: string, request: Request, signal: AbortSignal) {
   } catch (e) {
     if (signal.aborted) return void (await setState(chatId, "idle").catch(() => {}));
     if (!(e instanceof Pause)) console.error("[agent]", e);
-    await setState(chatId, e instanceof Pause ? e.status : "failed", e instanceof Pause ? e.message : "Something went wrong in Serve. Check the server logs.").catch((x) =>
-      console.error("[agent]", x),
-    );
+    await setState(
+      chatId,
+      compact ? "idle" : e instanceof Pause ? e.status : "failed",
+      e instanceof Pause ? e.message : "Something went wrong in Serve. Check the server logs.",
+    ).catch((x) => console.error("[agent]", x));
   }
 }
 
@@ -201,7 +208,7 @@ function modelOf(chat: ChatRow, provider: ProviderRow | undefined): { provider: 
 }
 
 /** One request to the AI, saved with its tool calls. Null: it is the person's turn. */
-async function askOnce(chat: ChatRow, auth: ApiAuth, request: Request, signal: AbortSignal): Promise<"again" | null> {
+async function askOnce(chat: ChatRow, auth: ApiAuth, request: Request, signal: AbortSignal, compact = false): Promise<"again" | null> {
   const [row] = chat.providerId
     ? await db
         .select()
@@ -215,11 +222,11 @@ async function askOnce(chat: ChatRow, auth: ApiAuth, request: Request, signal: A
 
   const turns = turnsFor(await messagesOf(chat.id), await callsOf(chat.id), provider.id, model.id);
   // The last answer was cut at its length and has no tool to answer: the AI needs a word from this side.
-  if (turns.at(-1)?.role === "assistant") turns.push({ role: "user", text: "[From Serve: the person pressed Continue. Go on where you stopped.]" });
+  if (!compact && turns.at(-1)?.role === "assistant") turns.push({ role: "user", text: "[From Serve: the person pressed Continue. Go on where you stopped.]" });
 
   // ponytail: about 4 characters a token. Good enough to stop in time, since the summary starts at 80%.
   const size = (chat.system.length + JSON.stringify(chat.tools).length + JSON.stringify(turns).length) / 4;
-  const summarize = size > model.context * FULL && turns.length > 2;
+  const summarize = compact || (size > model.context * FULL && turns.length > 2);
   if (summarize) turns.push({ role: "user", text: SUMMARY_REQUEST });
 
   let written = "";

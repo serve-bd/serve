@@ -90,14 +90,16 @@ function Chat({
   const { chat, live, missing } = useChat(chatId);
   const [own, setPicked] = React.useState<Picked | null>(null);
   const [sending, setSending] = React.useState<string | null>(null);
-  const [stopping, setStopping] = React.useState(false);
+  /** What the person asked of the run, for the line that says it works. */
+  const [doing, setDoing] = React.useState<"stop" | "compact" | null>(null);
   const picked: Picked = own ?? { providerId: chat?.providerId ?? first?.providerId ?? "", model: chat?.model ?? first?.model ?? "", mode: chat?.mode ?? "ask" };
   const working = chat?.status === "running" || (!!sent && !chat);
 
-  const send = async (text: string) => {
+  const router = useRouter();
+  const send = async (text: string, service?: string) => {
     setSending(text);
-    setStopping(false);
-    const res = await post<{ chatId: string }>("/api/ai/chats", { chatId, text, ...picked, page: lastPage() });
+    setDoing(null);
+    const res = await post<{ chatId: string }>("/api/ai/chats", { chatId, text, ...picked, page: lastPage(), service });
     setSending(null);
     if (res.error !== undefined) {
       showError(res.error);
@@ -110,8 +112,8 @@ function Chat({
     refresh();
     return true;
   };
-  const act = async (action: "stop" | "continue") => {
-    if (action === "stop") setStopping(true);
+  const act = async (action: "stop" | "continue" | "compact") => {
+    setDoing(action === "continue" ? null : action);
     const res = await post(`/api/ai/chats/${chatId}`, { action });
     if (res.error) showError(res.error);
   };
@@ -199,13 +201,18 @@ function Chat({
                 {chatId && <Blocks chatId={chatId} blocks={blocks} working={working} />}
                 {pendingText && <div className="max-w-[85%] self-end rounded-2xl bg-muted px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap">{pendingText}</div>}
                 {live.map((l, i) => (l.kind === "text" ? <Markdown key={i} text={l.text} /> : <Note key={i} text={l.text} />))}
-                {(working || sending) && !live.length && <p className="animate-pulse text-[13px] text-muted-foreground">{stopping ? "Stopping…" : "Working…"}</p>}
+                {(working || sending) && !live.length && (
+                  <p className="animate-pulse text-[13px] text-muted-foreground">{doing === "stop" ? "Stopping…" : doing === "compact" ? "Summarizing the chat…" : "Working…"}</p>
+                )}
                 {chat && !working && !sending && (chat.error || chat.status === "interrupted") && (
                   <div className="flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm">
                     <span className="min-w-0 flex-1">{chat.error ?? "Serve restarted while the agent was working."}</span>
-                    <Button size="sm" onClick={() => void act("continue")}>
-                      {chat.status === "interrupted" ? "Continue" : "Try again"}
-                    </Button>
+                    {/* A summary that failed leaves nothing to go on with. */}
+                    {chat.status !== "idle" && (
+                      <Button size="sm" onClick={() => void act("continue")}>
+                        {chat.status === "interrupted" ? "Continue" : "Try again"}
+                      </Button>
+                    )}
                   </div>
                 )}
               </div>
@@ -213,7 +220,18 @@ function Chat({
           )}
           <div className="mx-auto w-full max-w-3xl flex-none px-4 pb-3 sm:px-8">
             {empty && <h2 className="pb-5 text-center text-xl font-medium">What do you want to know or change?</h2>}
-            <Composer choices={choices} picked={picked} setPicked={setPicked} working={working} sending={!!sending} onSend={send} onStop={() => void act("stop")} />
+            <Composer
+              choices={choices}
+              picked={picked}
+              setPicked={setPicked}
+              working={working}
+              sending={!!sending}
+              inChat={!empty}
+              onSend={send}
+              onNew={() => router.push("/agent")}
+              onCompact={() => void act("compact")}
+              onStop={() => void act("stop")}
+            />
             {empty ? (
               <div className="flex flex-wrap justify-center gap-2 pt-4">
                 {IDEAS.map((q) => (

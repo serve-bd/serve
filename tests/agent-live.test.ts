@@ -368,6 +368,28 @@ describe.skipIf(!live)("AI agent", () => {
     expect((await chat(id)).status).toBe("idle");
   });
 
+  it("summarizes a chat when the person asks, and says so when that fails", async () => {
+    script({ text: "A first long answer." });
+    const id = await start("zz first question");
+    script({ text: "SHORT-SUMMARY" });
+    expect((await act(id, "compact")).status).toBe(200);
+    await settle();
+    expect(await chat(id)).toMatchObject({ status: "idle", error: null });
+    expect((await act(id, "compact")).status).toBe(400);
+    script({ text: "Second." });
+    await start("zz next", { chatId: id, service: "zz-picked" });
+    const last = JSON.stringify(ai.requests.at(-1)!.body.messages);
+    expect(last).toContain("SHORT-SUMMARY");
+    expect(last).toContain("serviceId zz-picked");
+    expect(last).not.toContain("A first long answer.");
+    script({ status: 401, message: "bad key" });
+    await act(id, "compact");
+    await settle();
+    expect((await chat(id)).status).toBe("idle");
+    expect((await chat(id)).error).toBeTruthy();
+    expect((await act(id, "continue")).status).toBe(400);
+  });
+
   it("keeps the instructions, tools and earlier messages the same in every request of a chat", async () => {
     script({ text: "I look.", calls: [{ name: "list_projects", input: {} }] });
     const id = await start();

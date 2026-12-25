@@ -10,16 +10,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRouter } from "@/hooks/use-router";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { BookOpen, FolderOpen, LogOut, Moon, Search, Server, Settings, SquareTerminal, Sun, User, Waypoints } from "lucide-react";
+import { BookOpen, FolderOpen, LogOut, Moon, Server, Settings, SquareTerminal, Sun, User, Waypoints } from "lucide-react";
 import { Logo, useBrand } from "@/components/brand";
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
-import { Avatar, Kbd } from "@/components/ui/misc";
+import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import { Avatar } from "@/components/ui/misc";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { rememberPage } from "@/components/agent/handoff";
 import { SidebarNav, SidebarViewProvider } from "./sidebar-view";
-import { OrgSwitcher, type OrgItem } from "./org-switcher";
-import { CommandPalette, useCommandPalette } from "./command-palette";
+import { type OrgItem, useOrgSwitch } from "./org-switcher";
+import { CommandPalette, SearchButton } from "./command-palette";
 import { useTheme } from "@/hooks/use-client";
 import { PermissionsProvider } from "@/components/permissions";
 import type { Permission } from "@/lib/permissions";
@@ -137,49 +137,43 @@ function MainMenu({ props, onNavigate }: { props: ShellProps; onNavigate?: () =>
 function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?: () => void }) {
   const router = useRouter();
   const { theme, toggle } = useTheme();
-  const palette = useCommandPalette();
   const brand = useBrand();
+  const orgSwitch = useOrgSwitch({ current: props.org, orgs: props.orgs, canCreate: props.canCreateOrg });
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 flex-none items-center gap-2.5 px-4">
-        <Link href="/" onClick={onNavigate} className="flex flex-none" aria-label={brand.name}>
-          <Logo withText={false} markClassName="size-8" logoClassName="h-8" />
-        </Link>
-        <div className="flex min-w-0 flex-1 flex-col items-start leading-tight">
+      {/* As high as the page's top bar beside it. */}
+      <div className="flex-none border-b">
+        <div className="flex h-12 items-center gap-2.5 pr-3 pl-4">
+          <Link href="/" onClick={onNavigate} className="flex flex-none" aria-label={brand.name}>
+            <Logo withText={false} markClassName="size-7" logoClassName="h-7" />
+          </Link>
           {(!brand.logoUrl || brand.showName) && (
-            <Link href="/" onClick={onNavigate} className="max-w-full truncate text-sm font-medium">
+            <Link href="/" onClick={onNavigate} className="min-w-0 truncate text-sm font-medium">
               {brand.name}
             </Link>
           )}
-          <VersionTag version={props.version} updateTo={props.updateTo} admin={props.isInstanceAdmin} onNavigate={onNavigate} />
+          <span className="ml-auto flex flex-none">
+            <SearchButton onOpen={onNavigate} />
+          </span>
         </div>
-        <OrgSwitcher compact current={props.org} orgs={props.orgs} canCreate={props.canCreateOrg} />
-      </div>
-      <div className="px-3">
-        <button
-          type="button"
-          onClick={() => palette.setOpen(true)}
-          className="flex h-8 w-full items-center gap-2 rounded-lg border border-input bg-background px-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-        >
-          <Search className="size-4" />
-          <span className="flex-1 text-left">Search…</span>
-          <Kbd>⌘K</Kbd>
-        </button>
       </div>
 
       <SidebarNav main={<MainMenu props={props} onNavigate={onNavigate} />} onNavigate={onNavigate} />
 
-      <div className="border-t p-2">
+      <div className="flex items-center gap-1 border-t p-2">
         <Menu>
-          <MenuTrigger className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-foreground/5 data-[popup-open]:bg-foreground/5">
+          <MenuTrigger className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-foreground/5 data-[popup-open]:bg-foreground/5">
             <Avatar name={props.user.name} src={props.user.image} />
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
               <span className="truncate text-sm font-medium text-fg">{props.user.name}</span>
-              <span className="truncate text-xs text-muted-foreground">{props.user.email}</span>
+              <span className="truncate text-xs text-muted-foreground">{props.org.name}</span>
             </span>
           </MenuTrigger>
           <MenuContent side="top" align="start" className="w-60">
+            <MenuLabel>
+              <span className="block truncate">{props.user.email}</span>
+            </MenuLabel>
             <MenuItem onClick={() => router.push("/account")}>
               <User /> Account
             </MenuItem>
@@ -192,6 +186,8 @@ function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?:
               {theme === "dark" ? <Sun /> : <Moon />} {theme === "dark" ? "Light theme" : "Dark theme"}
             </MenuItem>
             <MenuSeparator />
+            {orgSwitch.items}
+            <MenuSeparator />
             <MenuItem
               onClick={async () => {
                 await authClient.signOut();
@@ -203,6 +199,10 @@ function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?:
             </MenuItem>
           </MenuContent>
         </Menu>
+        {orgSwitch.dialogs}
+        <span className="flex flex-none pr-2">
+          <VersionTag version={props.version} updateTo={props.updateTo} admin={props.isInstanceAdmin} onNavigate={onNavigate} />
+        </span>
       </div>
     </div>
   );
@@ -278,7 +278,7 @@ export function AppShell(props: ShellProps) {
   );
 }
 
-/** The running version beside the logo; for instance admins a newer release turns it into a link to Updates. */
+/** The running version beside the account; for instance admins a newer release turns it into a link to Updates. */
 function VersionTag({ version, updateTo, admin, onNavigate }: { version: string; updateTo?: string | null; admin: boolean; onNavigate?: () => void }) {
   if (updateTo && admin)
     return (
@@ -286,7 +286,7 @@ function VersionTag({ version, updateTo, admin, onNavigate }: { version: string;
         href="/settings/updates"
         onClick={onNavigate}
         title={`Update to v${updateTo}`}
-        className="mt-0.5 flex flex-none items-center gap-1 rounded-full bg-primary-soft px-2 py-px text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+        className="flex flex-none items-center gap-1 rounded-full bg-primary-soft px-2 py-px text-xs font-medium text-primary transition-colors hover:bg-primary/20"
       >
         <span className="size-1.5 rounded-full bg-primary" aria-hidden />
         Update

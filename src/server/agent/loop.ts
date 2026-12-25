@@ -113,6 +113,7 @@ async function work(chatId: string, request: Request, signal: AbortSignal) {
     // Calls marked as running before this run began were cut off by a restart.
     if ((await closeCalls(chatId, ["running"], "failed", CUT_OFF)).length) for (const m of await messagesOf(chatId)) await show(m);
     const failures = new Map<string, number>();
+    const seen = new Set<string>();
     for (let step = 0; ; step++) {
       const [chat] = await db.select().from(schema.aiChat).where(eq(schema.aiChat.id, chatId));
       if (!chat) return;
@@ -120,7 +121,7 @@ async function work(chatId: string, request: Request, signal: AbortSignal) {
       const auth = await agentAuth(chat.organizationId, chat.userId);
       if (!auth) throw new Pause("Your role no longer allows the AI agent.");
 
-      if (await runCalls(chat, auth, request, signal, failures)) return await setState(chatId, "waiting");
+      if (await runCalls(chat, auth, request, signal, failures, seen)) return await setState(chatId, "waiting");
       if (signal.aborted) return await setState(chatId, "idle");
       if (step >= MAX_STEPS) throw new Pause(`The agent stopped after ${MAX_STEPS} steps.`, "interrupted");
 
@@ -138,7 +139,7 @@ async function work(chatId: string, request: Request, signal: AbortSignal) {
 }
 
 /** Runs what may run now: look-ups side by side, allowed changes one after the other. True when a change waits for the person. */
-async function runCalls(chat: ChatRow, auth: ApiAuth, request: Request, signal: AbortSignal, failures: Map<string, number>) {
+async function runCalls(chat: ChatRow, auth: ApiAuth, request: Request, signal: AbortSignal, failures: Map<string, number>, seen: Set<string>) {
   const calls = await callsOf(chat.id);
   const messages = new Map((await messagesOf(chat.id)).map((m) => [m.id, m]));
   const execute = async (c: CallRow, allowed: boolean) => {
@@ -155,7 +156,12 @@ async function runCalls(chat: ChatRow, auth: ApiAuth, request: Request, signal: 
     const result = signal.aborted
       ? { ok: false, output: "This did not run: the person pressed Stop." }
       : await resolve({ name: mine.name, input }, auth)
-          .then((r) => runTool(r, { auth, request, mode: chat.mode, allowed, confirmed: mine.confirmed }))
+          .then((r) => {
+            const path = r.kind === "read" ? r.call.path : null;
+            const again = !!path && seen.has(path);
+            if (path) seen.add(path);
+            return runTool(r, { auth, request, mode: chat.mode, allowed, confirmed: mine.confirmed, again });
+          })
           .catch((e: Error) => {
             if (!signal.aborted) console.error("[agent] tool", e);
             return { ok: false, output: signal.aborted ? "The person pressed Stop while this ran. It may have happened in part." : "This failed inside Serve." };

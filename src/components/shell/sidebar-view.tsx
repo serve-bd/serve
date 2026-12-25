@@ -21,6 +21,8 @@ export type SidebarItem = {
   count?: number;
   issue?: "bad" | "warn" | null;
   danger?: boolean;
+  /** A menu button at the right end of the row; it shows on hover (always on touch screens and on the open page). */
+  actions?: React.ReactNode;
   /** Pages below this one, listed under it while it is open. */
   sub?: { href: string; label: string; active: boolean }[];
 };
@@ -96,7 +98,7 @@ function useShownView(): Shown {
   return shown;
 }
 
-const scrollerClass = "scrollbar-thin min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4";
+const scrollerClass = "scrollbar-thin min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-4";
 
 /** The sidebar's menu area. `main` is the main menu. */
 export function SidebarNav({ main, onNavigate }: { main: React.ReactNode; onNavigate?: () => void }) {
@@ -179,9 +181,14 @@ const rowClass = "flex h-8 items-center gap-2 rounded-md px-2 text-sm transition
 function ViewMenu({ view, onNavigate }: { view: SidebarView; onNavigate?: () => void }) {
   return (
     <>
-      <div className="mx-3 flex-none border-b py-2">
-        <Link href={view.back.href} onClick={onNavigate} className={cn(rowClass, "group text-muted-foreground hover:bg-foreground/5 hover:text-fg")}>
-          <ChevronLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+      {/* The way back, not an entry of the menu: smaller, and only as wide as its text. */}
+      <div className="flex-none px-3 pt-3">
+        <Link
+          href={view.back.href}
+          onClick={onNavigate}
+          className="group flex h-6 w-fit max-w-full items-center gap-1 rounded-md pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-fg pointer-coarse:h-8"
+        >
+          <ChevronLeft className="size-3.5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
           <span className="truncate">{view.back.label}</span>
         </Link>
       </div>
@@ -190,7 +197,7 @@ function ViewMenu({ view, onNavigate }: { view: SidebarView; onNavigate?: () => 
           <div key={g.title ?? gi} className="flex flex-col gap-0.5 not-first:pt-3">
             {g.title && <div className="flex h-7 items-center px-2 text-xs font-medium text-muted-foreground">{g.title}</div>}
             {g.items.map((item) => (
-              <React.Fragment key={item.href}>
+              <div key={item.href} className="group/row relative flex flex-col gap-0.5">
                 <Link
                   href={item.href}
                   onClick={onNavigate}
@@ -205,6 +212,7 @@ function ViewMenu({ view, onNavigate }: { view: SidebarView; onNavigate?: () => 
                         ? "bg-foreground/[0.07] font-medium"
                         : "text-fg-2 hover:bg-foreground/5 [&>svg]:text-muted-foreground",
                     "[&>svg]:size-4 [&>svg]:shrink-0",
+                    item.actions && "pr-9",
                   )}
                 >
                   {item.icon}
@@ -212,6 +220,16 @@ function ViewMenu({ view, onNavigate }: { view: SidebarView; onNavigate?: () => 
                   {!!item.count && <span className="rounded-full bg-foreground/[0.08] px-1.5 text-xs leading-5 font-medium tabular-nums">{item.count}</span>}
                   {item.issue && <NeedsAttention tone={item.issue} />}
                 </Link>
+                {item.actions && (
+                  <div
+                    className={cn(
+                      "absolute top-0.5 right-0.5 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 has-[[data-popup-open]]:opacity-100 pointer-coarse:opacity-100",
+                      !item.active && "opacity-0",
+                    )}
+                  >
+                    {item.actions}
+                  </div>
+                )}
                 {item.active && !!item.sub?.length && (
                   <div className="mb-1 ml-4 flex animate-fade-in flex-col gap-0.5 border-l pl-2">
                     {item.sub.map((s) => (
@@ -227,7 +245,7 @@ function ViewMenu({ view, onNavigate }: { view: SidebarView; onNavigate?: () => 
                     ))}
                   </div>
                 )}
-              </React.Fragment>
+              </div>
             ))}
           </div>
         ))}

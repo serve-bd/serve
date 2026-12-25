@@ -22,6 +22,8 @@ export function reduce(s: State, e: Event): State {
     }
     case "message":
       return s.chat ? { ...s, live: s.chat.messages.some((m) => m.id === e.message.id) ? s.live : [], chat: { ...s.chat, messages: upsert(s.chat.messages, e.message) } } : s;
+    case "title":
+      return s.chat ? { ...s, chat: { ...s.chat, title: e.title } } : s;
     case "state":
       return s.chat ? { ...s, live: e.status === "running" ? s.live : [], chat: { ...s.chat, status: e.status, error: e.error, tokens: e.tokens, cost: e.cost } } : s;
   }

@@ -7,6 +7,7 @@ import { emit, isRunning } from "@/server/agent/hub";
 import { startRun } from "@/server/agent/loop";
 import { agentTools, contextLine, SYSTEM } from "@/server/agent/prompt";
 import { agentRoute, chatOf, readInput } from "@/server/agent/request";
+import { firstTitle, nameChat } from "@/server/agent/title";
 import { db, schema } from "@/server/db";
 import { newId } from "@/server/id";
 
@@ -47,7 +48,7 @@ export function POST(request: NextRequest) {
         for (const x of messages) if (closed.some((c) => c.messageId === x.id)) emit(chat.id, { type: "message", message: messageView(x, calls) });
       }
     } else {
-      const title = m.text.replace(/\s+/g, " ").slice(0, 60).trim();
+      const title = firstTitle(m.text);
       [chat] = await db
         .insert(schema.aiChat)
         .values({ id: newId(), organizationId: ctx.org.id, userId: ctx.user.id, title, system: SYSTEM, tools: agentTools(), ...picked })
@@ -57,7 +58,8 @@ export function POST(request: NextRequest) {
     const saved = await saveMessage({ chatId: chat.id, role: "user", parts: [{ type: "text", text: m.text }], raw });
     emit(chat.id, { type: "message", message: messageView(saved, []) });
     const run = startRun(chat.id, request);
-    if (run) after(() => run);
+    const named = nameChat(chat.id, ctx.org.id, ctx.user.id);
+    after(() => Promise.all([run, named]));
     return Response.json({ chatId: chat.id });
   });
 }

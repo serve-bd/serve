@@ -29,16 +29,27 @@ type Props = { choices: AiChoice[]; first: { providerId: string; model: string }
 /** Lives in the layout of /agent: a new chat gets its address without the page starting over. */
 export function AgentApp(props: Props) {
   const pathname = usePathname();
-  const chatId = /^\/agent\/([^/]+)/.exec(pathname)?.[1] ?? null;
-  // The first message, shown until the chat it started arrives.
-  const [sent, setSent] = React.useState<{ chatId: string; text: string } | null>(null);
+  const inPath = /^\/agent\/([^/]+)/.exec(pathname)?.[1] ?? null;
+  // The new chat of this page. It stays the same component when it gets its id, a moment before its
+  // address: drawing it again would flash. `text`: its first message, shown until the chat arrives.
+  const [draft, setDraft] = React.useState<{ n: number; chatId: string | null; text: string; arrived: boolean }>({ n: 0, chatId: null, text: "", arrived: false });
+  if (draft.chatId && inPath === draft.chatId && !draft.arrived) setDraft({ ...draft, arrived: true });
+  // Left for another chat, or for a new one.
+  else if (draft.chatId && inPath !== draft.chatId && (draft.arrived || inPath)) setDraft({ n: draft.n + 1, chatId: null, text: "", arrived: false });
+  const chatId = inPath ?? draft.chatId;
+  const mine = !chatId || chatId === draft.chatId;
+  const setSent = (s: { chatId: string; text: string }) => setDraft((d) => ({ ...d, ...s }));
   const { data: chats, mutate } = useSWR("ai-chats", async () => {
     const res = await myAiChats();
     if (!res.ok) throw new Error(res.error);
     return res.data;
   });
   const day = new Date().toDateString();
-  const items = (chats ?? []).map((c) => ({ today: new Date(c.updatedAt).toDateString() === day, item: { href: `/agent/${c.id}`, label: c.title, active: c.id === chatId } }));
+  const refresh = React.useCallback(() => void mutate(), [mutate]);
+  const items = (chats ?? []).map((c) => ({
+    today: new Date(c.updatedAt).toDateString() === day,
+    item: { href: `/agent/${c.id}`, label: c.title, active: c.id === chatId, actions: <ChatMenu chatId={c.id} title={c.title} refresh={refresh} /> },
+  }));
   const group = (title: string, today: boolean) => {
     const list = items.filter((i) => i.today === today).map((i) => i.item);
     return list.length ? [{ title, items: list }] : [];
@@ -51,13 +62,12 @@ export function AgentApp(props: Props) {
     title: "Chats",
     groups: [{ items: [{ href: "/agent", label: "New chat", icon: <Plus />, active: !chatId }] }, ...group("Today", true), ...group("Earlier", false)],
   });
-  const refresh = React.useCallback(() => void mutate(), [mutate]);
   return (
     <Chat
-      key={chatId ?? "new"}
+      key={mine ? `new-${draft.n}` : chatId}
       chatId={chatId}
       title={chats?.find((c) => c.id === chatId)?.title}
-      sent={sent?.chatId === chatId ? sent.text : null}
+      sent={mine && draft.chatId ? draft.text : null}
       setSent={setSent}
       refresh={refresh}
       {...props}
@@ -116,6 +126,12 @@ function Chat({
     if (q && first) void sendRef.current(q);
   }, [chatId, first]);
 
+  // The AI found a name, or it was renamed: the list in the sidebar follows.
+  const name = chat?.title;
+  React.useEffect(() => {
+    if (name) refresh();
+  }, [name, refresh]);
+
   const messages = chat?.messages;
   const blocks = React.useMemo(() => blocksOf(messages ?? []), [messages]);
   const newest = messages?.at(-1);
@@ -139,7 +155,7 @@ function Chat({
   return (
     <div className="flex h-dvh flex-col">
       <TopBar
-        items={[{ label: chat?.title && title ? title : (chat?.title ?? title ?? (chatId ? "Chat" : "New chat")) }]}
+        items={[{ label: chat?.title ?? title ?? pendingText?.replace(/\s+/g, " ").slice(0, 60).trim() ?? (chatId ? "Chat" : "New chat") }]}
         actions={
           chat && (
             <>
@@ -148,7 +164,7 @@ function Chat({
                   {formatTokens(chat.tokens)} tokens{chat.cost !== null && ` · about ${formatCost(chat.cost)}`}
                 </span>
               )}
-              <ChatMenu chatId={chat.id} title={title ?? chat.title} refresh={refresh} />
+              <ChatMenu chatId={chat.id} title={chat.title} refresh={refresh} />
             </>
           )
         }
@@ -253,6 +269,7 @@ function NoModel({ isAdmin }: { isAdmin: boolean }) {
 
 function ChatMenu({ chatId, title, refresh }: { chatId: string; title: string; refresh: () => void }) {
   const router = useRouter();
+  const pathname = usePathname();
   const confirm = useConfirm();
   const [renaming, setRenaming] = React.useState<string | null>(null);
   const rename = useAction(renameAiChat, {
@@ -266,13 +283,13 @@ function ChatMenu({ chatId, title, refresh }: { chatId: string; title: string; r
     refresh: false,
     onSuccess: () => {
       refresh();
-      router.push("/agent");
+      if (pathname === `/agent/${chatId}`) router.push("/agent");
     },
   });
   return (
     <>
       <Menu>
-        <MenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label="Chat actions" />}>
+        <MenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label={`Actions for ${title}`} />}>
           <MoreHorizontal />
         </MenuTrigger>
         <MenuContent>

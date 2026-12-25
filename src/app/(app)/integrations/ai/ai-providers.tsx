@@ -154,11 +154,7 @@ function Settings({ providers, settings, people }: Pick<Props, "providers" | "se
             <Field label="Model for new chats">
               <Select value={model} onValueChange={setModel} options={options} placeholder="No models" disabled={!options.length} />
             </Field>
-            <Field
-              label="Monthly limit"
-              optional
-              description="The agent stops for everyone when the cost Serve counted reaches it. With a limit, only models that have a price can be used."
-            >
+            <Field label="Monthly limit" optional>
               <InputGroup prefix="$">
                 <Input inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="No limit" aria-invalid={!valid} />
               </InputGroup>

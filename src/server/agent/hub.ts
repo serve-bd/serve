@@ -5,6 +5,7 @@ export type AgentEvent =
   | { type: "live"; kind: "text" | "note"; text: string }
   /** A saved message, new or changed. The live text it replaces is over. */
   | { type: "message"; message: AiMessageView }
+  | { type: "title"; title: string }
   | { type: "state"; status: AiStatus; error: string | null; tokens: number; cost: number | null };
 
 type Run = { abort: AbortController; live: { kind: "text" | "note"; text: string }[] };

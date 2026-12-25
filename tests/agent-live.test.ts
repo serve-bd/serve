@@ -42,6 +42,8 @@ vi.mock("@/server/delete-proof", async (actual) => {
 describe.skipIf(!live)("AI agent", () => {
   let next: (r: FakeRequest) => FakeStep = () => ({ text: "ok" });
   let ai: Awaited<ReturnType<typeof import("./fake-ai").fakeAi>>;
+  let title = "NONE";
+  const titles: string[] = [];
   type Db = typeof import("@/server/db");
   let db: Db["db"];
   let schema: Db["schema"];
@@ -87,7 +89,13 @@ describe.skipIf(!live)("AI agent", () => {
     ({ db, schema } = await import("@/server/db"));
     const { encrypt } = await import("@/server/crypto");
     const { describe: model } = await import("@/server/agent/prices");
-    ai = await (await import("./fake-ai")).fakeAi((r) => next(r));
+    ai = await (await import("./fake-ai")).fakeAi((r) => {
+      if (!JSON.stringify(r.body).includes("You name chats")) return next(r);
+      // The request for a name runs next to the others: kept apart, so the tests can count theirs.
+      ai.requests.splice(ai.requests.indexOf(r), 1);
+      titles.push(JSON.stringify(r.body.messages));
+      return { text: title };
+    });
     await clean();
     await db.insert(schema.user).values({ id: U, name: "Zz Test", email: "zz-ai@serve.test" });
     for (const id of [ORG, OTHER]) await db.insert(schema.organization).values({ id, name: id, slug: id });
@@ -371,6 +379,44 @@ describe.skipIf(!live)("AI agent", () => {
       expect(bodies[i].tools).toEqual(bodies[i - 1].tools);
       expect(bodies[i].messages.slice(0, bodies[i - 1].messages.length)).toEqual(bodies[i - 1].messages);
     }
+  });
+
+  it("names a chat after its topic, not after a greeting, and keeps a name a person gave", async () => {
+    titles.length = 0;
+    title = "NONE";
+    const id = await start("Hey");
+    expect((await chat(id)).title).toBe("Hey");
+    title = '"Slow shop database."';
+    await start("why is the shop database slow", { chatId: id });
+    expect((await chat(id)).title).toBe("Slow shop database");
+    expect(titles.at(-1)).toContain("why is the shop database slow");
+    await start("and now", { chatId: id });
+    expect(titles).toHaveLength(2);
+    title = "Other";
+    const mine = await start("hi there");
+    await db.update(schema.aiChat).set({ title: "My name" }).where(eq(schema.aiChat.id, mine));
+    await start("more", { chatId: mine });
+    expect((await chat(mine)).title).toBe("My name");
+    title = "NONE";
+  });
+
+  it("waits for a deploy at the second look instead of asking the AI again and again", async () => {
+    const id = `${ORG}-dep`;
+    await db.insert(schema.environment).values({ id: `${ORG}-e`, projectId: `${ORG}-a`, name: "zz env" });
+    await db
+      .insert(schema.service)
+      .values({ id: `${ORG}-s`, projectId: `${ORG}-a`, environmentId: `${ORG}-e`, name: "zz s", slug: "zz-ai-s", type: "app", runtime: {}, webhookSecret: "x" } as never);
+    await db.insert(schema.deployment).values({ id, serviceId: `${ORG}-s`, status: "building", trigger: "manual", logs: 'a "status": "success" line' } as never);
+    const look = { calls: [{ name: "deployment_logs", input: { deploymentId: id } }] };
+    ai.requests.length = 0;
+    script(look, look);
+    setTimeout(() => void db.update(schema.deployment).set({ status: "success" }).where(eq(schema.deployment.id, id)).execute(), 1500);
+    const chatId = await start("follow it");
+    expect(ai.requests).toHaveLength(3);
+    const statuses = (await calls(chatId)).map((c) => c.output);
+    expect(statuses).toHaveLength(2);
+    expect(told()).toContain("success");
+    expect(JSON.stringify(ai.requests[1].body.messages)).toContain("building");
   });
 
   it("gives another person nothing", async () => {

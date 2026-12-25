@@ -176,14 +176,30 @@ export function shorten(text: string, max = MAX_OUTPUT) {
   return `${text.slice(0, half)}\n… (${text.length - 2 * half} characters left out here: ask for less, like a smaller tail) …\n${text.slice(-half)}`;
 }
 
-/** Runs it. `allowed`: the person pressed Allow for exactly this call; without it only look-ups run. */
-export async function runTool(r: Resolved, o: { auth: ApiAuth; request: Request; mode: AiMode; allowed: boolean; confirmed?: boolean }): Promise<{ ok: boolean; output: string }> {
+/** How long a repeated look at a deploy waits for its end. Then the AI looks again: its role is checked at every step. */
+const FOLLOW_MS = 120_000;
+
+/** A deploy that still runs, from the start of its answer. Text inside a log has its quotes escaped. One that waits for approval needs a person. */
+const deploying = (r: Resolved, text: string) =>
+  r.kind === "read" && r.route.path.startsWith("/deployments/{deploymentId}") && /^(queued|building|deploying)$/.test(/(?<!\\)"status":\s*"(\w+)"/.exec(text)?.[1] ?? "");
+
+/** Runs it. `allowed`: the person pressed Allow for exactly this call; without it only look-ups run. `again`: this run made the same look-up before, so one at a running deploy answers when it ends. */
+export async function runTool(
+  r: Resolved,
+  o: { auth: ApiAuth; request: Request; mode: AiMode; allowed: boolean; confirmed?: boolean; again?: boolean; everyMs?: number },
+): Promise<{ ok: boolean; output: string }> {
   if (r.kind === "text") return { ok: r.ok, output: shorten(await r.text()) };
   if (r.kind === "ask" && !o.allowed) return { ok: false, output: "This did not run: the person has not allowed it." };
-  const res = await callApi(o.request, r.call, {
-    auth: { ...o.auth, deleteProof: !!o.confirmed },
-    // After the call, so a password it just made is known too.
-    clean: async (text) => (await organizationRedactor(o.auth.organizationId))(text),
-  });
+  const call = () =>
+    callApi(o.request, r.call, {
+      auth: { ...o.auth, deleteProof: !!o.confirmed },
+      // After the call, so a password it just made is known too.
+      clean: async (text) => (await organizationRedactor(o.auth.organizationId))(text),
+    });
+  let res = await call();
+  for (const end = Date.now() + FOLLOW_MS; o.again && res.ok && deploying(r, res.text) && Date.now() < end && !o.request.signal.aborted; ) {
+    await new Promise((done) => setTimeout(done, o.everyMs ?? 2000));
+    if (!o.request.signal.aborted) res = await call();
+  }
   return { ok: res.ok, output: shorten(res.text.replaceAll("This token", "This person's role").replace(/ A token never has more than its owner's role allows\./, "")) };
 }

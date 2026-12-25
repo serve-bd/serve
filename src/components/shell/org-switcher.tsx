@@ -4,8 +4,8 @@ import { showError } from "@/hooks/use-action";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "@/hooks/use-router";
-import { Check, ChevronsUpDown, Loader2, Plus, Settings, Users } from "lucide-react";
-import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import { Check, Loader2, Plus, Settings } from "lucide-react";
+import { MenuItem, MenuLabel } from "@/components/ui/menu";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -15,7 +15,8 @@ import { createOrg, switchOrganization } from "@/server/actions/org";
 
 export type OrgItem = { id: string; name: string; logo: string | null; role: string; isRoot: boolean };
 
-export function OrgSwitcher({ current, orgs, canCreate, compact }: { current: OrgItem; orgs: OrgItem[]; canCreate: boolean; compact?: boolean }) {
+/** The organizations in the account menu. `dialogs` goes outside the menu: it stays when the menu closes. */
+export function useOrgSwitch({ current, orgs, canCreate }: { current: OrgItem; orgs: OrgItem[]; canCreate: boolean }) {
   const router = useRouter();
   const [createOpen, setCreateOpen] = React.useState(false);
   const [pending, setPending] = React.useState(false);
@@ -50,54 +51,31 @@ export function OrgSwitcher({ current, orgs, canCreate, compact }: { current: Or
     });
   }
 
-  return (
+  const items = (
     <>
-      <Menu>
-        {compact ? (
-          // Beside the brand: the organization's name only; its role is in the menu's title.
-          <MenuTrigger
-            title={`${current.name} · ${current.isRoot ? "Root · " : ""}${current.role}`}
-            className="group flex max-w-[45%] flex-none items-center gap-1 rounded-md py-1 pr-1 pl-2 text-left transition-colors hover:bg-foreground/5 data-[popup-open]:bg-foreground/5"
-          >
-            <span className="truncate text-xs font-medium text-fg">{current.name}</span>
-            <ChevronsUpDown className="size-3.5 flex-none text-faint group-hover:text-muted-foreground" />
-          </MenuTrigger>
-        ) : (
-          <MenuTrigger className="group flex w-full items-center gap-2.5 rounded-lg bg-fg/[0.04] px-3 py-2 text-left ring-1 ring-line transition-colors hover:bg-fg/[0.07] data-[popup-open]:bg-fg/[0.07]">
-            <span className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="truncate text-sm font-medium text-fg">{current.name}</span>
-              <span className="truncate text-xs text-muted-foreground capitalize">
-                {current.isRoot ? "Root · " : ""}
-                {current.role}
-              </span>
-            </span>
-            <ChevronsUpDown className="size-3.5 text-faint group-hover:text-muted-foreground" />
-          </MenuTrigger>
-        )}
-        <MenuContent align={compact ? "end" : "start"} className="w-64">
-          <MenuLabel>Organizations</MenuLabel>
-          {orgs.map((o) => (
-            <MenuItem key={o.id} onClick={() => switchTo(o)}>
-              <span className="flex-1 truncate">{o.name}</span>
-              {o.isRoot && <Badge tone="accent">Root</Badge>}
-              {o.id === current.id && <Check className="!text-primary" />}
-            </MenuItem>
-          ))}
-          <MenuSeparator />
-          <MenuItem onClick={() => router.push("/organization/members")}>
-            <Users /> Members
+      <MenuLabel>Organizations</MenuLabel>
+      <div className="scrollbar-thin max-h-52 overflow-y-auto">
+        {orgs.map((o) => (
+          <MenuItem key={o.id} onClick={() => switchTo(o)}>
+            <span className="flex-1 truncate">{o.name}</span>
+            {o.isRoot && <Badge tone="accent">Root</Badge>}
+            {o.id === current.id && <Check className="!text-primary" />}
           </MenuItem>
-          <MenuItem onClick={() => router.push("/organization")}>
-            <Settings /> Organization settings
-          </MenuItem>
-          {canCreate && (
-            <MenuItem onClick={() => setCreateOpen(true)}>
-              <Plus /> Create organization
-            </MenuItem>
-          )}
-        </MenuContent>
-      </Menu>
+        ))}
+      </div>
+      <MenuItem onClick={() => router.push("/organization")}>
+        <Settings /> Organization settings
+      </MenuItem>
+      {canCreate && (
+        <MenuItem onClick={() => setCreateOpen(true)}>
+          <Plus /> Create organization
+        </MenuItem>
+      )}
+    </>
+  );
 
+  const dialogs = (
+    <>
       {busy && switching && <SwitchingOverlay name={switching.name} />}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -131,6 +109,8 @@ export function OrgSwitcher({ current, orgs, canCreate, compact }: { current: Or
       </Dialog>
     </>
   );
+
+  return { items, dialogs };
 }
 
 /** Covers the app while another organization opens. It fades in late, so a quick switch does not flash. */

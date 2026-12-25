@@ -6,7 +6,7 @@ import { AI_KINDS, type AiKind, type AiModel, ownAddress } from "@/lib/ai";
 import { act, UserError } from "@/server/action";
 import { logActivity } from "@/server/activity";
 import { connectionOf, listChats, ownChat, type ProviderRow, providersOf } from "@/server/agent/chats";
-import { stopRun } from "@/server/agent/hub";
+import { emit, stopRun } from "@/server/agent/hub";
 import { startModels } from "@/server/agent/prices";
 import { aiErrorMessage, providerFor } from "@/server/agent/providers";
 import type { Connection } from "@/server/agent/providers/types";
@@ -248,10 +248,9 @@ async function mine(chatId: string) {
 export async function renameAiChat(chatId: string, title: string) {
   return act(async () => {
     const chat = await mine(chatId);
-    await db
-      .update(schema.aiChat)
-      .set({ title: z.string().trim().min(1, "Enter a name.").max(100).parse(title) })
-      .where(eq(schema.aiChat.id, chat.id));
+    const name = z.string().trim().min(1, "Enter a name.").max(100).parse(title);
+    await db.update(schema.aiChat).set({ title: name }).where(eq(schema.aiChat.id, chat.id));
+    emit(chat.id, { type: "title", title: name });
     return null;
   });
 }

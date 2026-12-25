@@ -103,6 +103,16 @@ function StatusIcon({ status }: { status: AiCallView["status"] }) {
   return <Loader2 className="size-3.5 flex-none animate-spin text-muted-foreground" aria-label="Working" />;
 }
 
+/** The same look-up made again is one line: how often, and its last answer. */
+export function sameCalls(calls: AiCallView[]) {
+  const out = new Map<string, { call: AiCallView; times: number }>();
+  for (const c of calls) {
+    const key = JSON.stringify([c.name, c.preview?.title, c.preview?.target, c.preview?.request, c.status === "failed"]);
+    out.set(key, { call: c, times: (out.get(key)?.times ?? 0) + 1 });
+  }
+  return [...out.values()];
+}
+
 const stepTitle = (c: AiCallView) => (
   <>
     {c.preview?.title ?? c.name}
@@ -114,25 +124,45 @@ function Output({ text }: { text: string }) {
   return <pre className="scrollbar-thin max-h-72 overflow-auto rounded-lg border bg-sunken p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">{text}</pre>;
 }
 
+/** The value, once it has stayed the same for a second: most look-ups are faster, and their names would flash by. */
+function useSettled(value: string | undefined) {
+  const [settled, setSettled] = React.useState<string>();
+  React.useEffect(() => {
+    if (!value) return;
+    const t = setTimeout(() => setSettled(value), 1000);
+    return () => clearTimeout(t);
+  }, [value]);
+  return value === settled ? value : undefined;
+}
+
 function Steps({ calls, working }: { calls: AiCallView[]; working: boolean }) {
-  const failed = calls.filter((c) => c.status === "failed").length;
-  const now = working ? calls.find((c) => c.status === "running" || c.status === "allowed") : undefined;
-  if (calls.length === 1 && calls[0]) return <Step call={calls[0]} />;
-  const title = now ? stepTitle(now) : `Did ${calls.length} look-ups${failed ? `, ${failed} did not work` : ""}`;
+  const steps = sameCalls(calls);
+  const failed = steps.filter((s) => s.call.status === "failed").length;
+  const running = working ? calls.find((c) => c.status === "running" || c.status === "allowed") : undefined;
+  const now = useSettled(running?.id) ? running : undefined;
+  const title = now ? stepTitle(now) : `Did ${steps.length} look-up${steps.length === 1 ? "" : "s"}${failed ? `, ${failed} did not work` : ""}`;
   return (
     <Fold title={title} trailing={now && <StatusIcon status="running" />}>
       <div className="flex flex-col gap-1.5 border-l pl-4">
-        {calls.map((c) => (
-          <Step key={c.id} call={c} />
+        {steps.map((s) => (
+          <Step key={s.call.id} {...s} />
         ))}
       </div>
     </Fold>
   );
 }
 
-function Step({ call }: { call: AiCallView }) {
+function Step({ call, times }: { call: AiCallView; times: number }) {
   return (
-    <Fold title={stepTitle(call)} trailing={<StatusIcon status={call.status} />}>
+    <Fold
+      title={stepTitle(call)}
+      trailing={
+        <>
+          {times > 1 && <span className="flex-none tabular-nums">×{times}</span>}
+          <StatusIcon status={call.status} />
+        </>
+      }
+    >
       <div className="flex flex-col gap-2">
         {call.preview?.request && <code className="font-mono text-xs break-all text-muted-foreground">{call.preview.request}</code>}
         {call.output && <Output text={call.output} />}
@@ -168,6 +198,32 @@ function ChangeCard({ chatId, call }: { chatId: string; call: AiCallView }) {
     if (res.error) showError(res.error);
   };
 
+  const lines = !!p?.lines.length && (
+    <dl className="scrollbar-thin flex max-h-80 flex-col gap-2 overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed">
+      {p.lines.map((l, i) => (
+        <div key={i} className="grid min-w-0 gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+          <dt className="break-words text-muted-foreground">{l.key}</dt>
+          <dd className="min-w-0 break-words whitespace-pre-wrap">
+            {l.before !== undefined && <span className="block text-bad line-through decoration-bad/50">{l.before}</span>}
+            <span className={cn("block", l.before !== undefined && "text-ok")}>{l.after}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+
+  // Done: one line, with the details behind it.
+  if (call.status === "done")
+    return (
+      <Fold title={<span className="font-medium text-fg">{stepTitle(call)}</span>} trailing={<StatusIcon status="done" />}>
+        <div className="flex flex-col gap-2">
+          {p?.request && <code className="font-mono text-xs break-all text-muted-foreground">{p.request}</code>}
+          {lines && <div className="rounded-lg border">{lines}</div>}
+          {call.output && <Output text={call.output} />}
+        </div>
+      </Fold>
+    );
+
   return (
     <section
       aria-label={p?.title}
@@ -183,24 +239,12 @@ function ChangeCard({ chatId, call }: { chatId: string; call: AiCallView }) {
         </div>
         {!waiting && (
           <span className="flex flex-none items-center gap-1.5 text-[13px] text-muted-foreground">
-            {call.status === "done" ? "Done" : call.status === "denied" ? "Not allowed" : call.status === "failed" ? "Did not work" : "Running"}
+            {call.status === "denied" ? "Not allowed" : call.status === "failed" ? "Did not work" : "Running"}
             <StatusIcon status={call.status} />
           </span>
         )}
       </div>
-      {!!p?.lines.length && (
-        <dl className="scrollbar-thin flex max-h-80 flex-col gap-2 overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed">
-          {p.lines.map((l, i) => (
-            <div key={i} className="grid min-w-0 gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
-              <dt className="break-words text-muted-foreground">{l.key}</dt>
-              <dd className="min-w-0 break-words whitespace-pre-wrap">
-                {l.before !== undefined && <span className="block text-bad line-through decoration-bad/50">{l.before}</span>}
-                <span className={cn("block", l.before !== undefined && "text-ok")}>{l.after}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {lines}
       {waiting ? (
         <div className="flex flex-wrap items-center gap-2 px-4 py-3">
           <Button size="sm" variant={p?.danger ? "danger" : "primary"} loading={sending === "allow"} disabled={!!sending} onClick={() => void decide(true)}>

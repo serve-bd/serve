@@ -3,7 +3,7 @@ import type { AiCallView, AiChatView, AiMessageView } from "@/lib/ai";
 
 vi.mock("@/server/actions/reauth", () => ({}));
 const { reduce } = await import("@/components/agent/use-chat");
-const { blocksOf } = await import("@/components/agent/messages");
+const { blocksOf, sameCalls } = await import("@/components/agent/messages");
 
 const call = (id: string, status: AiCallView["status"], request: string): AiCallView => ({
   id,
@@ -35,6 +35,15 @@ describe("the agent's page", () => {
       "card 4",
       "card 5",
     ]);
+  });
+
+  it("makes one line of the same look-up, with its last answer", () => {
+    const log = (id: string, status: AiCallView["status"]) => ({
+      ...call(id, status, "GET /deployments/d/logs"),
+      preview: { ...call("log", status, "GET /deployments/d/logs").preview! },
+    });
+    const steps = sameCalls([log("1", "done"), log("2", "done"), call("3", "done", "GET /y"), log("4", "running"), log("5", "failed")]);
+    expect(steps.map((s) => `${s.call.id}x${s.times}`)).toEqual(["4x3", "3x1", "5x1"]);
   });
 
   it("replaces live text by the saved message, and updates a message in place", () => {

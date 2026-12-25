@@ -27,12 +27,33 @@ import {
   Waypoints,
 } from "lucide-react";
 import { useCan } from "@/components/permissions";
+import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/components/ui/status";
+import { Tooltip } from "@/components/ui/tooltip";
 import { projectColor } from "./project-color";
 
 type Ctx = { open: boolean; setOpen: (open: boolean) => void };
 const PaletteContext = React.createContext<Ctx>({ open: false, setOpen: () => {} });
-export const useCommandPalette = () => React.useContext(PaletteContext);
+
+/** Opens the search: an icon at the top of the sidebar. `onOpen` closes the drawer on phones. */
+export function SearchButton({ onOpen }: { onOpen?: () => void }) {
+  const { setOpen } = React.useContext(PaletteContext);
+  return (
+    <Tooltip content="Search (⌘K)">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Search"
+        onClick={() => {
+          onOpen?.();
+          setOpen(true);
+        }}
+      >
+        <Search />
+      </Button>
+    </Tooltip>
+  );
+}
 
 type SearchResult = {
   services: { id: string; name: string; type: string; status: string; projectId: string; projectName: string }[];

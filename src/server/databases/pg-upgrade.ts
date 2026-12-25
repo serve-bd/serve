@@ -7,7 +7,7 @@ import { networkAliases } from "@/lib/hostname";
 import { db, schema } from "@/server/db";
 import { createSpec, mountBinds, volumeName } from "@/server/deploy/containers";
 import { execExitCode, LABEL, removeContainer } from "@/server/docker/client";
-import { ensureEnvNetwork } from "@/server/docker/networks";
+import { ensureEnvNetwork, envNetworkName } from "@/server/docker/networks";
 import { newId } from "@/server/id";
 import type { ServerCtx } from "@/server/servers/context";
 import type { DatabaseConfig } from "@/server/services/types";
@@ -27,6 +27,8 @@ type Service = typeof schema.service.$inferSelect;
 const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 /** The new version while it is filled, and the old container between the switch and the new one's first start. */
 const newName = (s: Service) => `${s.slug}-upgrade`;
+/** Old private hostnames the database still answers to (see oldNames), noted on the new version while it is filled. */
+const NAMES_LABEL = "serve.old-names";
 const oldName = (s: Service) => `${s.slug}-before-upgrade`;
 
 /** Tables, sequences and the like that belong to the user: not PostgreSQL's own, nor an extension's. */
@@ -205,8 +207,11 @@ async function inventory(s: Side) {
 }
 
 /** Attaches the database to its networks again, as its container was made (see startContainer). */
-async function connect(service: Service, server: ServerCtx, c: Docker.Container) {
-  const networks = [{ name: await ensureEnvNetwork(service.environmentId, server), aliases: networkAliases(service) }, ...(service.runtime.networks ?? [])];
+async function connect(service: Service, server: ServerCtx, c: Docker.Container, keptNames: string[]) {
+  const networks = [
+    { name: await ensureEnvNetwork(service.environmentId, server), aliases: [...new Set([...networkAliases(service), ...keptNames])] },
+    ...(service.runtime.networks ?? []),
+  ];
   const joined = Object.keys((await c.inspect()).NetworkSettings.Networks ?? {});
   for (const n of networks.filter((x) => !joined.includes(x.name)))
     await server.docker
@@ -221,11 +226,11 @@ async function connect(service: Service, server: ServerCtx, c: Docker.Container)
  * Puts the old database back after an upgrade that failed or was cut off by a restart: read from
  * what is on the server, so it needs nothing the stopped process knew. False: there was nothing to put back.
  */
-export function undoPgUpgrade(serviceId: string, server: ServerCtx, line: (s: string) => void = () => {}): Promise<boolean> {
+export function undoPgUpgrade(serviceId: string, server: ServerCtx, line: (s: string) => void = () => {}, keptNames?: string[]): Promise<boolean> {
   // A deploy past its time limit is undone by itself and by the worker: once is enough.
   let undo = undoing.get(serviceId);
   if (!undo) {
-    undo = undoNow(serviceId, server, line).finally(() => undoing.delete(serviceId));
+    undo = undoNow(serviceId, server, line, keptNames).finally(() => undoing.delete(serviceId));
     undoing.set(serviceId, undo);
   }
   return undo;
@@ -233,7 +238,7 @@ export function undoPgUpgrade(serviceId: string, server: ServerCtx, line: (s: st
 
 const undoing = new Map<string, Promise<boolean>>();
 
-async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) => void) {
+async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) => void, knownNames?: string[]) {
   const d = server.docker;
   const [service] = await db.select().from(schema.service).where(eq(schema.service.id, serviceId));
   const cfg = service?.database;
@@ -270,6 +275,9 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
   const old = renamed ?? current;
   if (!old) return false;
   line("Putting the old version back");
+  // The old container forgot its names when it left the network: the new one has them.
+  const named = filling?.Config.Labels?.[NAMES_LABEL]?.split(",").filter(Boolean);
+  const keptNames = knownNames ?? named ?? (renamed && current ? ((current.NetworkSettings.Networks?.[envNetworkName(service.environmentId)]?.Aliases ?? []) as string[]) : []);
   const oldVolume = mountOf(old);
   const unused = new Set([filling && mountOf(filling), renamed && cfg.dataVolume].filter((v): v is string => !!v && v !== oldVolume));
   // v: the unnamed volumes the image declares, never a named one.
@@ -296,7 +304,7 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
     await tx.update(schema.service).set({ database: next }).where(eq(schema.service.id, service.id));
   });
   const c = d.getContainer(old.Id);
-  await connect(service, server, c);
+  await connect(service, server, c, keptNames);
   // A restart, not only a start: the published port opens again with the networks.
   await c.restart({ t: 60 });
   for (const v of unused)
@@ -320,6 +328,7 @@ export async function upgradePgData(
   serviceDir: string,
   log: { step: (s: string) => void; line: (s: string) => void },
   signal?: AbortSignal,
+  keptNames: string[] = [],
 ) {
   const cfg = service.database!;
   const d = server.docker;
@@ -390,6 +399,7 @@ export async function upgradePgData(
     const extra = service.runtime.volumes.filter((v) => !(v.kind === "volume" && v.source === "data" && !v.external));
     const fresh = await d.createContainer({
       ...spec,
+      Labels: { ...spec.Labels, [NAMES_LABEL]: keptNames.join(",") },
       NetworkingConfig: undefined,
       HostConfig: {
         ...spec.HostConfig,
@@ -503,7 +513,7 @@ export async function upgradePgData(
       },
     };
   } catch (error) {
-    await undoPgUpgrade(service.id, server, log.line).catch((e: Error) => log.line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
+    await undoPgUpgrade(service.id, server, log.line, keptNames).catch((e: Error) => log.line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
     // Failed before there was anything to undo: only the version setting goes back.
     await keepOldSetting();
     throw error;

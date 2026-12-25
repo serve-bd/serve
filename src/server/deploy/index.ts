@@ -1333,8 +1333,14 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
       line(`Warning: the firewall rules were not refreshed: ${(error as Error).message}`);
     }
   }
+  // Before anything leaves the network: the names running apps still call this database by.
+  const { oldNames } = await import("@/server/databases/old-names");
+  const kept = await oldNames(service, server);
+  const keptNames = kept.map((k) => k.name);
+  for (const k of kept)
+    line(`Warning: the old private hostname ${k.name} still works, because ${k.users.join(", ")} may use it. Redeploy ${k.users.length === 1 ? "it" : "them"} to use the new one.`);
   // A new major version of PostgreSQL: its data is copied into the new format first.
-  const upgraded = cfg.engine === "postgres" && !handoff ? await upgradePgData(service, server, plan, serviceDir, { step: (s) => log?.step(s), line }, signal) : null;
+  const upgraded = cfg.engine === "postgres" && !handoff ? await upgradePgData(service, server, plan, serviceDir, { step: (s) => log?.step(s), line }, signal, keptNames) : null;
   if (upgraded) cfg = upgraded.database;
   // A database moved into a project keeps its data where it was: a volume or folder made outside Serve.
   const dataMount: VolumeMount = !cfg.dataVolume
@@ -1361,7 +1367,8 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
     await startDatabase();
     await upgraded?.finish();
   } catch (error) {
-    if (upgraded) await undoPgUpgrade(service.id, server, line).catch((e: Error) => line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
+    if (upgraded)
+      await undoPgUpgrade(service.id, server, line, keptNames).catch((e: Error) => line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
     if (adopt) {
       await removeContainer(service.slug, 0, d);
       line(`Putting ${adopt.name} back`);
@@ -1396,7 +1403,7 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
           healthcheckPath: null,
           healthcheckTimeout: 180,
         },
-        aliases: networkAliases(service),
+        aliases: [...networkAliases(service), ...keptNames],
         network,
       },
       server,

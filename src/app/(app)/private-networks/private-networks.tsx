@@ -14,7 +14,7 @@ import type { MeshNetworkView } from "@/server/mesh";
 import { NetworkNameDialog } from "../servers/[serverId]/network/networks";
 import { NetworkCanvas } from "./network-canvas";
 import { ViewToggle } from "@/components/view-toggle";
-import { PageBody, PageHeader } from "@/components/shell/page-header";
+import { FloatingTopBar, PageBody, PageHeader } from "@/components/shell/page-header";
 import { HelpTip } from "@/components/ui/help-tip";
 import { useRouter } from "@/hooks/use-router";
 import { cn } from "@/lib/utils";
@@ -96,33 +96,59 @@ export function PrivateNetworks({
   // A shared server may be in its owner's networks, which this page does not show.
   const alone = servers.filter((s) => s.joined && !s.shared && !inSome.has(s.id));
 
+  const title = (
+    <span className="flex items-center gap-1.5">
+      Private networks
+      <HelpTip label="About private networks">
+        Servers in the same network reach each other&apos;s services by their private names, over encrypted WireGuard links. Servers in different networks stay apart.
+      </HelpTip>
+    </span>
+  );
+  const actions = (
+    <>
+      {servers.length > 0 && <ViewToggle view={view} views={["list", "canvas"]} onChange={setView} />}
+      <Button size="sm" variant="primary" onClick={() => setCreating(true)}>
+        <Plus /> New network
+      </Button>
+    </>
+  );
+  const dialogs = (
+    <>
+      <NetworkNameDialog
+        open={creating}
+        onOpenChange={setCreating}
+        title="New private network"
+        description="Add servers to it next."
+        confirmLabel="Create network"
+        onSubmit={(name) => create.run(name)}
+      />
+      <NetworkNameDialog
+        open={!!renaming}
+        onOpenChange={(o) => !o && setRenaming(null)}
+        title="Rename private network"
+        initial={renaming?.name ?? ""}
+        confirmLabel="Rename"
+        onSubmit={(name) => (renaming ? rename.run(renaming.id, name) : Promise.resolve(undefined))}
+      />
+    </>
+  );
+
+  // Every server is on the canvas, those outside a network too.
+  if (view === "canvas" && servers.length > 0)
+    return (
+      <div className="relative h-dvh min-h-[380px] overflow-hidden bg-sunken">
+        <FloatingTopBar items={[{ label: title }]} actions={actions} />
+        <NetworkCanvas networks={networks} servers={servers} saved={positions} canArrange={canArrange} />
+        {dialogs}
+      </div>
+    );
+
   return (
     <>
-      <PageHeader
-        title={
-          <span className="flex items-center gap-1.5">
-            Private networks
-            <HelpTip label="About private networks">
-              Servers in the same network reach each other&apos;s services by their private names, over encrypted WireGuard links. Servers in different networks stay apart.
-            </HelpTip>
-          </span>
-        }
-        actions={
-          <>
-            {servers.length > 0 && <ViewToggle view={view} views={["list", "canvas"]} onChange={setView} />}
-            <Button size="sm" variant="primary" onClick={() => setCreating(true)}>
-              <Plus /> New network
-            </Button>
-          </>
-        }
-      />
+      <PageHeader title={title} actions={actions} />
       <PageBody>
         <div className="flex flex-col gap-6">
-          {view === "canvas" && servers.length > 0 ? (
-            <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-12rem)] sm:min-h-[460px]">
-              <NetworkCanvas networks={networks} servers={servers} saved={positions} canArrange={canArrange} />
-            </div>
-          ) : networks.length === 0 ? (
+          {networks.length === 0 ? (
             <Card>
               <EmptyState
                 icon={<Network />}
@@ -280,25 +306,9 @@ export function PrivateNetworks({
               </ul>
             </Card>
           )}
-
-          <NetworkNameDialog
-            open={creating}
-            onOpenChange={setCreating}
-            title="New private network"
-            description="Add servers to it next."
-            confirmLabel="Create network"
-            onSubmit={(name) => create.run(name)}
-          />
-          <NetworkNameDialog
-            open={!!renaming}
-            onOpenChange={(o) => !o && setRenaming(null)}
-            title="Rename private network"
-            initial={renaming?.name ?? ""}
-            confirmLabel="Rename"
-            onSubmit={(name) => (renaming ? rename.run(renaming.id, name) : Promise.resolve(undefined))}
-          />
         </div>
       </PageBody>
+      {dialogs}
     </>
   );
 }

@@ -2,7 +2,7 @@ import type * as React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MobileNavButton } from "./nav-context";
+import { MobileNavButton, SidebarToggle } from "./nav-context";
 
 export type Crumb = { label: React.ReactNode; href?: string };
 
@@ -44,6 +44,21 @@ export function TopBar({ items, actions, heading = true }: { items: Crumb[]; act
         </div>
         {actions && <div className="ml-auto flex flex-none items-center gap-2 max-sm:py-1.5">{actions}</div>}
       </div>
+    </header>
+  );
+}
+
+/** The top bar of a page that fills the window: the same path and actions, floating over the content. */
+export function FloatingTopBar({ items, actions }: { items: Crumb[]; actions?: React.ReactNode }) {
+  const pill = "pointer-events-auto flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-xl border border-line bg-surface/95 backdrop-blur";
+  return (
+    <header className="pointer-events-none absolute inset-x-2 top-2 z-30 sm:inset-x-4 sm:top-4 flex flex-wrap items-center justify-between gap-2">
+      <div className={cn(pill, "px-3")}>
+        <MobileNavButton />
+        <SidebarToggle />
+        <Breadcrumbs items={items} heading />
+      </div>
+      {actions && <div className={cn(pill, "ml-auto flex-wrap px-2 py-1.5")}>{actions}</div>}
     </header>
   );
 }

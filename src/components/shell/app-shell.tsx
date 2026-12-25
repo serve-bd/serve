@@ -216,7 +216,8 @@ export function AppShell(props: ShellProps) {
     return () => wide.removeEventListener("change", close);
   }, []);
 
-  const nav = React.useMemo(() => ({ open: () => setMobileOpen(true) }), []);
+  const [sidebar, setSidebar] = React.useState(true);
+  const nav = React.useMemo(() => ({ open: () => setMobileOpen(true), sidebar, setSidebar }), [sidebar]);
 
   return (
     <PermissionsProvider value={props.access}>
@@ -229,7 +230,13 @@ export function AppShell(props: ShellProps) {
         <NavContext.Provider value={nav}>
           <SidebarViewProvider>
             <div className="flex min-h-screen">
-              <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 border-r bg-sidebar lg:block">
+              <aside
+                inert={!sidebar}
+                className={cn(
+                  "sticky top-0 hidden h-screen w-[248px] shrink-0 border-r bg-sidebar transition-[margin] duration-300 ease-[var(--ease-out-quint)] motion-reduce:transition-none lg:block",
+                  !sidebar && "-ml-[248px]",
+                )}
+              >
                 <SidebarContent props={props} />
               </aside>
 

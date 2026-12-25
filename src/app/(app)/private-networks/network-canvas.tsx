@@ -34,7 +34,7 @@ import { joinIntoNetwork, resetNetworkCanvas, saveNetworkCanvas, setNetworkMembe
 import type { MeshNetworkView } from "@/server/mesh";
 import { type NetworkLayoutInput, networkLayout, NET_H, NET_W, SERVER_H, SERVER_W } from "@/lib/canvas-layout";
 import { cn } from "@/lib/utils";
-import { useCanvasFullscreen } from "@/hooks/use-canvas-fullscreen";
+import { CANVAS_FIT, useCanvasFullscreen } from "@/hooks/use-canvas-fullscreen";
 
 type Pos = { x: number; y: number };
 export type CanvasServer = {
@@ -240,7 +240,7 @@ function Canvas({ networks, servers, saved, canArrange }: Props) {
   const reset = useAction(() => resetNetworkCanvas(), {
     onSuccess: () => {
       setNodes((prev) => prev.map((n) => ({ ...n, position: auto[n.id] ?? n.position })));
-      requestAnimationFrame(() => void flow.fitView({ padding: 0.2, duration: 300, maxZoom: 1 }));
+      requestAnimationFrame(() => void flow.fitView({ ...CANVAS_FIT, duration: 300 }));
     },
   });
 
@@ -345,40 +345,43 @@ function Canvas({ networks, servers, saved, canArrange }: Props) {
           add(networkNode.id.slice("network:".length), serverNode.id.slice("server:".length));
         }}
         fitView
-        fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
+        fitViewOptions={CANVAS_FIT}
         minZoom={0.25}
         maxZoom={1.75}
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="var(--input)" />
       </ReactFlow>
-      <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 backdrop-blur">
-        <ToolButton label="Zoom out" onClick={() => void flow.zoomOut({ duration: 200 })}>
-          <Minus />
-        </ToolButton>
-        <ToolButton label="Zoom in" onClick={() => void flow.zoomIn({ duration: 200 })}>
-          <Plus />
-        </ToolButton>
-        <ToolButton label="Fit to screen" onClick={() => void flow.fitView({ padding: 0.2, duration: 300, maxZoom: 1 })}>
-          <Scan />
-        </ToolButton>
-        <ToolButton label={fs.full ? "Exit full screen" : "Full screen"} onClick={fs.toggle}>
-          {fs.full ? <Minimize2 /> : <Maximize2 />}
-        </ToolButton>
-        {canArrange && (
-          <ToolButton
-            label="Arrange automatically"
-            onClick={async () => {
-              if (await confirm({ title: "Arrange automatically?", description: "Servers and networks go back to automatic places.", confirmLabel: "Arrange" })) void reset.run();
-            }}
-          >
-            <LayoutGrid />
+      {/* On the left: the lower right corner holds the running deployments and problems. */}
+      <div className="pointer-events-none absolute bottom-4 left-4 flex items-end gap-2 *:pointer-events-auto">
+        <div className="flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 backdrop-blur">
+          <ToolButton label="Zoom out" onClick={() => void flow.zoomOut({ duration: 200 })}>
+            <Minus />
           </ToolButton>
-        )}
+          <ToolButton label="Zoom in" onClick={() => void flow.zoomIn({ duration: 200 })}>
+            <Plus />
+          </ToolButton>
+          <ToolButton label="Fit to screen" onClick={() => void flow.fitView({ ...CANVAS_FIT, duration: 300 })}>
+            <Scan />
+          </ToolButton>
+          <ToolButton label={fs.full ? "Exit full screen" : "Full screen"} onClick={fs.toggle}>
+            {fs.full ? <Minimize2 /> : <Maximize2 />}
+          </ToolButton>
+          {canArrange && (
+            <ToolButton
+              label="Arrange automatically"
+              onClick={async () => {
+                if (await confirm({ title: "Arrange automatically?", description: "Servers and networks go back to automatic places.", confirmLabel: "Arrange" })) void reset.run();
+              }}
+            >
+              <LayoutGrid />
+            </ToolButton>
+          )}
+        </div>
+        <p className="hidden max-w-xs rounded-xl border border-line bg-surface/95 px-3 py-2 text-xs leading-relaxed text-muted-foreground backdrop-blur xl:block">
+          Draw a line from a network to a server (or drop the server on the network) to add it. Press × on a line to take it out.
+        </p>
       </div>
-      <p className="absolute right-4 bottom-4 hidden max-w-xs rounded-xl border border-line bg-surface/95 px-3 py-2 text-xs leading-relaxed text-muted-foreground backdrop-blur sm:block">
-        Draw a line from a network to a server (or drop the server on the network) to add it. Press × on a line to take it out.
-      </p>
     </div>
   );
 }

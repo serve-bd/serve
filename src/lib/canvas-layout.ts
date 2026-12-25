@@ -43,7 +43,7 @@ const overlaps = (a: Box, b: Box, gap: number) => a.minX < b.maxX + gap && b.min
 export function autoLayout(services: LayoutService[]): Record<string, Pos> {
   if (!services.length) return {};
   const g = new Graph({ compound: true });
-  g.setGraph({ rankdir: "LR", nodesep: 56, ranksep: 180, marginx: 0, marginy: 0 });
+  g.setGraph({ rankdir: "LR", nodesep: 56, ranksep: 280, marginx: 0, marginy: 0 });
   g.setDefaultEdgeLabel(() => ({}));
   const ids = new Set(services.map((s) => s.id));
   const heights = new Map(services.map((s) => [s.id, s.h ?? CARD_H]));

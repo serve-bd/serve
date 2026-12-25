@@ -6,7 +6,7 @@ import { useRouter } from "@/hooks/use-router";
 import useSWR from "swr";
 import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, Play, Plus, Square } from "lucide-react";
 import { ServersChip } from "./servers-chip";
-import { PageBody, PageHeader } from "@/components/shell/page-header";
+import { FloatingTopBar, PageBody, PageHeader } from "@/components/shell/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { StatusLabel } from "@/components/ui/status";
@@ -324,91 +324,91 @@ export function ProjectView({ project, environments, environment, initialService
   const newHref = `/projects/${project.id}/new?env=${environment.name}`;
   const { actions: keptActions, dialog: keptDialog } = useKeptActions(project.id, environment.name, can("services.manage"), () => void mutate());
   const groups = project.groupServices ? groupServices(services) : [{ key: "all", label: "", services }];
+  // An empty project shows its empty state in any view.
+  const onCanvas = view === "canvas" && (services.length > 0 || kept.length > 0);
+  const breadcrumbs = [{ label: "Projects", href: "/projects" }];
+  const actions = (
+    <>
+      {/* Shown with no services too, so the bar keeps its shape. */}
+      <ViewToggle view={view} views={["grid", "list", "canvas"]} onChange={setView} />
+      <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} services={services} onDone={() => void mutate()} />
+      {can("services.manage") && (
+        <Link href={newHref} className={buttonVariants({ variant: "primary", size: "sm" })}>
+          <Plus /> New service
+        </Link>
+      )}
+    </>
+  );
 
   return (
     <>
-      <PageHeader
-        breadcrumbs={[{ label: "Projects", href: "/projects" }]}
-        title={project.name}
-        description={project.description}
-        actions={
-          <>
-            {/* Shown with no services too, so the bar keeps its shape; an empty project shows its empty state in any view. */}
-            <ViewToggle view={view} views={["grid", "list", "canvas"]} onChange={setView} />
-            <EnvironmentSwitcher project={project} environments={environments} environment={environment} view={view} services={services} onDone={() => void mutate()} />
-            {can("services.manage") && (
-              <Link href={newHref} className={buttonVariants({ variant: "primary", size: "sm" })}>
-                <Plus /> New service
-              </Link>
-            )}
-          </>
-        }
-      />
-      {view === "canvas" && (services.length > 0 || kept.length > 0) ? (
-        <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-8 sm:px-8">
-          <div className="h-[70dvh] min-h-[380px] overflow-hidden rounded-xl border border-line bg-sunken sm:h-[calc(100dvh-10rem)] sm:min-h-[460px]">
-            <ProjectCanvas
-              key={environment.id}
-              projectId={project.id}
-              environmentId={environment.id}
-              environmentName={environment.name}
-              services={services}
-              kept={kept}
-              onKeptChange={() => void mutate()}
-              saved={positions}
-              canManage={can("services.manage")}
-            />
-          </div>
+      {onCanvas ? (
+        <div className="relative h-dvh min-h-[380px] overflow-hidden bg-sunken">
+          <FloatingTopBar items={[...breadcrumbs, { label: project.name }]} actions={actions} />
+          <ProjectCanvas
+            key={environment.id}
+            projectId={project.id}
+            environmentId={environment.id}
+            environmentName={environment.name}
+            services={services}
+            kept={kept}
+            onKeptChange={() => void mutate()}
+            saved={positions}
+            canManage={can("services.manage")}
+          />
         </div>
       ) : (
-        <PageBody>
-          {services.length || kept.length ? (
-            <div className="flex flex-col gap-8">
-              {groups.map((g) => {
-                return (
-                  <section key={g.key} className="flex flex-col gap-3">
-                    {g.label && (
-                      <h2 className="flex items-center gap-2 text-sm font-medium text-fg-2">
-                        {g.label}
-                        <span className="rounded-md bg-surface-2 px-1.5 py-px text-xs font-medium text-muted-foreground tabular-nums">{g.services.length}</span>
-                      </h2>
-                    )}
-                    {view === "list" ? (
-                      <Card className="@container/list divide-y divide-line overflow-hidden">
-                        {g.services.map((s) => (
-                          <ServiceRow key={s.id} projectId={project.id} s={s} />
-                        ))}
-                      </Card>
-                    ) : (
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        {g.services.map((s) => (
-                          <ServiceCard key={s.id} projectId={project.id} s={s} />
-                        ))}
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-              <KeptList kept={kept} actions={keptActions} />
-              {keptDialog}
-            </div>
-          ) : (
-            <Card>
-              <EmptyState
-                icon={<Layers3 />}
-                title={`Nothing in ${environment.name} yet`}
-                description="Deploy from a Git repository or Docker image, add a database, or start a one-click service."
-                action={
-                  can("services.manage") && (
-                    <Link href={newHref} className={buttonVariants({ variant: "primary", size: "sm" })}>
-                      <Plus /> New service
-                    </Link>
-                  )
-                }
-              />
-            </Card>
-          )}
-        </PageBody>
+        <>
+          <PageHeader breadcrumbs={breadcrumbs} title={project.name} description={project.description} actions={actions} />
+          <PageBody>
+            {services.length || kept.length ? (
+              <div className="flex flex-col gap-8">
+                {groups.map((g) => {
+                  return (
+                    <section key={g.key} className="flex flex-col gap-3">
+                      {g.label && (
+                        <h2 className="flex items-center gap-2 text-sm font-medium text-fg-2">
+                          {g.label}
+                          <span className="rounded-md bg-surface-2 px-1.5 py-px text-xs font-medium text-muted-foreground tabular-nums">{g.services.length}</span>
+                        </h2>
+                      )}
+                      {view === "list" ? (
+                        <Card className="@container/list divide-y divide-line overflow-hidden">
+                          {g.services.map((s) => (
+                            <ServiceRow key={s.id} projectId={project.id} s={s} />
+                          ))}
+                        </Card>
+                      ) : (
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                          {g.services.map((s) => (
+                            <ServiceCard key={s.id} projectId={project.id} s={s} />
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+                <KeptList kept={kept} actions={keptActions} />
+                {keptDialog}
+              </div>
+            ) : (
+              <Card>
+                <EmptyState
+                  icon={<Layers3 />}
+                  title={`Nothing in ${environment.name} yet`}
+                  description="Deploy from a Git repository or Docker image, add a database, or start a one-click service."
+                  action={
+                    can("services.manage") && (
+                      <Link href={newHref} className={buttonVariants({ variant: "primary", size: "sm" })}>
+                        <Plus /> New service
+                      </Link>
+                    )
+                  }
+                />
+              </Card>
+            )}
+          </PageBody>
+        </>
       )}
     </>
   );

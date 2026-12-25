@@ -36,7 +36,7 @@ import { resetCanvasLayout, saveCanvasPositions } from "@/server/actions/project
 import type { ServiceCardData } from "@/server/project-data";
 import type { KeptData } from "@/server/services/kept-data";
 import { cn, formatBytes } from "@/lib/utils";
-import { useCanvasFullscreen } from "@/hooks/use-canvas-fullscreen";
+import { CANVAS_FIT, useCanvasFullscreen } from "@/hooks/use-canvas-fullscreen";
 import { autoLayout, CARD_H, CARD_W, cardHeight, FRAME_PAD, FRAME_TOP, keptLayout, type Pos, VOLUME_LINE_H, VOLUME_LINES } from "@/lib/canvas-layout";
 import { TimeAgo } from "@/components/ui/misc";
 import { KeptIcon, KeptMenu, keptLabel, useKeptActions } from "./kept-data";
@@ -361,7 +361,7 @@ function CopyCardNode({ data, selected }: NodeProps<ServiceNode>) {
 
 const nodeTypes: NodeTypes = { service: ServiceCardNode, copy: CopyCardNode, kept: KeptCardNode };
 
-type UseEdge = Edge<{ variables: string[]; kind: "local" | "private" | "broken"; color: string; hideLabel: boolean }, "uses">;
+type UseEdge = Edge<{ variables: string[]; kind: "local" | "private" | "broken"; color: string; label: "none" | "short" | "full" }, "uses">;
 
 /** Colors for lines to services without an engine color, picked by the service so a line keeps its color. */
 const LINE_PALETTE = ["#0ea5e9", "#a855f7", "#f59e0b", "#14b8a6", "#ec4899", "#84cc16", "#6366f1", "#f97316"];
@@ -372,13 +372,13 @@ function lineColor(target: ServiceCardData) {
   return `color-mix(in oklab, ${base} 78%, var(--foreground))`;
 }
 
-/** A use: the line, and a small pill with the variables it goes through. */
+/** A use: the line, and a small pill with the variables it goes through, when it is pointed at or names are always shown. */
 function UseEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, markerEnd, style }: EdgeProps<UseEdge>) {
   const [path, labelX, labelY] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition });
   const vars = data?.variables ?? [];
   const text = vars.length > 2 ? `${vars.slice(0, 2).join(", ")} +${vars.length - 2}` : vars.join(", ");
   // Hidden names: a broken line still says why it is broken.
-  if (data?.hideLabel && data.kind !== "broken") return <BaseEdge id={id} path={path} markerEnd={markerEnd} style={style} />;
+  if (data?.label === "none" && data.kind !== "broken") return <BaseEdge id={id} path={path} markerEnd={markerEnd} style={style} />;
   return (
     <>
       <BaseEdge id={id} path={path} markerEnd={markerEnd} style={style} />
@@ -390,7 +390,9 @@ function UseEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePosition, t
           }}
           title={data?.kind === "broken" ? `${vars.join(", ")}: the servers share no private network, so this name does not resolve.` : vars.join(", ")}
           className={cn(
-            "nodrag nopan pointer-events-auto absolute flex max-w-[180px] items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs leading-4",
+            "nodrag nopan absolute z-10 flex items-center gap-1 rounded-xl border px-2 py-0.5 font-mono text-xs leading-4",
+            // A name that shows because its line is pointed at must not take the pointer from the line.
+            data?.label === "full" ? "pointer-events-none max-w-[320px]" : "pointer-events-auto max-w-[180px]",
             data?.kind === "broken"
               ? "border-bad/40 bg-[color-mix(in_oklab,var(--bad)_14%,var(--card))] text-bad"
               : data?.kind === "private"
@@ -399,7 +401,7 @@ function UseEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePosition, t
           )}
         >
           {data?.kind === "broken" && <AlertTriangle className="size-3 flex-none" />}
-          <span className="truncate">{text}</span>
+          {data?.label === "full" ? <span className="min-w-0 whitespace-pre-line break-words">{vars.join("\n")}</span> : <span className="truncate">{text}</span>}
         </div>
       </EdgeLabelRenderer>
     </>
@@ -408,7 +410,10 @@ function UseEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePosition, t
 
 const edgeTypes: EdgeTypes = { uses: UseEdgeView };
 
-function edgesOf(services: ServiceCardData[], hideLabel: boolean): UseEdge[] {
+/** What is pointed at: a card (a copy counts as its app) or one line. */
+type Focus = { service: string } | { edge: string } | null;
+
+function edgesOf(services: ServiceCardData[], allLabels: boolean, focus: Focus): UseEdge[] {
   const byId = new Map(services.map((s) => [s.id, s]));
   const edges: UseEdge[] = [];
   for (const s of services)
@@ -417,14 +422,24 @@ function edgesOf(services: ServiceCardData[], hideLabel: boolean): UseEdge[] {
       if (!target) continue;
       const kind = u.broken ? "broken" : s.serverId !== target.serverId && u.private ? "private" : "local";
       const color = kind === "broken" ? "var(--bad)" : kind === "private" ? "var(--primary)" : lineColor(target);
+      const id = `${s.id}->${u.id}`;
+      const lit = !!focus && ("edge" in focus ? focus.edge === id : focus.service === s.id || focus.service === u.id);
+      const dim = !!focus && !lit;
       edges.push({
-        id: `${s.id}->${u.id}`,
+        id,
         type: "uses",
         source: s.id,
         target: u.id,
         animated: kind === "private",
-        data: { variables: u.variables, kind, color, hideLabel },
-        style: { stroke: color, strokeWidth: 1.5, strokeDasharray: kind === "broken" ? "5 4" : undefined },
+        data: { variables: u.variables, kind, color, label: dim ? "none" : lit ? ("edge" in focus ? "full" : "short") : allLabels ? "short" : "none" },
+        zIndex: lit ? 1 : 0,
+        style: {
+          stroke: color,
+          strokeWidth: lit ? 2 : 1.5,
+          strokeDasharray: kind === "broken" ? "5 4" : undefined,
+          opacity: dim ? 0.12 : lit ? 1 : 0.6,
+          transition: "opacity 150ms",
+        },
         markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
       });
     }
@@ -497,9 +512,20 @@ function Canvas({ projectId, environmentId, environmentName, services, kept, onK
   React.useEffect(() => {
     setNodes((prev) => build(prev));
   }, [build, setNodes]);
-  // Variable names on the lines, hidden or shown in this browser.
-  const [hideLabels, toggleLabels] = useCollapsed("serve.canvas.hideLabels");
-  const edges = React.useMemo(() => edgesOf(services, hideLabels), [services, hideLabels]);
+  // Variable names show on the lines of what is pointed at; all of them at once when chosen in this browser.
+  const [allLabels, toggleLabels] = useCollapsed("serve.canvas.allLabels");
+  const [focus, setFocus] = React.useState<Focus>(null);
+  const edges = React.useMemo(() => edgesOf(services, allLabels, focus), [services, allLabels, focus]);
+  // The services that stay bright: both ends of every line of what is pointed at. Null: all of them.
+  const bright = React.useMemo(() => {
+    const lit = edges.filter((e) => focus && ("edge" in focus ? e.id === focus.edge : e.source === focus.service || e.target === focus.service));
+    // A service without lines has nothing to point out.
+    return lit.length ? new Set(lit.flatMap((e) => [e.source, e.target])) : null;
+  }, [edges, focus]);
+  const pointAt = (id: string) => {
+    const service = nodes.find((n) => n.id === id)?.data.s.id;
+    setFocus(service && edges.some((e) => e.source === service || e.target === service) ? { service } : null);
+  };
 
   const { actions: keptActions, dialog: keptDialog } = useKeptActions(projectId, environmentName, canManage, onKeptChange);
   // Kept data sits where it was dragged or saved; else once under the services as laid out (saved
@@ -526,7 +552,14 @@ function Canvas({ projectId, environmentId, environmentName, services, kept, onK
       };
     });
   }, [kept, baseKey, stored, keptMoved, keptActions, canManage]);
-  const allNodes = React.useMemo(() => [...nodes, ...keptNodes], [nodes, keptNodes]);
+  const allNodes = React.useMemo(
+    () =>
+      [...nodes, ...keptNodes].map((n) => ({
+        ...n,
+        className: cn("transition-opacity", bright && !(n.type !== "kept" && bright.has((n as ServiceNode).data.s.id)) && "opacity-25"),
+      })),
+    [nodes, keptNodes, bright],
+  );
 
   // Refreshed after saving, so the page cache (used by Back) knows the new places.
   const save = useAction((positions: Record<string, Pos>) => saveCanvasPositions(environmentId, positions));
@@ -535,7 +568,7 @@ function Canvas({ projectId, environmentId, environmentName, services, kept, onK
       setNodes(build([]).map((n) => ({ ...n, position: auto[n.id] ?? n.position })));
       setKeptMoved({});
       keptPlaced.current = {};
-      requestAnimationFrame(() => void flow.fitView({ padding: 0.2, duration: 300 }));
+      requestAnimationFrame(() => void flow.fitView({ ...CANVAS_FIT, duration: 300 }));
     },
   });
 
@@ -563,11 +596,24 @@ function Canvas({ projectId, environmentId, environmentName, services, kept, onK
           const moved = Object.fromEntries(dragged.map((n) => [n.id, n.position]));
           if (Object.keys(moved).length) void save.run(moved);
         }}
+        onNodeMouseEnter={(_e, node) => pointAt(node.id)}
+        onNodeMouseLeave={() => setFocus(null)}
+        // A tap counts as pointing at a line; a tap beside it ends that.
+        onEdgeMouseEnter={(_e, edge) => setFocus({ edge: edge.id })}
+        onEdgeMouseLeave={() => setFocus(null)}
+        onEdgeClick={(_e, edge) => setFocus({ edge: edge.id })}
+        onPaneClick={() => setFocus(null)}
+        // Tab to a card does the same as pointing at it.
+        onFocus={(e) => {
+          const id = e.target.matches(".react-flow__node:focus-visible") && e.target.getAttribute("data-id");
+          if (id) pointAt(id);
+        }}
+        onBlur={() => setFocus(null)}
         nodesConnectable={false}
         edgesFocusable={false}
         elementsSelectable
         fitView
-        fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
+        fitViewOptions={CANVAS_FIT}
         minZoom={0.25}
         maxZoom={1.75}
         proOptions={{ hideAttribution: true }}
@@ -575,41 +621,44 @@ function Canvas({ projectId, environmentId, environmentName, services, kept, onK
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="var(--input)" />
         <ServerFrames nodes={nodes} canManage={canManage} setNodes={setNodes} stored={stored} onMoved={(moved) => void save.run(moved)} />
       </ReactFlow>
-      <div className="absolute bottom-4 left-4 flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 backdrop-blur">
-        <ToolButton label="Zoom out" onClick={() => void flow.zoomOut({ duration: 200 })}>
-          <Minus />
-        </ToolButton>
-        <ToolButton label="Zoom in" onClick={() => void flow.zoomIn({ duration: 200 })}>
-          <Plus />
-        </ToolButton>
-        <ToolButton label="Fit to screen" onClick={() => void flow.fitView({ padding: 0.2, duration: 300, maxZoom: 1 })}>
-          <Scan />
-        </ToolButton>
-        <ToolButton label={hideLabels ? "Show variable names" : "Hide variable names"} onClick={toggleLabels}>
-          {hideLabels ? <Captions /> : <CaptionsOff />}
-        </ToolButton>
-        <ToolButton label={fs.full ? "Exit full screen" : "Full screen"} onClick={fs.toggle}>
-          {fs.full ? <Minimize2 /> : <Maximize2 />}
-        </ToolButton>
-        {canManage && (
-          <ToolButton
-            label="Arrange automatically"
-            onClick={async () => {
-              if (
-                await confirm({
-                  title: "Arrange automatically?",
-                  description: "Services go back to automatic places for everyone. Moved cards lose their places.",
-                  confirmLabel: "Arrange",
-                })
-              )
-                void reset.run();
-            }}
-          >
-            <LayoutGrid />
+      {/* On the left: the lower right corner holds the running deployments and problems. */}
+      <div className="pointer-events-none absolute bottom-4 left-4 flex items-end gap-2 *:pointer-events-auto">
+        <div className="flex items-center gap-1 rounded-xl border border-line bg-surface/95 p-1 backdrop-blur">
+          <ToolButton label="Zoom out" onClick={() => void flow.zoomOut({ duration: 200 })}>
+            <Minus />
           </ToolButton>
-        )}
+          <ToolButton label="Zoom in" onClick={() => void flow.zoomIn({ duration: 200 })}>
+            <Plus />
+          </ToolButton>
+          <ToolButton label="Fit to screen" onClick={() => void flow.fitView({ ...CANVAS_FIT, duration: 300 })}>
+            <Scan />
+          </ToolButton>
+          <ToolButton label={allLabels ? "Show variable names only when pointing" : "Always show variable names"} onClick={toggleLabels}>
+            {allLabels ? <CaptionsOff /> : <Captions />}
+          </ToolButton>
+          <ToolButton label={fs.full ? "Exit full screen" : "Full screen"} onClick={fs.toggle}>
+            {fs.full ? <Minimize2 /> : <Maximize2 />}
+          </ToolButton>
+          {canManage && (
+            <ToolButton
+              label="Arrange automatically"
+              onClick={async () => {
+                if (
+                  await confirm({
+                    title: "Arrange automatically?",
+                    description: "Services go back to automatic places for everyone. Moved cards lose their places.",
+                    confirmLabel: "Arrange",
+                  })
+                )
+                  void reset.run();
+              }}
+            >
+              <LayoutGrid />
+            </ToolButton>
+          )}
+        </div>
+        <Legend services={services} />
       </div>
-      <Legend services={services} />
       {keptDialog}
     </div>
   );
@@ -641,7 +690,7 @@ function Legend({ services }: { services: ServiceCardData[] }) {
     { on: uses.some((x) => x.u.broken), color: "var(--bad)", dash: true, text: "Not reachable: no shared network" },
   ].filter((k) => k.on);
   return (
-    <div className="absolute right-4 bottom-4 hidden flex-col gap-1.5 rounded-xl border border-line bg-surface/95 px-3 py-2.5 text-xs text-muted-foreground backdrop-blur sm:flex">
+    <div className="hidden flex-col gap-1.5 rounded-xl border border-line bg-surface/95 px-3 py-3 text-xs text-muted-foreground backdrop-blur xl:flex">
       {kinds.map((k) => (
         <span key={k.text} className="flex items-center gap-2">
           <svg width="22" height="6" aria-hidden>

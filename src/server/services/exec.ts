@@ -94,8 +94,10 @@ export async function execCommand(
   const max = opts.maxOutput ?? 256_000;
   let output = "";
   const sink = new PassThrough();
+  // A character may be split over two chunks.
+  const decoder = new TextDecoder();
   sink.on("data", (chunk: Buffer) => {
-    const text = chunk.toString("utf8");
+    const text = decoder.decode(chunk, { stream: true });
     if (output.length < max) output += text;
     opts.onData?.(text);
   });
@@ -133,7 +135,7 @@ export async function execCommand(
   }
   // Dropping the stream does not stop the command: Docker has no call to kill an exec, so it would
   // keep running (and holding locks or load) in the container.
-  if (timedOut) await killMarked(container, marker);
+  if (timedOut || opts.signal?.aborted) await killMarked(container, marker);
   return {
     exitCode: timedOut ? 124 : (info?.ExitCode ?? (opts.signal?.aborted ? 130 : 1)),
     output: output.length >= max ? `${output}\n… output truncated` : output,

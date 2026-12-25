@@ -116,6 +116,24 @@ const TOOLS: Tool[] = [
     run: (a) => ({ method: "GET", path: `/services/${seg(a.serviceId)}/scan` }),
   },
   {
+    name: "run_command",
+    title: "Run a command in a service",
+    description:
+      "Runs a shell command (sh -c) in a running container of a service, waits for it and gives its exit code and the end of its output. For migrations, one-off scripts and looking around. It can change or delete data. Nobody can answer a prompt: pass flags like --yes. The command is stopped at the timeout. target picks one compose service or container; without it the first one runs it.",
+    input: z.object({
+      serviceId: id("service"),
+      command: z.string().min(1).max(4000).describe("Like: npx prisma migrate deploy"),
+      target: z.string().optional().describe("A compose service or container name"),
+      timeoutSeconds: z.number().int().min(1).max(900).optional().describe("50 when left out. Your own tool may give up after 60 seconds"),
+    }),
+    annotations: { destructiveHint: true, idempotentHint: false, openWorldHint: true },
+    run: (a) => ({
+      method: "POST",
+      path: `/services/${seg(a.serviceId)}/exec`,
+      body: { command: a.command, target: a.target, timeoutSeconds: a.timeoutSeconds ?? 50, json: true },
+    }),
+  },
+  {
     name: "control_service",
     title: "Start, stop or restart a service",
     description: "Stop takes the service offline until it is started again. Its data stays.",
@@ -261,7 +279,7 @@ async function callApi(request: Request, call: ApiCall) {
   for (const h of ["content-length", "content-type", "accept", "mcp-protocol-version", "mcp-session-id"]) headers.delete(h);
   const hasBody = call.method !== "GET" && call.method !== "DELETE";
   if (hasBody) headers.set("content-type", "application/json");
-  const res = await handleApi(new Request(url, { method: call.method, headers, body: hasBody ? JSON.stringify(call.body ?? {}) : undefined }), call.path);
+  const res = await handleApi(new Request(url, { method: call.method, headers, body: hasBody ? JSON.stringify(call.body ?? {}) : undefined, signal: request.signal }), call.path);
   const text = res.headers.get("content-type")?.startsWith("text/event-stream") ? await readFor(res, STREAM_MS) : await readCapped(res, MAX_READ);
   const shown = cut(text, call.offset ?? 0, call.method === "GET");
   return { ok: res.ok, text: res.ok ? shown : `HTTP ${res.status}: ${shown}` };

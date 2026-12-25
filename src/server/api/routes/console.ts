@@ -163,10 +163,15 @@ export const consoleRoutes: ApiRoute[] = [
     tag: "Console",
     summary: "Run a command in a container",
     description:
-      "Runs `sh -c command` in a running container of the service (the first one, or target: a compose service, container name or id; replica: its number) and streams the output as plain text, standard output and errors together. The last line is a NUL character followed by the exit code. It stops after 15 minutes. Services with host-level access need an admin of the Root organization, as in the dashboard.",
+      "Runs `sh -c command` in a running container of the service (the first one, or target: a compose service, container name or id; replica: its number) and streams the output as plain text, standard output and errors together. The last line is a NUL character followed by the exit code. With json: true the answer comes when the command ends: { exitCode, timedOut, truncated, output }, with the last 64 KB of the output. The command is stopped after timeoutSeconds (900 at most, the default), and when the request is closed. Services with host-level access need an admin of the Root organization, as in the dashboard.",
     needs: ["console.access"],
     produces: "text/plain",
-    body: z.object({ command: z.string().trim().min(1, "Enter a command").max(4000), ...pick }),
+    body: z.object({
+      command: z.string().trim().min(1, "Enter a command").max(4000),
+      json: z.boolean().optional(),
+      timeoutSeconds: z.number().int().min(1).max(900).default(900),
+      ...pick,
+    }),
     handler: async ({ auth, params, body, request }) => {
       const service = await consoleService(auth, params.serviceId);
       const target = await container(service, body);
@@ -179,8 +184,13 @@ export const consoleRoutes: ApiRoute[] = [
         targetId: service.id,
         message: `Ran \`${body.command.slice(0, 80)}\` in ${service.name}`,
       });
-      const { execResponse } = await import("@/server/services/console");
-      return execResponse(target, body.command, request.signal);
+      const { execResponse, execResult } = await import("@/server/services/console");
+      if (!body.json) return execResponse(target, body.command, request.signal, body.timeoutSeconds);
+      try {
+        return await execResult(target, body.command, body.timeoutSeconds, request.signal);
+      } catch (e) {
+        throw new ApiError(502, `Could not run the command: ${(e as Error).message}`);
+      }
     },
   }),
   route({

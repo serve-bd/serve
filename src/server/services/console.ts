@@ -45,8 +45,30 @@ export async function pickConsoleContainer(service: Service, opts: { target?: st
   throw new Error(`There is no running replica ${opts.replica}.${running.length ? ` Running: ${[...new Set(running)].join(", ")}.` : ""}`);
 }
 
+/** The most output a JSON answer holds: the end of it, where errors are. */
+const JSON_OUTPUT = 64 * 1024;
+
+/** Runs a one-off command to its end and gives the result in one piece. Stops it when the caller goes away. */
+export async function execResult(container: { id: string; docker: Docker }, command: string, timeoutSeconds: number, signal: AbortSignal) {
+  let output = "";
+  let truncated = false;
+  const result = await execCommand(container.id, command, {
+    signal,
+    timeoutSeconds,
+    docker: container.docker,
+    onData: (text) => {
+      output += text;
+      if (output.length > JSON_OUTPUT) {
+        output = output.slice(-JSON_OUTPUT);
+        truncated = true;
+      }
+    },
+  });
+  return { exitCode: result.exitCode, timedOut: result.timedOut, truncated, output };
+}
+
 /** Runs a one-off command and streams its output as plain text. The last line is "\u0000<exit code>". */
-export function execResponse(container: { id: string; docker: Docker }, command: string, signal: AbortSignal) {
+export function execResponse(container: { id: string; docker: Docker }, command: string, signal: AbortSignal, timeoutSeconds = 900) {
   const encoder = new TextEncoder();
   const abort = new AbortController();
   signal.addEventListener("abort", () => abort.abort());
@@ -60,7 +82,7 @@ export function execResponse(container: { id: string; docker: Docker }, command:
         }
       };
       try {
-        const result = await execCommand(container.id, command, { onData: push, signal: abort.signal, timeoutSeconds: 900, docker: container.docker });
+        const result = await execCommand(container.id, command, { onData: push, signal: abort.signal, timeoutSeconds, docker: container.docker });
         push(`\n\u0000${result.exitCode}`);
       } catch (e) {
         push(`${(e as Error).message}\n\u00001`);

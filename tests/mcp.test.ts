@@ -56,6 +56,13 @@ describe("MCP server", () => {
     expect((await rpc("initialize", { protocolVersion: "1999-01-01" }))?.result).toMatchObject({ protocolVersion: "2025-06-18" });
   });
 
+  it("runs a command with an answer in one piece and a time limit", async () => {
+    await call("run_command", { serviceId: "s1", command: "ls" });
+    expect(calls[0]).toMatchObject({ method: "POST", url: "https://serve.example.com/api/v1/services/s1/exec" });
+    expect(JSON.parse(calls[0].body!)).toEqual({ command: "ls", timeoutSeconds: 50, json: true });
+    expect(toolList().find((t) => t.name === "run_command")?.annotations).toMatchObject({ destructiveHint: true });
+  });
+
   it("answers no notification and refuses what is not JSON-RPC", async () => {
     expect(await handleMessage(request, { jsonrpc: "2.0", method: "notifications/initialized" }, ctx)).toBeNull();
     expect(await handleMessage(request, { id: 1, method: "ping" }, ctx)).toMatchObject({ error: { code: -32600 } });

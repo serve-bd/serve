@@ -1,0 +1,1 @@
+ALTER TABLE "deployment" ADD COLUMN "github_deployment_id" text;

@@ -59,6 +59,7 @@ export type JobType =
   | "database.branch"
   | "mesh.sync"
   | "commit.status"
+  | "github.inactive"
   | "tunnel.sync"
   | "cloudflare-tunnel.settle";
 
@@ -67,6 +68,7 @@ export type JobPayloads = {
   deploy: { deploymentId: string; force?: boolean };
   "mesh.sync": Record<string, never>;
   /** Report a deployment's state on its commit; `status` is the state it was queued for. */
+  "github.inactive": { credentialId: string; repository: string; id: string };
   "commit.status": { deploymentId: string; status: import("@/server/db/schema").DeploymentStatus };
   "tunnel.sync": Record<string, never>;
   /** After names moved between Cloudflare Tunnels: Cloudflare keeps sending them to the old tunnel for a few minutes, so its route goes only now. */

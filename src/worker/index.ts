@@ -171,8 +171,15 @@ async function handle(job: Job, signal: AbortSignal) {
     case "commit.status": {
       const { reportCommitStatus } = await import("@/server/git/commit-status");
       const q = job.payload as JobPayloads["commit.status"];
-      return void (await reportCommitStatus(q.deploymentId, q.status, { last: job.attempts >= job.maxAttempts }));
+      const opts = { last: job.attempts >= job.maxAttempts };
+      const { reportGithubDeployment } = await import("@/server/git/github-deployments");
+      // One that fails does not hold back the other.
+      const results = await Promise.allSettled([reportCommitStatus(q.deploymentId, q.status, opts), reportGithubDeployment(q.deploymentId, q.status, opts)]);
+      for (const r of results) if (r.status === "rejected") throw r.reason;
+      return;
     }
+    case "github.inactive":
+      return (await import("@/server/git/github-deployments")).markInactive(job.payload as JobPayloads["github.inactive"], { last: job.attempts >= job.maxAttempts });
     case "mesh.sync":
       return syncMesh();
     case "tunnel.sync":

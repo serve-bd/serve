@@ -17,6 +17,8 @@ export type GitSource = {
   webhook?: RepoWebhook | null;
   /** Report each deployment's state on its commit (a check on the provider). Unset: on. */
   commitStatuses?: boolean;
+  /** GitHub only: also make a GitHub deployment of each deployment. Unset: off. */
+  githubDeployments?: boolean;
 };
 
 export type ImageSource = {

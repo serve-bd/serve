@@ -50,6 +50,7 @@ async function teardown(services: (typeof schema.service.$inferSelect)[], remove
       else await sql.notify(CANCEL_CHANNEL, d.id);
     }
   }
+  if (!opts.leaveRunning) await (await import("@/server/git/github-deployments")).queueInactive(all).catch(() => {});
   // Remove repository webhooks Serve registered (best effort; the provider may be unreachable).
   const { removeRepoWebhook } = await import("@/server/git/repo-webhooks");
   for (const s of services) if (!s.parentServiceId && s.source?.type === "git" && s.source.webhook?.id) await removeRepoWebhook(s.source);

@@ -382,6 +382,9 @@ export default async function SettingsSectionPage(props: PageProps<"/projects/[p
           : undefined
       }
       commitStatusProblem={section === "source" && source?.type === "git" ? await (await import("@/server/git/commit-status")).commitStatusProblem(source.credentialId) : null}
+      githubDeploymentsProblem={
+        section === "source" && source?.type === "git" ? await (await import("@/server/git/commit-status")).commitStatusProblem(source.credentialId, "deployments") : null
+      }
     />
   );
 }

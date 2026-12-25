@@ -125,7 +125,7 @@ export async function buildManifest(credentialId: string) {
     setup_url: `${base}/api/github/setup`,
     setup_on_update: true,
     public: false,
-    default_permissions: { contents: "read", metadata: "read", pull_requests: "write", statuses: "write" },
+    default_permissions: { contents: "read", metadata: "read", pull_requests: "write", statuses: "write", deployments: "write" },
     default_events: ["push", "pull_request"],
   };
 }

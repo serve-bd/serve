@@ -47,6 +47,7 @@ export const JOB_LABELS: Record<string, string> = {
   "certificate.issue": "Certificate",
   "certificate.retire": "Certificate removal",
   "commit.status": "Commit status",
+  "github.inactive": "GitHub deployment update",
   cleanup: "Docker cleanup",
   "image.scan": "Image security scan",
   "ssh-key.rotate": "SSH key replacement",

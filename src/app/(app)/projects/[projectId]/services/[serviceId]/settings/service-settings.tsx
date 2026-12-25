@@ -48,7 +48,7 @@ import type { MonitorSummary } from "@/server/monitoring/queries";
 import { updateDatabaseSettings } from "@/server/actions/databases";
 
 type Source =
-  | { type: "git"; repository: string; branch: string; credentialId?: string | null; webhook?: RepoWebhook | null; commitStatuses?: boolean }
+  | { type: "git"; repository: string; branch: string; credentialId?: string | null; webhook?: RepoWebhook | null; commitStatuses?: boolean; githubDeployments?: boolean }
   | { type: "image"; image: string; registryId: string | null; registryUsername: string | null; hasPassword: boolean }
   | { type: "dockerfile"; content: string }
   | { type: "upload" };
@@ -116,6 +116,8 @@ type Props = {
   distribution?: Omit<React.ComponentProps<typeof DistributionSection>, "serviceId" | "projectId" | "slug" | "primary">;
   /** Why the git provider refused this service's commit statuses lately (only loaded for the Source page). */
   commitStatusProblem?: string | null;
+  /** The same for GitHub Deployments. */
+  githubDeploymentsProblem?: string | null;
   /** Database services of the environment, for "back up before each deploy". */
   deployDatabases?: { id: string; name: string }[];
 };
@@ -211,11 +213,22 @@ function CommitStatusRow({
   return <SwitchRow title="Report deployments on commits" description={description} checked={checked && !!name} disabled={!name} onCheckedChange={onChange} />;
 }
 
+function GitProblem({ text }: { text?: string | null }) {
+  if (!text) return null;
+  return (
+    <p className="flex gap-2 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
+      <TriangleAlert className="mt-px size-3.5 flex-none text-warn" />
+      <span>{text} Serve tries again with a later deployment.</span>
+    </p>
+  );
+}
+
 export function ServiceSettings(props: Props) {
   const router = useRouter();
   const can = useCan();
   const confirm = useConfirm();
   const { service } = props;
+  const savedCredential = service.source?.type === "git" ? service.source.credentialId : null;
   const save = useAction((patch: Parameters<typeof updateService>[1]) => updateService(service.id, patch));
   // Kept outside the page so it survives moving between settings sub-pages.
   const pendingApply = usePendingApply(service.id);
@@ -329,6 +342,7 @@ export function ServiceSettings(props: Props) {
               credentialId: service.source.credentialId ?? "public",
               autoDeploy: service.autoDeploy,
               commitStatuses: service.source.commitStatuses !== false,
+              githubDeployments: service.source.githubDeployments === true,
             }}
             onSave={(v) =>
               save.run({
@@ -338,7 +352,7 @@ export function ServiceSettings(props: Props) {
                   branch: v.branch,
                   credentialId: v.credentialId === "public" ? null : v.credentialId,
                   // A preview follows its app's choice.
-                  ...(service.isPreview ? {} : { commitStatuses: v.commitStatuses }),
+                  ...(service.isPreview ? {} : { commitStatuses: v.commitStatuses, githubDeployments: v.githubDeployments }),
                 },
                 autoDeploy: v.autoDeploy,
               })
@@ -375,15 +389,18 @@ export function ServiceSettings(props: Props) {
                 {!service.isPreview && (
                   <CommitStatusRow credentialId={v.credentialId} credentials={props.credentials} checked={v.commitStatuses} onChange={(c) => set({ commitStatuses: c })} />
                 )}
-                {!service.isPreview &&
-                  v.commitStatuses &&
-                  props.commitStatusProblem &&
-                  v.credentialId === (service.source?.type === "git" ? service.source.credentialId : null) && (
-                    <p className="flex gap-2 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-2">
-                      <TriangleAlert className="mt-px size-3.5 flex-none text-warn" />
-                      <span>{props.commitStatusProblem} Serve tries again with a later deployment.</span>
-                    </p>
-                  )}
+                {!service.isPreview && v.commitStatuses && v.credentialId === savedCredential && <GitProblem text={props.commitStatusProblem} />}
+                {!service.isPreview && /^github/.test(props.credentials.find((c) => c.id === v.credentialId)?.provider ?? "") && (
+                  <>
+                    <SwitchRow
+                      title="GitHub Deployments"
+                      description="Also lists each deployment under Deployments in the repository, with a button on the pull request that opens the app."
+                      checked={v.githubDeployments}
+                      onCheckedChange={(c) => set({ githubDeployments: c })}
+                    />
+                    {v.githubDeployments && v.credentialId === savedCredential && <GitProblem text={props.githubDeploymentsProblem} />}
+                  </>
+                )}
               </>
             )}
           </Section>

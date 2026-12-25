@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import type { DeploymentStatus, GitProviderType } from "@/server/db/schema";
 import { apiBase, authHeaders } from "./providers";
@@ -160,8 +160,9 @@ export async function blockedFor(credentialId: string): Promise<Block | null> {
   return block && block.until > Date.now() ? block : null;
 }
 
-async function block(credentialId: string, message: string) {
-  const value: Block = { message, until: Date.now() + BLOCK_MS };
+const block = (credentialId: string, message: string) => saveBlock(credentialId, { message, until: Date.now() + BLOCK_MS });
+
+export async function saveBlock(credentialId: string, value: Block) {
   await db
     .insert(schema.setting)
     .values({ key: `${BLOCK_PREFIX}${credentialId}`, value })
@@ -170,7 +171,8 @@ async function block(credentialId: string, message: string) {
 
 /** Forget a refusal (the permission was granted, or a status went through). */
 export async function clearCommitStatusBlock(credentialId: string) {
-  await db.delete(schema.setting).where(eq(schema.setting.key, `${BLOCK_PREFIX}${credentialId}`));
+  // GitHub Deployments keep their own refusal (see github-deployments).
+  await db.delete(schema.setting).where(inArray(schema.setting.key, [`${BLOCK_PREFIX}${credentialId}`, `${BLOCK_PREFIX}${credentialId}:deployments`]));
 }
 
 /** One line in the deployment's log, once per deployment, when its status could not be sent. */
@@ -189,8 +191,16 @@ async function logOnce(deploymentId: string, message: string) {
 
 /** Everything a report needs, read at send time. */
 export type ReportContext = {
-  deployment: { id: string; status: DeploymentStatus; error: string | null; commitSha: string | null; rollbackOf: string | null; upload: unknown };
-  service: { id: string; name: string; projectId: string; preview: boolean; environment: string | null; source: unknown; enabled: boolean };
+  deployment: {
+    id: string;
+    status: DeploymentStatus;
+    error: string | null;
+    commitSha: string | null;
+    rollbackOf: string | null;
+    upload: unknown;
+    githubDeploymentId?: string | null;
+  };
+  service: { id: string; name: string; projectId: string; preview: boolean; environment: string | null; source: unknown; enabled: boolean; githubDeployments?: boolean };
   credential: Credential | null;
 };
 
@@ -210,7 +220,34 @@ export type ReportResult = "sent" | "skipped" | "stale" | "blocked" | "refused" 
 /** Error for a failure worth another try (the provider was down): the job runs it again. */
 export class CommitStatusRetry extends Error {}
 
-const SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/i;
+export const SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/i;
+
+/** Sends a request with the connection's own token, once more with a fresh one when it was refused. */
+export async function sendAs(cred: Credential, req: StatusRequest, deps: Pick<ReportDeps, "token" | "send">): Promise<SendOutcome & { text: string }> {
+  const headersFor = (token: string): Record<string, string> => ({
+    ...(cred.provider === "github-app" ? { authorization: `Bearer ${token}` } : authHeaders(cred.provider, token, { oauth: !!cred.oauthAppId })),
+    accept: statusProvider(cred.provider) === "github" ? "application/vnd.github+json" : "application/json",
+    "content-type": "application/json",
+  });
+  let token: Awaited<ReturnType<ReportDeps["token"]>>;
+  try {
+    token = await deps.token(cred);
+  } catch (e) {
+    // No token (an app removed on GitHub, an OAuth connection that needs reconnecting): the reason as it is.
+    return { ok: false, permission: false, retry: false, message: (e as Error).message, text: "" };
+  }
+  try {
+    let res = await deps.send(req, headersFor(token.value), cred);
+    // A token that expired early (OAuth, an app's installation token): once more with a fresh one.
+    // An app's token also carries the permissions it had when made: a 403 may be from before they were accepted.
+    const stale = res.status === 401 || (res.status === 403 && cred.provider === "github-app");
+    if (stale && token.refresh) res = await deps.send(req, headersFor(await token.refresh()), cred);
+    return { ...readAnswer(cred.provider, res), text: res.text };
+  } catch (e) {
+    // No answer (a timeout, DNS, the server offline): worth another try.
+    return { ok: false, permission: false, retry: true, message: `No answer from the provider: ${(e as Error).message || String(e)}`, text: "" };
+  }
+}
 
 /**
  * Sends the deployment's state to its git provider. `expected` is the state the job was queued
@@ -256,31 +293,7 @@ export async function reportCommitStatus(deploymentId: string, expected?: Deploy
     commitStatusFor(dep),
   );
 
-  const headersFor = (token: string): Record<string, string> => ({
-    ...(cred.provider === "github-app" ? { authorization: `Bearer ${token}` } : authHeaders(cred.provider, token, { oauth: !!cred.oauthAppId })),
-    accept: provider === "github" ? "application/vnd.github+json" : "application/json",
-    "content-type": "application/json",
-  });
-  let token: Awaited<ReturnType<ReportDeps["token"]>>;
-  try {
-    token = await deps.token(cred);
-  } catch (e) {
-    // No token (an app removed on GitHub, an OAuth connection that needs reconnecting): the reason as it is.
-    await deps.log(dep.id, (e as Error).message);
-    return "failed";
-  }
-  let outcome: SendOutcome;
-  try {
-    let res = await deps.send(req, headersFor(token.value), cred);
-    // A token that expired early (OAuth, an app's installation token): once more with a fresh one.
-    // An app's token also carries the permissions it had when made: a 403 may be from before they were accepted.
-    const stale = res.status === 401 || (res.status === 403 && cred.provider === "github-app");
-    if (stale && token.refresh) res = await deps.send(req, headersFor(await token.refresh()), cred);
-    outcome = readAnswer(cred.provider, res);
-  } catch (e) {
-    // No answer (a timeout, DNS, the server offline): worth another try.
-    outcome = { ok: false, permission: false, retry: true, message: `No answer from the provider: ${(e as Error).message || String(e)}` };
-  }
+  const outcome = await sendAs(cred, req, deps);
   if (outcome.ok) return "sent";
   if (outcome.permission) {
     await deps.block(cred.id, outcome.message);
@@ -292,7 +305,7 @@ export async function reportCommitStatus(deploymentId: string, expected?: Deploy
   return "failed";
 }
 
-async function loadContext(deploymentId: string): Promise<ReportContext | null> {
+export async function loadContext(deploymentId: string): Promise<ReportContext | null> {
   const [row] = await db
     .select({ deployment: schema.deployment, service: schema.service, environment: schema.environment.name })
     .from(schema.deployment)
@@ -311,12 +324,21 @@ async function loadContext(deploymentId: string): Promise<ReportContext | null> 
   const [cred] = credentialId ? await db.select().from(schema.gitCredential).where(eq(schema.gitCredential.id, credentialId)) : [null];
   return {
     deployment: row.deployment,
-    service: { id: s.id, name: owner.name, projectId: s.projectId, preview: !!parent, environment: row.environment, source: s.source, enabled },
+    service: {
+      id: s.id,
+      name: owner.name,
+      projectId: s.projectId,
+      preview: !!parent,
+      environment: row.environment,
+      source: s.source,
+      enabled,
+      githubDeployments: owner.source?.type === "git" && owner.source.githubDeployments === true,
+    },
     credential: cred ?? null,
   };
 }
 
-const defaultDeps: ReportDeps = {
+export const defaultDeps: ReportDeps = {
   load: loadContext,
   blocked: blockedFor,
   block,
@@ -383,7 +405,7 @@ export async function queueCommitStatuses(deploymentIds: string[]) {
 }
 
 /** The refusal the service's git connection got lately, for its settings page. */
-export async function commitStatusProblem(credentialId: string | null | undefined) {
+export async function commitStatusProblem(credentialId: string | null | undefined, what: "statuses" | "deployments" = "statuses") {
   if (!credentialId) return null;
-  return (await blockedFor(credentialId).catch(() => null))?.message ?? null;
+  return (await blockedFor(what === "statuses" ? credentialId : `${credentialId}:deployments`).catch(() => null))?.message ?? null;
 }

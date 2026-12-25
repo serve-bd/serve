@@ -929,6 +929,8 @@ export const deployment = pgTable(
     }>(),
     /** Files uploaded from the CLI that this deployment builds instead of cloning (a redeploy reuses them). */
     upload: jsonb("upload").$type<DeploymentUpload>(),
+    /** Its deployment on GitHub, for services that report there (see git/github-deployments). */
+    githubDeploymentId: text("github_deployment_id"),
     /** Fingerprint of the settings this deployment ran with: a different one now means a redeploy would apply changes. */
     configHash: text("config_hash"),
     /** Compose stacks: the file and images it ran. Deployments from before it was recorded cannot be rolled back. */

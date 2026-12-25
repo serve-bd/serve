@@ -564,6 +564,8 @@ const updateSchema = z.object({
         credentialId: z.string().nullable().optional(),
         /** Report deployments on their commits; left out, it stays as it was (on by default). */
         commitStatuses: z.boolean().optional(),
+        /** Make a GitHub deployment of each deployment; left out, it stays as it was (off by default). */
+        githubDeployments: z.boolean().optional(),
       }),
       z.object({
         type: z.literal("image"),
@@ -822,6 +824,7 @@ export async function updateService(serviceId: string, input: z.input<typeof upd
       if (data.source.type === "git") {
         await assertCredential(data.source.credentialId, ctx.org.id, data.source.repository);
         const commitStatuses = data.source.commitStatuses ?? (service.source?.type === "git" ? service.source.commitStatuses : undefined);
+        const githubDeployments = data.source.githubDeployments ?? (service.source?.type === "git" ? service.source.githubDeployments : undefined);
         patch.source = {
           type: "git",
           repository: normalizeRepoUrl(data.source.repository),
@@ -829,6 +832,7 @@ export async function updateService(serviceId: string, input: z.input<typeof upd
           credentialId: data.source.credentialId ?? null,
           // Only "off" is stored: unset means on.
           ...(commitStatuses === false ? { commitStatuses: false } : {}),
+          ...(githubDeployments ? { githubDeployments: true } : {}),
         };
       } else if (data.source.type === "dockerfile") {
         if (service.type !== "app") throw new UserError("Only apps can be built from a Dockerfile.");

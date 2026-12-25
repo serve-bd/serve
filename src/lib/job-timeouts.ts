@@ -42,6 +42,7 @@ const LIMITS: Record<string, number> = {
   "tunnel.sync": 15,
   "notification.deliver": 15,
   "commit.status": 5,
+  "github.inactive": 5,
 };
 
 /** What a job set for itself, read before it starts. */

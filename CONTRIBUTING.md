@@ -6,7 +6,7 @@ time on it.
 
 ## Set up
 
-You need Node.js 22, pnpm and Docker.
+You need Node.js 26, pnpm and Docker.
 
 ```sh
 git clone https://github.com/serve-bd/serve.git

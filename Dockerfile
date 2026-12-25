@@ -3,14 +3,15 @@
 # JavaScript, and building under emulation for other platforms is slow and crashes.
 # Only the pnpm version of package.json: the version bump of a release must not make the
 # dependency layers below miss the build cache.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS pm
+FROM --platform=$BUILDPLATFORM node:26-alpine AS pm
 COPY package.json /tmp/
 RUN node -e 'const p = require("/tmp/package.json"); require("fs").writeFileSync("/pm.json", JSON.stringify({ packageManager: p.packageManager }))'
 
-FROM --platform=$BUILDPLATFORM node:24-alpine AS deps
+FROM --platform=$BUILDPLATFORM node:26-alpine AS deps
 WORKDIR /app
-RUN corepack enable
 COPY --from=pm /pm.json ./package.json
+# The pnpm version package.json names (Node no longer brings corepack).
+RUN npm install -g "$(node -p 'require("./package.json").packageManager.split("+")[0]')"
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 # Packages come from the lockfile alone, so this layer stays cached until dependencies change.
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm fetch --frozen-lockfile
@@ -32,7 +33,7 @@ RUN for arch in amd64 arm64; do \
       CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=${SERVE_VERSION#v}" -o /out/serve-agent-linux-$arch . || exit 1; \
     done
 
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 # Checks the release signature of an image before an update installs it.
 COPY --from=ghcr.io/sigstore/cosign/cosign:v3.1.3@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8 /ko-app/cosign /usr/local/bin/cosign
 # Shown in Settings → Updates; set by the image workflow.

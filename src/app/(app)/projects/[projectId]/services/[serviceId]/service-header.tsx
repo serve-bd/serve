@@ -410,7 +410,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
                       title: `Redeploy ${service.name}?`,
                       description:
                         service.type === "database"
-                          ? "The database restarts with its current settings. Connections drop for a few seconds; the data stays."
+                          ? "The database restarts with its current settings. Connections drop until it is back: a few seconds, or longer for a new major version. The data stays."
                           : `${service.sourceType === "git" ? "Builds the latest commit and starts it" : "Starts a new version"} with the current settings. It takes over once it is healthy; if it fails, the running version stays.${pending ? " Saved setting changes apply with it." : ""}`,
                       confirmLabel: "Redeploy",
                     }))

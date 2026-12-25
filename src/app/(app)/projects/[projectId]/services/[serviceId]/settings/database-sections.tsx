@@ -938,7 +938,12 @@ export function ApplyBar({ pending, running, onApply, applying }: { pending: str
       <div className="flex min-w-0 flex-col">
         <span className="text-sm font-medium text-fg">Restart to apply</span>
         <span className="truncate text-xs text-muted-foreground">
-          {pending.join(", ")} changed. {running ? "The database restarts with a short downtime." : "Applies on the next start."}
+          {pending.join(", ")} changed.{" "}
+          {running
+            ? pending.includes("Version")
+              ? "The database is offline until the change is done."
+              : "The database restarts with a short downtime."
+            : "Applies on the next start."}
         </span>
       </div>
       {running && (

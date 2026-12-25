@@ -53,7 +53,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<typ
   const automated = useAutomatedBrowser();
   const [touched, setArmed] = React.useState(false);
   const armed = touched || automated;
-  const account = typeof autoComplete === "string" && ACCOUNT_AUTOCOMPLETE.has(autoComplete);
+  const account = typeof autoComplete === "string" && autoComplete.split(" ").some((t) => ACCOUNT_AUTOCOMPLETE.has(t));
   const own = React.useRef<HTMLInputElement | null>(null);
   const setRef = React.useCallback(
     (el: HTMLInputElement | null) => {
@@ -69,6 +69,8 @@ export const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<typ
   // button or Enter in one of its fields. Set on the element too, since React renders too late.
   React.useEffect(() => {
     if (armed || account) return;
+    // Focused (autoFocus) before React was ready to hear it: typing must work.
+    if (document.activeElement === own.current) setArmed(true);
     const arm = (e: Event) => {
       const input = own.current;
       const form = input?.form;

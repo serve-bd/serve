@@ -297,7 +297,8 @@ describe("private network helpers", () => {
     expect(Buffer.from(publicKey, "base64")).toHaveLength(32);
     expect(Buffer.from(privateKey, "base64")).toHaveLength(32);
     // The public key belongs to the private key.
-    const priv = createPrivateKey({ key: { kty: "OKP", crv: "X25519", d: Buffer.from(privateKey, "base64").toString("base64url"), x: "" }, format: "jwk" });
+    const der = Buffer.concat([Buffer.from("302e020100300506032b656e04220420", "hex"), Buffer.from(privateKey, "base64")]);
+    const priv = createPrivateKey({ key: der, format: "der", type: "pkcs8" });
     expect(Buffer.from(createPublicKey(priv).export({ format: "jwk" }).x ?? "", "base64url").toString("base64")).toBe(publicKey);
   });
 

@@ -337,8 +337,18 @@ const NOISE = /Using a password on the command line interface can be insecure|^\
 async function runIn(t: Commands, command: string, input: NodeJS.ReadableStream, gz: boolean, onOutput?: (text: string) => void, filter?: NodeJS.ReadWriteStream, partial = false) {
   const signal = jobSignal();
   signal?.throwIfAborted();
-  const marker = `SERVE_EXEC=${crypto.randomBytes(8).toString("hex")}`;
-  const exec = await t.container.exec({ Cmd: ["sh", "-c", command], AttachStdin: true, AttachStdout: true, AttachStderr: true, Env: [marker] });
+  const id = crypto.randomBytes(8).toString("hex");
+  const marker = `SERVE_EXEC=${id}`;
+  // Docker keeps the connection open, for up to a minute, when a command stops before it read all its
+  // input. So the command says itself that it is done, and with which exit code.
+  const ended = new RegExp(`${id}:(\\d+)\\n`);
+  const exec = await t.container.exec({
+    Cmd: ["sh", "-c", `(\n${command}\n)\nc=$?; printf '\\n%s\\n' "$SERVE_EXEC:$c"; exit $c`],
+    AttachStdin: true,
+    AttachStdout: true,
+    AttachStderr: true,
+    Env: [marker],
+  });
   const stream = await exec.start({ hijack: true, stdin: true });
   // A job past its time limit: what it runs in the container stops too, so a restore started after it
   // never meets it still writing.
@@ -352,11 +362,12 @@ async function runIn(t: Commands, command: string, input: NodeJS.ReadableStream,
   try {
     let output = "";
     let pending = "";
-    const mask = (text: string) => maskSecrets(t, text);
+    let stopped = false;
+    const mask = (text: string) => maskSecrets(t, text.replace(ended, ""));
     const flush = () => {
       const lines = pending.split("\n");
       pending = lines.pop() ?? "";
-      const text = mask(lines.filter((l) => !NOISE.test(l)).join("\n")).trim();
+      const text = mask(`${lines.filter((l) => !NOISE.test(l)).join("\n")}\n`).trim();
       if (text) onOutput?.(text);
     };
     ticker = onOutput ? setInterval(flush, 1000) : null;
@@ -365,6 +376,11 @@ async function runIn(t: Commands, command: string, input: NodeJS.ReadableStream,
       // Only the end is kept: a restore that reports progress for hours would otherwise fill memory.
       output = (output + c.toString()).slice(-65536);
       if (onOutput) pending += c.toString();
+      const code = ended.exec(output)?.[1];
+      if (code && (partial || code !== "0")) {
+        stopped = true;
+        (stream as unknown as { destroy: () => void }).destroy();
+      }
     });
     t.docker.modem.demuxStream(stream, sink, sink);
     const done = new Promise<void>((resolve) => {
@@ -407,8 +423,7 @@ async function runIn(t: Commands, command: string, input: NodeJS.ReadableStream,
         : null;
     const summary = onOutput ? (reason ?? lines.at(-1) ?? "") : clean.slice(-1500);
     if (exitCode !== null && exitCode !== 0) throw new Error(summary || `Command exited with ${exitCode}`);
-    const stoppedEarly = partial && exitCode === 0 && (readError as NodeJS.ErrnoException | null)?.code === "EPIPE";
-    if (readError && !stoppedEarly) throw new Error(`Reading the file failed: ${readError.message}`);
+    if (readError && !stopped) throw new Error(`Reading the file failed: ${readError.message}`);
     if (exitCode === null) throw new Error(clean.slice(-1500) || "The command did not finish");
     return clean;
   } finally {

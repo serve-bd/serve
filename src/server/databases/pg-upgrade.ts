@@ -97,8 +97,11 @@ type Side = { d: Docker; c: Docker.Container; user: string; password: string; si
 /** Runs a shell command as PostgreSQL's admin; `input` goes to its stdin. Its output, or an error with what it said. */
 async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?: (output: AsyncIterable<Buffer>) => Promise<void>) {
   s.signal?.throwIfAborted();
+  // Docker keeps the connection open, for up to a minute, when a command fails before it read all its
+  // input. So the command says itself that it failed.
+  const failed = `failed-${crypto.randomBytes(8).toString("hex")}`;
   const exec = await s.c.exec({
-    Cmd: ["sh", "-c", command],
+    Cmd: ["sh", "-c", input ? `(\n${command}\n)\nc=$?; [ $c = 0 ] || echo ${failed} >&2; exit $c` : command],
     AttachStdin: !!input,
     AttachStdout: true,
     AttachStderr: true,
@@ -109,7 +112,14 @@ async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?
   s.signal?.addEventListener("abort", stop, { once: true });
   let text = "";
   let errors = "";
-  const output = stdoutOf(stream, (e) => (errors = (errors + e).slice(-20_000)));
+  let stopped = false;
+  const output = stdoutOf(stream, (e) => {
+    errors = (errors + e).slice(-20_000);
+    if (!input || !errors.includes(failed)) return;
+    errors = errors.replace(failed, "");
+    stopped = true;
+    stream.destroy();
+  });
   try {
     const reading = out
       ? out(output)
@@ -132,7 +142,7 @@ async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?
     if (writing) stream.destroy();
     const unwritten = await written;
     s.signal?.throwIfAborted();
-    if (read) throw read;
+    if (read && !stopped) throw read;
     const code = await execExitCode(exec, 60_000);
     if (code !== 0) {
       const lines = errors.replaceAll(s.password, "***").trim().split("\n");

@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/ui/select";
 import { RequestLog } from "../metrics/request-log";
+import { RemovedLogs } from "./removed-logs";
 import * as React from "react";
 import { Pause, Play, Trash2 } from "lucide-react";
 import { LogViewer, type LogLine } from "@/components/log-viewer";
@@ -49,7 +50,7 @@ export function RuntimeLogs({
   /** The service's request log, shown next to the app's output (null: no domain, no requests). */
   requestLog?: { enabled: boolean; statuses: number[]; settingsHref: string } | null;
 }) {
-  const [mode, setMode] = React.useState<"logs" | "requests">("logs");
+  const [mode, setMode] = React.useState<"logs" | "requests" | "removed">("logs");
   const [container, setContainer] = React.useState<string | null>(
     initialContainer && containers.includes(initialContainer) ? initialContainer : labels && !replicas ? (containers[0] ?? null) : null,
   );
@@ -179,46 +180,40 @@ export function RuntimeLogs({
       />
     </div>
   );
-  if (!requestLog && !picker) return viewer;
+  const tabs = (
+    <div className="flex gap-1 rounded-xl bg-sunken p-1" role="tablist" aria-label="Logs">
+      {([["logs", requestLog ? "App logs" : "Live"], ...(requestLog ? [["requests", "Requests"] as const] : []), ["removed", "Removed"]] as const).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={mode === id}
+          onClick={() => setMode(id)}
+          className={cn("h-7 rounded-lg px-3 text-sm font-medium transition-all", mode === id ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+  if (mode === "removed") return <RemovedLogs serviceId={serviceId} tabs={tabs} />;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {requestLog ? (
-          <div className="flex gap-1 rounded-xl bg-sunken p-1" role="tablist" aria-label="Logs">
-            {(
-              [
-                ["logs", "App logs"],
-                ["requests", "Requests"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={mode === id}
-                onClick={() => setMode(id)}
-                className={cn("h-7 rounded-lg px-3 text-sm font-medium transition-all", mode === id ? "bg-surface text-fg" : "text-muted-foreground hover:text-fg")}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <span />
-        )}
+        {tabs}
         {mode === "logs" && picker}
       </div>
-      {mode === "logs" ? (
-        viewer
-      ) : (
+      {mode === "requests" && requestLog ? (
         <RequestLog
           serviceId={serviceId}
-          enabled={requestLog!.enabled}
-          statuses={requestLog!.statuses}
-          settingsHref={requestLog!.settingsHref}
+          enabled={requestLog.enabled}
+          statuses={requestLog.statuses}
+          settingsHref={requestLog.settingsHref}
           window={null}
           onClearWindow={() => {}}
         />
+      ) : (
+        viewer
       )}
     </div>
   );

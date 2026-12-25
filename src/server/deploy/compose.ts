@@ -1,3 +1,4 @@
+import { keepingStackLogs } from "@/server/docker/removed-logs";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -221,13 +222,17 @@ export async function composeUp(opts: ComposeRun) {
     opts.server && !opts.server.local
       ? remoteCompose(opts.server, opts, args, opts.log, opts.signal, opts.redact)
       : run("docker", [...composeArgs(opts), ...args], { isolatedEnv: true, cwd: opts.dir, onLine: opts.log, signal: opts.signal, redact: opts.redact });
-  if (opts.envNetwork) {
-    await compose(["up", "--no-start", "--build", "--remove-orphans", ...pull]);
-    await joinEnvNetwork(opts.server?.docker ?? docker, opts.projectName, opts.envNetwork, opts.main);
-    await compose(UP_ARGS);
-  } else {
-    await compose([...UP_ARGS, "--build", ...pull]);
-  }
+  const d = opts.server?.docker ?? docker;
+  // Compose replaces changed containers itself, and their logs would go with them.
+  await keepingStackLogs(d, opts.projectName, async () => {
+    if (opts.envNetwork) {
+      await compose(["up", "--no-start", "--build", "--remove-orphans", ...pull]);
+      await joinEnvNetwork(d, opts.projectName, opts.envNetwork, opts.main);
+      await compose(UP_ARGS);
+    } else {
+      await compose([...UP_ARGS, "--build", ...pull]);
+    }
+  });
 }
 
 /**

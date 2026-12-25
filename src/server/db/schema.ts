@@ -2215,3 +2215,27 @@ export const databaseUser = pgTable(
   },
   (t) => [uniqueIndex("database_user_service_username_idx").on(t.serviceId, t.username)],
 );
+
+/** The end of the logs of a container Serve removed (replaced by a deploy, or one that failed to start). */
+export const removedContainer = pgTable(
+  "removed_container",
+  {
+    id: id(),
+    serviceId: text("service_id")
+      .notNull()
+      .references(() => service.id, { onDelete: "cascade" }),
+    /** Not a reference: a deployment may be pruned before the logs of its containers. */
+    deploymentId: text("deployment_id"),
+    containerId: text("container_id").notNull().unique(),
+    name: text("name").notNull(),
+    image: text("image").notNull(),
+    /** Null when it still ran until Serve removed it. */
+    exitCode: integer("exit_code"),
+    oomKilled: boolean("oom_killed").notNull().default(false),
+    /** One line per log line, each with Docker's timestamp in front. */
+    logs: text("logs").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    removedAt: timestamp("removed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("removed_container_service_idx").on(t.serviceId, t.removedAt)],
+);

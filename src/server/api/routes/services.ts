@@ -1508,6 +1508,27 @@ export const serviceRoutes: ApiRoute[] = [
   }),
   route({
     method: "GET",
+    path: "/services/{serviceId}/logs/removed",
+    tag: "Logs",
+    summary: "Logs of removed containers",
+    description:
+      "Containers of the service that Serve removed (replaced by a deploy, or failed to start), newest first, and the last lines of one: container (an id from the list), or the newest. exitCode is null for one that ran until it was replaced.",
+    needs: ["logs.view"],
+    query: z.object({ container: z.string().optional(), tail: z.coerce.number().int().min(10).max(2000).default(200) }),
+    handler: async ({ auth, params, query }) => {
+      const { service } = await loadService(auth, params.serviceId);
+      const { listRemoved, removedLogs } = await import("@/server/services/removed-containers");
+      const containers = await listRemoved(service.id);
+      const chosen = query.container
+        ? containers.find((c) => c.id === query.container || (query.container!.length >= 12 && c.containerId.startsWith(query.container!)))
+        : containers[0];
+      if (query.container && !chosen) throw new ApiError(404, "No logs are kept for that container.");
+      const lines = chosen ? ((await removedLogs(service.id, chosen.id)) ?? "").split(/\r?\n/).filter(Boolean) : [];
+      return { containers, container: chosen?.id ?? null, lines: lines.slice(-query.tail) };
+    },
+  }),
+  route({
+    method: "GET",
     path: "/services/{serviceId}/containers",
     tag: "Services",
     summary: "List containers",

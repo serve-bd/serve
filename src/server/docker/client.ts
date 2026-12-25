@@ -219,16 +219,21 @@ export async function listServiceContainers(serviceId: string, all = true, d: Do
 
 export async function removeContainer(idOrName: string, timeout = 10, d: Docker = docker) {
   const container = d.getContainer(idOrName);
+  const { beforeRemove, readTail, saveRemoved } = await import("./removed-logs");
+  const info = await beforeRemove(container);
   try {
     await container.stop({ t: timeout });
   } catch {
     // already stopped or missing
   }
+  const logs = info ? await readTail(container) : null;
   try {
     await container.remove({ force: true, v: false });
   } catch {
-    // missing
+    // missing, or it could not be removed: its logs are still in Docker
+    return;
   }
+  if (info && logs !== null) await saveRemoved(info, logs).catch(() => {});
 }
 
 /** Demultiplex a docker log buffer (8 byte header frames) into text. */

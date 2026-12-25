@@ -99,6 +99,15 @@ const TOOLS: Tool[] = [
     run: (a) => ({ method: "GET", path: `/services/${seg(a.serviceId)}/logs`, query: { tail: a.tail, since: a.since } }),
   },
   {
+    name: "removed_container_logs",
+    title: "Logs of removed containers",
+    description:
+      "The last lines of containers a deploy replaced, or that failed to start and were removed. Lists them newest first with their exit code, and gives the lines of one: container (an id from the list), or the newest.",
+    input: z.object({ serviceId: id("service"), container: z.string().optional(), tail: z.number().int().min(10).max(2000).optional() }),
+    annotations: read,
+    run: (a) => ({ method: "GET", path: `/services/${seg(a.serviceId)}/logs/removed`, query: { container: a.container, tail: a.tail } }),
+  },
+  {
     name: "control_service",
     title: "Start, stop or restart a service",
     description: "Stop takes the service offline until it is started again. Its data stays.",

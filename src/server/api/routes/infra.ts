@@ -614,7 +614,7 @@ export const infraRoutes: ApiRoute[] = [
     path: "/s3-destinations/{destinationId}",
     tag: "Integrations",
     summary: "Change a backup storage destination",
-    description: "Leave accessKeyId and secretAccessKey out to keep the stored ones.",
+    description: "Leave accessKeyId and secretAccessKey out to keep the stored ones. For sftp, ftps and webdav a new endpoint needs secretAccessKey again.",
     needs: ["integrations.manage"],
     body: z.looseObject({ name: z.string(), endpoint: z.string(), bucket: z.string() }),
     handler: async ({ params, body }) => (await unwrap(integrations.updateS3Destination(params.destinationId, body as never))) ?? { ok: true },

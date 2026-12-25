@@ -319,6 +319,8 @@ function DestinationDialog({ destination, onClose }: { destination: Dest | null;
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const [withKey, setWithKey] = React.useState(false);
   const { kind } = provider;
+  // The stored password only goes to the address it was saved for.
+  const keeps = !!destination && form.endpoint === destination.endpoint;
   const save = useAction(
     () => {
       const { region, pathPrefix, trust, ...shared } = form;
@@ -369,8 +371,8 @@ function DestinationDialog({ destination, onClose }: { destination: Dest | null;
                     <Input value={form.accessKeyId} onChange={set("accessKeyId")} required={!destination} placeholder={destination?.accessKeyId} autoComplete="off" />
                   </Field>
                   {!withKey && (
-                    <Field label="Password" description={destination ? "Leave empty to keep the stored one." : undefined}>
-                      <Input type="password" value={form.secretAccessKey} onChange={set("secretAccessKey")} required={!destination} autoComplete="new-password" />
+                    <Field label="Password" description={keeps ? "Leave empty to keep the stored one." : undefined}>
+                      <Input type="password" value={form.secretAccessKey} onChange={set("secretAccessKey")} required={!keeps} autoComplete="new-password" />
                     </Field>
                   )}
                 </div>
@@ -389,7 +391,7 @@ function DestinationDialog({ destination, onClose }: { destination: Dest | null;
                     <Textarea
                       value={form.secretAccessKey}
                       onChange={(e) => setForm((f) => ({ ...f, secretAccessKey: e.target.value }))}
-                      required={!destination}
+                      required={!keeps}
                       rows={5}
                       spellCheck={false}
                       placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"

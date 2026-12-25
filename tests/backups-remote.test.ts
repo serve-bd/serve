@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { leaksStoredSecret } from "@/lib/storage-kinds";
 import { parents, remotePath, remoteTest } from "@/server/backups/remote";
 import { s3Delete, s3Download, s3Stream, s3Upload } from "@/server/backups/s3";
 
@@ -76,4 +77,13 @@ describe("WebDAV", () => {
     await expect(remoteTest({ ...cfg(), bucket: "full" })).rejects.toThrow("the storage is full");
     await expect(remoteTest({ ...cfg(), publicOnly: true })).rejects.toThrow("private network");
   });
+});
+
+it("asks for the password again when a storage moves to another address or kind", () => {
+  const dav = { kind: "webdav" as const, endpoint: "https://a.example.com" };
+  expect(leaksStoredSecret(dav, dav)).toBe(false);
+  expect(leaksStoredSecret(dav, { ...dav, endpoint: "https://b.example.com" })).toBe(true);
+  expect(leaksStoredSecret({ ...dav, kind: "s3" }, dav)).toBe(true);
+  // S3 sends a signature, never the secret.
+  expect(leaksStoredSecret({ kind: "s3", endpoint: "https://a" }, { kind: "s3", endpoint: "https://b" })).toBe(false);
 });

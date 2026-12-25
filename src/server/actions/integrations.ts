@@ -16,7 +16,7 @@ import { Cloudflare, type CfDnsRecord, type CfSslMode } from "@/server/cloudflar
 import { generateSshKey, listRepositories, tokenScopeWarning, verifyGitToken, type RemoteRepo } from "@/server/git/providers";
 import { listRemoteBranches, normalizeRepoUrl } from "@/server/deploy/git";
 import { logActivity } from "@/server/activity";
-import { STORAGE_KINDS } from "@/lib/storage-kinds";
+import { leaksStoredSecret, STORAGE_KINDS } from "@/lib/storage-kinds";
 import { s3Test } from "@/server/backups/s3";
 import type { GitProviderType } from "@/server/db/schema";
 import { getSettings, updateSettings } from "@/server/settings";
@@ -604,8 +604,14 @@ export async function updateS3Destination(id: string, input: KeepsKeys<S3Input>)
       .where(and(eq(schema.s3Destination.id, id), eq(schema.s3Destination.organizationId, ctx.org.id)));
     if (!row) throw new UserError("Destination not found.");
     // Empty key fields keep the stored credentials.
-    const secret = input.secretAccessKey?.trim() || decrypt(row.secretAccessKey);
-    const data = parseStorage({ ...input, kind: input.kind ?? row.kind, accessKeyId: input.accessKeyId?.trim() || row.accessKeyId, secretAccessKey: secret });
+    const typed = input.secretAccessKey?.trim();
+    const data = parseStorage({
+      ...input,
+      kind: input.kind ?? row.kind,
+      accessKeyId: input.accessKeyId?.trim() || row.accessKeyId,
+      secretAccessKey: typed || decrypt(row.secretAccessKey),
+    });
+    if (!typed && leaksStoredSecret(row, data)) throw new UserError("Enter the password again: the storage is at another address.");
     await db
       .update(schema.s3Destination)
       .set(await checkStorage(ctx, data, row))

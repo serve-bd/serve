@@ -50,8 +50,6 @@ export function explainCertError(error: string, ctx: { serverIp?: string | null;
   if (/incorrect txt record|_acme-challenge/.test(e) || ctx.provider === "letsencrypt-cloudflare") {
     if (/authentication|permission|invalid (api )?token|10000|9109/.test(e))
       return { title: "Cloudflare rejected the API token", hint: "The token needs Zone · DNS · Edit on this zone. Update it in Integrations → Cloudflare." };
-    if (/dns provider answered 40[13]/.test(e))
-      return { title: "The DNS provider rejected the API token", hint: "The token must be able to change DNS records. Update it in Integrations → DNS providers." };
     if (/incorrect txt record|_acme-challenge/.test(e))
       return { title: "The DNS challenge record was not found", hint: "Check that the zone is managed by the connected account, then retry." };
   }

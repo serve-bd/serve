@@ -340,10 +340,11 @@ async function runIn(t: Commands, command: string, input: NodeJS.ReadableStream,
   const id = crypto.randomBytes(8).toString("hex");
   const marker = `SERVE_EXEC=${id}`;
   // Docker keeps the connection open, for up to a minute, when a command stops before it read all its
-  // input. So the command says itself that it is done, and with which exit code.
+  // input. So the command says itself that it is done, and with which exit code. Errors go the same way
+  // as the output (2>&1): on their own way they could arrive after that line, and be lost.
   const ended = new RegExp(`${id}:(\\d+)\\n`);
   const exec = await t.container.exec({
-    Cmd: ["sh", "-c", `(\n${command}\n)\nc=$?; printf '\\n%s\\n' "$SERVE_EXEC:$c"; exit $c`],
+    Cmd: ["sh", "-c", `exec 2>&1\n(\n${command}\n)\nc=$?; printf '\\n%s\\n' "$SERVE_EXEC:$c"; exit $c`],
     AttachStdin: true,
     AttachStdout: true,
     AttachStderr: true,

@@ -350,6 +350,8 @@ export async function updateServer(id: string, input: Partial<z.input<typeof ser
     }
     await db.transaction(async (tx) => {
       await tx.update(schema.server).set(patch).where(eq(schema.server.id, id));
+      // The old owner's earlier proxy settings can hold secrets the new owner must not bring back.
+      if (ownerChanged) await tx.delete(schema.proxyHistory).where(eq(schema.proxyHistory.serverId, id));
       // Its key moves with it, so the new owner can manage it.
       if (moveKey)
         await tx

@@ -18,6 +18,8 @@ import { CaddySettingsCard, NginxSettingsCard, TraefikSettingsCard, type Traefik
 import { BuiltInDefaultsCard, DynamicConfigsCard, ProxyContainerCard, type ContainerView, type ManagedFile } from "./dynamic-configs";
 import { cn } from "@/lib/utils";
 import type { TrustedProxies } from "@/lib/trusted-proxies";
+import type { ProxyChange } from "@/server/proxy/history";
+import { ProxyHistoryCard } from "./proxy-history";
 import { VisitorIpCard } from "./visitor-ip";
 
 /** A switch counts as running only for a while, so a crashed worker does not lock the page. */
@@ -43,6 +45,7 @@ export function ProxyView({
   definition,
   portsCard,
   trustedProxies,
+  changes,
 }: {
   serverId: string;
   status: { running: boolean; exists: boolean; image: string; kind: ProxyKind | null; startedAt: string | null; container: string; ports: { http: number; https: number } };
@@ -64,6 +67,8 @@ export function ProxyView({
   /** Host ports card, rendered under the status. */
   portsCard?: React.ReactNode;
   trustedProxies: TrustedProxies | null;
+  /** Changes of the settings, newest first. */
+  changes: ProxyChange[];
 }) {
   const confirm = useConfirm();
   const [live, setLive] = React.useState<ProxySwitchState | null>(switchState);
@@ -255,6 +260,7 @@ export function ProxyView({
             definition={definition}
             disabled={switching}
           />
+          <ProxyHistoryCard serverId={serverId} changes={changes} disabled={switching} />
           <ProxyLogs serverId={serverId} />
         </>
       )}

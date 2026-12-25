@@ -5,6 +5,7 @@ import { listSiteFiles, proxyDefinition, proxyStatus, testProxyConfig } from "@/
 import { DEFAULT_MAX_BODY_SIZE, defaultsOf, proxyImages, type ProxyKind, type RunningKind } from "@/server/proxy/config";
 import { EmptyState, Card } from "@/components/ui/misc";
 import { ProxyView } from "./proxy-view";
+import { proxyChanges } from "@/server/proxy/history";
 import { ProxyPortsCard } from "./proxy-ports";
 import { loadServer, withTimeout } from "../_lib/load";
 
@@ -30,7 +31,7 @@ export default async function ProxyPage(props: PageProps<"/servers/[serverId]/pr
       </Card>
     );
   }
-  const settings = await getSettings();
+  const [settings, changes] = await Promise.all([getSettings(), proxyChanges(serverId)]);
   const kind = row.proxyKind as ProxyKind;
   const cfg = row.proxyConfig ?? {};
   // Accounts of the server's owner (Root for instance servers).
@@ -63,6 +64,7 @@ export default async function ProxyPage(props: PageProps<"/servers/[serverId]/pr
     <ProxyView
       serverId={serverId}
       trustedProxies={row.trustedProxies ?? null}
+      changes={changes}
       portsCard={<ProxyPortsCard serverId={serverId} isLocal={row.isLocal} ports={{ proxyHttpPort: data.ctx.proxyHttpPort, proxyHttpsPort: data.ctx.proxyHttpsPort }} />}
       status={{
         running: data.status.running,

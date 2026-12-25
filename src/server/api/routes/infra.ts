@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db, schema } from "@/server/db";
 import * as servers from "@/server/actions/servers";
 import * as serverProxy from "@/server/actions/server-proxy";
-import { deleteProxyFile, saveProxyFile, setProxyKind } from "@/server/actions/proxy-kind";
+import { deleteProxyFile, restoreProxySettings, saveProxyFile, setProxyKind } from "@/server/actions/proxy-kind";
 import { runCleanup } from "@/server/actions/server";
 import { saveServerAlerts } from "@/server/actions/monitoring";
 import * as certificates from "@/server/actions/certificates";
@@ -321,6 +321,29 @@ export const infraRoutes: ApiRoute[] = [
       if (kind === "none") throw new ApiError(409, "This server has no Serve proxy.");
       return (await unwrap(deleteProxyFile(params.serverId, kind, params.name))) ?? { ok: true };
     },
+  }),
+  route({
+    method: "GET",
+    path: "/servers/{serverId}/proxy/history",
+    tag: "Servers",
+    summary: "List the changes of a server's proxy settings",
+    description: "The last 50, newest first. diff has the lines each change added and removed; passwords and environment values are hidden.",
+    needs: ["admin"],
+    handler: async ({ params }) => {
+      const { requireServerAdmin } = await import("@/server/servers/access");
+      await requireServerAdmin(params.serverId);
+      const { proxyChanges } = await import("@/server/proxy/history");
+      return { changes: await proxyChanges(params.serverId) };
+    },
+  }),
+  route({
+    method: "POST",
+    path: "/servers/{serverId}/proxy/history/{changeId}/restore",
+    tag: "Servers",
+    summary: "Put the proxy settings back to before a change",
+    description: "Newer changes are undone too. The proxy checks the settings; rejected ones are rolled back. The restore itself is added to the history.",
+    needs: ["admin"],
+    handler: async ({ params }) => (await unwrap(restoreProxySettings(params.serverId, params.changeId))) ?? { ok: true },
   }),
   route({
     method: "GET",

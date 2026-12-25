@@ -1170,6 +1170,24 @@ export const cloudflareAccount = pgTable("cloudflare_account", {
   updatedAt: updatedAt(),
 });
 
+/** The proxy settings of a server from before each change, to compare and go back to. */
+export const proxyHistory = pgTable(
+  "proxy_history",
+  {
+    id: id(),
+    serverId: text("server_id")
+      .notNull()
+      .references(() => server.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    /** What the change was, like "Saved nginx file rules.conf". */
+    note: text("note").notNull(),
+    /** The settings before it. Environment values in it stay encrypted. */
+    config: jsonb("config").$type<ServerProxyConfig>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("proxy_history_server_idx").on(t.serverId, t.createdAt)],
+);
+
 /**
  * A Tailscale tailnet Serve may add servers to. Instance-wide like the servers it holds, so only
  * Root admins manage it. Signs in with an OAuth client (preferred, it does not expire) or an API key.

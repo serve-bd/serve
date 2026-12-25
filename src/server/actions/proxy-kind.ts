@@ -29,6 +29,7 @@ import {
   type ServerProxyConfig,
 } from "@/server/proxy/config";
 import { applyServerProxyConfig, ProxyConfigError, proxyStateOf } from "@/server/proxy/nginx";
+import { recordProxyChange } from "@/server/proxy/history";
 import { hostPortIssue } from "@/server/proxy/host-relay";
 import { visitorIpOf } from "@/server/proxy/trusted-proxies";
 import { usesProxyProtocol } from "@/lib/trusted-proxies";
@@ -133,29 +134,33 @@ export async function saveProxySettings(serverId: string, kind: ProxyKind, input
           }
         }
         next.traefik = { ...config.traefik, ...rest, dashboard: dash };
-        // Checked on the merged result, so no field order skips it: only an account of the
-        // server's owner (Root for instance servers) may issue its certificates.
-        if (next.traefik.acmeChallenge === "dns-cloudflare" && next.traefik.cloudflareAccountId) {
-          const owner = row.ownerOrganizationId ?? (await getSettings()).rootOrganizationId;
-          const [account] = await db
-            .select({ id: schema.cloudflareAccount.id, authType: schema.cloudflareCredential.authType })
-            .from(schema.cloudflareAccount)
-            .innerJoin(schema.cloudflareCredential, eq(schema.cloudflareAccount.credentialId, schema.cloudflareCredential.id))
-            .where(and(eq(schema.cloudflareAccount.id, next.traefik.cloudflareAccountId), eq(schema.cloudflareAccount.organizationId, owner ?? "")));
-          if (!account) throw new UserError("DNS account not found.");
-          if (account.authType !== "token")
-            throw new UserError("Traefik needs a Cloudflare account connected with an API token. An account connected with Cloudflare sign-in has a token that expires.");
-        }
+        // Checked on the merged result, so no field order skips it.
+        await checkDnsAccount(row.ownerOrganizationId, next);
       }
-      await apply(serverId, kind, next, "these settings");
+      await apply(serverId, kind, next, "these settings", { userId: ctx.user.id, note: `Updated ${proxyLabels[kind]} settings` });
       await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "server.proxy.config", message: `Updated ${proxyLabels[kind]} settings` });
       return null;
     }),
   );
 }
 
+/** Only a DNS account of the server's owner (Root for instance servers) may issue its certificates. */
+async function checkDnsAccount(ownerOrganizationId: string | null, { traefik }: ServerProxyConfig) {
+  if (traefik?.acmeChallenge !== "dns-cloudflare" || !traefik.cloudflareAccountId) return;
+  const owner = ownerOrganizationId ?? (await getSettings()).rootOrganizationId;
+  const [account] = await db
+    .select({ id: schema.cloudflareAccount.id, authType: schema.cloudflareCredential.authType })
+    .from(schema.cloudflareAccount)
+    .innerJoin(schema.cloudflareCredential, eq(schema.cloudflareAccount.credentialId, schema.cloudflareCredential.id))
+    .where(and(eq(schema.cloudflareAccount.id, traefik.cloudflareAccountId), eq(schema.cloudflareAccount.organizationId, owner ?? "")));
+  if (!account) throw new UserError("DNS account not found.");
+  if (account.authType !== "token")
+    throw new UserError("Traefik needs a Cloudflare account connected with an API token. An account connected with Cloudflare sign-in has a token that expires.");
+}
+
 /** Write, validate and reload; everything is restored when the proxy rejects it. */
-async function apply(serverId: string, kind: ProxyKind, next: ServerProxyConfig, what: string) {
+async function apply(serverId: string, kind: ProxyKind, next: ServerProxyConfig, what: string, by: { userId: string; note: string }) {
+  const { config: before } = await proxyStateOf(serverId);
   try {
     await applyServerProxyConfig(await getServer(serverId), next);
   } catch (error) {
@@ -163,6 +168,8 @@ async function apply(serverId: string, kind: ProxyKind, next: ServerProxyConfig,
     if (error instanceof ProxyConfigError) throw new UserError(`${proxyLabels[kind]} rejected ${what}. Nothing was changed.\n${message}`);
     throw new UserError(`The change could not be applied: ${message}`);
   }
+  // The settings are in use: a history that cannot be written must not say they failed.
+  await recordProxyChange(serverId, before, next, by.note, by.userId).catch((e) => console.error("proxy history", e));
 }
 
 function runningKind(kind: string): RunningKind {
@@ -205,7 +212,10 @@ export async function saveProxyFile(serverId: string, kindInput: string, input: 
       if (files.length > 50) throw new UserError("Keep at most 50 custom files.");
       const issue = hostPortIssue(kind, files, usesProxyProtocol(await visitorIpOf(await getServer(serverId))));
       if (issue) throw new UserError(issue);
-      await apply(serverId, kind, { ...config, [kind]: { ...config[kind], files } }, `the file ${file.name}`);
+      await apply(serverId, kind, { ...config, [kind]: { ...config[kind], files } }, `the file ${file.name}`, {
+        userId: ctx.user.id,
+        note: `Saved ${proxyLabels[kind]} file ${file.name}`,
+      });
       await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "server.proxy.config", message: `Saved ${proxyLabels[kind]} file ${file.name}` });
       return null;
     }),
@@ -220,7 +230,7 @@ export async function deleteProxyFile(serverId: string, kindInput: string, name:
       await serverRow(serverId);
       const { config } = await proxyStateOf(serverId);
       const files = (config[kind]?.files ?? []).filter((f) => f.name !== name);
-      await apply(serverId, kind, { ...config, [kind]: { ...config[kind], files } }, `the change`);
+      await apply(serverId, kind, { ...config, [kind]: { ...config[kind], files } }, `the change`, { userId: ctx.user.id, note: `Deleted ${proxyLabels[kind]} file ${name}` });
       await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "server.proxy.config", message: `Deleted ${proxyLabels[kind]} file ${name}` });
       return null;
     }),
@@ -245,7 +255,10 @@ export async function saveProxyDefaults(serverId: string, kindInput: string, inp
         unavailablePage: defaults.unavailablePage !== false,
         httpsRedirect: defaults.httpsRedirect !== false,
       };
-      await apply(serverId, kind, { ...config, [kind]: { ...config[kind], defaults: clean } }, "the change");
+      await apply(serverId, kind, { ...config, [kind]: { ...config[kind], defaults: clean } }, "the change", {
+        userId: ctx.user.id,
+        note: `Updated ${proxyLabels[kind]} built-in defaults`,
+      });
       await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "server.proxy.config", message: `Updated ${proxyLabels[kind]} built-in defaults` });
       return null;
     }),
@@ -283,13 +296,39 @@ export async function saveProxyContainer(serverId: string, kindInput: string, in
         container = { image: parsed.data.image || null, args: parsed.data.args?.filter(Boolean) ?? [], env, volumes: parsed.data.volumes ?? [], ports: parsed.data.ports ?? [] };
       }
       const next = { ...config, [kind]: { ...config[kind], container } };
-      await apply(serverId, kind, next, "the container settings");
+      await apply(serverId, kind, next, "the container settings", {
+        userId: ctx.user.id,
+        note: input === null ? `Reset the ${proxyLabels[kind]} container` : `Updated the ${proxyLabels[kind]} container`,
+      });
       await logActivity({
         userId: ctx.user.id,
         organizationId: ctx.org.id,
         action: "server.proxy.config",
         message: input === null ? `Reset the ${proxyLabels[kind]} container` : `Updated the ${proxyLabels[kind]} container`,
       });
+      return null;
+    }),
+  );
+}
+
+/** Put a server's proxy settings back to what they were before a change in its history. */
+export async function restoreProxySettings(serverId: string, changeId: string) {
+  return act(() =>
+    oneAtATime(serverId, async () => {
+      const { ctx } = await requireServerAdmin(serverId);
+      const row = await serverRow(serverId);
+      const [change] = await db
+        .select()
+        .from(schema.proxyHistory)
+        .where(and(eq(schema.proxyHistory.id, changeId), eq(schema.proxyHistory.serverId, serverId)));
+      if (!change) throw new UserError("This change is no longer in the history.");
+      const kind = runningKind(row.proxyKind);
+      const issue = hostPortIssue(kind, change.config[kind]?.files ?? [], usesProxyProtocol(await visitorIpOf(await getServer(serverId))));
+      if (issue) throw new UserError(issue);
+      await checkDnsAccount(row.ownerOrganizationId, change.config);
+      const note = change.note.startsWith("Went back") ? "Undid going back" : `Went back to before "${change.note}"`;
+      await apply(serverId, kind, change.config, "the earlier settings", { userId: ctx.user.id, note });
+      await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "server.proxy.config", message: `Proxy settings of ${row.name}: ${note}` });
       return null;
     }),
   );

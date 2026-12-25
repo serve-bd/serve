@@ -142,7 +142,15 @@ export function UpdatesView({
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-px border-y border-line bg-line @2xl/page:grid-cols-4">
-          <Fact label="Running" value={<span className="font-medium">v{version}</span>} />
+          <Fact
+            label="Running"
+            value={
+              <span className="flex items-center gap-1.5 font-medium">
+                v{version}
+                {version.includes("-") && <Badge>Beta</Badge>}
+              </span>
+            }
+          />
           <Fact
             label="Commit"
             value={

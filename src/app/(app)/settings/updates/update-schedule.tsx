@@ -10,7 +10,7 @@ import { useAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-client";
 import { saveUpdateSettings } from "@/server/actions/instance";
 
-export type UpdateScheduleSettings = { checkEnabled: boolean; checkSchedule: string; autoUpdate: boolean; autoSchedule: string; timezone: string };
+export type UpdateScheduleSettings = { checkEnabled: boolean; checkSchedule: string; autoUpdate: boolean; autoSchedule: string; timezone: string; channel: "stable" | "beta" };
 
 const CHECK_PRESETS = [
   { value: "0 * * * *", label: "Every hour" },
@@ -95,14 +95,16 @@ function SchedulePicker({
   );
 }
 
-/** How often to look for releases, and whether to install them on a schedule. */
+/** How often to look for releases, which ones, and whether to install them on a schedule. */
 export function UpdateSchedule({ initial, canAutoUpdate }: { initial: UpdateScheduleSettings; canAutoUpdate: boolean }) {
   const [s, setS] = React.useState(initial);
   const set = (patch: Partial<UpdateScheduleSettings>) => setS((x) => ({ ...x, ...patch }));
   // The server trims the cron expressions: "0 3 * * * " saved is "0 3 * * *".
   const changed = JSON.stringify({ ...s, checkSchedule: s.checkSchedule.trim(), autoSchedule: s.autoSchedule.trim() }) !== JSON.stringify(initial);
   const valid = !!nextRun(s.checkSchedule, s.timezone, Date.now()) && !!nextRun(s.autoSchedule, s.timezone, Date.now());
-  const save = useAction(() => saveUpdateSettings({ checkEnabled: s.checkEnabled, checkSchedule: s.checkSchedule, autoUpdate: s.autoUpdate, autoSchedule: s.autoSchedule }));
+  const save = useAction(() =>
+    saveUpdateSettings({ checkEnabled: s.checkEnabled, checkSchedule: s.checkSchedule, autoUpdate: s.autoUpdate, autoSchedule: s.autoSchedule, channel: s.channel }),
+  );
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
@@ -132,6 +134,12 @@ export function UpdateSchedule({ initial, canAutoUpdate }: { initial: UpdateSche
           <SchedulePicker label="Update schedule" value={s.autoSchedule} onChange={(v) => set({ autoSchedule: v })} presets={UPDATE_PRESETS} timezone={s.timezone} />
         )}
       </div>
+      <SwitchRow
+        title="Get beta versions"
+        description="New features sooner, with less testing. Serve cannot go back to an older version: when you turn this off, it stays on the beta until a newer stable release is out."
+        checked={s.channel === "beta"}
+        onCheckedChange={(c) => set({ channel: c ? "beta" : "stable" })}
+      />
       {changed && (
         <div className="flex justify-end gap-2">
           <Button size="sm" variant="ghost" onClick={() => setS(initial)}>

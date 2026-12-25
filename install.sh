@@ -193,7 +193,15 @@ if [ -z "${SERVE_IMAGE:-}" ]; then
   VERSION="${VERSION#v}"
   # No .env yet on a new install: sed fails, and with pipefail that must not stop the script.
   CURRENT="$(sed -n 's/^SERVE_IMAGE=//p' "$DATA_DIR/.env" 2>/dev/null | head -n1 || true)"
-  if [ -n "$VERSION" ]; then
+  # A beta from Settings → Updates may be newer than the newest stable release. Its data cannot go
+  # back to an older version, so it stays until a stable release catches up.
+  BETA="${CURRENT%%@*}"; BETA="${BETA##*:}"
+  case "$BETA" in [0-9]*-*) ;; *) BETA="" ;; esac
+  if [ -n "$BETA" ] && [ -z "${SERVE_VERSION:-}" ] && [ -n "$VERSION" ] && [ "${BETA%%-*}" != "$VERSION" ] \
+    && [ "$(printf '%s\n%s\n' "${BETA%%-*}" "$VERSION" | sort -V | tail -n1)" = "${BETA%%-*}" ]; then
+    IMAGE="$CURRENT"
+    printf '  \033[33m!\033[0m This server runs the beta %s, newer than the release %s; keeping it.\n' "$BETA" "$VERSION"
+  elif [ -n "$VERSION" ]; then
     IMAGE="$IMAGE_REPO:$VERSION"
   elif [ -n "$CURRENT" ]; then
     # GitHub did not answer (rate limit, offline): keep what runs instead of switching channels.

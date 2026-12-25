@@ -65,6 +65,7 @@ export default async function UpdatesPage() {
         autoUpdate: s.autoUpdateEnabled,
         autoSchedule: s.autoUpdateSchedule,
         timezone: s.timezone,
+        channel: s.updateChannel,
       }}
       check={s.updateCheck}
       available={updateAvailable(s.updateCheck)}

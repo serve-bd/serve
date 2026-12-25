@@ -107,6 +107,7 @@ const updateSettingsSchema = z.object({
   checkSchedule: cronSchema("check"),
   autoUpdate: z.boolean(),
   autoSchedule: cronSchema("update"),
+  channel: z.enum(["stable", "beta"]),
 });
 
 /** How often to look for releases, and whether to install them on a schedule. */
@@ -122,7 +123,18 @@ export async function saveUpdateSettings(input: z.input<typeof updateSettingsSch
       updateCheckSchedule: data.checkSchedule,
       autoUpdateEnabled: data.autoUpdate,
       autoUpdateSchedule: data.autoSchedule,
+      updateChannel: data.channel,
     });
+    if (before.updateChannel !== data.channel) {
+      await logActivity({
+        userId: ctx.user.id,
+        organizationId: ctx.org.id,
+        action: "instance.update-channel",
+        message: data.channel === "beta" ? "Turned on beta versions" : "Turned off beta versions",
+      });
+      // The stored answer is the other channel's: a beta must not stay on offer. A failure shows on the page.
+      await checkForUpdates();
+    }
     if (before.autoUpdateEnabled !== data.autoUpdate || before.autoUpdateSchedule !== data.autoSchedule) {
       await logActivity({
         userId: ctx.user.id,

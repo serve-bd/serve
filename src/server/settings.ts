@@ -89,6 +89,8 @@ export type Settings = {
   updateCheckEnabled: boolean;
   /** When to look, as a cron expression in the instance timezone. */
   updateCheckSchedule: string;
+  /** Which releases to offer: "beta" adds the ones marked as a pre-release. */
+  updateChannel: "stable" | "beta";
   updateCheck: UpdateCheck | null;
   /** Install new releases on their own, when `autoUpdateSchedule` fires. */
   autoUpdateEnabled: boolean;
@@ -205,6 +207,7 @@ export const defaultSettings: Settings = {
   instanceBackups: [],
   updateCheckEnabled: true,
   updateCheckSchedule: "0 * * * *",
+  updateChannel: "stable",
   updateCheck: null,
   autoUpdateEnabled: false,
   autoUpdateSchedule: "0 3 * * *",

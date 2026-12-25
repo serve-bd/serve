@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildManifest, bundleName, compareVersions, expiredBackups, nextImage, scheduleDue } from "@/server/instance/manifest";
+import { buildManifest, bundleName, compareVersions, expiredBackups, newestRelease, nextImage, scheduleDue } from "@/server/instance/manifest";
 import type { InstanceBackup } from "@/server/settings";
 
 const b = (id: string, createdAt: string, status: InstanceBackup["status"] = "success"): InstanceBackup => ({
@@ -70,6 +70,15 @@ describe("versions", () => {
     expect(compareVersions("0.10.0", "0.9.9")).toBe(1);
     expect(compareVersions("v1.2.0", "1.2")).toBe(0);
     expect(compareVersions("1.0.0-rc.1", "1.0.0")).toBe(-1);
+    expect(compareVersions("1.0.0-beta.10", "1.0.0-beta.2")).toBe(1);
+    expect(compareVersions("1.0.0-rc.1", "1.0.0-beta.9")).toBe(1);
+  });
+  it("finds the newest release for the beta channel", () => {
+    const list = (...tags: string[]) => tags.map((tag_name) => ({ tag_name }));
+    expect(newestRelease(list("cli-v9.0.0", "v0.7.0-beta.2", "v0.7.0-beta.10", "v0.6.19"))?.tag_name).toBe("v0.7.0-beta.10");
+    // The finished release replaces its betas.
+    expect(newestRelease(list("v0.7.0-beta.3", "v0.7.0"))?.tag_name).toBe("v0.7.0");
+    expect(newestRelease([{ tag_name: "v0.8.0", draft: true }])).toBeNull();
   });
   it("pins the image to the new version", () => {
     expect(nextImage("ghcr.io/serve-bd/serve:0.1.0", "v0.2.0")).toBe("ghcr.io/serve-bd/serve:0.2.0");

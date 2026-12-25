@@ -1166,7 +1166,7 @@ export const infraRoutes: ApiRoute[] = [
     needs: ["instance"],
     handler: async () => {
       const s = await getSettings();
-      return { version: currentVersion(), check: s.updateCheck, run: s.updateRun ? { ...s.updateRun, log: s.updateRun.log.slice(-4000) } : null };
+      return { version: currentVersion(), channel: s.updateChannel, check: s.updateCheck, run: s.updateRun ? { ...s.updateRun, log: s.updateRun.log.slice(-4000) } : null };
     },
   }),
   route({

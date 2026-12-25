@@ -97,7 +97,13 @@ export function compareVersions(a: string, b: string): number {
   if (x.pre === y.pre) return 0;
   if (x.pre === null) return 1;
   if (y.pre === null) return -1;
-  return x.pre < y.pre ? -1 : 1;
+  // Numbers in them count as numbers: beta.10 is newer than beta.2.
+  return Math.sign(x.pre.localeCompare(y.pre, "en", { numeric: true }));
+}
+
+/** The newest release of Serve itself in GitHub's list, betas included. The CLI's releases (cli-v…) share the list. */
+export function newestRelease<T extends { tag_name?: string; draft?: boolean }>(releases: T[]): T | null {
+  return releases.filter((r) => !r.draft && /^v?\d/.test(r.tag_name ?? "")).reduce<T | null>((a, b) => (a && compareVersions(a.tag_name!, b.tag_name!) >= 0 ? a : b), null);
 }
 
 /**

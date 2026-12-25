@@ -5,7 +5,7 @@ import { env } from "@/server/env";
 import { newId } from "@/server/id";
 import { getSettings, type UpdateCheck, type UpdateRun, updateSettings } from "@/server/settings";
 import { queueInstanceBackupRecord, runInstanceBackup } from "./backups";
-import { compareVersions, imageRepository, nextImage, scheduleDue } from "./manifest";
+import { compareVersions, imageRepository, newestRelease, nextImage, scheduleDue } from "./manifest";
 import { ROLLED_BACK_EXIT, updaterScript } from "./updater-script";
 import { currentVersion, updateRepository } from "./version";
 import { pinned, pulledDigest, verifyReleaseImage } from "./verify";
@@ -23,12 +23,14 @@ export function installMode(): "compose" | "manual" {
   return process.env.SERVE_ROLE && fs.existsSync(composeFile) && fs.existsSync(env.dockerSocket) ? "compose" : "manual";
 }
 
-/** Ask GitHub for the newest release. Stored so the dashboard can show it without calling out. */
+/** Ask GitHub for the newest release of the chosen channel. Stored so the dashboard can show it without calling out. */
 export async function checkForUpdates(): Promise<UpdateCheck> {
   const checkedAt = new Date().toISOString();
   let check: UpdateCheck;
   try {
-    const res = await fetch(`https://api.github.com/repos/${updateRepository()}/releases/latest`, {
+    const beta = (await getSettings()).updateChannel === "beta";
+    // GitHub's "latest" leaves pre-releases out, so the beta channel reads the list.
+    const res = await fetch(`https://api.github.com/repos/${updateRepository()}/releases${beta ? "?per_page=50" : "/latest"}`, {
       headers: {
         accept: "application/vnd.github+json",
         "user-agent": `serve/${currentVersion()}`,
@@ -42,7 +44,9 @@ export async function checkForUpdates(): Promise<UpdateCheck> {
     } else if (!res.ok) {
       check = { checkedAt, latest: null, url: null, notes: null, publishedAt: null, error: `GitHub answered ${res.status}` };
     } else {
-      const r = (await res.json()) as { tag_name?: string; html_url?: string; body?: string; published_at?: string };
+      type Release = { tag_name?: string; html_url?: string; body?: string; published_at?: string; draft?: boolean };
+      const json = (await res.json()) as Release | Release[];
+      const r = Array.isArray(json) ? (newestRelease(json) ?? {}) : json;
       check = {
         checkedAt,
         latest: r.tag_name ? r.tag_name.replace(/^v/i, "") : null,

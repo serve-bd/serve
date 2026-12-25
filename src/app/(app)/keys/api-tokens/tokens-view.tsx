@@ -1,18 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, KeyRound, Plus, Trash2 } from "lucide-react";
+import { BookOpen, KeyRound, MoreHorizontal, Pause, Play, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, CardHeader, CopyButton, CopyField, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-client";
-import { createApiToken, revokeApiToken } from "@/server/actions/org";
+import { createApiToken, revokeApiToken, rotateApiToken, setApiTokenPaused } from "@/server/actions/org";
 import { ADMIN_GRANT_INFO, EXPIRY_OPTIONS, normalizeGrants, tokenGrants, type TokenGrant } from "@/lib/api-scopes";
 import { PERMISSION_INFO, PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,11 @@ type Token = {
   /** Made by connecting an app with OAuth. */
   oauthClientId: string | null;
   expiresAt: string | null;
+  pausedAt: string | null;
+  /** Paused by someone else who manages members: its owner cannot turn it on. */
+  pausedByOther: boolean;
+  /** Until when the secret before the last change still works. */
+  previousUntil: string | null;
   lastUsedAt: string | null;
   lastUsedIp: string | null;
   createdAt: string;
@@ -79,7 +85,25 @@ function Snippet({ label, copy, shown, hint }: { label: string; copy: string; sh
   );
 }
 
-function TokenRow({ token: t, projects, canRevoke, onRevoke }: { token: Token; projects: Project[]; canRevoke: boolean; onRevoke: () => void }) {
+function TokenRow({
+  token: t,
+  projects,
+  canRevoke,
+  canResume,
+  mine,
+  onRevoke,
+  onPause,
+  onRotate,
+}: {
+  token: Token;
+  projects: Project[];
+  canRevoke: boolean;
+  canResume: boolean;
+  mine: boolean;
+  onRevoke: () => void;
+  onPause: () => void;
+  onRotate: () => void;
+}) {
   const now = useNow();
   const expiry = expiryState(t.expiresAt, now);
   const expired = expiry?.tone === "bad";
@@ -101,6 +125,12 @@ function TokenRow({ token: t, projects, canRevoke, onRevoke }: { token: Token; p
             <span className="truncate text-sm font-medium text-fg">{t.name}</span>
             {t.oauthClientId && <Badge tone="accent">Connected app</Badge>}
             {expiry && <Badge tone={expiry.tone}>{expiry.label}</Badge>}
+            {t.pausedAt && <Badge tone="warn">Paused</Badge>}
+            {t.previousUntil && now !== null && new Date(t.previousUntil).getTime() > now && (
+              <Badge>
+                Old secret stops <TimeAgo date={t.previousUntil} />
+              </Badge>
+            )}
             {!t.expiresAt && <span className="text-xs text-faint">No expiry</span>}
           </div>
           <GrantBadges scopes={t.scopes} />
@@ -127,9 +157,27 @@ function TokenRow({ token: t, projects, canRevoke, onRevoke }: { token: Token; p
           )}
         </span>
         {canRevoke && (
-          <Button size="icon-sm" variant="ghost" aria-label={`Revoke ${t.name}`} onClick={onRevoke}>
-            <Trash2 />
-          </Button>
+          <Menu>
+            <MenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label={`More actions for ${t.name}`} />}>
+              <MoreHorizontal />
+            </MenuTrigger>
+            <MenuContent>
+              {mine && !t.oauthClientId && (
+                <MenuItem onClick={onRotate}>
+                  <RefreshCw /> Change secret
+                </MenuItem>
+              )}
+              {(!t.pausedAt || canResume) && (
+                <MenuItem onClick={onPause}>
+                  {t.pausedAt ? <Play /> : <Pause />} {t.pausedAt ? "Turn on" : "Pause"}
+                </MenuItem>
+              )}
+              <MenuSeparator />
+              <MenuItem danger onClick={onRevoke}>
+                <Trash2 /> Revoke
+              </MenuItem>
+            </MenuContent>
+          </Menu>
         )}
       </div>
     </div>
@@ -238,6 +286,76 @@ function CreateTokenDialog({
   );
 }
 
+const KEEP_OLD = [
+  { value: "0", label: "Right away" },
+  { value: "1", label: "In 1 hour" },
+  { value: "24", label: "In 1 day" },
+  { value: "168", label: "In 7 days" },
+];
+
+/** A new secret for a token: everything else about it stays. */
+function RotateDialog({ token: t, onClose }: { token: Token; onClose: () => void }) {
+  const now = useNow();
+  const expired = expiryState(t.expiresAt, now)?.tone === "bad";
+  const [keep, setKeep] = React.useState("0");
+  const [picked, setExpiry] = React.useState<string | null>(null);
+  const expiry = picked ?? (expired ? "90" : "same");
+  const [created, setCreated] = React.useState<string | null>(null);
+  const rotate = useAction(() => rotateApiToken(t.id, { keepOldHours: Number(keep), expiresInDays: expiry === "same" ? undefined : expiry === "never" ? null : Number(expiry) }), {
+    onSuccess: (d) => setCreated(d.token),
+  });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (created) onClose();
+            else void rotate.run();
+          }}
+        >
+          <DialogHeader
+            title={created ? "Copy the new secret" : `Change the secret of ${t.name}`}
+            description={created ? "Store it somewhere safe. You won't see it again." : "Its name, permissions and projects stay."}
+          />
+          <DialogBody>
+            {created ? (
+              <CopyField value={created} />
+            ) : (
+              <>
+                {!expired && (
+                  <Field
+                    label="Old secret stops"
+                    description={keep === "0" ? "Anything that uses the old secret fails until you give it the new one." : "Both secrets work until then."}
+                  >
+                    <Select value={keep} onValueChange={setKeep} options={KEEP_OLD} />
+                  </Field>
+                )}
+                <Field label="Expires in">
+                  <Select
+                    value={expiry}
+                    onValueChange={setExpiry}
+                    options={[
+                      ...(expired ? [] : [{ value: "same", label: t.expiresAt ? "Same date as now" : "Never, as now" }]),
+                      ...EXPIRY_OPTIONS.filter((o) => t.expiresAt || o.value !== "never").map((o) => ({ value: o.value, label: o.label })),
+                    ]}
+                  />
+                </Field>
+              </>
+            )}
+          </DialogBody>
+          <DialogFooter>
+            {!created && <DialogClose render={<Button variant="ghost" size="sm" />}>Cancel</DialogClose>}
+            <Button type="submit" variant="primary" size="sm" loading={rotate.pending}>
+              {created ? "Done" : "Change secret"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function TokensView({
   tokens,
   trusts,
@@ -263,6 +381,8 @@ export function TokensView({
   const [dialog, setDialog] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const revoke = useAction(revokeApiToken);
+  const pause = useAction(setApiTokenPaused);
+  const [rotating, setRotating] = React.useState<Token | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -298,6 +418,16 @@ export function TokensView({
                 token={t}
                 projects={projects}
                 canRevoke={canManage || t.userId === me}
+                canResume={canManage || !t.pausedByOther}
+                mine={t.userId === me}
+                onRotate={() => setRotating(t)}
+                onPause={async () => {
+                  if (
+                    t.pausedAt ||
+                    (await confirm({ title: `Pause ${t.name}?`, description: "Anything using this token is refused until you turn it on again.", confirmLabel: "Pause token" }))
+                  )
+                    pause.run(t.id, !t.pausedAt);
+                }}
                 onRevoke={async () => {
                   if (await confirm({ title: `Revoke ${t.name}?`, description: "Anything using this token stops working right away.", confirmLabel: "Revoke token", danger: true }))
                     revoke.run(t.id);
@@ -310,6 +440,7 @@ export function TokensView({
 
       <CiTrusts trusts={trusts} projects={projects} allowed={allowed} limitedToProjects={limitedToProjects} baseUrl={baseUrl} />
 
+      {rotating && <RotateDialog token={rotating} onClose={() => setRotating(null)} />}
       <CreateTokenDialog key={dialog} open={open} onOpenChange={setOpen} projects={projects} baseUrl={baseUrl} allowed={allowed} limitedToProjects={limitedToProjects} />
     </div>
   );

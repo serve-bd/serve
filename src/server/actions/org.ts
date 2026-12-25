@@ -440,6 +440,78 @@ export async function createApiToken(input: z.input<typeof tokenSchema>) {
   });
 }
 
+/** Switch a token off for now, or on again: your own, or anyone's with "manage members". */
+export async function setApiTokenPaused(id: string, paused: boolean) {
+  return act(async () => {
+    const ctx = await requireOrg();
+    const manages = ctx.can("members.manage");
+    const [row] = await db
+      .select()
+      .from(schema.apiToken)
+      .where(and(eq(schema.apiToken.id, id), eq(schema.apiToken.organizationId, ctx.org.id), manages ? undefined : eq(schema.apiToken.userId, ctx.user.id)));
+    if (!row) throw new UserError("Token not found.");
+    if (!!row.pausedAt === paused) return null;
+    if (!paused && !manages && row.pausedBy !== ctx.user.id) throw new UserError("Someone who manages members paused this token. Ask them to turn it on again.");
+    await db
+      .update(schema.apiToken)
+      .set({ pausedAt: paused ? new Date() : null, pausedBy: paused ? ctx.user.id : null })
+      .where(eq(schema.apiToken.id, id));
+    await logActivity({
+      userId: ctx.user.id,
+      organizationId: ctx.org.id,
+      action: paused ? "token.paused" : "token.resumed",
+      message: `${paused ? "Paused" : "Turned on"} API token "${row.name}"`,
+    });
+    return null;
+  });
+}
+
+const rotateSchema = z.object({
+  /** How long the old secret still works. */
+  keepOldHours: z.number().int().min(0).max(720).default(0),
+  /** Days from now, null for no end; left out, the date stays. */
+  expiresInDays: z.number().int().min(1).max(3650).nullable().optional(),
+});
+
+/**
+ * Give your own token a new secret; its name, permissions and projects stay. Only its owner: the
+ * token acts as that person, so nobody else may ever hold its secret.
+ */
+export async function rotateApiToken(id: string, input: z.input<typeof rotateSchema>) {
+  return act(async () => {
+    const ctx = await requireOrg();
+    const data = rotateSchema.parse(input);
+    const [row] = await db
+      .select()
+      .from(schema.apiToken)
+      .where(and(eq(schema.apiToken.id, id), eq(schema.apiToken.organizationId, ctx.org.id), eq(schema.apiToken.userId, ctx.user.id)));
+    if (!row) throw new UserError("Token not found. Only the person who made a token can change its secret.");
+    if (row.oauthClientId || row.ciTrustId) throw new UserError("This token belongs to a connected app. Connect the app again instead.");
+    const expiresAt = data.expiresInDays === undefined ? row.expiresAt : data.expiresInDays === null ? null : new Date(Date.now() + data.expiresInDays * 86_400_000);
+    if (expiresAt && expiresAt.getTime() <= Date.now()) throw new UserError("This token has expired. Choose a new expiry.");
+    const { randomSecret, sha256 } = await import("@/server/crypto");
+    const token = `srv_${randomSecret(30)}`;
+    // An expired token's old secret must not come back to life with the new date.
+    const wasValid = !row.expiresAt || row.expiresAt.getTime() > Date.now();
+    const keep = data.keepOldHours > 0 && wasValid;
+    const changed = await db
+      .update(schema.apiToken)
+      .set({
+        tokenHash: sha256(token),
+        prefix: token.slice(0, 10),
+        previousHash: keep ? row.tokenHash : null,
+        previousUntil: keep ? new Date(Date.now() + data.keepOldHours * 3_600_000) : null,
+        expiresAt,
+      })
+      // Two changes at once: the second would hand out a secret that already stopped working.
+      .where(and(eq(schema.apiToken.id, id), eq(schema.apiToken.tokenHash, row.tokenHash)))
+      .returning({ id: schema.apiToken.id });
+    if (!changed.length) throw new UserError("The secret was changed a moment ago. Reload the page.");
+    await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "token.rotated", message: `Changed the secret of API token "${row.name}"` });
+    return { token };
+  });
+}
+
 /** Revoke your own token, or anyone's with "manage members". */
 export async function revokeApiToken(id: string) {
   return act(async () => {

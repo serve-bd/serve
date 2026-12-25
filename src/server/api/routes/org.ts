@@ -230,6 +230,7 @@ export const orgRoutes: ApiRoute[] = [
           granted: t.scopes,
           projectIds: t.projectIds,
           expiresAt: iso(t.expiresAt),
+          pausedAt: iso(t.pausedAt),
           lastUsedAt: iso(t.lastUsedAt),
           createdAt: iso(t.createdAt),
         })),
@@ -277,6 +278,34 @@ export const orgRoutes: ApiRoute[] = [
         projectIds: row?.projectIds ?? null,
         expiresAt: iso(row?.expiresAt),
       };
+    },
+  }),
+  route({
+    method: "PATCH",
+    path: "/tokens/{tokenId}",
+    tag: "Token",
+    summary: "Pause an API token or turn it on again",
+    description: "A paused token is refused until it is turned on. A token can pause itself, but not turn itself on; other tokens need members.manage.",
+    needs: [],
+    body: z.object({ paused: z.boolean() }),
+    handler: async ({ auth, params, body }) => {
+      if (params.tokenId !== auth.tokenId && !auth.can("members.manage")) throw new ApiError(403, "This token can only pause itself. Changing other tokens needs members.manage.");
+      return (await unwrap(org.setApiTokenPaused(params.tokenId, body.paused))) ?? { ok: true };
+    },
+  }),
+  route({
+    method: "POST",
+    path: "/tokens/{tokenId}/rotate",
+    tag: "Token",
+    summary: "Change a token's secret",
+    description:
+      "Only for the token that asks: its name, permissions, projects and expiry stay. keepOldHours (0 to 720) lets the old secret work that much longer. The new secret (token) is in the answer once.",
+    needs: [],
+    body: z.object({ keepOldHours: z.number().int().min(0).max(720).default(0) }),
+    handler: async ({ auth, params, body }) => {
+      // Another token may allow more than this one: its secret would raise this one's rights.
+      if (params.tokenId !== auth.tokenId) throw new ApiError(403, "A token can only change its own secret. Change others in the dashboard (Keys & tokens).");
+      return unwrap(org.rotateApiToken(params.tokenId, body));
     },
   }),
   route({

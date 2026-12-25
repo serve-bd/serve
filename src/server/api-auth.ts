@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, gt, or } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import { sha256 } from "@/server/crypto";
 import { tokenGrants } from "@/lib/api-scopes";
@@ -16,6 +16,9 @@ const USAGE_INTERVAL = 60_000;
 
 const json = (status: number, error: string) => Response.json({ error }, { status });
 
+/** The token's secret, or the one before it while that still works. */
+const secretMatches = (hash: string) => or(eq(schema.apiToken.tokenHash, hash), and(eq(schema.apiToken.previousHash, hash), gt(schema.apiToken.previousUntil, new Date())));
+
 /**
  * Authenticate a bearer API token. Its permissions are the ones it was given that its owner's
  * role still has right now: a role change or removal applies at once. Returns the auth context
@@ -29,8 +32,9 @@ export async function authenticateToken(request: Request, opts: { tokenId?: stri
   const [row] = await db
     .select()
     .from(schema.apiToken)
-    .where(opts.tokenId ? eq(schema.apiToken.id, opts.tokenId) : eq(schema.apiToken.tokenHash, sha256(token)));
+    .where(opts.tokenId ? eq(schema.apiToken.id, opts.tokenId) : secretMatches(sha256(token)));
   if (!row) return { error: json(401, "Invalid or missing API token") };
+  if (row.pausedAt) return { error: json(401, "This token is paused") };
   if (row.expiresAt && row.expiresAt.getTime() <= Date.now()) return { error: json(401, "Token expired") };
 
   const owner = await memberAccess(row.organizationId, row.userId);

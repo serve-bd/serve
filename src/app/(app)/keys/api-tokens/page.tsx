@@ -19,6 +19,9 @@ export default async function TokensPage() {
         projectIds: schema.apiToken.projectIds,
         oauthClientId: schema.apiToken.oauthClientId,
         expiresAt: schema.apiToken.expiresAt,
+        pausedAt: schema.apiToken.pausedAt,
+        pausedBy: schema.apiToken.pausedBy,
+        previousUntil: schema.apiToken.previousUntil,
         lastUsedAt: schema.apiToken.lastUsedAt,
         lastUsedIp: schema.apiToken.lastUsedIp,
         createdAt: schema.apiToken.createdAt,
@@ -68,8 +71,11 @@ export default async function TokensPage() {
           lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
           createdAt: t.createdAt.toISOString(),
         }))}
-        tokens={tokens.map((t) => ({
+        tokens={tokens.map(({ pausedBy, ...t }) => ({
           ...t,
+          pausedAt: t.pausedAt?.toISOString() ?? null,
+          pausedByOther: !!t.pausedAt && pausedBy !== t.userId,
+          previousUntil: t.previousUntil?.toISOString() ?? null,
           expiresAt: t.expiresAt?.toISOString() ?? null,
           lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
           createdAt: t.createdAt.toISOString(),

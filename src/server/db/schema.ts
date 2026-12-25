@@ -1387,6 +1387,12 @@ export const apiToken = pgTable("api_token", {
   /** SHA-256 hash of the token. */
   tokenHash: text("token_hash").notNull().unique(),
   prefix: text("prefix").notNull(),
+  /** The secret before the last change, which still works until then. */
+  previousHash: text("previous_hash"),
+  previousUntil: timestamp("previous_until", { withTimezone: true }),
+  /** Switched off for now: every request with it is refused. */
+  pausedAt: timestamp("paused_at", { withTimezone: true }),
+  pausedBy: text("paused_by").references(() => user.id, { onDelete: "set null" }),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),

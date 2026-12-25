@@ -750,6 +750,13 @@
       "when": 1798221699808,
       "tag": "0106_dns_providers",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1798222163511,
+      "tag": "0107_token_pause",
+      "breakpoints": true
     }
   ]
 }

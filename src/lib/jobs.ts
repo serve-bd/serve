@@ -36,6 +36,15 @@ export const SCHEDULER_LABELS: Record<string, string> = {
   "cli-logins": "CLI sign-in cleanup",
   "cloudflare-oauth": "Cloudflare sign-in renewal",
   tailscale: "Tailscale device status",
+  "backup-proof": "Backup test restores",
+  "ci-tokens": "CI sign-in cleanup",
+  "image-updates": "Image update checks",
+  "load-balancing": "Load balancing health",
+  "monitoring-prune": "Old monitoring data cleanup",
+  "notifications-prune": "Old notification cleanup",
+  "org-limits": "Organization limit notices",
+  "request-log": "Old request log cleanup",
+  "status-maintenance": "Status page maintenance",
 };
 
 export const JOB_LABELS: Record<string, string> = {
@@ -68,6 +77,12 @@ export const JOB_LABELS: Record<string, string> = {
   "service.stop": "Service stop",
   "tunnel.sync": "Tunnel sync",
   "server.os-updates": "OS updates",
+  "backup.verify": "Backup test restore",
+  "certificate.renew-all": "Certificate renewals",
+  "cloudflare-tunnel.settle": "Cloudflare Tunnel check",
+  "service.start": "Service start",
+  "status.notify": "Status page update",
+  "status.outage": "Status page outage",
 };
 
 /** "every 5 min" for an interval in milliseconds. */

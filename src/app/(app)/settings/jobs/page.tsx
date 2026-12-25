@@ -91,6 +91,7 @@ export default async function JobsPage() {
         name: s.name,
         intervalMs: s.intervalMs,
         lastStartedAt: s.lastStartedAt?.toISOString() ?? null,
+        lastFinishedAt: s.lastFinishedAt?.toISOString() ?? null,
         lastDurationMs: s.lastDurationMs,
         lastError: s.lastError,
         lastFailedAt: s.lastFailedAt?.toISOString() ?? null,

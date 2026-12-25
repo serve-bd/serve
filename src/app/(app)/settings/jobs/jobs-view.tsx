@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CircleAlert, CircleCheck, Clock, Loader2, SkipForward } from "lucide-react";
+import { CircleAlert, ChevronDown, CircleCheck, Clock, Loader2, SkipForward } from "lucide-react";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { everyLabel, JOB_LABELS, SCHEDULER_LABELS } from "@/lib/jobs";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ type Scheduler = {
   name: string;
   intervalMs: number;
   lastStartedAt: string | null;
+  lastFinishedAt: string | null;
   lastDurationMs: number | null;
   lastError: string | null;
   lastFailedAt: string | null;
@@ -34,6 +35,7 @@ type JobRow = {
 };
 
 const duration = (ms: number | null) => (ms === null ? "" : ms < 1000 ? `${ms} ms` : ms < 60_000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 60_000)} min`);
+const when = (iso: string) => new Date(iso).toLocaleString();
 const label = (type: string) => JOB_LABELS[type] ?? type;
 
 export function JobsView({
@@ -99,38 +101,13 @@ export function JobsView({
       </Card>
 
       <Card className="overflow-hidden">
-        <CardHeader title="Schedulers" description="Work the worker repeats on its own. A run that is still going when the next is due skips that one." />
+        <CardHeader title="Schedulers" description="Work the worker repeats on its own. A run that is still going when the next is due skips that one. Click one for details." />
         {schedulers.length === 0 ? (
           <p className="border-t border-line px-5 py-4 text-sm text-muted-foreground">No runs recorded yet. They show up a minute after the worker starts.</p>
         ) : (
           <ul className="divide-y divide-line border-t border-line">
             {[...failing, ...schedulers.filter((s) => !s.lastError)].map((s) => (
-              <li key={s.name} className={cn("flex flex-col gap-1 px-5 py-3", s.lastError && "bg-bad-soft/40")}>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {s.lastError ? <CircleAlert className="size-4 flex-none text-bad" /> : <CircleCheck className="size-4 flex-none text-ok" />}
-                  <span className="text-sm font-medium text-fg">{SCHEDULER_LABELS[s.name] ?? s.name}</span>
-                  <span className="text-xs text-muted-foreground">{everyLabel(s.intervalMs)}</span>
-                  <span className="ml-auto flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-                    {s.lastStartedAt && (
-                      <span>
-                        last <TimeAgo date={s.lastStartedAt} />
-                        {s.lastDurationMs !== null && ` · ${duration(s.lastDurationMs)}`}
-                      </span>
-                    )}
-                    <span className="tabular-nums">{s.runs} runs</span>
-                    {s.failures > 0 && <span className="text-bad tabular-nums">{s.failures} failed</span>}
-                    {s.skipped > 0 && (
-                      <span
-                        className="inline-flex items-center gap-1 text-warn tabular-nums"
-                        title={s.lastSkippedAt ? `Last skipped ${new Date(s.lastSkippedAt).toLocaleString()}` : undefined}
-                      >
-                        <SkipForward className="size-3" /> {s.skipped} skipped
-                      </span>
-                    )}
-                  </span>
-                </div>
-                {s.lastError && <p className="pl-7 font-mono text-xs leading-relaxed break-words text-bad">{s.lastError}</p>}
-              </li>
+              <SchedulerItem key={s.name} scheduler={s} workerUp={workerUp} />
             ))}
           </ul>
         )}
@@ -179,6 +156,74 @@ export function JobsView({
         </p>
       )}
     </div>
+  );
+}
+
+/** A run in progress: ticks were left out for it since the last one ended (a stopped worker leaves old skips behind). */
+function stillRunning(s: Scheduler) {
+  if (!s.lastSkippedAt) return false;
+  const skipped = new Date(s.lastSkippedAt).getTime();
+  return skipped > new Date(s.lastFinishedAt ?? 0).getTime() && Date.now() - skipped < s.intervalMs + 60_000;
+}
+
+function SchedulerItem({ scheduler: s, workerUp }: { scheduler: Scheduler; workerUp: boolean }) {
+  const [open, setOpen] = React.useState(false);
+  const running = workerUp && stillRunning(s);
+  const facts: [string, React.ReactNode][] = [
+    ["Now", running ? `Running. The next run starts when this one ends, or after an hour.` : workerUp ? "Waiting for the next run" : "The worker is not running"],
+    ["Last finished run", s.lastStartedAt ? `${when(s.lastStartedAt)}, took ${duration(s.lastDurationMs)}` : "None yet"],
+    ["Result", !s.lastStartedAt ? "None yet" : s.lastError ? "Failed" : "Went well"],
+    ["Last failure", s.lastFailedAt ? when(s.lastFailedAt) : "Never"],
+    ["Last skipped", s.lastSkippedAt ? `${when(s.lastSkippedAt)}, the run before it was still going` : "Never"],
+    ["Total", `${s.runs} runs, ${s.failures} failed, ${s.skipped} skipped`],
+  ];
+  return (
+    <li className={cn(s.lastError && "bg-bad-soft/40")}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full flex-col gap-1 px-5 py-3 text-left hover:bg-hover">
+        <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+          {running ? (
+            <Loader2 className="size-4 flex-none animate-spin text-info" />
+          ) : s.lastError ? (
+            <CircleAlert className="size-4 flex-none text-bad" />
+          ) : (
+            <CircleCheck className="size-4 flex-none text-ok" />
+          )}
+          <span className="text-sm font-medium text-fg">{SCHEDULER_LABELS[s.name] ?? s.name}</span>
+          <span className="text-xs text-muted-foreground">{everyLabel(s.intervalMs)}</span>
+          <span className="ml-auto flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+            {running ? (
+              <span className="text-info">running now</span>
+            ) : (
+              s.lastStartedAt && (
+                <span>
+                  last <TimeAgo date={s.lastStartedAt} />
+                  {s.lastDurationMs !== null && ` · ${duration(s.lastDurationMs)}`}
+                </span>
+              )
+            )}
+            <span className="tabular-nums">{s.runs} runs</span>
+            {s.failures > 0 && <span className="text-bad tabular-nums">{s.failures} failed</span>}
+            {s.skipped > 0 && (
+              <span className="inline-flex items-center gap-1 text-warn tabular-nums">
+                <SkipForward className="size-3" /> {s.skipped} skipped
+              </span>
+            )}
+            <ChevronDown className={cn("size-4 flex-none transition-transform", open && "rotate-180")} />
+          </span>
+        </span>
+        {s.lastError && <span className="pl-7 font-mono text-xs leading-relaxed break-words text-bad">{s.lastError}</span>}
+      </button>
+      {open && (
+        <dl className="grid gap-x-6 gap-y-1.5 px-5 pb-4 pl-12 text-xs @xl/page:grid-cols-[max-content_1fr]">
+          {facts.map(([k, v]) => (
+            <React.Fragment key={k}>
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className="text-fg">{v}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      )}
+    </li>
   );
 }
 

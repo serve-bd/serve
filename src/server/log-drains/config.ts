@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { cloudwatchRegion, signingRegion } from "@/lib/cloudwatch";
 import type { LogDrainKind } from "@/server/db/schema";
 
 /** A drain as the config is written from: its secrets already read. */
@@ -144,6 +145,29 @@ export function vectorConfig(serverName: string, drains: DrainSpec[], csv: strin
         ...(d.index ? { index: d.index } : {}),
         sourcetype: d.sourcetype || "serve",
         host_key: "server",
+        healthcheck: { enabled: false },
+      };
+    } else if (d.kind === "cloudwatch") {
+      // Without keys Vector would sign in as the machine it runs on: that is not the organization's to use.
+      if (!d.username || !d.password) continue;
+      // One stream a service. ":" and "*" are not allowed in its name.
+      transforms[`drain_${d.id}_stream`] = {
+        type: "remap",
+        inputs: [`drain_${d.id}`],
+        source: '%stream = replace(join!([.project, .environment, .service], "/"), r\'[:*]\', "-")',
+      };
+      sinks[`drain_${d.id}_out`] = {
+        ...common,
+        inputs: [`drain_${d.id}_stream`],
+        type: "aws_cloudwatch_logs",
+        region: signingRegion(d.url),
+        ...(cloudwatchRegion(d.url) ? {} : { endpoint: d.url.replace(/\/$/, "") }),
+        group_name: d.index || "serve",
+        stream_name: "{{ %stream }}",
+        create_missing_group: true,
+        create_missing_stream: true,
+        auth: { access_key_id: d.username, secret_access_key: d.password },
+        encoding: { codec: "json" },
         healthcheck: { enabled: false },
       };
     } else if (d.kind === "syslog") {

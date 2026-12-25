@@ -14,6 +14,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { useConfirm } from "@/components/ui/confirm";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
+import { cloudwatchRegion } from "@/lib/cloudwatch";
 import { cn } from "@/lib/utils";
 import { addLogDrain, deleteLogDrain, setLogDrainEnabled, testLogDrain, updateLogDrain } from "@/server/actions/log-drains";
 
@@ -36,7 +37,7 @@ export type DrainItem = {
 
 export type DrainProject = { id: string; name: string; services: { id: string; name: string }[] };
 
-type Kind = "http" | "loki" | "elasticsearch" | "splunk" | "syslog";
+type Kind = "http" | "loki" | "elasticsearch" | "splunk" | "syslog" | "cloudwatch";
 
 const kinds: { value: Kind; label: string; description: string }[] = [
   { value: "http", label: "HTTP endpoint", description: "JSON batches: Better Stack, Axiom, Datadog, your own" },
@@ -44,6 +45,7 @@ const kinds: { value: Kind; label: string; description: string }[] = [
   { value: "elasticsearch", label: "Elasticsearch or OpenSearch", description: "Bulk API, one index a day" },
   { value: "splunk", label: "Splunk", description: "HTTP Event Collector" },
   { value: "syslog", label: "Syslog", description: "RFC 5424 over TCP, TLS or UDP: Papertrail, rsyslog" },
+  { value: "cloudwatch", label: "Amazon CloudWatch", description: "One log stream per service" },
 ];
 
 const urlHelp: Record<Kind, { placeholder: string; description: string }> = {
@@ -52,10 +54,13 @@ const urlHelp: Record<Kind, { placeholder: string; description: string }> = {
   elasticsearch: { placeholder: "https://elastic.example.com:9200", description: "The cluster address. Lines go to the index you name, one a day." },
   splunk: { placeholder: "https://splunk.example.com:8088", description: "The HTTP Event Collector address. The collector path is added." },
   syslog: { placeholder: "tls://logs.papertrailapp.com:12345", description: "tcp://, tls:// or udp://, with the port." },
+  cloudwatch: { placeholder: "eu-west-1", description: "The AWS region of your logs." },
 };
 
 /** "host:port" for any drain address, http or not. */
 function shortHost(url: string) {
+  const region = cloudwatchRegion(url);
+  if (region) return region;
   try {
     return new URL(url).host;
   } catch {
@@ -98,7 +103,7 @@ export function LogDrains({ drains, projects }: { drains: DrainItem[]; projects:
             <EmptyState
               icon={<ScrollText />}
               title="No log drains yet"
-              description="Add an HTTP endpoint (Better Stack, Axiom, Datadog, your own), Grafana Loki, Elasticsearch, Splunk or syslog. Each server sends its containers' logs there."
+              description="Add an HTTP endpoint (Better Stack, Axiom, Datadog, your own), Grafana Loki, Elasticsearch, Splunk, syslog or Amazon CloudWatch. Each server sends its containers' logs there."
               action={
                 <Button size="sm" variant="primary" onClick={() => setEditing("new")}>
                   <Plus /> Add log drain
@@ -188,10 +193,12 @@ export function LogDrains({ drains, projects }: { drains: DrainItem[]; projects:
 
 /** Add or edit a drain. From a service's settings, a new drain starts with that service picked. */
 export function DrainDialog({ drain, projects, onClose, preset }: { drain: DrainItem | null; projects: DrainProject[]; onClose: () => void; preset?: { serviceIds: string[] } }) {
+  // CloudWatch is shown by its region.
+  const address = drain ? (drain.kind === "cloudwatch" && cloudwatchRegion(drain.url)) || drain.url : "";
   const [form, setForm] = React.useState({
     name: drain?.name ?? "",
     kind: drain?.kind ?? ("http" as Kind),
-    url: drain?.url ?? "",
+    url: address,
     headerName: drain?.headerName ?? "Authorization",
     headerValue: "",
     username: drain?.username ?? "",
@@ -210,7 +217,7 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
     { onSuccess: onClose },
   );
   // A stored secret is kept when its field is left empty, as long as the address stays the same.
-  const keeps = !!drain?.hasSecret && form.url === drain.url;
+  const keeps = !!drain?.hasSecret && form.url === address && (form.kind !== "cloudwatch" || form.username === drain.username);
   // Projects start folded: with many of them, the list stays short.
   const [expanded, setExpanded] = React.useState<string[]>([]);
   const toggle = (list: string[], id: string, on: boolean) => (on ? [...new Set([...list, id])] : list.filter((x) => x !== id));
@@ -233,7 +240,7 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                 <Select value={form.kind} onValueChange={(kind) => set({ kind: kind as Kind })} options={kinds} />
               </Field>
             </div>
-            <Field label="URL" description={urlHelp[form.kind].description}>
+            <Field label={form.kind === "cloudwatch" ? "Region" : "URL"} description={urlHelp[form.kind].description}>
               <Input
                 value={form.url}
                 onChange={(e) => set({ url: e.target.value })}
@@ -279,6 +286,39 @@ export function DrainDialog({ drain, projects, onClose, preset }: { drain: Drain
                   <Input value={form.password} onChange={(e) => set({ password: e.target.value })} type="password" autoComplete="off" placeholder={keeps ? "••••••••" : ""} />
                 </Field>
               </div>
+            )}
+            {form.kind === "cloudwatch" && (
+              <>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field label="Access key ID">
+                    <Input
+                      value={form.username}
+                      onChange={(e) => set({ username: e.target.value })}
+                      placeholder="AKIA…"
+                      autoComplete="off"
+                      className="font-mono text-sm"
+                      spellCheck={false}
+                    />
+                  </Field>
+                  <Field label="Secret access key" description={keeps ? "Leave empty to keep the saved one." : undefined}>
+                    <Input
+                      value={form.password}
+                      onChange={(e) => set({ password: e.target.value })}
+                      type="password"
+                      autoComplete="off"
+                      placeholder={keeps ? "••••••••" : ""}
+                      className="font-mono text-sm"
+                    />
+                  </Field>
+                </div>
+                <Field
+                  label="Log group"
+                  optional
+                  description="Made for you when the key may create it. The key needs logs:PutLogEvents, logs:CreateLogStream and logs:DescribeLogStreams."
+                >
+                  <Input value={form.index} onChange={(e) => set({ index: e.target.value })} placeholder="serve" className="font-mono text-sm" spellCheck={false} />
+                </Field>
+              </>
             )}
             {form.kind === "splunk" && (
               <Field label="Token" description={keeps ? "Leave empty to keep the saved one." : "The HTTP Event Collector token."}>

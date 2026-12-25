@@ -10,13 +10,21 @@ import { decryptOrNull, encrypt } from "@/server/crypto";
 import { newId } from "@/server/id";
 import { logActivity } from "@/server/activity";
 import { hostIsPrivate, publicAddress } from "@/server/net/public-host";
+import { AWS_REGION, cloudwatchUrl, LOG_GROUP, signingRegion } from "@/lib/cloudwatch";
 import { sampleLine, syslogTarget } from "@/server/log-drains/config";
 
-const drainSchema = z
+/** CloudWatch is picked by its region: "eu-west-1" is stored as that region's address. */
+const withAddress = (input: unknown) => {
+  const d = input as { kind?: unknown; url?: unknown } | null;
+  const region = d?.kind === "cloudwatch" && typeof d.url === "string" ? d.url.trim().toLowerCase() : "";
+  return AWS_REGION.test(region) ? { ...d, url: cloudwatchUrl(region) } : input;
+};
+
+const drainFields = z
   .object({
     name: z.string().trim().min(1, "Enter a name.").max(80),
-    kind: z.enum(["http", "loki", "elasticsearch", "splunk", "syslog"]),
-    url: z.string().trim().url("Enter a URL like https://logs.example.com/ingest."),
+    kind: z.enum(["http", "loki", "elasticsearch", "splunk", "syslog", "cloudwatch"]),
+    url: z.string().trim().url("Enter a URL like https://logs.example.com/ingest, or a region like eu-west-1 for CloudWatch."),
     /** Empty keeps the stored value when editing. */
     headerName: z
       .string()
@@ -28,11 +36,7 @@ const drainSchema = z
     password: z.string().max(4000),
     projectIds: z.array(z.string().max(64)).max(200),
     serviceIds: z.array(z.string().max(64)).max(1000).default([]),
-    index: z
-      .string()
-      .trim()
-      .max(100)
-      .regex(/^[a-z0-9_.-]*$/, "Use lowercase letters, digits, dots, dashes and underscores in the index."),
+    index: z.string().trim(),
     sourcetype: z.string().trim().max(100),
     insecure: z.boolean().default(false),
   })
@@ -40,7 +44,16 @@ const drainSchema = z
   .refine((d) => (d.kind === "syslog" ? !!syslogTarget(d.url) : /^https?:\/\//.test(d.url)), {
     path: ["url"],
     message: "Use tcp://, tls:// or udp:// with a port for syslog, and an http or https URL for the others.",
+  })
+  .superRefine((d, c) => {
+    const issue = (message: string) => c.addIssue({ code: "custom", path: ["index"], message });
+    if (d.kind === "cloudwatch") {
+      if (d.index && !LOG_GROUP.test(d.index)) issue("Use letters, digits and . _ - / # in the log group.");
+      if (!d.username) c.addIssue({ code: "custom", path: ["username"], message: "Enter the access key ID." });
+    } else if (!/^[a-z0-9_.-]{0,100}$/.test(d.index)) issue("Use up to 100 lowercase letters, digits, dots, dashes and underscores in the index.");
   });
+const drainSchema = z.preprocess(withAddress, drainFields);
+type DrainInput = z.input<typeof drainFields>;
 
 type Secrets = { header?: { name: string; value: string }; username?: string; password?: string };
 
@@ -80,7 +93,13 @@ async function knownProjects(organizationId: string, ids: string[]) {
 }
 
 /** The secrets to store: typed values, or the stored ones where a field was left empty. */
-function mergeSecrets(data: z.infer<typeof drainSchema>, stored: Secrets): Secrets {
+function mergeSecrets(data: z.infer<typeof drainFields>, stored: Secrets): Secrets {
+  if (data.kind === "cloudwatch") {
+    // A secret belongs to its key ID: with another ID, the stored one is not it.
+    const password = data.password || (stored.username === data.username ? stored.password : "");
+    if (!password) throw new UserError("Enter the secret access key.");
+    return { username: data.username, password };
+  }
   if (data.kind === "loki" || data.kind === "elasticsearch") return { username: data.username || stored.username, password: data.password || stored.password };
   if (data.kind === "splunk") return { password: data.password || stored.password };
   if (data.kind === "syslog") return {};
@@ -88,9 +107,9 @@ function mergeSecrets(data: z.infer<typeof drainSchema>, stored: Secrets): Secre
   return { header: { name: data.headerName, value: data.headerValue || (stored.header?.name === data.headerName ? stored.header.value : "") } };
 }
 
-function optionsOf(data: z.infer<typeof drainSchema>) {
+function optionsOf(data: z.infer<typeof drainFields>) {
   const options = {
-    ...(data.kind === "elasticsearch" || data.kind === "splunk" ? { index: data.index || null } : {}),
+    ...(data.kind === "elasticsearch" || data.kind === "splunk" || data.kind === "cloudwatch" ? { index: data.index || null } : {}),
     ...(data.kind === "splunk" ? { sourcetype: data.sourcetype || null } : {}),
     ...(data.insecure ? { insecure: true } : {}),
   };
@@ -102,7 +121,7 @@ function resync() {
   void import("@/server/log-drains/sync").then((m) => m.syncLogDrains()).catch(() => {});
 }
 
-export async function addLogDrain(input: z.input<typeof drainSchema>) {
+export async function addLogDrain(input: DrainInput) {
   return act(async () => {
     const ctx = await requireOrgWide();
     const data = drainSchema.parse(input);
@@ -141,7 +160,7 @@ async function getDrain(id: string, organizationId: string) {
   return row;
 }
 
-export async function updateLogDrain(id: string, input: z.input<typeof drainSchema>) {
+export async function updateLogDrain(id: string, input: DrainInput) {
   return act(async () => {
     const ctx = await requireOrgWide();
     const row = await getDrain(id, ctx.org.id);
@@ -230,6 +249,10 @@ export async function testLogDrain(id: string) {
       await sendSyslogTest(row.url, line, !!row.options?.insecure, !ctx.isRoot);
       return null;
     }
+    if (row.kind === "cloudwatch") {
+      await sendCloudwatchTest(row.url, row.options?.index || "serve", secrets, line, !!row.options?.insecure, !ctx.isRoot);
+      return null;
+    }
     let url = row.url;
     const headers: Record<string, string> = { "content-type": "application/json" };
     let body: string;
@@ -313,6 +336,54 @@ async function sendSyslogTest(url: string, line: ReturnType<typeof sampleLine>, 
       reject(fail(error));
     });
   });
+}
+
+/** One line in the log group, made first when it is missing, as Vector does. */
+async function sendCloudwatchTest(url: string, group: string, secrets: Secrets, line: ReturnType<typeof sampleLine>, insecure: boolean, publicOnly: boolean) {
+  const { signV4 } = await import("@/server/secrets/providers");
+  const target = new URL(url);
+  const names = { logGroupName: group, logStreamName: line.service };
+  /** Null when it worked, else the error AWS names and why. */
+  const call = async (action: string, payload: unknown): Promise<{ type: string; message: string } | null> => {
+    const body = JSON.stringify(payload);
+    const { host: _host, ...headers } = signV4({
+      method: "POST",
+      host: target.host,
+      path: "/",
+      headers: { "content-type": "application/x-amz-json-1.1", "x-amz-target": `Logs_20140328.${action}` },
+      body,
+      region: signingRegion(url),
+      service: "logs",
+      accessKeyId: secrets.username ?? "",
+      secretAccessKey: secrets.password ?? "",
+      amzDate: new Date().toISOString().replace(/[:-]|\.\d{3}/g, ""),
+    });
+    let res: { status: number; text: string };
+    try {
+      res = await post(`${target.origin}/`, headers, body, insecure, publicOnly);
+    } catch (error) {
+      throw new UserError(`Could not reach ${target.host}: ${(error as Error).message}`);
+    }
+    let answer: { __type?: string; message?: string; Message?: string; rejectedLogEventsInfo?: unknown } = {};
+    try {
+      answer = JSON.parse(res.text || "{}");
+    } catch {
+      // Not from CloudWatch: the status says it.
+    }
+    if (res.status >= 200 && res.status < 300) return answer.rejectedLogEventsInfo ? { type: "Rejected", message: "The line was refused. Check the clock of this server." } : null;
+    return { type: answer.__type?.split("#").pop() ?? "", message: answer.message ?? answer.Message ?? `${target.host} answered ${res.status}` };
+  };
+  let denied: string | null = null;
+  for (const [action, payload] of [
+    ["CreateLogGroup", { logGroupName: group }],
+    ["CreateLogStream", names],
+  ] as const) {
+    const error = await call(action, payload);
+    if (error && error.type !== "ResourceAlreadyExistsException") denied ??= error.message;
+  }
+  const error = await call("PutLogEvents", { ...names, logEvents: [{ timestamp: Date.now(), message: JSON.stringify(line) }] });
+  // A key that may only write is fine when the group exists. When it does not, not being able to make it is the reason.
+  if (error) throw new UserError(`CloudWatch: ${error.type === "ResourceNotFoundException" && denied ? denied : error.message}`);
 }
 
 /** One POST, the way Vector sends it: with `insecure`, a self-signed certificate is accepted. `publicOnly`: as for syslog. */

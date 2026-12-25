@@ -1296,7 +1296,7 @@ export const gitCredential = pgTable("git_credential", {
 
 export type { NotificationKind } from "@/lib/notifications";
 
-export type LogDrainKind = "http" | "loki" | "elasticsearch" | "splunk" | "syslog";
+export type LogDrainKind = "http" | "loki" | "elasticsearch" | "splunk" | "syslog" | "cloudwatch";
 
 /** Where an organization's container logs are sent, by Vector on each server. */
 export const logDrain = pgTable("log_drain", {
@@ -1311,7 +1311,7 @@ export const logDrain = pgTable("log_drain", {
   projectIds: text("project_ids").array(),
   /** Single services whose logs are sent, next to whole projects. */
   serviceIds: text("service_ids").array(),
-  /** Settings that are not secret: the Elasticsearch or Splunk index, the Splunk source type. */
+  /** Settings that are not secret: the Elasticsearch or Splunk index (the log group for CloudWatch), the Splunk source type. */
   options: jsonb("options").$type<{ index?: string | null; sourcetype?: string | null; insecure?: boolean }>(),
   enabled: boolean("enabled").notNull().default(true),
   createdAt: createdAt(),

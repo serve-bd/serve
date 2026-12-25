@@ -7,7 +7,7 @@ import { ApiError, type ApiRoute, route, unwrap } from "../router";
  * written, never shown: the list names which are set.
  */
 
-const kind = z.enum(["http", "loki", "elasticsearch", "splunk", "syslog"]);
+const kind = z.enum(["http", "loki", "elasticsearch", "splunk", "syslog", "cloudwatch"]);
 
 const fields = {
   headerName: z.string().optional(),
@@ -22,7 +22,7 @@ const fields = {
 };
 
 const FIELDS_HELP =
-  "kind: http (headerName and headerValue), loki or elasticsearch (username, password), splunk (password: the HEC token; index, sourcetype) or syslog (tcp://, tls:// or udp:// with a port). projectIds and serviceIds pick whose logs are sent; neither sends nothing. insecure accepts a self-signed certificate.";
+  "kind: http (headerName and headerValue), loki or elasticsearch (username, password), splunk (password: the HEC token; index, sourcetype) or syslog (tcp://, tls:// or udp:// with a port), or cloudwatch (url: the region, like eu-west-1; username: the access key ID; password: the secret access key; index: the log group, serve when left out). projectIds and serviceIds pick whose logs are sent; neither sends nothing. insecure accepts a self-signed certificate.";
 
 async function listDrains(organizationId: string) {
   const { logDrainsProps } = await import("@/server/log-drains/view");

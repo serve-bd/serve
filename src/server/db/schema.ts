@@ -1041,6 +1041,8 @@ export const keptDatabase = pgTable(
     username: text("username").notNull(),
     /** Encrypted. */
     password: text("password").notNull(),
+    /** InfluxDB's token. Encrypted. */
+    token: text("token"),
     database: text("database").notNull(),
     /** Docker volume name, or an absolute host path. */
     volume: text("volume").notNull(),

@@ -902,7 +902,7 @@ function DatabaseForm({ props, onBack, initialEngine }: { props: Props; onBack: 
               </Field>
             )}
             {info.hasDatabase && (
-              <Field label="Database name">
+              <Field label={engine === "influxdb" ? "Bucket" : "Database name"}>
                 <Input value={database} onChange={(e) => setDatabase(e.target.value)} required />
               </Field>
             )}
@@ -1113,6 +1113,7 @@ const ENGINE_BLURB: Partial<Record<DbEngine, string>> = {
   redis: "In-memory key-value store for caches, queues and sessions.",
   valkey: "Open source, Redis-compatible in-memory store.",
   clickhouse: "Column database for fast analytics over large data.",
+  influxdb: "Time series database for metrics, sensors and events.",
 };
 
 function SectionTitle({ title, description }: { title: string; description: string }) {

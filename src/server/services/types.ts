@@ -314,7 +314,10 @@ export type DeviceMapping = {
 
 export type Ulimit = { name: string; soft: number; hard: number };
 
-export type DbEngine = "postgres" | "mysql" | "mariadb" | "mongodb" | "redis" | "valkey" | "clickhouse";
+export type DbEngine = "postgres" | "mysql" | "mariadb" | "mongodb" | "redis" | "valkey" | "clickhouse" | "influxdb";
+
+/** Engines whose data Serve can show and branch. InfluxDB has its own web page for its data. */
+export const hasDataTools = (engine: string | null | undefined) => engine !== "influxdb";
 
 /** Automatic backups of one database container in a compose stack. */
 export type ComposeBackupConfig = {
@@ -372,6 +375,8 @@ export type DatabaseConfig = {
   username: string;
   /** Encrypted. */
   password: string;
+  /** InfluxDB: the token apps and Serve sign in with. Encrypted. */
+  token?: string | null;
   database: string;
   /** Publish the database on this host port when set. */
   publicPort?: number | null;

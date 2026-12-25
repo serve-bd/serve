@@ -20,6 +20,8 @@ export function engineOfImage(image: string): Engine | null {
   if (/^valkey$/.test(last)) return "valkey";
   if (/^(redis|redis-stack-server|redis-stack)$/.test(last)) return "redis";
   if (/^(clickhouse|clickhouse-server)$/.test(last)) return "clickhouse";
+  // Version 2 only: 1 and 3 have other backup tools. Without a tag the version is not known.
+  if (last === "influxdb" && /:2(\.|-|$)/.test(image.toLowerCase().split("@")[0])) return "influxdb";
   return null;
 }
 
@@ -43,7 +45,7 @@ export function composeDatabases(content: string): ComposeDatabase[] {
 }
 
 /** Login for a dump, read from the container's environment (what its image uses on first start). */
-export type ComposeCreds = { username: string; password: string; database: string; root: boolean };
+export type ComposeCreds = { username: string; password: string; database: string; root: boolean; token?: string; org?: string };
 
 /**
  * Credentials from a database container's environment. `*_FILE` variables are resolved by the
@@ -82,6 +84,13 @@ export function credsFromEnv(engine: Engine, env: Record<string, string>, files:
     case "redis":
     case "valkey":
       return { username: "", password: get("REDIS_PASSWORD", "VALKEY_PASSWORD"), database: "", root: true };
+    case "influxdb": {
+      const token = get("DOCKER_INFLUXDB_INIT_ADMIN_TOKEN", "INFLUXDB_ADMIN_USER_TOKEN", "INFLUX_TOKEN");
+      if (!token) return "Set DOCKER_INFLUXDB_INIT_ADMIN_TOKEN on this container to the token of its first user, so Serve can sign in.";
+      // Its password stays out: a restore would set it again, and it may be another one by now.
+      const org = get("DOCKER_INFLUXDB_INIT_ORG", "INFLUXDB_ADMIN_USER_ORG") || "main";
+      return { username: get("DOCKER_INFLUXDB_INIT_USERNAME", "INFLUXDB_ADMIN_USER"), password: "", database: get("DOCKER_INFLUXDB_INIT_BUCKET"), root: true, token, org };
+    }
     case "clickhouse": {
       // The official image, then Bitnami's.
       const username = get("CLICKHOUSE_USER", "CLICKHOUSE_ADMIN_USER") || "default";
@@ -101,6 +110,7 @@ export const DUMP_EXTENSION: Record<Engine, string> = {
   redis: "rdb",
   valkey: "rdb",
   clickhouse: "sql.gz",
+  influxdb: "influx.tar",
 };
 
 /**
@@ -155,6 +165,10 @@ export function dumpCommands(engine: Engine, c: ComposeCreds): { backup: string;
           `echo "Restored the dump. The container restarts to load it."`,
         ].join(" && "),
       };
+    }
+    case "influxdb": {
+      const creds = { username: c.username, password: "", database: c.database, token: c.token, org: c.org };
+      return { backup: engines.influxdb.backupCommand(creds), restore: engines.influxdb.restoreCommand(creds) };
     }
     case "clickhouse": {
       const creds = { username: c.username, password: c.password, database: c.database, tlsRequired: false };

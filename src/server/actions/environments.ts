@@ -95,6 +95,8 @@ export async function savePreviewDatabase(serviceId: string, input: z.input<type
         .from(schema.service)
         .where(and(eq(schema.service.id, data.sourceServiceId), eq(schema.service.environmentId, service.environmentId), eq(schema.service.type, "database")));
       if (!source?.database) throw new UserError("Choose a database of this environment.");
+      // The preview gets the copy's URL only, and InfluxDB needs a token too.
+      if (source.database.engine === "influxdb") throw new UserError("Previews cannot copy an InfluxDB database.");
       if (data.scrubSql?.trim() && !scrubCommand(source.database, "x")) throw new UserError("Clean-up SQL works with PostgreSQL, MySQL, MariaDB and ClickHouse.");
     }
     await db

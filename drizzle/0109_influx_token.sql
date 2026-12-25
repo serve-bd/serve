@@ -1,0 +1,1 @@
+ALTER TABLE "kept_database" ADD COLUMN "token" text;

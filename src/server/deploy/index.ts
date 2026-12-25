@@ -1294,7 +1294,7 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
   const plan = databasePlan(cfg, decryptOrNull(cfg.password) ?? "", serviceDir, await databaseDomainCert(server, service));
   const image = plan.image;
   const line = log?.line ?? (() => {});
-  log?.redact([plan.creds.password]);
+  log?.redact([plan.creds.password, plan.creds.token ?? ""]);
 
   // An image update pulls a newer build of the same tag; otherwise the image on the server is used.
   if (pull || !(await imageExists(image, d))) {

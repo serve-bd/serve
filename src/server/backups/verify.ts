@@ -20,7 +20,7 @@ const KIND = "backup-test";
 const READY_MS = 180_000;
 
 /** What the restored copy holds, in a few words, by engine. */
-const COUNT: Record<string, (pw: string, database: string, user: string) => string> = {
+const COUNT: Record<string, (pw: string, database: string, user: string, token: string) => string> = {
   postgres: (pw, d, u) =>
     // Every database: a dump of several restores each under its own name.
     `export PGPASSWORD='${pw}'; for db in $(psql -X -Atq -U '${u}' -d '${d}' -c "select datname from pg_database where not datistemplate"); do psql -X -Atq -U '${u}' -d "$db" -c "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')" || exit 1; done | awk '{ n += $1 } END { print n " tables" }'`,
@@ -32,6 +32,7 @@ const COUNT: Record<string, (pw: string, database: string, user: string) => stri
     `mongosh --quiet -u '${u}' -p '${pw}' --authenticationDatabase admin --eval 'let n=0; db.adminCommand({listDatabases:1}).databases.forEach(d=>{ if(!["admin","local","config"].includes(d.name)) n+=db.getSiblingDB(d.name).getCollectionNames().length }); print(n + " collections")'`,
   redis: (pw) => `REDISCLI_AUTH='${pw}' redis-cli DBSIZE | sed 's/$/ keys/'`,
   valkey: (pw) => `REDISCLI_AUTH='${pw}' valkey-cli DBSIZE | sed 's/$/ keys/'`,
+  influxdb: (_pw, _d, _u, token) => `INFLUX_TOKEN='${token}' influx bucket list --hide-headers | awk -F'\\t+' '$1 != "" && $2 !~ /^_/ { n++ } END { print n + 0 " buckets" }'`,
   clickhouse: (pw) =>
     `clickhouse-client --password '${pw}' -q "select count() from system.tables where database not in ('system','INFORMATION_SCHEMA','information_schema')" | sed 's/$/ tables/'`,
 };
@@ -95,6 +96,7 @@ export async function verifyBackup(backupId: string) {
       restoreFolder: engine.restoreFolderCommand?.(creds),
       restorePlain: cfg.engine === "postgres" ? `PGPASSWORD='${password}' psql -X -v ON_ERROR_STOP=1 -q -o /dev/null -U '${creds.username}' -d '${creds.database}'` : undefined,
       password,
+      token: creds.token,
       database: creds.database,
       username: creds.username,
       creds,
@@ -106,7 +108,7 @@ export async function verifyBackup(backupId: string) {
       await opened.done();
     }
     // A restore that "worked" but leaves nothing to count did not work.
-    const counted = await execText(container, docker, ["sh", "-c", COUNT[cfg.engine](password, creds.database, creds.username)]).catch(() => null);
+    const counted = await execText(container, docker, ["sh", "-c", COUNT[cfg.engine](password, creds.database, creds.username, creds.token ?? "")]).catch(() => null);
     const detail = counted?.trim().split("\n").at(-1);
     if (!detail) throw new Error("The restore ran, but the throwaway database did not answer afterwards.");
     await db.update(schema.backup).set({ verifyStatus: "passed", verifiedAt: new Date(), verifyError: null, verifyDetail: detail }).where(eq(schema.backup.id, backupId));

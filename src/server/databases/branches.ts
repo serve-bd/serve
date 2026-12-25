@@ -7,6 +7,7 @@ import { logActivity } from "@/server/activity";
 import { enqueue, type JobPayloads } from "@/server/queue";
 import { serverOf } from "@/server/servers/context";
 import { execCommand } from "@/server/services/exec";
+import { hasDataTools } from "@/server/services/types";
 import { databaseContainer } from "./container";
 import { databaseCreds, databaseUrl } from "./options";
 import { engines, mongoToolsTls, mongoTls, pgDbname, rcli } from "./engines";
@@ -34,7 +35,7 @@ export const pipeSql = (sql: string) => `printf '%s' '${Buffer.from(sql, "utf8")
 export class BranchNameError extends Error {}
 
 export function branchesSupported(service: Pick<Service, "type" | "database">) {
-  return service.type === "database" && !!service.database;
+  return service.type === "database" && !!service.database && hasDataTools(service.database.engine);
 }
 
 /** Redis and Valkey branches are database numbers 1 to 15 of the same server. */

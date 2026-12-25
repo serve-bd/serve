@@ -83,11 +83,14 @@ export async function cloneEnvironment(opts: CloneOptions): Promise<CloneSummary
     if (database) {
       const next = randomPassword();
       passwordMap.set(decrypt(database.password), next);
+      const token = database.token ? randomPassword(48) : null;
+      if (token) passwordMap.set(decrypt(database.token!), token);
       // Host ports, schedules and the domain belong to the original; the copy gets its own password.
       // Data kept outside Serve (a database moved in) stays with the original: the copy gets its own volume.
       database = {
         ...database,
         password: encrypt(next),
+        ...(token ? { token: encrypt(token) } : {}),
         publicPort: null,
         backupSchedule: null,
         domain: null,
@@ -404,6 +407,7 @@ export async function createPreviewDatabase(preview: Service, parent: Service, p
       ...source.database,
       dataVolume: null,
       password: encrypt(randomPassword()),
+      ...(source.database.token ? { token: encrypt(randomPassword(48)) } : {}),
       publicPort: null,
       backupSchedule: null,
       s3DestinationId: null,

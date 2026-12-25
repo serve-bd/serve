@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import path from "node:path";
+import { decryptOrNull } from "@/server/crypto";
 import type { DatabaseConfig } from "@/server/services/types";
 import { engineImage, engines, type EngineCreds, type EngineInfo } from "./engines";
 
@@ -127,6 +128,7 @@ export function databaseConfigIssues(cfg: DatabaseConfig): string[] {
   const names = new Set<string>();
   for (const s of cfg.initScripts ?? []) {
     if (!SCRIPT_NAME.test(s.name)) issues.push(`Script name ${s.name || "(empty)"} must end in .sql, .sh or .js and use letters, numbers, dots and dashes.`);
+    if (cfg.engine === "influxdb" && !s.name.endsWith(".sh")) issues.push(`InfluxDB runs .sh scripts only: ${s.name || "(empty)"} would be skipped.`);
     if (names.has(s.name)) issues.push(`Script ${s.name} is listed twice.`);
     names.add(s.name);
     if (s.content.length > 512_000) issues.push(`Script ${s.name} is larger than 500 KB.`);
@@ -191,7 +193,8 @@ export function databaseCreds(cfg: DatabaseConfig, password: string): EngineCred
     username: cfg.username,
     password,
     database: cfg.database,
-    tlsRequired: tls && (cfg.engine === "redis" || cfg.engine === "valkey" || (cfg.engine === "mongodb" && mode === "require")),
+    ...(cfg.token ? { token: decryptOrNull(cfg.token) ?? "" } : {}),
+    tlsRequired: tls && (cfg.engine === "redis" || cfg.engine === "valkey" || cfg.engine === "influxdb" || (cfg.engine === "mongodb" && mode === "require")),
   };
 }
 
@@ -205,6 +208,13 @@ export function databasePlan(cfg: DatabaseConfig, password: string, serviceDir: 
     if (cfg.pgdata) env.PGDATA = cfg.pgdata;
     if (cfg.initdbArgs?.trim()) env.POSTGRES_INITDB_ARGS = cfg.initdbArgs.trim();
     if (cfg.hostAuthMethod) env.POSTGRES_HOST_AUTH_METHOD = cfg.hostAuthMethod;
+  }
+
+  if (cfg.engine === "influxdb") {
+    // A configuration file without these paths would put the data in the container, outside its volume.
+    const data = (cfg.dataMountPath?.trim() || engine.dataPath).replace(/\/+$/, "");
+    env.INFLUXD_BOLT_PATH = `${data}/influxd.bolt`;
+    env.INFLUXD_ENGINE_PATH = `${data}/engine`;
   }
 
   const binds: string[] = [];
@@ -320,7 +330,7 @@ export function databaseUrl(cfg: DatabaseConfig, creds: EngineCreds, host: strin
   if (cfg.engine === "mongodb" && cfg.replica?.primed) url += `&directConnection=true${opts.replica ? "&readPreference=secondaryPreferred" : ""}`;
   if (!cfg.tls?.enabled || !engine.tlsArgs) return url;
   const mode = cfg.tls.mode ?? "prefer";
-  // Redis and Valkey speak TLS only, once it is on.
+  // Redis, Valkey and InfluxDB speak TLS only, once it is on.
   const viaTls = !!opts.public || mode === "require" || cfg.engine === "redis" || cfg.engine === "valkey";
   switch (cfg.engine) {
     case "postgres":
@@ -333,6 +343,8 @@ export function databaseUrl(cfg: DatabaseConfig, creds: EngineCreds, host: strin
     case "redis":
     case "valkey":
       return viaTls ? url.replace(/^redis:/, "rediss:") : url;
+    case "influxdb":
+      return url.replace(/^http:/, "https:");
     case "clickhouse":
       // Only the public port leads to a TLS port; 8123 and 9000 stay plain.
       return opts.public ? `${url}?secure=true` : url;

@@ -7,6 +7,7 @@ const HINTS: Record<string, string[]> = {
   valkey: ["valkey-cli", "valkey-cli info memory"],
   mongodb: ["mongosh -u $MONGO_INITDB_ROOT_USERNAME -p $MONGO_INITDB_ROOT_PASSWORD"],
   clickhouse: ["clickhouse-client"],
+  influxdb: ["influx ping", "influx bucket list -t $DOCKER_INFLUXDB_INIT_ADMIN_TOKEN -o $DOCKER_INFLUXDB_INIT_ORG"],
 };
 
 export const consoleHints = (engine: string | null | undefined) => (engine ? (HINTS[engine] ?? []) : ["ls -la", "env | sort", "df -h", "top"]);

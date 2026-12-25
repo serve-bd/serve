@@ -60,6 +60,8 @@ export type DatabaseSettingsProps = {
   /** Servers a replica can run on: the database's own and those linked to it privately. */
   replicaServers: { id: string; name: string; home: boolean; linked: boolean }[];
   password: string;
+  /** InfluxDB: what apps sign in with, and the organization of its data. */
+  token: { value: string; organization: string } | null;
   /** The role cannot see secret values: the password arrives masked. */
   hideSecrets?: boolean;
   engine: {
@@ -201,9 +203,19 @@ function CredentialsSection(props: DatabaseSettingsProps) {
           <Field label="Password">
             <SecretField value={props.password} hidden={props.hideSecrets} />
           </Field>
+          {props.token && (
+            <>
+              <Field label="API token" description="Apps sign in with this. It stays the same when the password changes.">
+                <SecretField value={props.token.value} hidden={props.hideSecrets} />
+              </Field>
+              <Field label="Organization">
+                <CopyField value={props.token.organization} />
+              </Field>
+            </>
+          )}
           {engine.hasDatabase && (
             <Field
-              label="Database"
+              label={props.token ? "Bucket" : "Database"}
               description={
                 canPickMain ? (
                   <>
@@ -335,7 +347,10 @@ function InitializationSection(props: DatabaseSettingsProps) {
                   set({
                     initScripts: [
                       ...v.initScripts,
-                      { name: `${String(v.initScripts.length + 1).padStart(2, "0")}-init.${config.engine === "mongodb" ? "js" : "sql"}`, content: "" },
+                      {
+                        name: `${String(v.initScripts.length + 1).padStart(2, "0")}-init.${config.engine === "mongodb" ? "js" : config.engine === "influxdb" ? "sh" : "sql"}`,
+                        content: "",
+                      },
                     ],
                   })
                 }
@@ -509,7 +524,8 @@ function TlsSection(props: DatabaseSettingsProps) {
   const saveDb = useDbSave(props, "TLS");
   const { config, engine } = props;
   if (!engine.tls) return null;
-  const redis = config.engine === "redis" || config.engine === "valkey";
+  // These take TLS or plain connections, not both.
+  const only = { redis: "rediss://", valkey: "rediss://", influxdb: "https://" }[config.engine];
   return (
     <Section
       id="tls"
@@ -529,11 +545,11 @@ function TlsSection(props: DatabaseSettingsProps) {
         <>
           <SwitchRow
             title="Enable TLS"
-            description={redis ? "The database then only accepts TLS connections (rediss://)." : "Clients can then connect with TLS."}
+            description={only ? `The database then only accepts TLS connections (${only}).` : "Clients can then connect with TLS."}
             checked={v.enabled}
             onCheckedChange={(c) => set({ enabled: c })}
           />
-          {v.enabled && !redis && (
+          {v.enabled && !only && (
             <Field
               label="Mode"
               description={

@@ -5,6 +5,7 @@ import { NoAccess } from "@/components/no-access";
 import { requireOrg } from "@/server/auth";
 import { pageService } from "@/server/services/access";
 import { explorerOverview } from "@/server/actions/database-explorer";
+import { hasDataTools } from "@/server/services/types";
 import { PageBody } from "@/components/shell/page-header";
 import { DataBrowser } from "./data-view";
 import { copyDatabaseName } from "@/server/databases/branches";
@@ -17,7 +18,7 @@ export default async function DataPage(props: { params: Promise<{ projectId: str
   // Reading the data is like opening a shell on the database.
   if (!ctx.can("console.access")) return <NoAccess permission="console.access" />;
   const { service } = await pageService(serviceId, projectId, ctx.org.id);
-  if (service.type !== "database" || !service.database) notFound();
+  if (service.type !== "database" || !service.database || !hasDataTools(service.database.engine)) notFound();
   const running = service.status === "running";
   // The tables live inside the database: they are read from it on every visit.
   const res = running ? await explorerOverview(service.id) : null;

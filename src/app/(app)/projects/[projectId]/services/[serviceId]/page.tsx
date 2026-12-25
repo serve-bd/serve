@@ -1,3 +1,4 @@
+import { INFLUX_ORG } from "@/server/databases/influx";
 import { headers } from "next/headers";
 import { ImageUpdatesCard } from "./image-updates-card";
 import { and, asc, eq, isNull } from "drizzle-orm";
@@ -95,6 +96,7 @@ export default async function ServicePage(props: PageProps<"/projects/[projectId
           projectId={projectId}
           engine={{ label: engine.label, port: engine.port, hasUser: engine.hasUser, hasDatabase: engine.hasDatabase }}
           creds={creds}
+          token={cfg.engine === "influxdb" ? { value: hideSecrets ? "" : (decryptOrNull(cfg.token) ?? ""), organization: INFLUX_ORG } : null}
           internalUrl={databaseUrl(cfg, creds, privateHost(service), engine.port)}
           // The pooler's and the read replicas' addresses, while they are on.
           poolerUrl={cfg.pooler?.enabled ? databaseUrl(cfg, creds, `${privateHost(service)}-pooler`, engine.port) : null}

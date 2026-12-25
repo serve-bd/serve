@@ -1,5 +1,6 @@
 "use client";
 
+import { hasDataTools } from "@/server/services/types";
 import { tagColorClass } from "@/lib/tags";
 import * as React from "react";
 import Link from "next/link";
@@ -162,14 +163,18 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
           { href: `${base}/files`, label: "Files", icon: FolderOpen, group: "Work with it" as const },
         ]
       : []),
-    ...(service.type === "database" && can("console.access") ? [{ href: `${base}/data`, label: "Data", icon: Table2, group: "Work with it" as const }] : []),
+    ...(service.type === "database" && hasDataTools(service.engine) && can("console.access")
+      ? [{ href: `${base}/data`, label: "Data", icon: Table2, group: "Work with it" as const }]
+      : []),
     { href: `${base}/variables`, label: "Variables", icon: Braces, group: "Configure" },
     ...(service.type !== "database" ? [{ href: `${base}/domains`, label: "Domains & ports", icon: Globe, group: "Configure" as const }] : []),
     ...(service.type !== "database" ? [{ href: `${base}/tasks`, label: "Tasks", icon: CalendarClock, group: "Configure" as const }] : []),
     ...(can("databases.backups") && ["database", "compose", "app"].includes(service.type)
       ? [{ href: `${base}/backups`, label: "Backups", icon: ArchiveRestore, group: "Configure" as const }]
       : []),
-    ...(service.type === "database" && !service.isPreview ? [{ href: `${base}/branches`, label: "Branches", icon: GitBranch, group: "Configure" as const }] : []),
+    ...(service.type === "database" && !service.isPreview && hasDataTools(service.engine)
+      ? [{ href: `${base}/branches`, label: "Branches", icon: GitBranch, group: "Configure" as const }]
+      : []),
     ...(service.type === "database" && !service.isPreview && ["postgres", "mysql", "mariadb", "mongodb", "clickhouse"].includes(service.engine ?? "")
       ? [{ href: `${base}/users`, label: "Users", icon: Users, group: "Configure" as const }]
       : []),

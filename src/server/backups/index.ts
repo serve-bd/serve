@@ -123,6 +123,8 @@ export type Commands = {
   restoreUsers?: string;
   /** Masked in any output. */
   password: string;
+  /** InfluxDB's token, masked too. */
+  token?: string;
   /** Database the service uses: plain SQL dumps from elsewhere are restored into it. */
   database: string;
   /** The account apps connect with: databases a restore creates are opened to it (MySQL, MariaDB). */
@@ -190,6 +192,7 @@ async function databaseCommands(service: ServiceRow, databases?: string[] | null
         ? `PGPASSWORD=${q(creds.password)} psql -X -v ON_ERROR_STOP=1 -q -o /dev/null -U ${q(creds.username)} -d ${q(pgDbname(creds.database))}`
         : undefined,
     password: creds.password,
+    token: creds.token,
     database: creds.database,
     username: creds.username,
     creds,
@@ -242,6 +245,7 @@ async function composeCommands(service: ServiceRow, name: string): Promise<Comma
     ...dumpCommands(engine, creds),
     restoreUsers,
     password: creds.password,
+    token: creds.token,
     database: creds.database ?? "",
     username: creds.username,
   };
@@ -313,12 +317,14 @@ async function dumpWith(t: Commands, file: string, opts: { timeoutMinutes?: numb
   }
   // The output ended; a large dump may still take a moment to exit.
   const exitCode = await execExitCode(exec, 60_000);
-  const masked = t.password ? errText.replaceAll(t.password, "***") : errText;
+  const masked = maskSecrets(t, errText);
   if (exitCode !== 0) throw new Error(masked.trim() || (exitCode === null ? "The backup command did not finish" : `Backup command exited with ${exitCode}`));
   const { size } = await fs.promises.stat(file);
   if (size === 0) throw new Error(masked.trim() || "Backup produced an empty file");
   return size;
 }
+
+const maskSecrets = (t: Commands, text: string) => [t.password, t.token].reduce<string>((out, s) => (s ? out.replaceAll(s, "***") : out), text);
 
 /** Output lines that say nothing about the restore. */
 const NOISE = /Using a password on the command line interface can be insecure|^\s*$/;
@@ -346,7 +352,7 @@ async function runIn(t: Commands, command: string, input: NodeJS.ReadableStream,
   try {
     let output = "";
     let pending = "";
-    const mask = (text: string) => (t.password ? text.replaceAll(t.password, "***") : text);
+    const mask = (text: string) => maskSecrets(t, text);
     const flush = () => {
       const lines = pending.split("\n");
       pending = lines.pop() ?? "";
@@ -1383,6 +1389,7 @@ export const IMPORT_EXTENSIONS: Record<DatabaseConfig["engine"], string[]> = {
   redis: [".rdb"],
   valkey: [".rdb"],
   clickhouse: [".sql", ".sql.gz"],
+  influxdb: [".tar", ".tar.gz", ".tgz"],
 };
 
 /** A safe, unique file name for an imported dump. Throws when the extension is not restorable. */

@@ -16,8 +16,8 @@ import { applyDatabaseChanges } from "@/server/actions/services";
 import { iso, loadService } from "../data";
 import { ApiError, type ApiRoute, assertCan, route, unwrap } from "../router";
 
-/** The password, and every connection URL (they hold it: DATABASE_URL, POOLED_DATABASE_URL, READ_DATABASE_URL_<id>…). */
-const SECRET_KEY = /PASSWORD|_URL(_|$)/;
+/** The password, InfluxDB's token, and every connection URL (they hold it: DATABASE_URL, POOLED_DATABASE_URL, READ_DATABASE_URL_<id>…). */
+const SECRET_KEY = /PASSWORD|TOKEN|_URL(_|$)/;
 
 async function databaseOf(auth: Parameters<typeof loadService>[0], serviceId: string) {
   const row = await loadService(auth, serviceId);

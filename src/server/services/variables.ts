@@ -3,6 +3,7 @@ import { and, eq, or } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import { decrypt, decryptOrNull } from "@/server/crypto";
 import { engines } from "@/server/databases/engines";
+import { INFLUX_ORG } from "@/server/databases/influx";
 import { databaseUrl } from "@/server/databases/options";
 import { composeVarSuffix, PRIVATE_VARS, pickList, REF, REPLICA_REF, referenceName, replicaCount, replicaEnv, replicaPick } from "@/lib/refs";
 import { pickPrimaryDomain } from "@/lib/domains";
@@ -77,6 +78,8 @@ export function providedVars(service: Service, domains: Domain[] = []): Record<s
     if (cfg.engine === "mongodb") vars.MONGO_URL = url;
     if (cfg.engine === "postgres") vars.POSTGRES_URL = url;
     if (cfg.engine === "mysql" || cfg.engine === "mariadb") vars.MYSQL_URL = url;
+    if (cfg.engine === "influxdb")
+      Object.assign(vars, { INFLUXDB_URL: url, INFLUXDB_TOKEN: decryptOrNull(cfg.token) ?? "", INFLUXDB_ORG: INFLUX_ORG, INFLUXDB_BUCKET: cfg.database });
     if (cfg.publicPort) vars.DATABASE_PUBLIC_PORT = String(cfg.publicPort);
     // PostgreSQL add-ons: the same login and database, another host.
     if (cfg.engine === "postgres" && cfg.pooler?.enabled) {

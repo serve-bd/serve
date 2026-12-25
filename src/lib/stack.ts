@@ -15,7 +15,7 @@ export { parseEnvFile } from "@/lib/env-file";
  * the file is applied, from the values the CLI sends (the shell, then a .env next to the file).
  */
 export const STACK_FILE = "serve-compose.yml";
-export const STACK_ENGINES = ["postgres", "mysql", "mariadb", "mongodb", "redis", "valkey", "clickhouse"] as const;
+export const STACK_ENGINES = ["postgres", "mysql", "mariadb", "mongodb", "redis", "valkey", "clickhouse", "influxdb"] as const;
 export type StackEngine = (typeof STACK_ENGINES)[number];
 
 const name = z

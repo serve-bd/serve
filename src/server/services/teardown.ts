@@ -201,6 +201,7 @@ async function keepDatabases(services: (typeof schema.service.$inferSelect)[]) {
         image: cfg.image ?? null,
         username: cfg.username,
         password: cfg.password,
+        token: cfg.token ?? null,
         database: cfg.database,
         volume: cfg.dataVolume || volumeName(s.slug, "data"),
         owned: !cfg.dataVolume || !!cfg.dataVolumeOwned,

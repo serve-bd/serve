@@ -54,6 +54,7 @@ export async function cloneService(source: Service, opts: CloneServiceOptions): 
     database = {
       ...database,
       password: encrypt(randomPassword()),
+      ...(database.token ? { token: encrypt(randomPassword(48)) } : {}),
       publicPort: null,
       backupSchedule: null,
       domain: null,

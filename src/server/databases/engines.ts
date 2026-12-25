@@ -1,5 +1,6 @@
 import { ACCOUNT_TABLE_NAMES } from "@/server/backups/sql-filter";
 import type { DbEngine } from "@/server/services/types";
+import { INFLUX_ORG, influxBackup, influxEnv, influxRestore } from "./influx";
 
 export type EngineInfo = {
   engine: DbEngine;
@@ -63,6 +64,9 @@ export type EngineCreds = {
   database: string;
   /** TLS is on and required: in-container clients must use it too. */
   tlsRequired?: boolean;
+  /** InfluxDB: the token that may do everything, and the organization the data is in. */
+  token?: string;
+  org?: string;
 };
 
 const sh = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
@@ -506,6 +510,46 @@ export const engines: Record<DbEngine, EngineInfo> = {
     initScripts: false,
     config: { kind: "file", path: "/etc/serve/valkey.conf", file: "valkey.conf", placeholder: "maxmemory 256mb\nmaxmemory-policy allkeys-lru\nsave 900 1" },
     tlsArgs: redisTls,
+  },
+  influxdb: {
+    engine: "influxdb",
+    label: "InfluxDB",
+    image: "influxdb",
+    // Version 2 only: 1 and 3 have other data formats, logins and backup tools.
+    versions: ["2.10-alpine", "2.9-alpine", "2.8-alpine", "2.7-alpine"],
+    defaultVersion: "2.10-alpine",
+    port: 8086,
+    dataPath: "/var/lib/influxdb2",
+    defaultUser: "admin",
+    defaultDatabase: "app",
+    hasUser: true,
+    hasDatabase: true,
+    env: (c) => ({
+      DOCKER_INFLUXDB_INIT_MODE: "setup",
+      DOCKER_INFLUXDB_INIT_USERNAME: c.username,
+      DOCKER_INFLUXDB_INIT_PASSWORD: c.password,
+      DOCKER_INFLUXDB_INIT_ORG: INFLUX_ORG,
+      DOCKER_INFLUXDB_INIT_BUCKET: c.database,
+      ...(c.token ? { DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: c.token } : {}),
+    }),
+    healthcheck: (c) => ["CMD-SHELL", `${influxEnv({ ...c, token: "" })} influx ping`],
+    // Clients take the address, token, organization and bucket each on their own.
+    url: (c) => `http://${c.host}:${c.port}`,
+    backupCommand: influxBackup,
+    restoreCommand: influxRestore,
+    backupExtension: "influx.tar",
+    server: ["influxd"],
+    runAs: "influxdb",
+    entrypoint: "/entrypoint.sh",
+    imagePattern: /(^|\/)influxdb(:|$)/i,
+    initScripts: true,
+    config: {
+      kind: "file",
+      path: "/etc/influxdb2/config.toml",
+      file: "influxdb.toml",
+      placeholder: 'query-concurrency = 10\nstorage-cache-max-memory-size = 1073741824\nlog-level = "warn"',
+    },
+    tlsArgs: (dir) => ["--tls-cert", `${dir}/server.crt`, "--tls-key", `${dir}/server.key`],
   },
   clickhouse: {
     engine: "clickhouse",

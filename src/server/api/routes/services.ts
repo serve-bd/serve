@@ -93,7 +93,7 @@ const createBody = z.discriminatedUnion("type", [
     projectId: id,
     environmentId: id,
     name: z.string(),
-    engine: z.enum(["postgres", "mysql", "mariadb", "mongodb", "redis", "valkey", "clickhouse"]),
+    engine: z.enum(["postgres", "mysql", "mariadb", "mongodb", "redis", "valkey", "clickhouse", "influxdb"]),
     version: z.string().optional(),
     username: z.string().optional(),
     database: z.string().optional(),

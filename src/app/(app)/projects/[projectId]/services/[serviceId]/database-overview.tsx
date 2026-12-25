@@ -21,6 +21,8 @@ export function DatabaseOverview(props: {
   name: string;
   engine: { label: string; port: number; hasUser: boolean; hasDatabase: boolean };
   creds: { username: string; password: string; database: string };
+  /** InfluxDB: what apps sign in with, and the organization of its data. */
+  token?: { value: string; organization: string } | null;
   internalUrl: string;
   /** Through the connection pooler, and to the read replicas: while they are on. */
   poolerUrl?: string | null;
@@ -93,9 +95,19 @@ export function DatabaseOverview(props: {
               <Field label="Password">
                 <SecretField value={props.creds.password} hidden={props.hideSecrets} />
               </Field>
+              {props.token && (
+                <>
+                  <Field label="API token">
+                    <SecretField value={props.token.value} hidden={props.hideSecrets} />
+                  </Field>
+                  <Field label="Organization">
+                    <CopyField value={props.token.organization} />
+                  </Field>
+                </>
+              )}
               {props.engine.hasDatabase && (
                 <Field
-                  label="Database"
+                  label={props.token ? "Bucket" : "Database"}
                   description={
                     db !== props.creds.database ? (
                       <>

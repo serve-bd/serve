@@ -292,7 +292,7 @@ const dbSchema = z.object({
   projectId: z.string(),
   environmentId: z.string(),
   name: serviceName,
-  engine: z.enum(["postgres", "mysql", "mariadb", "mongodb", "redis", "valkey", "clickhouse"]),
+  engine: z.enum(["postgres", "mysql", "mariadb", "mongodb", "redis", "valkey", "clickhouse", "influxdb"]),
   version: z.string().optional(),
   username: z
     .string()
@@ -339,6 +339,8 @@ export async function createDatabaseService(input: z.input<typeof dbSchema>) {
     }
     const reserved = await requireRoom(ctx.org.id, { services: 1, type: "database", serverId: server.id });
     if (kept) data.engine = kept.engine;
+    if (!kept && data.engine === "influxdb" && data.database?.startsWith("_"))
+      throw new UserError("InfluxDB keeps names that start with an underscore for itself. Choose another bucket name.");
     const engine = engines[data.engine];
     const version = kept ? kept.version : data.version && engine.versions.includes(data.version) ? data.version : engine.defaultVersion;
     const id = newId();
@@ -365,6 +367,7 @@ export async function createDatabaseService(input: z.input<typeof dbSchema>) {
             image: kept.image,
             username: kept.username,
             password: kept.password,
+            token: kept.token,
             database: kept.database,
             dataVolume: kept.volume,
             dataVolumeOwned: kept.owned,
@@ -380,6 +383,7 @@ export async function createDatabaseService(input: z.input<typeof dbSchema>) {
             version,
             username: engine.hasUser ? data.username || engine.defaultUser : engine.defaultUser,
             password: encrypt(data.password || randomPassword()),
+            token: data.engine === "influxdb" ? encrypt(randomPassword(48)) : undefined,
             database: engine.hasDatabase ? data.database || engine.defaultDatabase : engine.defaultDatabase,
             publicPort: null,
             backupSchedule: null,

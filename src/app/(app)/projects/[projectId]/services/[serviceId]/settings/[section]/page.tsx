@@ -1,3 +1,4 @@
+import { INFLUX_ORG } from "@/server/databases/influx";
 import { referenceName } from "@/lib/refs";
 import { entryDomains, entryServers } from "@/server/services/entry-servers";
 import { NoAccess } from "@/components/no-access";
@@ -69,6 +70,7 @@ function dbProps(
       replica: cfg.replica ? { enabled: cfg.replica.enabled, instances: replicaInstances(service), primed: !!cfg.replica.primed } : null,
     },
     password: hideSecrets ? "" : password,
+    token: cfg.engine === "influxdb" ? { value: hideSecrets ? "" : (creds.token ?? ""), organization: INFLUX_ORG } : null,
     hideSecrets,
     isAdmin,
     canManage,
@@ -336,7 +338,9 @@ export default async function SettingsSectionPage(props: PageProps<"/projects/[p
                   .select({ id: schema.service.id, name: schema.service.name, database: schema.service.database })
                   .from(schema.service)
                   .where(and(eq(schema.service.environmentId, service.environmentId), eq(schema.service.type, "database"), isNull(schema.service.parentServiceId)))
-              ).map((d) => ({ id: d.id, name: d.name, engine: d.database?.engine ?? "", label: d.database ? engines[d.database.engine].label : "" })),
+              )
+                .filter((d) => d.database?.engine !== "influxdb")
+                .map((d) => ({ id: d.id, name: d.name, engine: d.database?.engine ?? "", label: d.database ? engines[d.database.engine].label : "" })),
             }
           : undefined
       }

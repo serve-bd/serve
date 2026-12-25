@@ -764,6 +764,13 @@
       "when": 1798222310972,
       "tag": "0108_proxy_history",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1798223255954,
+      "tag": "0109_influx_token",
+      "breakpoints": true
     }
   ]
 }

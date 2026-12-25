@@ -1,4 +1,5 @@
 import type { DatabaseConfig } from "@/server/services/types";
+import { influxPassword } from "./influx";
 import { type EngineCreds, pgDbname, rcli } from "./engines";
 
 const sh = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
@@ -37,6 +38,8 @@ export function changePasswordCommand(cfg: DatabaseConfig, current: EngineCreds,
       // environment, the new one comes on stdin (-x, printf is a shell builtin).
       return `printf '%s' ${sh(next)} | ${rcli(cfg.engine === "valkey" ? "valkey-cli" : "redis-cli", current)} -x CONFIG SET requirepass | grep -q OK`;
     }
+    case "influxdb":
+      return influxPassword(current, next);
     case "clickhouse":
       return null;
   }

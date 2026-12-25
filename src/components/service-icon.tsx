@@ -12,6 +12,7 @@ export const engineColors: Record<string, string> = {
   redis: "#d82c20",
   valkey: "#6b4fbb",
   clickhouse: "#e5b800",
+  influxdb: "#9394ff",
 };
 
 export function ServiceIcon({

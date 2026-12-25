@@ -13,7 +13,7 @@ export default async function CertificatesPage() {
   const [rows, accounts, settings, servers] = await Promise.all([
     certificatesWithServers(ctx.org.id).then((r) => r.reverse()),
     db
-      .select({ id: schema.cloudflareAccount.id, name: schema.cloudflareAccount.name })
+      .select({ id: schema.cloudflareAccount.id, name: schema.cloudflareAccount.name, provider: schema.cloudflareAccount.provider })
       .from(schema.cloudflareAccount)
       .where(eq(schema.cloudflareAccount.organizationId, ctx.org.id)),
     getSettings(),

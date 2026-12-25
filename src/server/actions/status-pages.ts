@@ -393,7 +393,7 @@ async function dropTunnelRecord(tunnelId: string, hostname: string): Promise<str
       if (r.type === "CNAME" && r.content === `${tunnel.cfTunnelId}.cfargotunnel.com` && r.comment === "Managed by Serve") await cf.removeDnsRecord(zone.id, r.id);
     return null;
   } catch (e) {
-    return `The record Serve made for ${hostname} was not removed: ${(e as Error).message}. Remove it in Cloudflare.`;
+    return `The record Serve made for ${hostname} was not removed: ${(e as Error).message}. Remove it at your DNS provider.`;
   }
 }
 
@@ -449,7 +449,7 @@ async function dropStatusARecord(organizationId: string, hostname: string): Prom
     for (const r of await cf.dnsRecords(zone.id, { name: hostname })) if (r.type === "A" && r.comment === "Managed by Serve") await cf.removeDnsRecord(zone.id, r.id);
     return null;
   } catch (e) {
-    return `The A record Serve made for ${hostname} was not removed: ${(e as Error).message}. Remove it in Cloudflare.`;
+    return `The A record Serve made for ${hostname} was not removed: ${(e as Error).message}. Remove it at your DNS provider.`;
   }
 }
 

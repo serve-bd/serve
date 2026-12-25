@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { traefikBaseDynamic, traefikStaticArgs } from "@/server/proxy/traefik";
 
-const opts = { email: null, staging: false, trusted: [], hasDnsToken: false };
+const opts = { email: null, staging: false, trusted: [], dnsProvider: null };
 const dashboard = { enabled: true, hostname: "traefik.example.com", username: "admin", passwordHash: "$2a$10$x" };
 const defaults = { catchAll: false, unknownRedirect: "", unavailablePage: false } as never;
 

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const OPTIONS: { kind: ProxyKind; name: string; tagline: string; points: string[] }[] = [
   { kind: "nginx", name: "nginx", tagline: "Fast and predictable", points: ["Certificates issued and renewed for you", "Raw nginx directives per service"] },
   { kind: "caddy", name: "Caddy", tagline: "Automatic HTTPS", points: ["Caddy gets and renews certificates itself", "Simple Caddyfile snippets, HTTP/3"] },
-  { kind: "traefik", name: "Traefik", tagline: "Dynamic configuration", points: ["Built-in ACME, including Cloudflare DNS", "Middlewares, metrics and a dashboard"] },
+  { kind: "traefik", name: "Traefik", tagline: "Dynamic configuration", points: ["Built-in ACME, including DNS records", "Middlewares, metrics and a dashboard"] },
   { kind: "none", name: "None", tagline: "No proxy", points: ["No proxy runs on this server", "Use published ports or your own proxy"] },
 ];
 

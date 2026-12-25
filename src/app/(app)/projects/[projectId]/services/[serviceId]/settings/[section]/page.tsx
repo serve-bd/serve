@@ -136,7 +136,7 @@ async function distributionProps(service: typeof schema.service.$inferSelect, se
     db
       .select({ id: schema.cloudflareAccount.id, name: schema.cloudflareAccount.name })
       .from(schema.cloudflareAccount)
-      .where(eq(schema.cloudflareAccount.organizationId, orgId))
+      .where(and(eq(schema.cloudflareAccount.organizationId, orgId), eq(schema.cloudflareAccount.provider, "cloudflare")))
       .orderBy(asc(schema.cloudflareAccount.name)),
     db
       .select({

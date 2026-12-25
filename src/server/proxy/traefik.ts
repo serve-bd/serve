@@ -1,3 +1,4 @@
+import type { DnsProvider } from "@/lib/dns-providers";
 import YAML from "yaml";
 import { proxyPaths } from "@/server/paths";
 import { sizeToBytes, type ProxyDefaults, type TraefikSettings } from "./config";
@@ -19,7 +20,10 @@ export const TRAEFIK_API = "http://127.0.0.1:8080";
 
 type Obj = Record<string, unknown>;
 
-export function traefikStaticArgs(cfg: TraefikSettings, opts: { email: string | null; staging: boolean; trusted: string[]; proxyProtocol?: string[]; hasDnsToken: boolean }) {
+export function traefikStaticArgs(
+  cfg: TraefikSettings,
+  opts: { email: string | null; staging: boolean; trusted: string[]; proxyProtocol?: string[]; dnsProvider: DnsProvider | null },
+) {
   const args = [
     "--global.checknewversion=false",
     "--global.sendanonymoususage=false",
@@ -63,7 +67,7 @@ export function traefikStaticArgs(cfg: TraefikSettings, opts: { email: string | 
     args.push(`--certificatesresolvers.le.acme.email=${opts.email}`, "--certificatesresolvers.le.acme.storage=/data/acme.json");
     if (opts.staging) args.push(`--certificatesresolvers.le.acme.caserver=${STAGING}`);
     const challenge = cfg.acmeChallenge ?? "http";
-    if (challenge === "dns-cloudflare" && opts.hasDnsToken) args.push("--certificatesresolvers.le.acme.dnschallenge.provider=cloudflare");
+    if (challenge === "dns-cloudflare" && opts.dnsProvider) args.push(`--certificatesresolvers.le.acme.dnschallenge.provider=${opts.dnsProvider}`);
     else if (challenge === "tls") args.push("--certificatesresolvers.le.acme.tlschallenge=true");
     else args.push("--certificatesresolvers.le.acme.httpchallenge.entrypoint=web");
   }

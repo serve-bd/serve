@@ -40,7 +40,10 @@ export default async function DomainsPage(props: PageProps<"/projects/[projectId
       .from(schema.certificate)
       .innerJoin(schema.server, eq(schema.certificate.serverId, schema.server.id))
       .where(eq(schema.certificate.organizationId, ctx.org.id)),
-    db.select({ id: schema.cloudflareAccount.id }).from(schema.cloudflareAccount).where(eq(schema.cloudflareAccount.organizationId, ctx.org.id)),
+    db
+      .select({ id: schema.cloudflareAccount.id, provider: schema.cloudflareAccount.provider })
+      .from(schema.cloudflareAccount)
+      .where(eq(schema.cloudflareAccount.organizationId, ctx.org.id)),
     getSettings(),
     serverAddressing(service.serverId),
     getServerRow(service.serverId),
@@ -182,6 +185,7 @@ export default async function DomainsPage(props: PageProps<"/projects/[projectId
                     generated: d.generated,
                     primary: d === primaryDomain,
                     cloudflare: !!d.cloudflareZoneId,
+                    dnsProvider: cfAccounts.find((a) => a.id === d.cloudflareAccountId)?.provider ?? null,
                     managedRecord: !!d.cloudflareRecordId,
                     tunnel: !!d.tunnelId,
                     tunnelId: d.tunnelId,

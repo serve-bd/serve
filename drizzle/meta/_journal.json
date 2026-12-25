@@ -743,6 +743,13 @@
       "when": 1798221118162,
       "tag": "0105_storage_kinds",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1798221699808,
+      "tag": "0106_dns_providers",
+      "breakpoints": true
     }
   ]
 }

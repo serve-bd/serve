@@ -156,7 +156,7 @@ describe("Caddy and Traefik visitor IP config", () => {
   });
 
   it("passes every trusted range to Traefik", () => {
-    const args = traefikStaticArgs({}, { email: null, staging: false, trusted: [TUNNEL, "203.0.113.0/24"], hasDnsToken: false });
+    const args = traefikStaticArgs({}, { email: null, staging: false, trusted: [TUNNEL, "203.0.113.0/24"], dnsProvider: null });
     expect(args).toContain(`--entrypoints.web.forwardedHeaders.trustedIPs=${TUNNEL},203.0.113.0/24`);
     expect(args).toContain(`--entrypoints.websecure.forwardedHeaders.trustedIPs=${TUNNEL},203.0.113.0/24`);
     const yml = renderTraefikSite(site, { resolver: false, trusted: [TUNNEL, "203.0.113.0/24"] });
@@ -207,10 +207,10 @@ describe("PROXY protocol", () => {
   });
 
   it("turns on PROXY protocol for Traefik's entry points", () => {
-    const args = traefikStaticArgs({}, { email: null, staging: false, trusted: [TUNNEL], proxyProtocol: ["172.18.0.1/32"], hasDnsToken: false });
+    const args = traefikStaticArgs({}, { email: null, staging: false, trusted: [TUNNEL], proxyProtocol: ["172.18.0.1/32"], dnsProvider: null });
     expect(args).toContain("--entrypoints.web.proxyProtocol.trustedIPs=172.18.0.1/32");
     expect(args).toContain("--entrypoints.websecure.proxyProtocol.trustedIPs=172.18.0.1/32");
     expect(args).toContain(`--entrypoints.web.forwardedHeaders.trustedIPs=${TUNNEL}`);
-    expect(traefikStaticArgs({}, { email: null, staging: false, trusted: [], hasDnsToken: false }).join(" ")).not.toContain("proxyProtocol");
+    expect(traefikStaticArgs({}, { email: null, staging: false, trusted: [], dnsProvider: null }).join(" ")).not.toContain("proxyProtocol");
   });
 });

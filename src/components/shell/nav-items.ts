@@ -52,6 +52,7 @@ export const mainNav: NavItem[] = [
 
 export const integrationNav: NavItem[] = [
   { href: "/integrations/cloudflare", label: "Cloudflare", icon: Cloud },
+  { href: "/integrations/dns", label: "DNS providers", icon: Globe },
   { href: "/integrations/git", label: "Git providers", icon: FolderGit2 },
   { href: "/integrations/storage", label: "Backup storage", icon: HardDriveUpload },
   { href: "/integrations/registries", label: "Registries", icon: Container },

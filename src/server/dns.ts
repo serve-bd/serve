@@ -79,7 +79,7 @@ export async function domainDnsStatus(
  */
 export async function proxiedOrigin(hostname: string, organizationId: string): Promise<string[] | null> {
   const { cloudflareAccountFor } = await import("@/server/ssl/certificates");
-  const accountId = await cloudflareAccountFor([hostname], organizationId);
+  const accountId = await cloudflareAccountFor([hostname], organizationId, "cloudflare");
   if (!accountId) return null;
   const { Cloudflare } = await import("@/server/cloudflare/api");
   const cf = await Cloudflare.forAccount(accountId);

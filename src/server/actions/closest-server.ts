@@ -47,7 +47,7 @@ export async function enableClosestServer(serviceId: string, accountId: string) 
     const [account] = await db
       .select({ id: schema.cloudflareAccount.id, name: schema.cloudflareAccount.name })
       .from(schema.cloudflareAccount)
-      .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id)));
+      .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id), eq(schema.cloudflareAccount.provider, "cloudflare")));
     if (!account) throw new UserError("Cloudflare account not found.");
 
     // Every server's proxy serves the visitors that reach it, under the one name the tunnel uses.

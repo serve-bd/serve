@@ -142,7 +142,7 @@ export async function saveProxySettings(serverId: string, kind: ProxyKind, input
             .from(schema.cloudflareAccount)
             .innerJoin(schema.cloudflareCredential, eq(schema.cloudflareAccount.credentialId, schema.cloudflareCredential.id))
             .where(and(eq(schema.cloudflareAccount.id, next.traefik.cloudflareAccountId), eq(schema.cloudflareAccount.organizationId, owner ?? "")));
-          if (!account) throw new UserError("Cloudflare account not found.");
+          if (!account) throw new UserError("DNS account not found.");
           if (account.authType !== "token")
             throw new UserError("Traefik needs a Cloudflare account connected with an API token. An account connected with Cloudflare sign-in has a token that expires.");
         }

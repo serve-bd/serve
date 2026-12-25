@@ -1,5 +1,6 @@
 "use client";
 
+import { type DnsProvider, dnsProviders } from "@/lib/dns-providers";
 import * as React from "react";
 import Link from "next/link";
 import { AlertTriangle, ChevronRight, Eye, FileCode2, MoreHorizontal, Plus, RefreshCw, ScrollText, ShieldCheck, Server as ServerIcon, Trash2, Upload } from "lucide-react";
@@ -62,7 +63,7 @@ function certificateSnippet(kind: string, cert: string, key: string): { label: s
 
 const providerLabel: Record<string, string> = {
   "letsencrypt-http": "Let's Encrypt",
-  "letsencrypt-cloudflare": "Let's Encrypt via Cloudflare DNS",
+  "letsencrypt-cloudflare": "Let's Encrypt via DNS",
   "cloudflare-origin": "Cloudflare Origin CA",
   custom: "Uploaded",
 };
@@ -88,7 +89,7 @@ function RequestDialog({
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  accounts: { id: string; name: string }[];
+  accounts: { id: string; name: string; provider: DnsProvider }[];
   hasAcme: boolean;
   servers: { id: string; name: string; isLocal: boolean }[];
 }) {
@@ -98,7 +99,10 @@ function RequestDialog({
     accounts.length ? "letsencrypt-cloudflare" : "letsencrypt-http",
   );
   const [domains, setDomains] = React.useState("");
-  const [account, setAccount] = React.useState(accounts[0]?.id ?? "");
+  const usable = provider === "cloudflare-origin" ? accounts.filter((a) => a.provider === "cloudflare") : accounts;
+  const [picked, setAccount] = React.useState(accounts[0]?.id ?? "");
+  // Origin certificates come from Cloudflare only: another provider's account cannot stay picked.
+  const account = usable.some((a) => a.id === picked) ? picked : (usable[0]?.id ?? "");
   const [name, setName] = React.useState("");
   const [cert, setCert] = React.useState("");
   const [key, setKey] = React.useState("");
@@ -150,11 +154,11 @@ function RequestDialog({
                   {(
                     [
                       ["letsencrypt-http", "HTTP validation", "Port 80 must reach this server."],
-                      ["letsencrypt-cloudflare", "Cloudflare DNS", "Wildcards, works behind proxies."],
+                      ["letsencrypt-cloudflare", "DNS validation", "Wildcards, works behind proxies."],
                       ["cloudflare-origin", "Origin certificate", "15 years, for proxied domains."],
                     ] as const
                   ).map(([id, title, body]) => {
-                    const disabled = id !== "letsencrypt-http" && !accounts.length;
+                    const disabled = id === "cloudflare-origin" ? !accounts.some((a) => a.provider === "cloudflare") : id !== "letsencrypt-http" && !accounts.length;
                     return (
                       <button
                         key={id}
@@ -177,7 +181,11 @@ function RequestDialog({
                     <Link href="/integrations/cloudflare" className="text-primary hover:underline">
                       Connect Cloudflare
                     </Link>{" "}
-                    to use DNS validation and origin certificates.
+                    or a{" "}
+                    <Link href="/integrations/dns" className="text-primary hover:underline">
+                      DNS provider
+                    </Link>{" "}
+                    to use DNS validation.
                   </p>
                 )}
                 <Field label="Domains" description={provider === "letsencrypt-http" ? "One per line or comma separated." : "Wildcards like *.example.com are supported."}>
@@ -191,8 +199,8 @@ function RequestDialog({
                   />
                 </Field>
                 {needsCf && (
-                  <Field label="Cloudflare account">
-                    <Select value={account} onValueChange={setAccount} options={accounts.map((a) => ({ value: a.id, label: a.name }))} />
+                  <Field label="DNS account">
+                    <Select value={account} onValueChange={setAccount} options={usable.map((a) => ({ value: a.id, label: `${a.name} (${dnsProviders[a.provider].label})` }))} />
                   </Field>
                 )}
                 {provider.startsWith("letsencrypt") && !hasAcme && (
@@ -558,7 +566,7 @@ export function CertificatesView({
 }: {
   servers: { id: string; name: string; isLocal: boolean }[];
   certificates: Cert[];
-  accounts: { id: string; name: string }[];
+  accounts: { id: string; name: string; provider: DnsProvider }[];
   isAdmin: boolean;
   hasAcme: boolean;
   staging: boolean;

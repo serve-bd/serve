@@ -10,6 +10,7 @@ import * as certificates from "@/server/actions/certificates";
 import * as registries from "@/server/actions/registries";
 import * as integrations from "@/server/actions/integrations";
 import * as notifications from "@/server/actions/notifications";
+import * as dnsAccounts from "@/server/actions/dns-accounts";
 import * as secretProviders from "@/server/actions/secret-providers";
 import * as templates from "@/server/actions/templates";
 import * as instance from "@/server/actions/instance";
@@ -427,7 +428,8 @@ export const infraRoutes: ApiRoute[] = [
     path: "/certificates",
     tag: "Certificates",
     summary: "Request a certificate",
-    description: 'provider "letsencrypt-http", "letsencrypt-cloudflare" (wildcards; needs cloudflareAccountId) or "cloudflare-origin".',
+    description:
+      'provider "letsencrypt-http", "letsencrypt-cloudflare" (checked through DNS, for wildcards; cloudflareAccountId is the account that holds the DNS, of any provider) or "cloudflare-origin".',
     needs: ["integrations.manage"],
     body: z.object({
       provider: z.enum(["letsencrypt-http", "letsencrypt-cloudflare", "cloudflare-origin"]),
@@ -806,7 +808,8 @@ export const infraRoutes: ApiRoute[] = [
     method: "GET",
     path: "/cloudflare/accounts",
     tag: "Integrations",
-    summary: "List connected Cloudflare accounts",
+    summary: "List connected Cloudflare accounts and other DNS accounts",
+    description: 'provider is "cloudflare", "hetzner" or "digitalocean". Tunnels need a Cloudflare account.',
     needs: ["projects.view"],
     handler: async ({ auth }) => {
       const rows = await db
@@ -814,7 +817,7 @@ export const infraRoutes: ApiRoute[] = [
         .from(schema.cloudflareAccount)
         .where(eq(schema.cloudflareAccount.organizationId, auth.organizationId))
         .orderBy(asc(schema.cloudflareAccount.name));
-      return { accounts: rows.map((a) => ({ id: a.id, name: a.name, email: a.email, cfAccountId: a.cfAccountId, createdAt: iso(a.createdAt) })) };
+      return { accounts: rows.map((a) => ({ id: a.id, name: a.name, provider: a.provider, email: a.email, cfAccountId: a.cfAccountId, createdAt: iso(a.createdAt) })) };
     },
   }),
   route({
@@ -937,6 +940,40 @@ export const infraRoutes: ApiRoute[] = [
     handler: async ({ auth, params }) => {
       await cloudflareAccountOf(auth.organizationId, params.accountId);
       await unwrap(integrations.disconnectCloudflare(params.accountId));
+      return { deleted: true };
+    },
+  }),
+
+  route({
+    method: "POST",
+    path: "/dns/accounts",
+    tag: "Integrations",
+    summary: "Connect Hetzner or DigitalOcean DNS",
+    description:
+      "token: an API token that can change DNS records (it is stored encrypted and never shown again). Serve then makes the records of domains in that account. GET /cloudflare/accounts lists it, and its zones and records are read there too.",
+    needs: ["integrations.manage"],
+    status: 201,
+    body: z.object({ provider: z.enum(["hetzner", "digitalocean"]), name: z.string().max(80).optional(), token: z.string().min(1).max(500) }),
+    handler: async ({ body }) => unwrap(dnsAccounts.addDnsAccount(body)),
+  }),
+  route({
+    method: "PATCH",
+    path: "/dns/accounts/{accountId}",
+    tag: "Integrations",
+    summary: "Rename a DNS account or replace its token",
+    needs: ["integrations.manage"],
+    body: z.object({ name: z.string().max(80).optional(), token: z.string().min(1).max(500).optional() }),
+    handler: async ({ params, body }) => (await unwrap(dnsAccounts.updateDnsAccount(params.accountId, body))) ?? { ok: true },
+  }),
+  route({
+    method: "DELETE",
+    path: "/dns/accounts/{accountId}",
+    tag: "Integrations",
+    summary: "Disconnect a DNS account",
+    description: "The DNS records Serve made stay. Certificates checked through this account stop renewing.",
+    needs: ["integrations.manage"],
+    handler: async ({ params }) => {
+      await unwrap(dnsAccounts.deleteDnsAccount(params.accountId));
       return { deleted: true };
     },
   }),

@@ -13,6 +13,8 @@ import { getServer, type ServerCtx } from "@/server/servers/context";
 import { ensureServerProxy, reloadProxy, servicesUsingCertificate, syncDashboardProxy, syncServiceProxy, syncStatusProxy } from "@/server/proxy/nginx";
 import { accountToken } from "@/server/cloudflare/oauth";
 import { Cloudflare } from "@/server/cloudflare/api";
+import { DNS_HOOK, type DnsHookConfig } from "@/server/ssl/dns-hook";
+import { dnsProviders } from "@/lib/dns-providers";
 import { notify } from "@/server/notify";
 import { enqueue } from "@/server/queue";
 import { certificateCovers } from "./match";
@@ -95,20 +97,21 @@ export function certificateServer(cert: Pick<Cert, "serverId">) {
 async function httpPreflight(ctx: ServerCtx, cert: Cert, log: (l: string) => void) {
   if (ctx.proxyHttpPort === 0) {
     throw new Error(
-      `The proxy on ${ctx.name} takes no ports on the machine, so Let's Encrypt cannot reach it. Serve the domain through a Cloudflare Tunnel (it brings its own certificate), or connect Cloudflare in Integrations to use the DNS check.`,
+      `The proxy on ${ctx.name} takes no ports on the machine, so Let's Encrypt cannot reach it. Serve the domain through a Cloudflare Tunnel (it brings its own certificate), or connect the account that holds its DNS in Integrations to use the DNS check.`,
     );
   }
   // Another program can own port 80 and pass requests on to the proxy (a system nginx in front).
   // Ask the domains for a file only the proxy has: when they answer with it, the check passes.
   if (ctx.proxyHttpPort !== 80 && !(await port80ReachesProxy(ctx, cert, log))) {
     throw new Error(
-      `The proxy on ${ctx.name} listens on port ${ctx.proxyHttpPort}, but Let's Encrypt only checks port 80, and port 80 of ${cert.domains[0]} does not reach the proxy. Pass port 80 on to port ${ctx.proxyHttpPort} from the program that owns it, connect Cloudflare in Integrations to use the DNS check, or turn off HTTPS for the domain and open http://${cert.domains[0]}:${ctx.proxyHttpPort}.`,
+      `The proxy on ${ctx.name} listens on port ${ctx.proxyHttpPort}, but Let's Encrypt only checks port 80, and port 80 of ${cert.domains[0]} does not reach the proxy. Pass port 80 on to port ${ctx.proxyHttpPort} from the program that owns it, connect the account that holds its DNS in Integrations to use the DNS check, or turn off HTTPS for the domain and open http://${cert.domains[0]}:${ctx.proxyHttpPort}.`,
     );
   }
   const { serverAddressing } = await import("@/server/proxy/addressing");
   const { publicIp } = await serverAddressing(ctx.id);
   for (const domain of cert.domains) {
-    if (domain.startsWith("*.")) throw new Error(`Wildcard ${domain} needs the DNS check. Connect Cloudflare in Integrations and choose Cloudflare DNS.`);
+    if (domain.startsWith("*."))
+      throw new Error(`Wildcard ${domain} needs the DNS check. Connect the account that holds its DNS (Cloudflare, Hetzner or DigitalOcean) in Integrations.`);
     const records = await resolveA(domain).catch(() => [] as string[]);
     if (!records.length) throw new Error(`DNS problem: NXDOMAIN looking up A for ${domain} - no A record points to this server yet.`);
     if (records.every(isCloudflareIp)) {
@@ -173,7 +176,7 @@ async function certbotOn(ctx: ServerCtx, cert: Cert, log: (l: string) => void) {
     `${ctx.paths.letsencrypt}:/etc/letsencrypt`,
     "-v",
     `${ctx.paths.acme}:/var/www/acme`,
-    isDns ? CERTBOT_CF_IMAGE : CERTBOT_IMAGE,
+    CERTBOT_IMAGE,
     "certonly",
     "--non-interactive",
     "--agree-tos",
@@ -186,10 +189,12 @@ async function certbotOn(ctx: ServerCtx, cert: Cert, log: (l: string) => void) {
   ];
   if (settings.acmeStaging) args.push("--staging");
   const credsFiles: string[] = [];
+  let method = "webroot";
   if (isDns) {
     if (!cert.cloudflareAccountId) throw new Error(noCloudflareAccount(cert.domains));
     const [account] = await db.select().from(schema.cloudflareAccount).where(eq(schema.cloudflareAccount.id, cert.cloudflareAccountId));
-    if (!account) throw new Error("The Cloudflare account for this certificate was removed.");
+    if (!account) throw new Error("The DNS account for this certificate was removed.");
+    method = account.provider;
     // One file per certificate: a run that ends does not delete the file of another still running.
     // Outside the letsencrypt directory, which the proxy mounts: the token is for certbot alone.
     const credsDir = path.posix.join(ctx.paths.letsencrypt, "..", "letsencrypt-creds");
@@ -200,16 +205,36 @@ async function certbotOn(ctx: ServerCtx, cert: Cert, log: (l: string) => void) {
       path.posix.join(ctx.paths.letsencrypt, "serve-cloudflare", `${cert.id}.ini`),
       path.posix.join(ctx.paths.letsencrypt, "serve-cloudflare", `${account.id}.ini`),
     );
-    await ctx.fs.writeFile(credsFile, `dns_cloudflare_api_token = ${await accountToken(account)}\n`, 0o600);
+    const image = args.indexOf(CERTBOT_IMAGE);
+    if (account.provider === "cloudflare") {
+      args[image] = CERTBOT_CF_IMAGE;
+      await ctx.fs.writeFile(credsFile, `dns_cloudflare_api_token = ${await accountToken(account)}\n`, 0o600);
+      args.push("--dns-cloudflare", "--dns-cloudflare-credentials", `/etc/serve-creds/${cert.id}.ini`, "--dns-cloudflare-propagation-seconds", "30");
+    } else {
+      const dns = await Cloudflare.forRow(account);
+      const zones: DnsHookConfig["zones"] = {};
+      for (const d of cert.domains.map((x) => x.replace(/^\*\./, ""))) {
+        const zone = await dns.zoneFor(d);
+        if (!zone) throw new Error(`${d} is not in the ${dnsProviders[account.provider].label} account ${account.name}.`);
+        zones[d] = { id: zone.id, name: zone.name };
+      }
+      const { plainDnsApi } = await import("@/server/cloudflare/plain-dns");
+      const config: DnsHookConfig = { provider: account.provider, api: plainDnsApi(account.provider), token: await accountToken(account), zones, wait: 30 };
+      const hookFile = path.posix.join(credsDir, `${cert.id}.py`);
+      credsFiles.push(hookFile);
+      await ctx.fs.writeFile(credsFile, JSON.stringify(config), 0o600);
+      await ctx.fs.writeFile(hookFile, DNS_HOOK, 0o600);
+      const hook = (action: string) => `python3 /etc/serve-creds/${cert.id}.py ${action} /etc/serve-creds/${cert.id}.ini`;
+      args.push("--manual", "--preferred-challenges", "dns", "--manual-auth-hook", hook("auth"), "--manual-cleanup-hook", hook("cleanup"));
+    }
     // A docker option: before the image, or certbot gets it as its own argument.
-    args.splice(args.indexOf(CERTBOT_CF_IMAGE), 0, "-v", `${credsDir}:/etc/serve-creds:ro`);
-    args.push("--dns-cloudflare", "--dns-cloudflare-credentials", `/etc/serve-creds/${cert.id}.ini`, "--dns-cloudflare-propagation-seconds", "30");
+    args.splice(image, 0, "-v", `${credsDir}:/etc/serve-creds:ro`);
   } else {
     await ensureServerProxy(ctx, log);
     args.push("--webroot", "-w", "/var/www/acme");
   }
   for (const d of cert.domains) args.push("-d", d);
-  log(`$ certbot certonly ${isDns ? "--dns-cloudflare" : "--webroot"} ${cert.domains.map((d) => `-d ${d}`).join(" ")}${ctx.local ? "" : `  (on ${ctx.name})`}`);
+  log(`$ certbot certonly --${isDns ? `dns-${method}` : method} ${cert.domains.map((d) => `-d ${d}`).join(" ")}${ctx.local ? "" : `  (on ${ctx.name})`}`);
   try {
     await docker(ctx, args, { onLine: log });
   } finally {
@@ -351,16 +376,19 @@ export async function applyCertificate(cert: Cert): Promise<string | null> {
   return summary;
 }
 
-/** A connected Cloudflare account whose zones contain every domain, if any. */
 /** Certificates that need a Cloudflare account to be issued. */
 export const needsCloudflareAccount = (provider: string) => provider === "cloudflare-origin" || provider === "letsencrypt-cloudflare";
 
 /** Why a certificate cannot be issued without an account: its account was disconnected and no other fits. */
 export const noCloudflareAccount = (domains: string[]) =>
-  `The Cloudflare account of this certificate was disconnected, and no connected account manages ${domains.join(", ")}. Connect one on the Cloudflare page, then renew.`;
+  `The DNS account of this certificate was disconnected, and no connected account manages ${domains.join(", ")}. Connect one in Integrations, then renew.`;
 
-export async function cloudflareAccountFor(domains: string[], organizationId: string) {
-  const accounts = await db.select().from(schema.cloudflareAccount).where(eq(schema.cloudflareAccount.organizationId, organizationId));
+/** A connected DNS account whose zones contain every domain, if any. `only` skips the other providers' accounts. */
+export async function cloudflareAccountFor(domains: string[], organizationId: string, only?: "cloudflare") {
+  const accounts = await db
+    .select()
+    .from(schema.cloudflareAccount)
+    .where(and(eq(schema.cloudflareAccount.organizationId, organizationId), only ? eq(schema.cloudflareAccount.provider, only) : undefined));
   for (const account of accounts) {
     try {
       const cf = await Cloudflare.forRow(account);
@@ -390,7 +418,7 @@ export async function issueCertificate(certificateId: string) {
   }
   // Its account was disconnected (the reference is cleared): take a connected one that manages the domains.
   if (needsCloudflareAccount(cert.provider) && !cert.cloudflareAccountId) {
-    const accountId = await cloudflareAccountFor(cert.domains, cert.organizationId);
+    const accountId = await cloudflareAccountFor(cert.domains, cert.organizationId, cert.provider === "cloudflare-origin" ? "cloudflare" : undefined);
     if (accountId) [cert] = await db.update(schema.certificate).set({ cloudflareAccountId: accountId }).where(eq(schema.certificate.id, cert.id)).returning();
   }
   const wasActive = cert.status === "active";

@@ -37,7 +37,7 @@ export default async function ProxyPage(props: PageProps<"/servers/[serverId]/pr
   const accountOrg = row.ownerOrganizationId ?? settings.rootOrganizationId;
   const cloudflareAccounts = accountOrg
     ? await db
-        .select({ id: schema.cloudflareAccount.id, name: schema.cloudflareAccount.name })
+        .select({ id: schema.cloudflareAccount.id, name: schema.cloudflareAccount.name, provider: schema.cloudflareAccount.provider })
         .from(schema.cloudflareAccount)
         .innerJoin(schema.cloudflareCredential, eq(schema.cloudflareAccount.credentialId, schema.cloudflareCredential.id))
         // Traefik keeps the token, so only pasted API tokens (they do not expire).

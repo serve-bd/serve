@@ -16,12 +16,12 @@ export function explainCertError(error: string, ctx: { serverIp?: string | null;
   if (port)
     return {
       title: `Let's Encrypt cannot reach port ${port[1]}`,
-      hint: `The HTTP check only uses port 80, so it cannot work on this machine. Connect Cloudflare in Integrations to use the DNS check. For local testing, turn off HTTPS on the domain and open http://${domains[0] ?? "your-domain"}:${port[1]}, or add a localhost port in Domains & ports.`,
+      hint: `The HTTP check only uses port 80, so it cannot work on this machine. Connect the account that holds the DNS in Integrations to use the DNS check. For local testing, turn off HTTPS on the domain and open http://${domains[0] ?? "your-domain"}:${port[1]}, or add a localhost port in Domains & ports.`,
     };
   const wrong = error.match(/points to ([\d., ]+), not to .+?\(([\d.]+)\)/);
   if (wrong) return { title: `${which} points somewhere else`, hint: `Its A record is ${wrong[1].trim()}. Change it to ${wrong[2]} and retry.` };
   if (/needs the DNS check/.test(error))
-    return { title: "Wildcard certificates need the DNS check", hint: "Connect Cloudflare in Integrations, then request the certificate with Cloudflare DNS." };
+    return { title: "Wildcard certificates need the DNS check", hint: "Connect the account that holds the DNS in Integrations, then request the certificate with DNS validation." };
   // Let's Encrypt reached a Cloudflare edge address: the orange-cloud proxy is on.
   if (
     ctx.provider === "letsencrypt-http" &&
@@ -38,18 +38,22 @@ export function explainCertError(error: string, ctx: { serverIp?: string | null;
   if (/timeout during connect|connection refused|connection reset|firewall/.test(e))
     return {
       title: `Let's Encrypt could not reach ${which}`,
-      hint: "Open port 80 on this server and its firewall. With Cloudflare proxy on, use the Cloudflare DNS method instead.",
+      hint: "Open port 80 on this server and its firewall. With Cloudflare proxy on, use the DNS method instead.",
     };
   if (/unauthorized|invalid response|404/.test(e))
     return { title: `The HTTP check failed for ${which}`, hint: `The domain answers, but not from this server. Check that its A record points${ip.replace(" pointing", "")}.` };
-  if (/cloudflare account of this certificate was disconnected/.test(e))
-    return { title: "No Cloudflare account for this certificate", hint: "Its account was disconnected. Connect a Cloudflare account that manages these domains, then retry." };
+  if (/(cloudflare|dns) account of this certificate was disconnected/.test(e))
+    return { title: "No DNS account for this certificate", hint: "Its account was disconnected. Connect an account that manages these domains in Integrations, then retry." };
   if (/caa record/.test(e)) return { title: "A CAA record blocks Let's Encrypt", hint: "Allow letsencrypt.org in the domain's CAA records, or remove them." };
+  if (/dns provider answered 40[13]/.test(e))
+    return { title: "The DNS provider rejected the API token", hint: "The token must be able to change DNS records. Update it in Integrations → DNS providers." };
   if (/incorrect txt record|_acme-challenge/.test(e) || ctx.provider === "letsencrypt-cloudflare") {
     if (/authentication|permission|invalid (api )?token|10000|9109/.test(e))
       return { title: "Cloudflare rejected the API token", hint: "The token needs Zone · DNS · Edit on this zone. Update it in Integrations → Cloudflare." };
+    if (/dns provider answered 40[13]/.test(e))
+      return { title: "The DNS provider rejected the API token", hint: "The token must be able to change DNS records. Update it in Integrations → DNS providers." };
     if (/incorrect txt record|_acme-challenge/.test(e))
-      return { title: "The DNS challenge record was not found", hint: "Check that the zone is managed by the connected Cloudflare account, then retry." };
+      return { title: "The DNS challenge record was not found", hint: "Check that the zone is managed by the connected account, then retry." };
   }
   if (/acme email|account email|register/.test(e)) return { title: "Let's Encrypt account is not set up", hint: "Add an account email in Server settings → Let's Encrypt." };
   if (/origin ca|origin certificate/.test(e))

@@ -60,8 +60,11 @@ export type CfTunnel = {
 };
 
 export class Cloudflare {
+  /** The provider's name in messages. */
+  label = "Cloudflare";
+
   constructor(
-    private token: string,
+    protected token: string,
     private originCaKey?: string | null,
     /** Only this Cloudflare account's zones: a login can reach several accounts, each its own card. */
     private accountScope?: string | null,
@@ -74,12 +77,13 @@ export class Cloudflare {
   }
 
   /** A client for a stored account, through its login (with an OAuth token renewed when needed). */
-  static async forRow(row: typeof schema.cloudflareAccount.$inferSelect) {
+  static async forRow(row: typeof schema.cloudflareAccount.$inferSelect): Promise<Cloudflare> {
     const [[credential], siblings] = await Promise.all([
       db.select().from(schema.cloudflareCredential).where(eq(schema.cloudflareCredential.id, row.credentialId)),
       db.select({ id: schema.cloudflareAccount.id }).from(schema.cloudflareAccount).where(eq(schema.cloudflareAccount.credentialId, row.credentialId)),
     ]);
     if (!credential) throw new Error("Cloudflare account not found");
+    if (row.provider !== "cloudflare") return (await import("./plain-dns")).plainDnsClient(row.provider, await credentialToken(credential)) as Cloudflare;
     // Only a login split into several cards sees one account per card. A single card keeps every
     // zone its token reaches (tokens connected before cards were split by account).
     return new Cloudflare(await credentialToken(credential), decryptOrNull(credential.originCaKey), siblings.length > 1 ? row.cfAccountId : null);
@@ -192,7 +196,10 @@ export class Cloudflare {
     const foreign = existing.filter((r) => r.comment !== comment);
     const blocking = foreign.filter((r) => !(r.type === "A" && r.content === ip));
     if (blocking.length) {
-      throw new CloudflareError(`${hostname} already has a ${blocking[0].type} record (${blocking[0].content}). Remove it in Cloudflare or point it at this server yourself.`, 409);
+      throw new CloudflareError(
+        `${hostname} already has a ${blocking[0].type} record (${blocking[0].content}). Remove it in ${this.label} or point it at this server yourself.`,
+        409,
+      );
     }
     if (foreign.length) return null;
     const a = existing.find((r) => r.type === "A");
@@ -238,7 +245,7 @@ export class Cloudflare {
     const existing = (await this.dnsRecords(zoneId, { name: hostname })).filter((r) => ["A", "AAAA", "CNAME"].includes(r.type));
     const blocking = existing.filter((r) => r.comment !== comment && !(r.type === "A" && ips.includes(r.content)));
     if (blocking.length) {
-      throw new CloudflareError(`${hostname} already has a ${blocking[0].type} record (${blocking[0].content}). Remove it in Cloudflare first.`, 409);
+      throw new CloudflareError(`${hostname} already has a ${blocking[0].type} record (${blocking[0].content}). Remove it in ${this.label} first.`, 409);
     }
     const covered = new Set(existing.filter((r) => r.type === "A").map((r) => r.content));
     for (const r of existing) if (r.comment === comment && (r.type !== "A" || !ips.includes(r.content))) await this.deleteDnsRecord(zoneId, r.id);
@@ -254,7 +261,7 @@ export class Cloudflare {
     const existing = (await this.dnsRecords(zoneId, { name: hostname })).filter((r) => ["A", "AAAA", "CNAME"].includes(r.type));
     const foreign = existing.filter((r) => r.comment !== comment && !(r.type === "CNAME" && r.content === target));
     if (foreign.length) {
-      throw new CloudflareError(`${hostname} already has a ${foreign[0].type} record (${foreign[0].content}). Remove it in Cloudflare first.`, 409);
+      throw new CloudflareError(`${hostname} already has a ${foreign[0].type} record (${foreign[0].content}). Remove it in ${this.label} first.`, 409);
     }
     const cname = existing.find((r) => r.type === "CNAME");
     for (const r of existing) if (r !== cname) await this.deleteDnsRecord(zoneId, r.id);

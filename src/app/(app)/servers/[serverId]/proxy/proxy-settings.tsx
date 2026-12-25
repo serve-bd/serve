@@ -1,5 +1,6 @@
 "use client";
 
+import { type DnsProvider, dnsProviders } from "@/lib/dns-providers";
 import * as React from "react";
 import { useRouter } from "@/hooks/use-router";
 import { TriangleAlert } from "lucide-react";
@@ -222,7 +223,7 @@ export function TraefikSettingsCard({
 }: {
   serverId: string;
   initial: TraefikSettingsView;
-  cloudflareAccounts: { id: string; name: string }[];
+  cloudflareAccounts: { id: string; name: string; provider: DnsProvider }[];
 }) {
   const start = {
     logLevel: initial.logLevel ?? "INFO",
@@ -260,16 +261,16 @@ export function TraefikSettingsCard({
             options={[
               { value: "http", label: "HTTP (port 80)" },
               { value: "tls", label: "TLS-ALPN (port 443)" },
-              { value: "dns-cloudflare", label: "Cloudflare DNS", disabled: cloudflareAccounts.length === 0 },
+              { value: "dns-cloudflare", label: "DNS record", disabled: cloudflareAccounts.length === 0 },
             ]}
           />
         </Field>
         {v.acmeChallenge === "dns-cloudflare" && (
-          <Field label="Cloudflare account">
+          <Field label="DNS account">
             <Select
               value={v.cloudflareAccountId || null}
               onValueChange={(x) => form.set({ cloudflareAccountId: x })}
-              options={cloudflareAccounts.map((a) => ({ value: a.id, label: a.name }))}
+              options={cloudflareAccounts.map((a) => ({ value: a.id, label: `${a.name} (${dnsProviders[a.provider].label})` }))}
               placeholder="Choose an account"
             />
           </Field>

@@ -1,4 +1,5 @@
 import type { CiProvider } from "@/lib/ci-login";
+import type { DnsProvider } from "@/lib/dns-providers";
 import type { StorageKind } from "@/lib/storage-kinds";
 import { type AnyPgColumn, bigint, bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
@@ -1151,8 +1152,10 @@ export const cloudflareCredential = pgTable("cloudflare_credential", {
   updatedAt: updatedAt(),
 });
 
+/** A connected DNS account. Cloudflare's came first and gave the table its name; Hetzner's and DigitalOcean's have a provider of their own. */
 export const cloudflareAccount = pgTable("cloudflare_account", {
   id: id(),
+  provider: text("provider").$type<DnsProvider>().notNull().default("cloudflare"),
   organizationId: orgRef(),
   name: text("name").notNull(),
   /** The name follows the account's name in Cloudflare; false once someone typed their own. */

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import { refreshAccountNames } from "@/server/cloudflare/credentials";
 import type { AccountSummary } from "./accounts";
@@ -6,7 +6,11 @@ import type { AccountSummary } from "./accounts";
 /** The organization's Cloudflare accounts, with how each is connected and who shares its login. */
 export async function accountSummaries(organizationId: string) {
   const [accounts, credentials] = await Promise.all([
-    db.select().from(schema.cloudflareAccount).where(eq(schema.cloudflareAccount.organizationId, organizationId)).orderBy(schema.cloudflareAccount.name),
+    db
+      .select()
+      .from(schema.cloudflareAccount)
+      .where(and(eq(schema.cloudflareAccount.organizationId, organizationId), eq(schema.cloudflareAccount.provider, "cloudflare")))
+      .orderBy(schema.cloudflareAccount.name),
     db
       .select({ id: schema.cloudflareCredential.id, authType: schema.cloudflareCredential.authType })
       .from(schema.cloudflareCredential)

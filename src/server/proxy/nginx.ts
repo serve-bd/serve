@@ -1,3 +1,4 @@
+import type { DnsProvider } from "@/lib/dns-providers";
 import path from "node:path";
 import { maintenanceHtml, maintenanceOf, maintenancePageName } from "@/server/services/maintenance";
 import { and, eq, inArray, or } from "drizzle-orm";
@@ -278,8 +279,10 @@ async function removeContainer(ctx: ServerCtx, name: string) {
     .catch(() => {});
 }
 
-/** The Cloudflare token Traefik needs for DNS challenges, when configured. */
-/** The Cloudflare token for DNS challenges; only an account of the server's owner (Root for instance servers). */
+/** The variable Traefik reads each provider's token from. */
+const TRAEFIK_DNS_ENV: Record<DnsProvider, string> = { cloudflare: "CF_DNS_API_TOKEN", hetzner: "HETZNER_API_TOKEN", digitalocean: "DO_AUTH_TOKEN" };
+
+/** The provider and token for DNS challenges, when configured; only an account of the server's owner (Root for instance servers). */
 async function traefikDnsToken(serverId: string, config: ServerProxyConfig) {
   const id = config.traefik?.acmeChallenge === "dns-cloudflare" ? config.traefik.cloudflareAccountId : null;
   if (!id) return null;
@@ -287,12 +290,12 @@ async function traefikDnsToken(serverId: string, config: ServerProxyConfig) {
   const owner = row?.owner ?? (await getSettings()).rootOrganizationId;
   if (!owner) return null;
   const [account] = await db
-    .select({ token: schema.cloudflareCredential.secret, authType: schema.cloudflareCredential.authType })
+    .select({ provider: schema.cloudflareAccount.provider, token: schema.cloudflareCredential.secret, authType: schema.cloudflareCredential.authType })
     .from(schema.cloudflareAccount)
     .innerJoin(schema.cloudflareCredential, eq(schema.cloudflareAccount.credentialId, schema.cloudflareCredential.id))
     .where(and(eq(schema.cloudflareAccount.id, id), eq(schema.cloudflareAccount.organizationId, owner)));
   // Traefik keeps the token for months, so only a pasted API token works: an OAuth token expires within hours.
-  return account && account.authType === "token" ? decrypt(account.token) : null;
+  return account && account.authType === "token" ? { provider: account.provider, token: decrypt(account.token) } : null;
 }
 
 /** Container definition for a proxy kind (image, command, mounts, ports). */
@@ -375,7 +378,7 @@ async function baseContainerSpec(ctx: ServerCtx, kind: RunningKind, config: Serv
       ],
     };
   }
-  const token = await traefikDnsToken(ctx.id, config);
+  const dns = await traefikDnsToken(ctx.id, config);
   const visitor = await visitorIpOf(ctx);
   return {
     Image: proxyImages.traefik,
@@ -384,9 +387,9 @@ async function baseContainerSpec(ctx: ServerCtx, kind: RunningKind, config: Serv
       staging: settings.acmeStaging,
       trusted: headerTrusted(visitor),
       proxyProtocol: usesProxyProtocol(visitor) ? visitor.ranges : [],
-      hasDnsToken: !!token,
+      dnsProvider: dns?.provider ?? null,
     }),
-    Env: token ? [`CF_DNS_API_TOKEN=${token}`] : [],
+    Env: dns ? [`${TRAEFIK_DNS_ENV[dns.provider]}=${dns.token}`] : [],
     ports,
     Binds: [...shared, `${path.posix.join(p.proxy, "traefik-data")}:/data`],
   };

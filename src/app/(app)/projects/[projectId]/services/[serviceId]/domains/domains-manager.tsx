@@ -1,5 +1,6 @@
 "use client";
 
+import { type DnsProvider, dnsProviders } from "@/lib/dns-providers";
 import * as React from "react";
 import Link from "next/link";
 import { ArrowUpRight, Cloud, Globe, Lock, LockOpen, MoreHorizontal, Pencil, Plus, RefreshCw, Star, Trash2, CornerDownRight, TriangleAlert, Users, Waypoints } from "lucide-react";
@@ -55,6 +56,8 @@ type DomainRow = {
   /** The service's main domain: SERVE_PUBLIC_URL and links use it. */
   primary: boolean;
   cloudflare: boolean;
+  /** Where the domain's DNS is, when its account is connected. */
+  dnsProvider: DnsProvider | null;
   managedRecord: boolean;
   /** Routed through a Cloudflare Tunnel; HTTPS is handled by Cloudflare. */
   tunnel: boolean;
@@ -297,7 +300,7 @@ function DnsBadge({ domainId, canFix }: { domainId: string; canFix?: boolean }) 
             if (
               await confirm({
                 title: `Point it at ${main}?`,
-                description: `Serve changes the record in Cloudflare from ${state.server} to ${state.expected ?? main}. Its Cloudflare proxy setting stays as it is. Visitors move over as soon as Cloudflare has the change.`,
+                description: `Serve changes the DNS record from ${state.server} to ${state.expected ?? main}. A Cloudflare proxy setting stays as it is. Visitors move over as soon as the DNS provider has the change.`,
                 confirmLabel: `Point to ${main}`,
               })
             )
@@ -311,7 +314,7 @@ function DnsBadge({ domainId, canFix }: { domainId: string; canFix?: boolean }) 
   );
 }
 
-const CHALLENGE: Record<string, string> = { http: "HTTP challenge", tls: "TLS-ALPN challenge", "dns-cloudflare": "Cloudflare DNS" };
+const CHALLENGE: Record<string, string> = { http: "HTTP challenge", tls: "TLS-ALPN challenge", "dns-cloudflare": "DNS record" };
 
 /** Card subtitle for the server's proxy. */
 /** Why the domains get no visitors now (no proxy, or one that is not running), or null. */
@@ -424,7 +427,7 @@ function challengeProblem(props: Props, viaDns: boolean) {
   const port = tls ? 443 : 80;
   const actual = tls ? props.proxyPorts?.https : props.proxyPorts?.http;
   if (!props.serverIp) return "This server has no public IP, so Let's Encrypt cannot reach it to validate the domain.";
-  if (actual === 0) return "The proxy takes no ports on this server, so Let's Encrypt cannot reach it. Use a Cloudflare Tunnel or the Cloudflare DNS check.";
+  if (actual === 0) return "The proxy takes no ports on this server, so Let's Encrypt cannot reach it. Use a Cloudflare Tunnel or connect the account that holds its DNS.";
   if (actual && actual !== port) return `The proxy listens on port ${actual} instead of ${port}, so Let's Encrypt cannot validate the domain.`;
   return null;
 }
@@ -743,7 +746,7 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                     {entry && switching && !entryBlocked && <ApartNotice server={entry} servers={entries} />}
                   </div>
                 )}
-                {zoneLoading && !zoneData && <p className="text-xs text-muted-foreground">Looking for {hostname} in your Cloudflare accounts…</p>}
+                {zoneLoading && !zoneData && <p className="text-xs text-muted-foreground">Looking for {hostname} in your DNS accounts…</p>}
                 {tunnel && <div className="grid grid-cols-1 gap-2">{(["tunnel", "ip"] as const).map(routeCard)}</div>}
                 {viaTunnel ? (
                   <p className="flex items-center gap-2 rounded-xl border border-ok/25 bg-ok-soft px-3.5 py-2.5 text-sm text-fg-2">
@@ -762,10 +765,10 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                         <span>
                           {challengeProblem(p, !!zone && (p.proxyKind ?? "nginx") === "nginx")} Route the domain through a Cloudflare Tunnel
                           {p.proxyKind === "traefik"
-                            ? " or use the Cloudflare DNS challenge (Server → Proxy)"
+                            ? " or use the DNS challenge (Server → Proxy)"
                             : p.proxyKind === "caddy"
                               ? ""
-                              : " or add it from a Cloudflare zone for DNS validation"}
+                              : " or add it from a connected DNS account for DNS validation"}
                           .
                         </span>
                       </p>
@@ -773,14 +776,14 @@ function AddDomainDialog({ props, open, onOpenChange }: { props: Props; open: bo
                   </>
                 )}
                 {zone && !viaTunnel && (
-                  <CloudflareDnsBox
+                  <ZoneBox
                     zone={zone}
                     ip={p.serverIp}
                     record={createRecord}
                     onRecord={setCreateRecord}
                     proxied={proxied}
                     onProxied={setProxied}
-                    note={https && (p.proxyKind ?? "nginx") === "nginx" ? "The certificate is checked through Cloudflare DNS, so it works when proxied." : undefined}
+                    note={https && (p.proxyKind ?? "nginx") === "nginx" ? "The certificate is checked through DNS, so port 80 can stay closed." : undefined}
                   />
                 )}
                 {!zone && hostname && p.isAdmin && p.tunnels.length > 0 && (
@@ -1018,7 +1021,7 @@ function EditDomainDialog({ props, domain, onClose }: { props: Props; domain: Do
                 </Field>
               )
             )}
-            {zoneLoading && !zoneData && renamed && <p className="text-xs text-muted-foreground">Looking for {hostname} in your Cloudflare accounts…</p>}
+            {zoneLoading && !zoneData && renamed && <p className="text-xs text-muted-foreground">Looking for {hostname} in your DNS accounts…</p>}
             {(tunnel || (domain.wantsTunnel && !renamed)) && props.isAdmin && (
               <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Route">
                 {(["tunnel", "ip"] as const).map((r) => (
@@ -1060,7 +1063,7 @@ function EditDomainDialog({ props, domain, onClose }: { props: Props; domain: Do
               </>
             )}
             {zone && !viaTunnel && (
-              <CloudflareDnsBox
+              <ZoneBox
                 zone={zone}
                 ip={props.serverIp}
                 record={keepRecord}
@@ -1228,8 +1231,8 @@ export function DomainsManager(props: Props) {
                     <TunnelBadge d={d} tunnels={props.tunnels} />
                   ) : (
                     d.cloudflare && (
-                      <Badge tone="warn">
-                        <Cloud /> Cloudflare
+                      <Badge tone={(d.dnsProvider ?? "cloudflare") === "cloudflare" ? "warn" : "neutral"}>
+                        {(d.dnsProvider ?? "cloudflare") === "cloudflare" ? <Cloud /> : <Globe />} {dnsProviders[d.dnsProvider ?? "cloudflare"].label}
                       </Badge>
                     )
                   )}
@@ -1302,7 +1305,9 @@ export function DomainsManager(props: Props) {
                         if (
                           await confirm({
                             title: `Remove ${d.hostname}?`,
-                            description: d.managedRecord ? "The DNS record created in Cloudflare is deleted too." : "The domain stops routing to this service.",
+                            description: d.managedRecord
+                              ? `The DNS record Serve made in ${dnsProviders[d.dnsProvider ?? "cloudflare"].label} is deleted too.`
+                              : "The domain stops routing to this service.",
                             confirmLabel: "Remove domain",
                             danger: true,
                           })
@@ -1325,8 +1330,8 @@ export function DomainsManager(props: Props) {
   );
 }
 
-/** The A record Serve makes in the domain's Cloudflare zone, and its orange cloud: one compact box. */
-function CloudflareDnsBox({
+/** The A record Serve makes in the domain's zone at its DNS provider (at Cloudflare with its orange cloud): one compact box. */
+function ZoneBox({
   zone,
   ip,
   record,
@@ -1336,7 +1341,7 @@ function CloudflareDnsBox({
   readOnly,
   note,
 }: {
-  zone: { zoneName: string; accountName: string };
+  zone: { zoneName: string; accountName: string; provider: DnsProvider };
   ip: string | null | undefined;
   record: boolean;
   onRecord: (on: boolean) => void;
@@ -1345,12 +1350,14 @@ function CloudflareDnsBox({
   readOnly?: boolean;
   note?: string;
 }) {
+  const provider = dnsProviders[zone.provider].label;
+  const canProxy = zone.provider === "cloudflare";
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-sm">
-      <div className="flex min-w-0 items-center gap-2 text-fg-2" title={`Cloudflare account: ${zone.accountName}`}>
-        <Cloud className="size-4 flex-none text-[#f38020]" />
+      <div className="flex min-w-0 items-center gap-2 text-fg-2" title={`${provider} account: ${zone.accountName}`}>
+        {canProxy ? <Cloud className="size-4 flex-none text-[#f38020]" /> : <Globe className="size-4 flex-none text-muted-foreground" />}
         <span className="truncate">
-          <span className="font-medium text-fg">{zone.zoneName}</span> is in Cloudflare
+          <span className="font-medium text-fg">{zone.zoneName}</span> is in {provider}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -1364,7 +1371,7 @@ function CloudflareDnsBox({
             <span className="text-muted-foreground">A record (set the server IP first)</span>
           )}
         </label>
-        {record && (
+        {record && canProxy && (
           // Cloudflare's own "Proxy status" control.
           <div role="radiogroup" aria-label="Proxy status" className="flex items-center rounded-lg border border-line bg-surface p-0.5 text-xs font-medium">
             {(

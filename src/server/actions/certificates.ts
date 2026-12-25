@@ -42,15 +42,16 @@ export async function requestCertificate(input: z.input<typeof requestSchema>) {
     const ctx = await requirePermission("integrations.manage");
     const data = requestSchema.parse(input);
     if (data.provider === "letsencrypt-http" && data.domains.some((d) => d.startsWith("*."))) {
-      throw new UserError("Wildcard certificates need DNS validation. Choose Let's Encrypt with Cloudflare DNS.");
+      throw new UserError("Wildcard certificates need DNS validation. Choose DNS validation.");
     }
     if (data.provider !== "letsencrypt-http") {
-      if (!data.cloudflareAccountId) throw new UserError("Choose a Cloudflare account.");
+      if (!data.cloudflareAccountId) throw new UserError("Choose a DNS account.");
       const [acc] = await db
-        .select({ id: schema.cloudflareAccount.id })
+        .select({ id: schema.cloudflareAccount.id, provider: schema.cloudflareAccount.provider })
         .from(schema.cloudflareAccount)
         .where(and(eq(schema.cloudflareAccount.id, data.cloudflareAccountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id)));
-      if (!acc) throw new UserError("Cloudflare account not found.");
+      if (!acc) throw new UserError("DNS account not found.");
+      if (data.provider === "cloudflare-origin" && acc.provider !== "cloudflare") throw new UserError("Origin certificates come from Cloudflare. Choose a Cloudflare account.");
     }
     if (data.provider.startsWith("letsencrypt") && !(await getSettings()).acmeEmail) {
       throw new UserError("Set a Let's Encrypt email in Server settings first.");

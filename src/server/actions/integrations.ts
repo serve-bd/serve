@@ -31,7 +31,7 @@ async function cfAccount(orgId: string, accountId: string) {
   const [row] = await db
     .select()
     .from(schema.cloudflareAccount)
-    .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, orgId)));
+    .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, orgId), eq(schema.cloudflareAccount.provider, "cloudflare")));
   if (!row) throw new UserError("Cloudflare account not found.");
   return Cloudflare.forRow(row);
 }
@@ -81,7 +81,7 @@ export async function startCloudflareOauth(accountId?: string) {
         .select({ authType: schema.cloudflareCredential.authType })
         .from(schema.cloudflareAccount)
         .innerJoin(schema.cloudflareCredential, eq(schema.cloudflareAccount.credentialId, schema.cloudflareCredential.id))
-        .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id)));
+        .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id), eq(schema.cloudflareAccount.provider, "cloudflare")));
       if (!row) throw new UserError("Cloudflare account not found.");
       // A pasted token may feed Traefik, which cannot use a token that expires.
       if (row.authType !== "oauth") throw new UserError("This account uses an API token. Disconnect it and connect again to sign in with Cloudflare.");
@@ -121,7 +121,7 @@ export async function disconnectCloudflare(accountId: string) {
     const [account] = await db
       .select()
       .from(schema.cloudflareAccount)
-      .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id)));
+      .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id), eq(schema.cloudflareAccount.provider, "cloudflare")));
     if (!account) throw new UserError("Cloudflare account not found.");
     const { deleteTunnel } = await import("@/server/cloudflare/tunnels");
     const tunnels = await db.select().from(schema.cloudflareTunnel).where(eq(schema.cloudflareTunnel.cloudflareAccountId, accountId));
@@ -641,7 +641,7 @@ export async function testS3Destination(id: string) {
   });
 }
 
-/** Find the Cloudflare zone (across connected accounts) that owns a hostname. */
+/** Find the DNS zone (across connected accounts of every provider) that owns a hostname. */
 export async function findCloudflareZone(hostname: string) {
   return act(async () => {
     const ctx = await requirePermission("domains.manage");
@@ -650,7 +650,7 @@ export async function findCloudflareZone(hostname: string) {
       try {
         const cf = await Cloudflare.forRow(account);
         const zone = await cf.zoneFor(hostname);
-        if (zone) return { accountId: account.id, accountName: account.name, zoneId: zone.id, zoneName: zone.name };
+        if (zone) return { accountId: account.id, accountName: account.name, provider: account.provider, zoneId: zone.id, zoneName: zone.name };
       } catch {
         // try next account
       }
@@ -707,7 +707,9 @@ export async function enableTunnel(cloudflareAccountId: string, serverId: string
     const [account] = await db
       .select()
       .from(schema.cloudflareAccount)
-      .where(and(eq(schema.cloudflareAccount.id, cloudflareAccountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id)));
+      .where(
+        and(eq(schema.cloudflareAccount.id, cloudflareAccountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id), eq(schema.cloudflareAccount.provider, "cloudflare")),
+      );
     if (!account) throw new UserError("Cloudflare account not found.");
     const [server] = await db.select().from(schema.server).where(eq(schema.server.id, serverId));
     const { serverAllowsOrg } = await import("@/server/servers/access");

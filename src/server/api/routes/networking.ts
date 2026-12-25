@@ -64,7 +64,7 @@ async function orgAccount(organizationId: string, accountId: string) {
   const [row] = await db
     .select({ id: schema.cloudflareAccount.id, name: schema.cloudflareAccount.name })
     .from(schema.cloudflareAccount)
-    .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, organizationId)));
+    .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, organizationId), eq(schema.cloudflareAccount.provider, "cloudflare")));
   if (!row) throw new ApiError(404, "Cloudflare account not found");
   return row;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { DnsProvider } from "@/lib/dns-providers";
 import * as React from "react";
 import { useRouter } from "@/hooks/use-router";
 import { Check, Info, Loader2, Play, Power, RefreshCw, RotateCw, Square, TriangleAlert, Unplug, Wrench } from "lucide-react";
@@ -59,7 +60,7 @@ export function ProxyView({
   switchState: ProxySwitchState | null;
   settings: { nginx: NginxSettings; caddy: CaddySettings; traefik: TraefikSettingsView };
   acmeEmail: string | null;
-  cloudflareAccounts: { id: string; name: string }[];
+  cloudflareAccounts: { id: string; name: string; provider: DnsProvider }[];
   /** Host ports card, rendered under the status. */
   portsCard?: React.ReactNode;
   trustedProxies: TrustedProxies | null;

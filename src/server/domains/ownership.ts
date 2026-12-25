@@ -84,7 +84,11 @@ export async function domainOwnership(org: { id: string; isRoot: boolean }, host
   }
 
   // The zone in the organization's own Cloudflare account proves control of its DNS.
-  const accounts = await db.select({ id: schema.cloudflareAccount.id }).from(schema.cloudflareAccount).where(eq(schema.cloudflareAccount.organizationId, org.id));
+  // Only there: Hetzner and DigitalOcean take a zone without checking who owns the name.
+  const accounts = await db
+    .select({ id: schema.cloudflareAccount.id })
+    .from(schema.cloudflareAccount)
+    .where(and(eq(schema.cloudflareAccount.organizationId, org.id), eq(schema.cloudflareAccount.provider, "cloudflare")));
   if (accounts.length) {
     const { Cloudflare } = await import("@/server/cloudflare/api");
     for (const account of accounts) {

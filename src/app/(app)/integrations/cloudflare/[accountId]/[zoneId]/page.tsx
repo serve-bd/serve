@@ -15,7 +15,7 @@ export default async function ZonePage(props: PageProps<"/integrations/cloudflar
   const [account] = await db
     .select()
     .from(schema.cloudflareAccount)
-    .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id)));
+    .where(and(eq(schema.cloudflareAccount.id, accountId), eq(schema.cloudflareAccount.organizationId, ctx.org.id), eq(schema.cloudflareAccount.provider, "cloudflare")));
   if (!account) notFound();
   const cf = await Cloudflare.forRow(account);
   const zone = await cf.zone(zoneId).catch(() => null);

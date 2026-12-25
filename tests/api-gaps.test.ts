@@ -257,8 +257,8 @@ beforeEach(() => {
       { id: "srv-root", name: "root", ownerOrganizationId: null, organizationIds: null, mesh: null, meshIndex: null, isLocal: false },
     ],
     cloudflareAccount: [
-      { id: "cf1", organizationId: "o1", name: "Mine" },
-      { id: "cf2", organizationId: "o2", name: "Theirs" },
+      { id: "cf1", organizationId: "o1", provider: "cloudflare", name: "Mine" },
+      { id: "cf2", organizationId: "o2", provider: "cloudflare", name: "Theirs" },
     ],
     cloudflareTunnel: [{ id: "tun2", cloudflareAccountId: "cf2", organizationId: "o2" }],
     tailscaleTailnet: [{ id: "tn1", name: "corp" }],

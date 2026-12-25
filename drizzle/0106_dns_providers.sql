@@ -1,0 +1,1 @@
+ALTER TABLE "cloudflare_account" ADD COLUMN "provider" text DEFAULT 'cloudflare' NOT NULL;

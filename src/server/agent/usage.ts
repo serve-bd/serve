@@ -18,7 +18,7 @@ export function limitReason(limit: number | null, spent: number, model: AiModel)
   if (limit === null) return null;
   if (!model.price) return `${model.label} has no price, so Serve cannot hold it to your organization's monthly limit. Pick another model, or ask an admin to enter its price.`;
   // ponytail: checked before each request, so the last one can go a little over.
-  if (spent >= limit) return `Your organization reached its limit of $${limit.toFixed(2)} for this month. An admin can raise it in Integrations → AI.`;
+  if (spent >= limit) return `Your organization reached its limit of $${limit.toFixed(2)} for this month. An admin can raise it in Integrations → AI providers.`;
   return null;
 }
 

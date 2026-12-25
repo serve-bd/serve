@@ -60,6 +60,8 @@ const KNOWN: Partial<Record<AiKind, Record<string, Known>>> = {
 /** Fills in what Serve knows about a model the provider listed: its name, price and size. Dated ids (…-20260401) are the same model. */
 export function describe(kind: AiKind, model: Pick<AiModel, "id"> & Partial<AiModel>): AiModel {
   const known = KNOWN[kind]?.[model.id] ?? KNOWN[kind]?.[model.id.replace(/-(\d{8}|\d{4}-\d{2}-\d{2})$/, "")];
+  // Runs on the organization's own machine. Ollama does not say how much it reads at once: this is the size its guide advises for agents.
+  if (kind === "ollama") return { ...model, label: model.label || model.id, context: model.context || 64_000, price: { input: 0, cached: 0, cacheWrite: 0, output: 0 } };
   return {
     ...model,
     label: model.label || known?.label || model.id,

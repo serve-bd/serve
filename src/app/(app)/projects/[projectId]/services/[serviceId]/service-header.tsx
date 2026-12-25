@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { ServicePicker, type ServiceNavItem, useServiceSidebar } from "./service-nav";
 import { AlertTriangle } from "lucide-react";
+import { AskAgent } from "@/components/agent/ask-agent";
 import { TopBar } from "@/components/shell/page-header";
 import { ServiceSwitcher, type SiblingService } from "./service-switcher";
 import { MoveServicesDialog } from "@/components/move-services-dialog";
@@ -324,6 +325,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
           {/* Roles that cannot deploy only look: no Manage or Deploy buttons. */}
           {can("services.deploy") && (
             <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:flex-none sm:items-center">
+              {crashed && <AskAgent className="max-sm:col-span-2" question="This service crashed. Why, and how do I fix it?" />}
               <Menu>
                 <MenuTrigger
                   disabled={!can("services.deploy")}

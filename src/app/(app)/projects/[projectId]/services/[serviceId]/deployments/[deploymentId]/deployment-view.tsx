@@ -17,6 +17,7 @@ import { approveDeployment, rejectDeployment } from "@/server/actions/deploy-rul
 import { commitUrl } from "@/lib/repo-url";
 import { formatBytes, formatDuration } from "@/lib/utils";
 import { triggerText } from "@/lib/labels";
+import { AskAgent } from "@/components/agent/ask-agent";
 import { useCan } from "@/components/permissions";
 
 type Dep = {
@@ -302,6 +303,7 @@ export function DeploymentView({
             <pre className="max-h-48 overflow-auto rounded-xl bg-bad-soft py-3 pr-10 pl-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-bad">{state.error}</pre>
           </Copyable>
         )}
+        {state.status === "failed" && <AskAgent className="mt-3" question="This deployment failed. Why, and how do I fix it?" />}
         {/* Several servers: the deployment succeeded on the service's server, some others may have failed. */}
         {state.status === "success" && state.error && (
           <p className="mt-4 rounded-xl bg-warn-soft px-4 py-3 text-sm leading-relaxed text-fg-2">

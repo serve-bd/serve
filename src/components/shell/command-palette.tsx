@@ -16,6 +16,7 @@ import {
   Globe,
   Layers,
   LayoutGrid,
+  MessageSquare,
   Plus,
   Search,
   Server,
@@ -25,6 +26,7 @@ import {
   KeyRound,
   Waypoints,
 } from "lucide-react";
+import { useCan } from "@/components/permissions";
 import { StatusDot } from "@/components/ui/status";
 import { projectColor } from "./project-color";
 
@@ -55,6 +57,7 @@ export function CommandPalette({
 }) {
   const [open, setOpen] = React.useState(false);
   const router = useRouter();
+  const can = useCan();
   const { data } = useSWR<SearchResult>(open ? "/api/search" : null);
 
   React.useEffect(() => {
@@ -147,6 +150,11 @@ export function CommandPalette({
                     <Command.Item onSelect={() => go("/")} className={itemClass}>
                       <LayoutGrid /> Overview
                     </Command.Item>
+                    {can("agent.use") && (
+                      <Command.Item onSelect={() => go("/agent")} className={itemClass}>
+                        <MessageSquare /> Agent
+                      </Command.Item>
+                    )}
                     <Command.Item onSelect={() => go("/projects")} className={itemClass}>
                       <Blocks /> Projects
                     </Command.Item>

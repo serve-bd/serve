@@ -19,7 +19,7 @@ export function aiErrorMessage(e: unknown, name: string): string {
     const text = String(e.message ?? "").slice(0, 400);
     if (/credit balance|insufficient[ _](balance|quota|credits)|billing/i.test(text) || e.status === 402)
       return `${name} says there is no credit left. Add credit in your account there.`;
-    if (e.status === 401) return `${name} does not accept the API key. Check it in Integrations → AI.`;
+    if (e.status === 401) return `${name} does not accept the API key. Check it in Integrations → AI providers.`;
     if (e.status === 403) return `The API key of ${name} may not do this: ${text}`;
     if (e.status === 404) return `${name} does not know this model or address: ${text}`;
     if (e.status === 413 || /context (length|window)|too long|maximum context|too many tokens/i.test(text)) return "This chat is too long for the model. Start a new chat.";

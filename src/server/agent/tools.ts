@@ -77,7 +77,7 @@ function leaves(value: unknown, key = ""): Leaf[] {
     if (entries.length) return entries.flatMap(([k, v]) => leaves(v, key ? `${key}.${k}` : k));
     return [{ key, value: Array.isArray(value) ? "(empty list)" : "(empty)" }];
   }
-  return [{ key, value: value === "" ? "(empty)" : visible(String(value)) }];
+  return [{ key, value: value === "" || value === null ? "(empty)" : visible(String(value)) }];
 }
 
 /** Characters that hide or turn text around on screen are written out: a card must show what runs. */
@@ -103,6 +103,12 @@ async function targetOf(path: string, route: ApiRoute, auth: ApiAuth): Promise<s
   else if (ids.deploymentId) {
     const [d] = await db.select({ serviceId: schema.deployment.serviceId }).from(schema.deployment).where(eq(schema.deployment.id, ids.deploymentId));
     target = d ? await service(d.serviceId) : null;
+  } else if (ids.backupId) {
+    const [b] = await db.select({ serviceId: schema.backup.serviceId }).from(schema.backup).where(eq(schema.backup.id, ids.backupId));
+    target = b ? await service(b.serviceId) : null;
+  } else if (ids.taskId) {
+    const [t] = await db.select({ serviceId: schema.scheduledTask.serviceId }).from(schema.scheduledTask).where(eq(schema.scheduledTask.id, ids.taskId));
+    target = t ? await service(t.serviceId) : null;
   } else if (ids.environmentId) {
     const [e] = await db
       .select({ name: schema.environment.name, projectId: schema.project.id, project: schema.project.name })

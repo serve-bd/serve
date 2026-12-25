@@ -69,7 +69,7 @@ export function useSidebarView(view: SidebarView) {
 
 const covers = (root: string, pathname: string) => pathname === root || pathname.startsWith(`${root}/`);
 /** Paths whose own menu arrives with the page. */
-const HAS_VIEW = /^\/(projects\/(?!new(\/|$))[^/]+|servers\/(?!new(\/|$))[^/]+|settings|keys)(\/|$)/;
+const HAS_VIEW = /^\/(projects\/(?!new(\/|$))[^/]+|servers\/(?!new(\/|$))[^/]+|settings|keys|agent)(\/|$)/;
 
 type Shown = SidebarView | "main" | "loading";
 const idOf = (s: Shown) => (typeof s === "string" ? s : s.id);

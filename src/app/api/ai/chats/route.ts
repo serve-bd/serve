@@ -2,8 +2,8 @@ import { eq } from "drizzle-orm";
 import { after, type NextRequest } from "next/server";
 import { z } from "zod";
 import { UserError } from "@/server/action";
-import { type ChatRow, closeCalls, choicesOf, saveMessage } from "@/server/agent/chats";
-import { isRunning } from "@/server/agent/hub";
+import { callsOf, type ChatRow, closeCalls, choicesOf, messagesOf, messageView, saveMessage } from "@/server/agent/chats";
+import { emit, isRunning } from "@/server/agent/hub";
 import { startRun } from "@/server/agent/loop";
 import { agentTools, contextLine, SYSTEM } from "@/server/agent/prompt";
 import { agentRoute, chatOf, readInput } from "@/server/agent/request";
@@ -41,7 +41,11 @@ export function POST(request: NextRequest) {
         .set({ ...picked, updatedAt: new Date() })
         .where(eq(schema.aiChat.id, chat.id));
       // A new message instead of a decision: nothing that waited may run later.
-      await closeCalls(chat.id, ["pending", "allowed"], "denied", "The person did not allow this. They wrote a new message instead.");
+      const closed = await closeCalls(chat.id, ["pending", "allowed"], "denied", "The person did not allow this. They wrote a new message instead.");
+      if (closed.length) {
+        const [messages, calls] = await Promise.all([messagesOf(chat.id), callsOf(chat.id)]);
+        for (const x of messages) if (closed.some((c) => c.messageId === x.id)) emit(chat.id, { type: "message", message: messageView(x, calls) });
+      }
     } else {
       const title = m.text.replace(/\s+/g, " ").slice(0, 60).trim();
       [chat] = await db
@@ -50,7 +54,8 @@ export function POST(request: NextRequest) {
         .returning();
     }
     const raw = `${contextLine({ now: new Date(), role: ctx.roleName, mode: m.mode, page: m.page ?? null })}\n\n${m.text}`;
-    await saveMessage({ chatId: chat.id, role: "user", parts: [{ type: "text", text: m.text }], raw });
+    const saved = await saveMessage({ chatId: chat.id, role: "user", parts: [{ type: "text", text: m.text }], raw });
+    emit(chat.id, { type: "message", message: messageView(saved, []) });
     const run = startRun(chat.id, request);
     if (run) after(() => run);
     return Response.json({ chatId: chat.id });

@@ -1,13 +1,17 @@
 /** Shapes the agent's page, its server code and its tables share. */
 
-export type AiKind = "anthropic" | "openai" | "deepseek" | "compatible";
+export type AiKind = "anthropic" | "openai" | "deepseek" | "ollama" | "compatible";
 
 export const AI_KINDS: { value: AiKind; label: string; description: string; keyUrl?: string }[] = [
   { value: "anthropic", label: "Anthropic", description: "Claude models", keyUrl: "https://platform.claude.com/settings/keys" },
   { value: "openai", label: "OpenAI", description: "GPT models", keyUrl: "https://platform.openai.com/api-keys" },
   { value: "deepseek", label: "DeepSeek", description: "DeepSeek models", keyUrl: "https://platform.deepseek.com/api_keys" },
-  { value: "compatible", label: "Other address", description: "OpenRouter, Ollama, vLLM: anything with OpenAI's chat API" },
+  { value: "ollama", label: "Ollama", description: "Models on your own computer or server, free" },
+  { value: "compatible", label: "Other address", description: "OpenRouter, vLLM, LM Studio: anything with OpenAI's chat API" },
 ];
+
+/** Reached at an address the admin types. The key is optional there. */
+export const ownAddress = (kind: AiKind) => kind === "ollama" || kind === "compatible";
 
 export const aiKindLabel = (kind: string) => AI_KINDS.find((k) => k.value === kind)?.label ?? kind;
 

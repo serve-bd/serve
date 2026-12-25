@@ -17,7 +17,7 @@ beforeEach(() => {
   ai.requests.length = 0;
 });
 
-const MODEL: Record<AiKind, string> = { anthropic: "claude-opus-5-6", openai: "gpt-6.2-sol", deepseek: "deepseek-v4-pro", compatible: "fake/model" };
+const MODEL: Record<AiKind, string> = { anthropic: "claude-opus-5-6", openai: "gpt-6.2-sol", deepseek: "deepseek-v4-pro", ollama: "fake/model", compatible: "fake/model" };
 const connection = (kind: AiKind, apiKey = "test-key"): Connection => ({ kind, apiKey, baseUrl: kind === "anthropic" ? ai.url : `${ai.url}/v1`, allowPrivate: true });
 const tools = [{ name: "get_service", description: "One service", schema: { type: "object", properties: { serviceId: { type: "string" } } } }];
 
@@ -31,7 +31,7 @@ async function ask(kind: AiKind, turns: Turn[] = [{ role: "user", text: "hi" }])
 }
 const plain = (parts: AiPart[]) => parts.map((p) => (p.type === "tool_call" ? { name: p.name, input: p.input } : p));
 
-describe.each(["anthropic", "openai", "deepseek", "compatible"] as const)("%s", (kind) => {
+describe.each(["anthropic", "openai", "deepseek", "ollama", "compatible"] as const)("%s", (kind) => {
   it("gives text, tool calls, tokens and why it stopped", async () => {
     step = {
       text: "I look at the service first.",
@@ -120,7 +120,8 @@ describe.each(["anthropic", "openai", "deepseek", "compatible"] as const)("%s", 
   it("lists the models of a key, and refuses a wrong one", async () => {
     const listed = await providerFor(connection(kind)).models();
     const mine = listed.find((m) => m.id === MODEL[kind]);
-    expect(mine?.price?.input).toBeGreaterThan(0);
+    if (kind === "ollama") expect(mine?.price?.input).toBe(0);
+    else expect(mine?.price?.input).toBeGreaterThan(0);
     const e = await providerFor(connection(kind, "wrong"))
       .models()
       .catch((x) => x);
@@ -135,4 +136,8 @@ it("does not reach a private address unless a Root admin saved it", async () => 
     .catch((x) => x);
   expect(aiErrorMessage(e, "Test AI")).toContain("private network");
   expect(ai.requests).toHaveLength(0);
+});
+
+it("counts Ollama's models as free, so a monthly limit does not lock them out", () => {
+  expect(describeModel("ollama", { id: "qwen3:32b" })).toMatchObject({ label: "qwen3:32b", context: 64_000, price: { input: 0, output: 0 } });
 });

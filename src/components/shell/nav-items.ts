@@ -4,6 +4,7 @@ import {
   Bell,
   Blocks,
   Bot,
+  BrainCircuit,
   ChartLine,
   Cloud,
   Container,
@@ -16,6 +17,7 @@ import {
   KeyRound,
   LayoutGrid,
   LayoutTemplate,
+  MessageSquare,
   Network,
   RadioTower,
   ScrollText,
@@ -42,6 +44,7 @@ export type NavItem = {
 
 export const mainNav: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutGrid, exact: true },
+  { href: "/agent", label: "Agent", icon: MessageSquare },
   { href: "/projects", label: "Projects", icon: Blocks },
   { href: "/domains", label: "Domains", icon: Globe },
   { href: "/certificates", label: "Certificates", icon: ShieldCheck },
@@ -58,6 +61,7 @@ export const integrationNav: NavItem[] = [
   { href: "/integrations/registries", label: "Registries", icon: Container },
   { href: "/integrations/secrets", label: "Secret managers", icon: Vault },
   { href: "/integrations/notifications", label: "Notifications", icon: Bell },
+  { href: "/integrations/ai", label: "AI providers", icon: BrainCircuit },
   { href: "/integrations/log-drains", label: "Log drains", icon: ScrollText },
   { href: "/integrations/metrics", label: "Metrics", icon: ChartLine },
   // Servers are the instance's: their tailnet is managed by Root admins only.

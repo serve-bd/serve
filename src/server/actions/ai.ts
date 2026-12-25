@@ -2,7 +2,7 @@
 
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { z } from "zod";
-import { AI_KINDS, type AiKind, type AiModel } from "@/lib/ai";
+import { AI_KINDS, type AiKind, type AiModel, ownAddress } from "@/lib/ai";
 import { act, UserError } from "@/server/action";
 import { logActivity } from "@/server/activity";
 import { connectionOf, listChats, ownChat, type ProviderRow, providersOf } from "@/server/agent/chats";
@@ -46,17 +46,20 @@ async function ownProvider(id: string, organizationId: string): Promise<Provider
 async function check(f: z.output<typeof fields>, isInstanceAdmin: boolean, stored?: ProviderRow) {
   let baseUrl: string | null = null;
   let allowPrivate = false;
-  if (f.kind === "compatible") {
+  if (ownAddress(f.kind)) {
     const url = URL.canParse(f.baseUrl) ? new URL(f.baseUrl) : null;
-    if (!url || !/^https?:$/.test(url.protocol) || url.username || url.password) throw new UserError("Enter an address like https://openrouter.ai/api/v1.");
+    if (!url || !/^https?:$/.test(url.protocol) || url.username || url.password)
+      throw new UserError(f.kind === "ollama" ? "Enter an address like http://192.168.1.20:11434." : "Enter an address like https://openrouter.ai/api/v1.");
     baseUrl = f.baseUrl.replace(/\/+$/, "");
+    // Ollama's own address, as people know it: its OpenAI API is below it.
+    if (f.kind === "ollama" && !baseUrl.endsWith("/v1")) baseUrl += "/v1";
     allowPrivate = await hostIsPrivate(baseUrl);
     if (allowPrivate && !isInstanceAdmin) throw new UserError("This address does not resolve, or is inside the private network. Only Root admins may add one there.");
   }
   // A stored key only goes to the address it was saved for: another one could be anybody's.
   if (stored && !f.apiKey && stored.apiKey && stored.baseUrl !== baseUrl) throw new UserError("The address changed: enter the key again.");
   const apiKey = f.apiKey || (stored ? decryptOrNull(stored.apiKey) : null);
-  if (!apiKey && f.kind !== "compatible") throw new UserError("Enter the API key.");
+  if (!apiKey && !ownAddress(f.kind)) throw new UserError("Enter the API key.");
   const connection: Connection = { kind: f.kind, apiKey, baseUrl, allowPrivate };
   const listed = await modelsOf(connection, f.name);
   return { connection, listed };

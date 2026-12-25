@@ -16,6 +16,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { Avatar, Kbd } from "@/components/ui/misc";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { rememberPage } from "@/components/agent/handoff";
 import { SidebarNav, SidebarViewProvider } from "./sidebar-view";
 import { OrgSwitcher, type OrgItem } from "./org-switcher";
 import { CommandPalette, useCommandPalette } from "./command-palette";
@@ -79,9 +80,11 @@ function MainMenu({ props, onNavigate }: { props: ShellProps; onNavigate?: () =>
   return (
     <>
       <NavGroup>
-        {mainNav.map((item) => (
-          <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
-        ))}
+        {mainNav
+          .filter((item) => item.href !== "/agent" || props.access.permissions.includes("agent.use"))
+          .map((item) => (
+            <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+          ))}
         {/* Consoles and a service's files need console access; server shells and files, an admin who manages servers. */}
         {(props.access.permissions.includes("console.access") || props.isInstanceAdmin || props.isOrgAdmin) && (
           <>
@@ -94,7 +97,7 @@ function MainMenu({ props, onNavigate }: { props: ShellProps; onNavigate?: () =>
       {props.access.permissions.includes("integrations.manage") && (
         <NavGroup title="Integrations">
           {integrationNav
-            .filter((item) => item.href !== "/integrations/tailscale" || props.isInstanceAdmin)
+            .filter((item) => (item.href !== "/integrations/tailscale" || props.isInstanceAdmin) && (item.href !== "/integrations/ai" || props.access.isAdmin))
             .map((item) => (
               <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
             ))}
@@ -207,6 +210,8 @@ function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?:
 
 export function AppShell(props: ShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const pathname = usePathname();
+  React.useEffect(() => rememberPage(pathname), [pathname]);
   // The drawer is hidden from lg up: a window widened (or a tablet turned) while it is open would
   // keep an invisible modal that blocks the page.
   React.useEffect(() => {
@@ -253,7 +258,13 @@ export function AppShell(props: ShellProps) {
               <div className="flex min-w-0 flex-1 flex-col">
                 <main className="flex-1">{props.children}</main>
                 {/* One corner for live status: running deployments, then instance problems. */}
-                <div className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-end justify-end gap-2">
+                <div
+                  className={cn(
+                    "pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-end justify-end gap-2",
+                    // The agent's Send button is in this corner on narrow windows.
+                    /^\/agent(\/|$)/.test(pathname) && "max-xl:hidden",
+                  )}
+                >
                   <DeploymentsIndicator />
                   <HealthIndicator workerOnline={props.workerOnline} workerOutdated={props.workerOutdated} />
                 </div>

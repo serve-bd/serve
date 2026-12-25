@@ -77,7 +77,8 @@ if [ ! -s "$D/PG_VERSION" ]; then
   echo "Waiting for $PRIMARY_HOST"
   until "$AS" postgres pg_isready -q -h "$PRIMARY_HOST" -p 5432; do sleep 2; done
   echo "Copying the database from $PRIMARY_HOST"
-  "$AS" postgres env PGPASSWORD="$REPLICA_PASSWORD" pg_basebackup -h "$PRIMARY_HOST" -p 5432 -U ${REPLICA_ROLE} -D "$D" -X stream -S "$REPLICA_SLOT" -R -P
+  # -c fast: without it the copy first waits for the next checkpoint, up to minutes on a quiet database.
+  "$AS" postgres env PGPASSWORD="$REPLICA_PASSWORD" pg_basebackup -h "$PRIMARY_HOST" -p 5432 -U ${REPLICA_ROLE} -D "$D" -X stream -c fast -S "$REPLICA_SLOT" -R -P
   echo "Copy finished"
 fi
 touch "$D/standby.signal" && chown postgres:postgres "$D/standby.signal"

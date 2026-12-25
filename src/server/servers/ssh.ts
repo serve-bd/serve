@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { Duplex } from "node:stream";
 import { Client, utils, type ClientChannel, type ConnectConfig, type SFTPWrapper } from "ssh2";
+import { keyLogin, parsePqKey } from "./pq-key";
 
 /**
  * Persistent SSH connections to remote servers.
@@ -112,8 +113,7 @@ function openConn(t: SshTarget, opts: { onHostKey?: (key: string) => void; timeo
   const config: ConnectConfig = {
     host: t.host,
     port: t.port,
-    username: t.username,
-    privateKey: t.privateKey,
+    ...keyLogin(t.username, t.privateKey),
     readyTimeout: opts.timeoutMs ?? 15_000,
     keepaliveInterval: 15_000,
     keepaliveCountMax: 4,
@@ -180,7 +180,10 @@ async function acquire(t: SshTarget): Promise<Conn> {
 
 function friendlySshError(error: Error & { level?: string; code?: string }, t: SshTarget) {
   const where = `${t.username}@${t.host}:${t.port}`;
-  if (error.level === "client-authentication") return new Error(`SSH rejected the key for ${where}. Add the public key to ~/.ssh/authorized_keys of ${t.username}.`);
+  if (error.level === "client-authentication")
+    return new Error(
+      `SSH rejected the key for ${where}. Add the public key to ~/.ssh/authorized_keys of ${t.username}.${parsePqKey(t.privateKey) ? " This is a quantum-safe key: the server also needs OpenSSH 10.6 or newer." : ""}`,
+    );
   if (error.code === "ECONNREFUSED") return new Error(`Connection refused by ${t.host}:${t.port}. Is SSH running and the port open?`);
   if (error.code === "ENOTFOUND" || error.code === "EAI_AGAIN") return new Error(`Could not resolve ${t.host}.`);
   if (error.code === "ETIMEDOUT" || /timed out/i.test(error.message)) return new Error(`Timed out connecting to ${where}. Check the address and firewall.`);

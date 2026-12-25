@@ -8,6 +8,7 @@ import { PassThrough, type Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import tls from "node:tls";
 import { Client as FtpClient, FTPError } from "basic-ftp";
+import { keyLogin } from "@/server/servers/pq-key";
 import { Client as SshClient, type SFTPWrapper } from "ssh2";
 import { isPrivateAddress, publicLookup } from "@/server/net/public-fetch";
 import type { S3Config } from "./s3";
@@ -91,8 +92,7 @@ async function sftpOpen(cfg: RemoteConfig) {
     conn.connect({
       host: at.host,
       port: at.port,
-      username: cfg.accessKeyId,
-      ...(isKey ? { privateKey: cfg.secretAccessKey } : { password: cfg.secretAccessKey, tryKeyboard: true }),
+      ...(isKey ? keyLogin(cfg.accessKeyId, cfg.secretAccessKey) : { username: cfg.accessKeyId, password: cfg.secretAccessKey, tryKeyboard: true }),
       readyTimeout: 20_000,
       keepaliveInterval: 15_000,
       keepaliveCountMax: 4,

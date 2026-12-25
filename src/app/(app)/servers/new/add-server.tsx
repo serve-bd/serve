@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { MaskedInput } from "@/components/ui/masked-input";
 import { LogViewer } from "@/components/log-viewer";
+import { type KeyKind, KeyKindField } from "@/components/ssh-key-kind";
 import { SshPublicKey } from "@/components/ssh-public-key";
 import { createPrivateKey, createServer, updateServer, validateServer } from "@/server/actions/servers";
 import { createTunnelServer, newJoinCommand } from "@/server/actions/tunnel";
@@ -93,6 +94,7 @@ export function AddServer({
   const [keyId, setKeyId] = React.useState<string | null>(initialKeys[0]?.id ?? null);
   const [pem, setPem] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [kind, setKind] = React.useState<KeyKind>("ed25519");
   const [serverId, setServerId] = React.useState<string | null>(null);
 
   const key = keys.find((k) => k.id === keyId) ?? null;
@@ -135,7 +137,7 @@ export function AddServer({
   async function prepareKey() {
     if (keyMode === "existing") return key;
     setBusy(true);
-    const res = await createPrivateKey({ name: `${conn.name.trim() || conn.host.trim()} key`, privateKey: keyMode === "import" ? pem : undefined });
+    const res = await createPrivateKey({ name: `${conn.name.trim() || conn.host.trim()} key`, privateKey: keyMode === "import" ? pem : undefined, kind });
     setBusy(false);
     if (!res.ok) {
       showError(res.error);
@@ -332,7 +334,7 @@ export function AddServer({
               {(
                 [
                   ["existing", "Saved key", `${keys.length} available`, KeyRound, keys.length === 0],
-                  ["generate", "Generate new", "ed25519, recommended", Plus, false],
+                  ["generate", "Generate new", "Made by Serve", Plus, false],
                   ["import", "Paste a key", "Your own private key", Download, false],
                 ] as const
               ).map(([value, label, hint, Icon, disabled]) => (
@@ -376,11 +378,7 @@ export function AddServer({
                 {key && <SshPublicKey publicKey={key.publicKey} user={conn.username} />}
               </>
             )}
-            {keyMode === "generate" && (
-              <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
-                A new key pair is created for this server. Next, you copy its public key to the server. The private key is encrypted and never leaves the dashboard.
-              </p>
-            )}
+            {keyMode === "generate" && <KeyKindField value={kind} onChange={setKind} />}
             {keyMode === "import" && (
               <Field label="Private key" description="OpenSSH or PEM format, without a passphrase.">
                 <Textarea

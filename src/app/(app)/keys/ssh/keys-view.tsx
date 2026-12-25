@@ -12,6 +12,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { SwitchRow } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
+import { isQuantumSafe, type KeyKind, KeyKindField } from "@/components/ssh-key-kind";
 import { SshPublicKey } from "@/components/ssh-public-key";
 import { useAction } from "@/hooks/use-action";
 import { createPrivateKey, deletePrivateKey, rotatePrivateKey } from "@/server/actions/servers";
@@ -31,10 +32,11 @@ export function AddKeyDialog({
   onCreated?: (key: { id: string; name: string; publicKey: string }) => void;
 }) {
   const [mode, setMode] = React.useState<"generate" | "import">("generate");
+  const [kind, setKind] = React.useState<KeyKind>("ed25519");
   const [name, setName] = React.useState("");
   const [pem, setPem] = React.useState("");
   const [created, setCreated] = React.useState<{ id: string; publicKey: string } | null>(null);
-  const create = useAction(() => createPrivateKey({ name, privateKey: mode === "import" ? pem : undefined }), {
+  const create = useAction(() => createPrivateKey({ name, privateKey: mode === "import" ? pem : undefined, kind }), {
     onSuccess: (k) => {
       setCreated(k);
       onCreated?.({ id: k.id, name, publicKey: k.publicKey });
@@ -47,6 +49,7 @@ export function AddKeyDialog({
       setName("");
       setPem("");
       setMode("generate");
+      setKind("ed25519");
     }
   };
 
@@ -111,9 +114,7 @@ export function AddKeyDialog({
                   />
                 </Field>
               ) : (
-                <p className="rounded-xl bg-surface-2 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
-                  An ed25519 key pair is created. You copy the public key to your servers; the private key never leaves the dashboard.
-                </p>
+                <KeyKindField value={kind} onChange={setKind} />
               )}
             </DialogBody>
             <DialogFooter>
@@ -182,6 +183,7 @@ export function KeysView({ keys }: { keys: Key[] }) {
                       ) : (
                         !k.rotation?.running && <Badge>Unused</Badge>
                       )}
+                      {isQuantumSafe(k.publicKey) && <Badge>Quantum-safe</Badge>}
                       {k.rotation?.running && <Badge>Moving servers to it</Badge>}
                     </div>
                     <span className="truncate font-mono text-xs text-muted-foreground">{k.fingerprint}</span>
@@ -259,7 +261,8 @@ export function KeysView({ keys }: { keys: Key[] }) {
 
 function ReplaceKeyDialog({ item, onClose }: { item: Key; onClose: () => void }) {
   const [removeOld, setRemoveOld] = React.useState(true);
-  const rotate = useAction(() => rotatePrivateKey(item.id, { removeOld }), { onSuccess: onClose });
+  const [kind, setKind] = React.useState<KeyKind>(isQuantumSafe(item.publicKey) ? "quantum-safe" : "ed25519");
+  const rotate = useAction(() => rotatePrivateKey(item.id, { removeOld, kind }), { onSuccess: onClose });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
@@ -268,6 +271,7 @@ function ReplaceKeyDialog({ item, onClose }: { item: Key; onClose: () => void })
           description={`Serve makes a new key and puts it on ${item.servers.join(", ")}. A server switches only after a login with the new key worked. Running deployments go on.`}
         />
         <DialogBody>
+          <KeyKindField value={kind} onChange={setKind} />
           <SwitchRow
             title="Remove the old key from the servers"
             description={

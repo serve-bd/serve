@@ -1,5 +1,8 @@
 import { utils } from "ssh2";
+import { parsePqKey, pqKeyPair } from "./pq-key";
 import { fingerprint } from "./ssh";
+
+export type KeyKind = "ed25519" | "quantum-safe";
 
 /**
  * New ed25519 key pair from ssh2. About 1 in 200 of its keys is malformed (a key that starts with
@@ -16,16 +19,16 @@ export function ed25519Pair(comment?: string) {
   throw new Error("Could not make an SSH key. Try again.");
 }
 
-/** New ed25519 key pair in OpenSSH format. */
-export function generateKeyPair(comment: string) {
-  const pair = ed25519Pair(comment);
+/** New key pair in OpenSSH format. */
+export function generateKeyPair(comment: string, kind: KeyKind = "ed25519") {
+  const pair = kind === "quantum-safe" ? pqKeyPair(comment) : ed25519Pair(comment);
   const publicKey = pair.public.trim();
   return { privateKey: pair.private, publicKey, fingerprint: fingerprint(publicKey) };
 }
 
 /** Validates a pasted private key and derives its public key. */
 export function parsePrivateKey(pem: string, comment = "serve") {
-  const parsed = utils.parseKey(pem.trim() + "\n");
+  const parsed = parsePqKey(pem) ?? utils.parseKey(pem.trim() + "\n");
   if (parsed instanceof Error) {
     if (/encrypted|passphrase/i.test(parsed.message)) throw new Error("Keys protected by a passphrase are not supported. Remove the passphrase first.");
     throw new Error("This is not a valid private key. Paste an OpenSSH or PEM private key.");

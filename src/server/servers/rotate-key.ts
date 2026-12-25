@@ -5,6 +5,7 @@ import type { KeyRotation } from "@/server/db/schema";
 import { addKeyScript, removeKeyScript } from "./authorized-keys";
 import { getServer, sshTargetFor, type ServerRow } from "./context";
 import { ed25519Pair } from "./keys";
+import { isPqKey } from "./pq-key";
 import { closeConnection, connect, sh, sshExec, type SshTarget } from "./ssh";
 
 /*
@@ -43,6 +44,7 @@ async function switchServer(row: ServerRow, from: KeyRow, to: KeyRow) {
   await run(target, addKeyScript(from.publicKey, to.publicKey));
   if (!(await accepts(target, decrypt(to.privateKey)))) {
     await run(target, removeKeyScript(to.publicKey)).catch(() => {});
+    if (isPqKey(to.publicKey)) throw new Error("The server refused the new key. A quantum-safe key needs OpenSSH 10.6 or newer on the server.");
     throw new Error("The server refused the new key. It may read its allowed keys from another place than ~/.ssh/authorized_keys.");
   }
   await db

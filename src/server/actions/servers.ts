@@ -14,6 +14,7 @@ import { newId } from "@/server/id";
 import { enqueue } from "@/server/queue";
 import { logActivity } from "@/server/activity";
 import { generateKeyPair, parsePrivateKey } from "@/server/servers/keys";
+import { isPqKey } from "@/server/servers/pq-key";
 import { forgetServer, getServer } from "@/server/servers/context";
 import { publicAddress } from "@/server/net/public-host";
 import { domainOwnership, ownershipMessage } from "@/server/domains/ownership";
@@ -22,11 +23,15 @@ import { domainOwnership, ownershipMessage } from "@/server/domains/ownership";
 /*                                Private keys                                */
 /* -------------------------------------------------------------------------- */
 
+/** quantum-safe: ML-DSA-44 with Ed25519; servers need OpenSSH 10.6 or newer. */
+const keyKind = z.enum(["ed25519", "quantum-safe"]);
+
 const keySchema = z.object({
   name: z.string().trim().min(1, "Enter a name").max(60),
   description: z.string().trim().max(200).optional(),
-  /** Paste an existing key; leave empty to generate a new ed25519 key. */
+  /** Paste an existing key; leave empty to generate a new one of `kind`. */
   privateKey: z.string().trim().max(20_000).optional(),
+  kind: keyKind.default("ed25519"),
 });
 
 /** SSH key comment from a name: the name itself, safe for one line of authorized_keys. */
@@ -54,7 +59,7 @@ export async function createPrivateKey(input: z.input<typeof keySchema>) {
     const comment = keyComment(data.name);
     let key;
     try {
-      key = data.privateKey ? parsePrivateKey(data.privateKey, comment) : generateKeyPair(comment);
+      key = data.privateKey ? parsePrivateKey(data.privateKey, comment) : generateKeyPair(comment, data.kind);
     } catch (e) {
       throw new UserError((e as Error).message);
     }
@@ -93,6 +98,8 @@ export async function deletePrivateKey(id: string) {
 const rotateSchema = z.object({
   /** Take the old key off the servers once the new one works. */
   removeOld: z.boolean().default(true),
+  /** Kind of the new key; the old one's when left out. */
+  kind: keyKind.optional(),
 });
 
 /**
@@ -103,7 +110,7 @@ const rotateSchema = z.object({
 export async function rotatePrivateKey(id: string, input: z.input<typeof rotateSchema> = {}) {
   return act(async () => {
     const ctx = await requireServerCreator();
-    const { removeOld } = rotateSchema.parse(input);
+    const { removeOld, kind } = rotateSchema.parse(input);
     const [key] = await db.select().from(schema.privateKey).where(eq(schema.privateKey.id, id));
     if (!key) throw new UserError("SSH key not found.");
     if (!ctx.isInstanceAdmin && key.organizationId !== ctx.org.id) throw new ForbiddenError("This SSH key belongs to another organization.");
@@ -116,7 +123,7 @@ export async function rotatePrivateKey(id: string, input: z.input<typeof rotateS
       await start(id);
       return { id, publicKey: key.publicKey, fingerprint: key.fingerprint };
     }
-    const next = generateKeyPair(keyComment(key.name));
+    const next = generateKeyPair(keyComment(key.name), kind ?? (isPqKey(key.publicKey) ? "quantum-safe" : "ed25519"));
     const newKeyId = newId();
     await db.transaction(async (tx) => {
       // Two clicks at once: the second waits here and then finds the first one's key.

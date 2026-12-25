@@ -49,6 +49,7 @@ export const JOB_LABELS: Record<string, string> = {
   "commit.status": "Commit status",
   cleanup: "Docker cleanup",
   "image.scan": "Image security scan",
+  "ssh-key.rotate": "SSH key replacement",
   "database.branch": "Database branch",
   "environment.copy-data": "Data copy",
   "environment.control": "Stop or start all",

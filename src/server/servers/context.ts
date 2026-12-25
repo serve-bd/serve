@@ -17,7 +17,7 @@ import { localFs, remoteFs, type ServerFs } from "./fs";
 import { relayHost } from "@/server/tunnel";
 import { tailnetRoute } from "@/server/tailscale";
 import { publicAddress } from "@/server/net/public-host";
-import { closeConnection, dockerStream, sshExec, type SshExecResult, type SshTarget } from "./ssh";
+import { changeKey, closeConnection, dockerStream, sshExec, type SshExecResult, type SshTarget } from "./ssh";
 
 export { LOCAL_SERVER_ID };
 
@@ -177,7 +177,7 @@ async function buildRemote(row: ServerRow, previous?: string): Promise<ServerCtx
   };
 }
 
-const store = globalThis as unknown as { __serveServers?: Map<string, { stamp: string; ctx: Promise<ServerCtx>; at: number }> };
+const store = globalThis as unknown as { __serveServers?: Map<string, { stamp: string; keyId: string | null; ctx: Promise<ServerCtx>; at: number }> };
 
 /** How long an organization server's vetted address is used before its host name is looked up again. */
 const PINNED_TTL = 10 * 60_000;
@@ -217,8 +217,23 @@ export async function getServer(id: string | null | undefined = LOCAL_SERVER_ID)
   const row = await getServerRow(id || LOCAL_SERVER_ID);
   const cached = cache.get(row.id);
   const pinned = !!row.ownerOrganizationId && !row.tunnel && !row.tailscale?.address && !net.isIP(row.host.replace(/^\[|\]$/g, ""));
+  if (cached && cached.stamp !== stamp(row) && cached.stamp === stamp({ ...row, privateKeyId: cached.keyId })) {
+    // Only its SSH key changed: jobs that run with this context go on, and sign in with the new one.
+    const ctx = await cached.ctx.catch(() => null);
+    const next = ctx?.ssh ? await sshTargetFor(row, ctx.ssh.host).catch(() => null) : null;
+    if (ctx?.ssh && next) {
+      changeKey(ctx.ssh, next.privateKey);
+      cached.stamp = stamp(row);
+      cached.keyId = row.privateKeyId;
+    }
+  }
   const fresh = cached && cached.stamp === stamp(row);
-  if (fresh && !(pinned && Date.now() - cached.at > PINNED_TTL)) return cached.ctx;
+  if (fresh && !(pinned && Date.now() - cached.at > PINNED_TTL)) {
+    // Settings that do not change the connection (image scans, kept images) are read from the row.
+    const ctx = await cached.ctx;
+    ctx.row = row;
+    return ctx;
+  }
   const previous = fresh ? await cached.ctx.then((c: ServerCtx) => c.ssh?.host).catch(() => undefined) : undefined;
   const ctx = row.isLocal ? Promise.resolve(buildLocal(row)) : buildRemote(row, previous);
   if (fresh && previous) {
@@ -239,7 +254,7 @@ export async function getServer(id: string | null | undefined = LOCAL_SERVER_ID)
     closeConnection(row.id);
   }
   if (cached) void cached.ctx.then((c: ServerCtx) => setTimeout(() => dispose(c), 60_000).unref()).catch(() => {});
-  cache.set(row.id, { stamp: stamp(row), ctx, at: Date.now() });
+  cache.set(row.id, { stamp: stamp(row), keyId: row.privateKeyId, ctx, at: Date.now() });
   ctx.catch(() => cache.delete(row.id));
   return ctx;
 }

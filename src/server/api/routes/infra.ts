@@ -350,7 +350,18 @@ export const infraRoutes: ApiRoute[] = [
             : eq(schema.privateKey.organizationId, auth.organizationId),
         )
         .orderBy(asc(schema.privateKey.name));
-      return { keys: rows.map((k) => ({ id: k.id, name: k.name, description: k.description, publicKey: k.publicKey, fingerprint: k.fingerprint, createdAt: iso(k.createdAt) })) };
+      const running = await (await import("@/server/servers/rotate-key")).rotatingKeys();
+      return {
+        keys: rows.map((k) => ({
+          id: k.id,
+          name: k.name,
+          description: k.description,
+          publicKey: k.publicKey,
+          fingerprint: k.fingerprint,
+          createdAt: iso(k.createdAt),
+          rotation: k.rotation && { running: running.has(k.id), replaces: k.rotation.fromId, error: k.rotation.error ?? null, failed: k.rotation.failed },
+        })),
+      };
     },
   }),
   route({
@@ -363,6 +374,18 @@ export const infraRoutes: ApiRoute[] = [
     body: z.object({ name: z.string(), description: z.string().optional(), privateKey: z.string().optional() }),
     status: 201,
     handler: async ({ body }) => unwrap(servers.createPrivateKey(body)),
+  }),
+  route({
+    method: "POST",
+    path: "/ssh-keys/{keyId}/rotate",
+    tag: "Servers",
+    summary: "Replace an SSH key on all its servers",
+    description:
+      "Makes a new key, puts it on every server that uses this one, checks that it works and then takes the old key off (removeOld: false leaves it). Runs in the background; the answer is the new key. GET /ssh-keys shows what is left: rotation is null when every server is done. Call it again with the new key's id to try the servers that failed.",
+    needs: ["admin"],
+    body: z.object({ removeOld: z.boolean().optional() }).optional(),
+    status: 202,
+    handler: async ({ params, body }) => unwrap(servers.rotatePrivateKey(params.keyId, body ?? {})),
   }),
   route({
     method: "DELETE",

@@ -2,21 +2,23 @@
 
 import * as React from "react";
 import { useRouter } from "@/hooks/use-router";
-import { KeyRound, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { KeyRound, MoreHorizontal, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { SwitchRow } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { SshPublicKey } from "@/components/ssh-public-key";
 import { useAction } from "@/hooks/use-action";
-import { createPrivateKey, deletePrivateKey } from "@/server/actions/servers";
+import { createPrivateKey, deletePrivateKey, rotatePrivateKey } from "@/server/actions/servers";
 import { cn } from "@/lib/utils";
 
-type Key = { id: string; name: string; description: string | null; publicKey: string; fingerprint: string; createdAt: string; servers: string[] };
+type Key = { id: string; name: string; description: string | null; publicKey: string; fingerprint: string; createdAt: string; servers: string[]; rotation: Rotation | null };
+type Rotation = { running: boolean; fromId: string; failed: { serverId: string; name: string; error: string }[]; error: string | null };
 
 /** Generate or import a key. Shows the public key once created. */
 export function AddKeyDialog({
@@ -135,6 +137,14 @@ export function KeysView({ keys }: { keys: Key[] }) {
   const [open, setOpen] = React.useState(false);
   const [viewing, setViewing] = React.useState<Key | null>(null);
   const remove = useAction(deletePrivateKey);
+  const [replacing, setReplacing] = React.useState<Key | null>(null);
+  const retry = useAction((id: string) => rotatePrivateKey(id));
+  const running = keys.some((k) => k.rotation?.running);
+  React.useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => router.refresh(), 2000);
+    return () => clearInterval(timer);
+  }, [running, router]);
 
   return (
     <>
@@ -153,57 +163,80 @@ export function KeysView({ keys }: { keys: Key[] }) {
         ) : (
           <div className="divide-y divide-line">
             {keys.map((k) => (
-              <div key={k.id} className="flex items-center gap-3.5 px-5 py-3.5">
-                <span className="flex size-9 flex-none items-center justify-center rounded-lg border border-line bg-surface-2 text-fg-2">
-                  <KeyRound className="size-4" />
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="truncate text-sm font-medium text-fg">{k.name}</span>
-                    {k.servers.length > 0 ? (
-                      <Tooltip content={k.servers.join(", ")}>
-                        <span>
-                          <Badge tone="accent">
-                            {k.servers.length} server{k.servers.length === 1 ? "" : "s"}
-                          </Badge>
-                        </span>
-                      </Tooltip>
-                    ) : (
-                      <Badge>Unused</Badge>
-                    )}
-                  </div>
-                  <span className="truncate font-mono text-xs text-muted-foreground">{k.fingerprint}</span>
-                  <span className="text-xs text-faint">
-                    Added <TimeAgo date={k.createdAt} />
+              <div key={k.id} className="px-5 py-3.5">
+                <div className="flex items-center gap-3.5">
+                  <span className="flex size-9 flex-none items-center justify-center rounded-lg border border-line bg-surface-2 text-fg-2">
+                    <KeyRound className="size-4" />
                   </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="truncate text-sm font-medium text-fg">{k.name}</span>
+                      {k.servers.length > 0 ? (
+                        <Tooltip content={k.servers.join(", ")}>
+                          <span>
+                            <Badge tone="accent">
+                              {k.servers.length} server{k.servers.length === 1 ? "" : "s"}
+                            </Badge>
+                          </span>
+                        </Tooltip>
+                      ) : (
+                        !k.rotation?.running && <Badge>Unused</Badge>
+                      )}
+                      {k.rotation?.running && <Badge>Moving servers to it</Badge>}
+                    </div>
+                    <span className="truncate font-mono text-xs text-muted-foreground">{k.fingerprint}</span>
+                    <span className="text-xs text-faint">
+                      Added <TimeAgo date={k.createdAt} />
+                    </span>
+                  </div>
+                  <Menu>
+                    <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label="Key actions">
+                      <MoreHorizontal className="size-4" />
+                    </MenuTrigger>
+                    <MenuContent>
+                      <MenuItem onClick={() => setViewing(k)}>
+                        <KeyRound /> Show public key
+                      </MenuItem>
+                      {k.servers.length > 0 && !k.rotation && !keys.some((o) => o.rotation?.fromId === k.id) && (
+                        <MenuItem onClick={() => setReplacing(k)}>
+                          <RefreshCw /> Replace on all servers
+                        </MenuItem>
+                      )}
+                      <MenuItem
+                        danger
+                        disabled={k.servers.length > 0}
+                        onClick={async () => {
+                          if (
+                            await confirm({
+                              title: `Delete ${k.name}?`,
+                              description: "This key can no longer be used. Servers that trust it keep the public key until you remove it there.",
+                              confirmLabel: "Delete key",
+                              danger: true,
+                            })
+                          )
+                            remove.run(k.id);
+                        }}
+                      >
+                        <Trash2 /> {k.servers.length > 0 ? "In use, cannot delete" : "Delete"}
+                      </MenuItem>
+                    </MenuContent>
+                  </Menu>
                 </div>
-                <Menu>
-                  <MenuTrigger className="rounded-lg p-1.5 text-muted-foreground hover:bg-hover hover:text-fg" aria-label="Key actions">
-                    <MoreHorizontal className="size-4" />
-                  </MenuTrigger>
-                  <MenuContent>
-                    <MenuItem onClick={() => setViewing(k)}>
-                      <KeyRound /> Show public key
-                    </MenuItem>
-                    <MenuItem
-                      danger
-                      disabled={k.servers.length > 0}
-                      onClick={async () => {
-                        if (
-                          await confirm({
-                            title: `Delete ${k.name}?`,
-                            description: "This key can no longer be used. Servers that trust it keep the public key until you remove it there.",
-                            confirmLabel: "Delete key",
-                            danger: true,
-                          })
-                        )
-                          remove.run(k.id);
-                      }}
-                    >
-                      <Trash2 /> {k.servers.length > 0 ? "In use, cannot delete" : "Delete"}
-                    </MenuItem>
-                  </MenuContent>
-                </Menu>
+                {k.rotation && !k.rotation.running && (
+                  <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2 rounded-lg border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-sm">
+                    <ul className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
+                      {k.rotation.failed.map((f) => (
+                        <li key={f.serverId} className="text-fg-2">
+                          <span className="font-medium text-fg">{f.name}:</span> {f.error}
+                        </li>
+                      ))}
+                      {!k.rotation.failed.length && <li className="text-fg-2">Not every server has the new key yet. {k.rotation.error}</li>}
+                    </ul>
+                    <Button size="sm" variant="secondary" loading={retry.pending} onClick={() => retry.run(k.id)}>
+                      Try again
+                    </Button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -212,6 +245,8 @@ export function KeysView({ keys }: { keys: Key[] }) {
 
       <AddKeyDialog open={open} onOpenChange={setOpen} onCreated={() => router.refresh()} />
 
+      {replacing && <ReplaceKeyDialog item={replacing} onClose={() => setReplacing(null)} />}
+
       <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
         <DialogContent size="lg">
           <DialogHeader title={viewing?.name ?? ""} description={viewing?.fingerprint} />
@@ -219,5 +254,38 @@ export function KeysView({ keys }: { keys: Key[] }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function ReplaceKeyDialog({ item, onClose }: { item: Key; onClose: () => void }) {
+  const [removeOld, setRemoveOld] = React.useState(true);
+  const rotate = useAction(() => rotatePrivateKey(item.id, { removeOld }), { onSuccess: onClose });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader
+          title={`Replace ${item.name}?`}
+          description={`Serve makes a new key and puts it on ${item.servers.join(", ")}. A server switches only after a login with the new key worked. Running deployments go on.`}
+        />
+        <DialogBody>
+          <SwitchRow
+            title="Remove the old key from the servers"
+            description={
+              removeOld ? "If you log in with this key yourself, you lose that access." : "Anyone who has the old key can still log in. It stays in this list until you delete it."
+            }
+            checked={removeOld}
+            onCheckedChange={setRemoveOld}
+          />
+        </DialogBody>
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" loading={rotate.pending} onClick={() => rotate.run()}>
+            Replace key
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

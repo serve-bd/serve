@@ -229,6 +229,21 @@ export const orgRole = pgTable(
 /* -------------------------------------------------------------------------- */
 
 /** SSH keys Serve uses to reach remote servers. Instance keys (no organization) are managed by Root admins. */
+/** A key that replaces another one: what is left to do. Null once every server is done. */
+export type KeyRotation = {
+  fromId: string;
+  /** Kept here too: the old key's row may be deleted before the last server is clean. */
+  fromPublicKey: string;
+  /** Take the old key off the servers (off: only move the servers to the new key). */
+  removeOld: boolean;
+  /** Servers the old key still has to leave. */
+  cleanup: string[];
+  /** Servers the last run could not finish, with the reason. */
+  failed: { serverId: string; name: string; error: string }[];
+  /** Why the last run as a whole stopped. */
+  error?: string;
+};
+
 export const privateKey = pgTable("private_key", {
   id: id(),
   /** Organization that owns the key; its admins manage it and only its servers use it. Null: the instance's (also after the organization is deleted, with its servers). */
@@ -240,6 +255,7 @@ export const privateKey = pgTable("private_key", {
   /** Encrypted OpenSSH private key. */
   privateKey: text("private_key").notNull(),
   fingerprint: text("fingerprint").notNull(),
+  rotation: jsonb("rotation").$type<KeyRotation>(),
   createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

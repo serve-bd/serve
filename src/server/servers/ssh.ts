@@ -88,6 +88,14 @@ export function closeConnection(id: string) {
   }
 }
 
+/** Signs in with another key from now on. Open connections stay: what runs over them goes on. */
+export function changeKey(t: SshTarget, privateKey: string) {
+  const open = pools.get(t.id);
+  const same = open?.key === connKey(t);
+  t.privateKey = privateKey;
+  if (open && same) open.key = connKey(t);
+}
+
 function pool(t: SshTarget) {
   const key = connKey(t);
   const existing = pools.get(t.id);

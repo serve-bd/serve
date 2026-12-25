@@ -81,10 +81,69 @@ export async function deletePrivateKey(id: string) {
     if (!owned) return null;
     if (!ctx.isInstanceAdmin && owned.organizationId !== ctx.org.id) throw new ForbiddenError("This SSH key belongs to another organization.");
     const [{ n }] = await db.select({ n: count() }).from(schema.server).where(eq(schema.server.privateKeyId, id));
+    const { rotatingKeys } = await import("@/server/servers/rotate-key");
+    if ((await rotatingKeys()).has(id)) throw new UserError("This key is being put on the servers now. Wait until that is done.");
     if (n > 0) throw new UserError(`This key is used by ${n} server${n === 1 ? "" : "s"}. Give them another key first.`);
     const [key] = await db.delete(schema.privateKey).where(eq(schema.privateKey.id, id)).returning();
     if (key) await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "key.delete", message: `Deleted SSH key ${key.name}` });
     return null;
+  });
+}
+
+const rotateSchema = z.object({
+  /** Take the old key off the servers once the new one works. */
+  removeOld: z.boolean().default(true),
+});
+
+/**
+ * Replaces a key on every server that uses it: makes a new one, puts it on each server and checks
+ * it, then retires the old key. Called on a new key that is not on all servers yet, it goes on
+ * with the ones that are left.
+ */
+export async function rotatePrivateKey(id: string, input: z.input<typeof rotateSchema> = {}) {
+  return act(async () => {
+    const ctx = await requireServerCreator();
+    const { removeOld } = rotateSchema.parse(input);
+    const [key] = await db.select().from(schema.privateKey).where(eq(schema.privateKey.id, id));
+    if (!key) throw new UserError("SSH key not found.");
+    if (!ctx.isInstanceAdmin && key.organizationId !== ctx.org.id) throw new ForbiddenError("This SSH key belongs to another organization.");
+    const { rotatingKeys } = await import("@/server/servers/rotate-key");
+    if ((await rotatingKeys()).has(id)) throw new UserError("This key is being put on the servers now. Wait until that is done.");
+    const start = (keyId: string) => enqueue("ssh-key.rotate", { keyId }, { concurrencyKey: `ssh-key:${keyId}` });
+    if (key.rotation) {
+      const { error: _, ...rotation } = key.rotation;
+      await db.update(schema.privateKey).set({ rotation }).where(eq(schema.privateKey.id, id));
+      await start(id);
+      return { id, publicKey: key.publicKey, fingerprint: key.fingerprint };
+    }
+    const next = generateKeyPair(keyComment(key.name));
+    const newKeyId = newId();
+    await db.transaction(async (tx) => {
+      // Two clicks at once: the second waits here and then finds the first one's key.
+      await tx.select({ id: schema.privateKey.id }).from(schema.privateKey).where(eq(schema.privateKey.id, id)).for("update");
+      const [replacing] = await tx.select({ id: schema.privateKey.id }).from(schema.privateKey).where(sql`${schema.privateKey.rotation}->>'fromId' = ${id}`);
+      if (replacing) throw new UserError("This key is being replaced already. Finish that on the new key.");
+      const [{ n }] = await tx.select({ n: count() }).from(schema.server).where(eq(schema.server.privateKeyId, id));
+      if (!n) throw new UserError("No server uses this key. Add a new key and delete this one instead.");
+      await tx.insert(schema.privateKey).values({
+        id: newKeyId,
+        organizationId: key.organizationId,
+        name: key.name,
+        description: key.description,
+        publicKey: next.publicKey,
+        privateKey: encrypt(next.privateKey),
+        fingerprint: next.fingerprint,
+        rotation: { fromId: id, fromPublicKey: key.publicKey, removeOld, cleanup: [], failed: [] },
+        createdBy: ctx.user.id,
+      });
+      await tx
+        .update(schema.privateKey)
+        .set({ name: `${key.name} (old)` })
+        .where(eq(schema.privateKey.id, id));
+    });
+    await start(newKeyId);
+    await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "key.rotate", message: `Replaced SSH key ${key.name}` });
+    return { id: newKeyId, publicKey: next.publicKey, fingerprint: next.fingerprint };
   });
 }
 

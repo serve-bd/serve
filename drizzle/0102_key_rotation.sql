@@ -1,0 +1,1 @@
+ALTER TABLE "private_key" ADD COLUMN "rotation" jsonb;

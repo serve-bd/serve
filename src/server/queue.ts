@@ -44,6 +44,7 @@ export type JobType =
   | "status.outage"
   | "cleanup"
   | "image.scan"
+  | "ssh-key.rotate"
   | "task.run"
   | "server.setup"
   | "server.os-updates"
@@ -111,6 +112,8 @@ export type JobPayloads = {
   "status.outage": { serviceId: string; incidentId: string };
   cleanup: { full?: boolean; serverId?: string };
   "image.scan": { serviceId: string };
+  /** The new key; the one it replaces is in its `rotation`. */
+  "ssh-key.rotate": { keyId: string };
   "server.setup": { serverId: string; installDocker?: boolean };
   "server.os-updates": { serverId: string; op: "check" | "install"; what?: "all" | string[]; notify?: boolean };
   "proxy.switch": { serverId: string; to: "nginx" | "caddy" | "traefik" | "none" };

@@ -136,6 +136,8 @@ async function handle(job: Job, signal: AbortSignal) {
     }
     case "image.scan":
       return (await import("@/server/images/scan")).scanService(p.serviceId);
+    case "ssh-key.rotate":
+      return (await import("@/server/servers/rotate-key")).rotateKey((job.payload as JobPayloads["ssh-key.rotate"]).keyId);
     case "task.run":
       return runTask(p.runId);
     case "server.setup":
@@ -326,6 +328,8 @@ async function settleTimedOut(job: Job, error: string) {
       return;
     case "proxy.switch":
       return failProxySwitch(p.serverId, `${error} Switch again to finish it.`);
+    case "ssh-key.rotate":
+      return (await import("@/server/servers/rotate-key")).failRotation((job.payload as JobPayloads["ssh-key.rotate"]).keyId, error);
     case "server.os-updates": {
       const { failOsUpdateRun } = await import("@/server/servers/os-updates");
       return failOsUpdateRun(p.serverId, error);

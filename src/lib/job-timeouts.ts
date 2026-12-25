@@ -26,6 +26,7 @@ const LIMITS: Record<string, number> = {
   cleanup: HOUR,
   // A stack can run many images, and the list of holes is downloaded first.
   "image.scan": 3 * HOUR,
+  "ssh-key.rotate": HOUR / 2,
   "service.stop": HOUR,
   "service.start": HOUR,
   "service.restart": HOUR,

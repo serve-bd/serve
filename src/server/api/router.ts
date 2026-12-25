@@ -151,8 +151,12 @@ function setHeaders(res: Response, headers: Record<string, string>) {
 export function createRouter(routes: ApiRoute[], publicRoutes: Record<string, (request: Request) => Promise<Response>> = {}) {
   const compiled = compile(routes);
 
-  /** `as.tokenId`: run as that token without its bearer header (a link Serve signed for it). */
-  return async function handle(request: Request, path: string, as: { tokenId?: string } = {}): Promise<Response> {
+  /**
+   * `as.tokenId`: run as that token without its bearer header (a link Serve signed for it).
+   * `as.auth`: a member's own rights, built on the server for the AI agent. Never from a request:
+   * the API switch and the rate limit are for outside clients and do not apply.
+   */
+  return async function handle(request: Request, path: string, as: { tokenId?: string; auth?: ApiAuth } = {}): Promise<Response> {
     const method = request.method.toUpperCase() as Method;
     const normalized = `/${path.replace(/^\/+|\/+$/g, "")}`;
     if (method === "GET" && publicRoutes[normalized]) return publicRoutes[normalized](request);
@@ -172,6 +176,7 @@ export function createRouter(routes: ApiRoute[], publicRoutes: Record<string, (r
       return error(400, `Invalid path ${normalized}.`);
     }
 
+    if (as.auth) return dispatch(as.auth);
     const { getSettings } = await import("@/server/settings");
     const { apiEnabled, apiRateLimit } = await getSettings();
     if (!apiEnabled) return error(503, "The API is turned off. An admin of this Serve instance can turn it on in Settings → Security.");

@@ -1,7 +1,22 @@
 import type { CiProvider } from "@/lib/ci-login";
 import type { DnsProvider } from "@/lib/dns-providers";
 import type { StorageKind } from "@/lib/storage-kinds";
-import { type AnyPgColumn, bigint, bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  type AnyPgColumn,
+  bigint,
+  bigserial,
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import type {
   BuildConfig,
@@ -2339,4 +2354,131 @@ export const imageScan = pgTable(
     error: text("error"),
   },
   (t) => [uniqueIndex("image_scan_service_idx").on(t.serviceId, t.composeService)],
+);
+
+/** An AI company the organization connected with its own key, for the agent. */
+export const aiProvider = pgTable("ai_provider", {
+  id: id(),
+  organizationId: orgRef(),
+  kind: text("kind").$type<import("@/lib/ai").AiKind>().notNull(),
+  name: text("name").notNull(),
+  /** Only for an own (OpenAI-compatible) address. */
+  baseUrl: text("base_url"),
+  /** A Root admin saved an address inside the private network: only then may requests go there. */
+  allowPrivate: boolean("allow_private").notNull().default(false),
+  /** Encrypted API key; null for an address that needs none. */
+  apiKey: text("api_key"),
+  enabled: boolean("enabled").notNull().default(true),
+  models: jsonb("models").$type<import("@/lib/ai").AiModel[]>().notNull().default([]),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const aiSettings = pgTable("ai_settings", {
+  organizationId: text("organization_id")
+    .primaryKey()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  /** The model new chats start with. */
+  providerId: text("provider_id").references(() => aiProvider.id, { onDelete: "set null" }),
+  model: text("model"),
+  /** Dollars per calendar month (UTC); null means no limit. */
+  monthlyLimit: doublePrecision("monthly_limit"),
+  updatedAt: updatedAt(),
+});
+
+/** One person's conversation with the agent. */
+export const aiChat = pgTable(
+  "ai_chat",
+  {
+    id: id(),
+    organizationId: orgRef(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    mode: text("mode").$type<import("@/lib/ai").AiMode>().notNull().default("ask"),
+    providerId: text("provider_id").references(() => aiProvider.id, { onDelete: "set null" }),
+    model: text("model").notNull(),
+    /** The instructions and tools this chat began with: other ones under a running chat break the provider's cache and its signed reasoning. */
+    system: text("system").notNull(),
+    tools: jsonb("tools").$type<import("@/lib/ai").AiTool[]>().notNull(),
+    status: text("status").$type<import("@/lib/ai").AiStatus>().notNull().default("idle"),
+    error: text("error"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("ai_chat_user_idx").on(t.organizationId, t.userId, t.updatedAt)],
+);
+
+export const aiMessage = pgTable(
+  "ai_message",
+  {
+    id: id(),
+    chatId: text("chat_id")
+      .notNull()
+      .references(() => aiChat.id, { onDelete: "cascade" }),
+    /** The order: rows are only ever added. */
+    seq: bigserial("seq", { mode: "number" }).notNull(),
+    /** "summary" stands for everything before it when the conversation goes to the AI. */
+    role: text("role").$type<"user" | "assistant" | "summary">().notNull(),
+    /** Encrypted JSON: the message in Serve's own form (AiPart[]). */
+    content: text("content").notNull(),
+    /** Encrypted JSON: the provider's own answer, sent back unchanged to the same provider and model. */
+    raw: text("raw"),
+    providerId: text("provider_id"),
+    model: text("model"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_message_chat_idx").on(t.chatId, t.seq)],
+);
+
+/** A tool the agent asked for: a look-up that ran, or a change that waits for the person. */
+export const aiToolCall = pgTable(
+  "ai_tool_call",
+  {
+    id: id(),
+    chatId: text("chat_id")
+      .notNull()
+      .references(() => aiChat.id, { onDelete: "cascade" }),
+    messageId: text("message_id")
+      .notNull()
+      .references(() => aiMessage.id, { onDelete: "cascade" }),
+    /** Its place in the message, and the provider's id for it. */
+    position: integer("position").notNull(),
+    callId: text("call_id").notNull(),
+    name: text("name").notNull(),
+    /** Encrypted JSON: the arguments, exactly what Allow runs. */
+    input: text("input").notNull(),
+    /** Encrypted JSON: what the page shows about it (AiPreview). */
+    preview: text("preview"),
+    status: text("status").$type<import("@/lib/ai").AiCallStatus>().notNull(),
+    /** The person typed their password for it, for deletes that need it. */
+    confirmed: boolean("confirmed").notNull().default(false),
+    /** Encrypted: what the AI got back. */
+    output: text("output"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_tool_call_chat_idx").on(t.chatId), uniqueIndex("ai_tool_call_position_idx").on(t.messageId, t.position)],
+);
+
+/** Tokens of each request to an AI company. Kept when its chat is deleted: the monthly limit counts it. */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: id(),
+    organizationId: orgRef(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    chatId: text("chat_id").references(() => aiChat.id, { onDelete: "set null" }),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull(),
+    cachedTokens: integer("cached_tokens").notNull(),
+    cacheWriteTokens: integer("cache_write_tokens").notNull(),
+    outputTokens: integer("output_tokens").notNull(),
+    /** Dollars, estimated; null when the model has no price. */
+    cost: doublePrecision("cost"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_usage_org_idx").on(t.organizationId, t.createdAt), index("ai_usage_chat_idx").on(t.chatId)],
 );

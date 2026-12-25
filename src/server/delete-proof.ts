@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { UserError } from "@/server/action";
+import { AGENT_PRINCIPAL, apiPrincipal } from "@/server/api/principal";
 import { tooManyAttempts } from "@/server/attempts";
 import { authFor, type OrgContext, passwordLoginAllowed } from "@/server/auth";
 import { db, schema } from "@/server/db";
@@ -30,6 +31,9 @@ export async function methodsFor(userId: string): Promise<ReauthMethods> {
  * sign-in in the last few minutes. API tokens are their own proof.
  */
 export async function requireDeleteProof(ctx: OrgContext, password: string | null | undefined) {
+  const principal = apiPrincipal();
+  // The AI agent works for a signed-in person: a delete needs the same proof as their own click.
+  if (principal?.tokenId === AGENT_PRINCIPAL && !principal.deleteProof) throw new UserError("Deleting this needs the person's password: they do it in the dashboard.");
   if (ctx.sessionId.startsWith("api:")) return;
   const methods = await methodsFor(ctx.user.id);
   if (methods.password) {

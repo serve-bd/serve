@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Method } from "@/server/api/router";
+import type { ApiAuth } from "@/server/api-auth";
+import type { ApiRoute, Method } from "@/server/api/router";
 
 /*
  * The MCP server (/api/mcp): AI tools such as Claude Code and Cursor run Serve through the REST
@@ -12,7 +13,7 @@ const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 /** A tool answer longer than this is cut: logs can be long, and the AI reads every character. */
 const MAX_TEXT = 100_000;
 
-type ApiCall = { method: Method; path: string; query?: Record<string, unknown>; body?: unknown; offset?: number };
+export type ApiCall = { method: Method; path: string; query?: Record<string, unknown>; body?: unknown; offset?: number };
 /** Who calls: the token, and the address the AI reached Serve at (for links). */
 export type McpContext = { version: string; tokenId: string; baseUrl: string };
 type Annotations = { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
@@ -36,7 +37,7 @@ const apiPath = (p: unknown) =>
     .replace(/^\/*(api\/v1\/?)?/, "")
     .replace(/^\/+|\/+$/g, "")}`;
 
-const TOOLS: Tool[] = [
+export const TOOLS: Tool[] = [
   {
     name: "list_projects",
     title: "List projects",
@@ -186,9 +187,10 @@ const TOOLS: Tool[] = [
   },
 ];
 
-/** API operations matching the words, best first; the groups when there are none. */
-export async function searchApi(text: string) {
-  const { apiRoutes, jsonSchema } = await import("@/server/api");
+/** API operations matching the words, best first; the groups when there are none. `offer`: leaves operations out. */
+export async function searchApi(text: string, offer: (r: ApiRoute) => boolean = () => true) {
+  const { apiRoutes: all, jsonSchema } = await import("@/server/api");
+  const apiRoutes = all.filter(offer);
   const words = text.toLowerCase().split(/\W+/).filter(Boolean);
   if (!words.length) {
     const tags = new Map<string, number>();
@@ -223,10 +225,10 @@ export async function searchApi(text: string) {
 }
 
 /** Operations that take or give a file: a file as the body, or an answer that is not JSON or text. */
-const FILE_ROUTE = (r: { produces?: string; consumes?: string }) => !!r.consumes || (!!r.produces && !/^text\//.test(r.produces));
+export const FILE_ROUTE = (r: { produces?: string; consumes?: string }) => !!r.consumes || (!!r.produces && !/^text\//.test(r.produces));
 
 /** The API operation a request runs, if any. */
-function routeFor<R extends { method: string; path: string }>(routes: R[], method: string, path: string) {
+export function routeFor<R extends { method: string; path: string }>(routes: R[], method: string, path: string) {
   // As the router matches: surrounding slashes do not count.
   const p = `/${path.replace(/^\/+|\/+$/g, "")}`;
   return routes.find((r) => r.method === method && new RegExp(`^${r.path.replace(/\{\w+\}/g, "[^/]+")}/?$`).test(p));
@@ -267,8 +269,12 @@ async function fileLink(method: Method, path: string, query: Record<string, unkn
   );
 }
 
-/** Runs one API request as the caller: the same token, address and client. */
-async function callApi(request: Request, call: ApiCall) {
+/**
+ * Runs one API request as the caller: the same token, address and client. For the AI agent: `auth`
+ * runs it as this member instead, and `clean` takes secrets out of the whole answer before it is cut
+ * (a cut through a secret would leave half of it).
+ */
+export async function callApi(request: Request, call: ApiCall, { auth, clean }: { auth?: ApiAuth; clean?: (text: string) => Promise<string> } = {}) {
   const { handleApi, apiRoutes } = await import("@/server/api");
   const route = routeFor(apiRoutes, call.method, call.path);
   if (route && FILE_ROUTE(route))
@@ -279,8 +285,11 @@ async function callApi(request: Request, call: ApiCall) {
   for (const h of ["content-length", "content-type", "accept", "mcp-protocol-version", "mcp-session-id"]) headers.delete(h);
   const hasBody = call.method !== "GET" && call.method !== "DELETE";
   if (hasBody) headers.set("content-type", "application/json");
-  const res = await handleApi(new Request(url, { method: call.method, headers, body: hasBody ? JSON.stringify(call.body ?? {}) : undefined, signal: request.signal }), call.path);
-  const text = res.headers.get("content-type")?.startsWith("text/event-stream") ? await readFor(res, STREAM_MS) : await readCapped(res, MAX_READ);
+  const res = await handleApi(new Request(url, { method: call.method, headers, body: hasBody ? JSON.stringify(call.body ?? {}) : undefined, signal: request.signal }), call.path, {
+    auth,
+  });
+  const read = res.headers.get("content-type")?.startsWith("text/event-stream") ? await readFor(res, STREAM_MS) : await readCapped(res, MAX_READ);
+  const text = clean ? await clean(read) : read;
   const shown = cut(text, call.offset ?? 0, call.method === "GET");
   return { ok: res.ok, text: res.ok ? shown : `HTTP ${res.status}: ${shown}` };
 }

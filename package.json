@@ -25,6 +25,7 @@
     "serve-schema": "tsx scripts/serve-schema.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@base-ui/react": "^1.8.0",
     "@better-auth/passkey": "1.7.6",
     "@bprogress/next": "^3.2.12",
@@ -53,10 +54,13 @@
     "next": "16.5.3",
     "next-themes": "^0.4.6",
     "nodemailer": "^10.0.12",
+    "openai": "^7.82.1",
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "resend": "^6.30.0",
     "ssh2": "^2.0.0",
     "swr": "^2.5.1",

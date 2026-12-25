@@ -17,6 +17,7 @@ export const PERMISSIONS = [
   "status-pages.manage",
   "members.manage",
   "integrations.manage",
+  "agent.use",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -24,7 +25,7 @@ export type Permission = (typeof PERMISSIONS)[number];
 export const PERMISSION_GROUPS: { title: string; permissions: Permission[] }[] = [
   { title: "Projects and services", permissions: ["projects.view", "projects.manage", "services.deploy", "deploys.approve", "services.manage", "domains.manage"] },
   { title: "Variables and data", permissions: ["variables.edit", "variables.view-secrets", "databases.backups"] },
-  { title: "Operations", permissions: ["logs.view", "console.access", "status-pages.manage"] },
+  { title: "Operations", permissions: ["logs.view", "console.access", "status-pages.manage", "agent.use"] },
   { title: "Organization", permissions: ["members.manage", "integrations.manage"] },
 ];
 
@@ -59,6 +60,11 @@ export const PERMISSION_INFO: Record<Permission, { label: string; description: s
     description: "Git providers, Cloudflare, backup storage, registries, notifications, templates and certificates.",
     verb: "manage integrations",
   },
+  "agent.use": {
+    label: "Use the AI agent",
+    description: "Chat with the AI agent. It never does more than this role allows, and asks before each change. Costs money at the AI company.",
+    verb: "use the AI agent",
+  },
 };
 
 export type BuiltinRole = "owner" | "admin" | "developer" | "viewer";
@@ -75,7 +81,18 @@ export const BUILTIN_ROLE_INFO: Record<BuiltinRole, { name: string; description:
 export const BUILTIN_PERMISSIONS: Record<BuiltinRole, readonly Permission[]> = {
   owner: PERMISSIONS,
   admin: PERMISSIONS,
-  developer: ["projects.view", "services.deploy", "services.manage", "domains.manage", "variables.edit", "databases.backups", "logs.view", "console.access", "status-pages.manage"],
+  developer: [
+    "projects.view",
+    "services.deploy",
+    "services.manage",
+    "domains.manage",
+    "variables.edit",
+    "databases.backups",
+    "logs.view",
+    "console.access",
+    "status-pages.manage",
+    "agent.use",
+  ],
   viewer: ["projects.view", "logs.view"],
 };
 

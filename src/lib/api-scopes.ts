@@ -10,7 +10,9 @@ import { PERMISSIONS, type Permission } from "./permissions";
  */
 
 export type TokenGrant = Permission | "admin";
-export const TOKEN_GRANTS: readonly TokenGrant[] = [...PERMISSIONS, "admin"];
+/** The AI agent is for people in the dashboard: no API operation needs it. */
+const TOKEN_PERMISSIONS = PERMISSIONS.filter((p) => p !== "agent.use");
+export const TOKEN_GRANTS: readonly TokenGrant[] = [...TOKEN_PERMISSIONS, "admin"];
 
 export const ADMIN_GRANT_INFO = {
   label: "Admin",
@@ -40,13 +42,13 @@ export function tokenGrants(stored: readonly string[]): { permissions: Set<Permi
       else permissions.add(g);
     }
   }
-  if (admin) for (const p of PERMISSIONS) permissions.add(p);
+  if (admin) for (const p of TOKEN_PERMISSIONS) permissions.add(p);
   return { permissions, admin };
 }
 
 /** What someone with these permissions may put on a token. */
 export function allowedGrants(permissions: ReadonlySet<Permission>, isAdmin: boolean): Set<TokenGrant> {
-  const out = new Set<TokenGrant>(permissions);
+  const out = new Set<TokenGrant>([...permissions].filter(isTokenGrant));
   if (isAdmin) out.add("admin");
   return out;
 }

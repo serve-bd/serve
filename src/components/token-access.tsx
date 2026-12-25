@@ -2,7 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ADMIN_GRANT_INFO, TOKEN_PRESETS, type TokenGrant } from "@/lib/api-scopes";
+import { ADMIN_GRANT_INFO, isTokenGrant, TOKEN_PRESETS, type TokenGrant } from "@/lib/api-scopes";
 import { PERMISSION_GROUPS, PERMISSION_INFO, type Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -118,7 +118,7 @@ export function PermissionList({
         {PERMISSION_GROUPS.map((group) => (
           <div key={group.title} className="flex flex-col py-1.5">
             <span className="px-3.5 pt-1.5 pb-1 text-xs font-medium text-faint">{group.title}</span>
-            {group.permissions.map((p) => {
+            {group.permissions.filter(isTokenGrant).map((p) => {
               const denied = !allowed.includes(p);
               const checked = admin || (!denied && grants.includes(p));
               return (

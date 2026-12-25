@@ -632,9 +632,13 @@ async function principalContext(p: ApiPrincipal): Promise<OrgContext> {
 }
 
 /** Current user + active organization + membership. Redirects when missing. */
-export const requireOrg = cache(async (): Promise<OrgContext> => {
+export async function requireOrg(): Promise<OrgContext> {
+  // Outside the cache: a token or the AI agent must never get the context cached for the browser session.
   const principal = apiPrincipal();
-  if (principal) return principalContext(principal);
+  return principal ? principalContext(principal) : sessionOrg();
+}
+
+const sessionOrg = cache(async (): Promise<OrgContext> => {
   const session = await getSession();
   if (!session) redirect("/login");
   const user = session.user;

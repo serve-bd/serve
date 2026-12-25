@@ -16,7 +16,12 @@ export type ApiPrincipal = {
   admin: boolean;
   /** Null means every project. */
   projectIds: string[] | null;
+  /** Only for the AI agent: the person typed their password for this one call. */
+  deleteProof?: boolean;
 };
+
+/** The `tokenId` of the AI agent, which works for a signed-in member and has no token. */
+export const AGENT_PRINCIPAL = "ai-agent";
 
 const store = new AsyncLocalStorage<ApiPrincipal>();
 

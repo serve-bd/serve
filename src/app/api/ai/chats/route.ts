@@ -1,0 +1,58 @@
+import { eq } from "drizzle-orm";
+import { after, type NextRequest } from "next/server";
+import { z } from "zod";
+import { UserError } from "@/server/action";
+import { type ChatRow, closeCalls, choicesOf, saveMessage } from "@/server/agent/chats";
+import { isRunning } from "@/server/agent/hub";
+import { startRun } from "@/server/agent/loop";
+import { agentTools, contextLine, SYSTEM } from "@/server/agent/prompt";
+import { agentRoute, chatOf, readInput } from "@/server/agent/request";
+import { db, schema } from "@/server/db";
+import { newId } from "@/server/id";
+
+const input = z.object({
+  chatId: z.string().max(64).nullish(),
+  text: z.string().trim().min(1, "Write a message.").max(200_000, "This message is too long."),
+  providerId: z.string().max(64),
+  model: z.string().max(200),
+  mode: z.enum(["ask", "read"]),
+  /** The dashboard page the person came from, so "this service" means something. */
+  page: z
+    .string()
+    .regex(/^\/[\w\-./]{0,300}$/)
+    .nullish()
+    .catch(null),
+});
+
+/** Sends a message: starts a chat, or goes on with one. The answer arrives through the chat's events. */
+export function POST(request: NextRequest) {
+  return agentRoute(async (ctx) => {
+    const m = await readInput(request, input);
+    const { choices } = await choicesOf(ctx.org.id);
+    if (!choices.some((c) => c.providerId === m.providerId && c.models.some((x) => x.id === m.model))) throw new UserError("This model is not available. Pick another one.");
+    const picked = { providerId: m.providerId, model: m.model, mode: m.mode };
+
+    let chat: ChatRow;
+    if (m.chatId) {
+      chat = await chatOf(m.chatId, ctx);
+      if (isRunning(chat.id)) throw new UserError("The agent is still working. Stop it first, or wait.");
+      await db
+        .update(schema.aiChat)
+        .set({ ...picked, updatedAt: new Date() })
+        .where(eq(schema.aiChat.id, chat.id));
+      // A new message instead of a decision: nothing that waited may run later.
+      await closeCalls(chat.id, ["pending", "allowed"], "denied", "The person did not allow this. They wrote a new message instead.");
+    } else {
+      const title = m.text.replace(/\s+/g, " ").slice(0, 60).trim();
+      [chat] = await db
+        .insert(schema.aiChat)
+        .values({ id: newId(), organizationId: ctx.org.id, userId: ctx.user.id, title, system: SYSTEM, tools: agentTools(), ...picked })
+        .returning();
+    }
+    const raw = `${contextLine({ now: new Date(), role: ctx.roleName, mode: m.mode, page: m.page ?? null })}\n\n${m.text}`;
+    await saveMessage({ chatId: chat.id, role: "user", parts: [{ type: "text", text: m.text }], raw });
+    const run = startRun(chat.id, request);
+    if (run) after(() => run);
+    return Response.json({ chatId: chat.id });
+  });
+}

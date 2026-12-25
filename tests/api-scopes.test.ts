@@ -6,7 +6,8 @@ describe("API token permissions", () => {
   it("admin gives every permission", () => {
     const g = tokenGrants(["admin"]);
     expect(g.admin).toBe(true);
-    expect([...g.permissions].sort()).toEqual([...PERMISSIONS].sort());
+    // The AI agent is for people in the dashboard, never for a token.
+    expect([...g.permissions].sort()).toEqual(PERMISSIONS.filter((p) => p !== "agent.use").sort());
   });
   it("keeps old scopes doing what they did", () => {
     expect([...tokenGrants(["read"]).permissions].sort()).toEqual(["logs.view", "projects.view"]);

@@ -16,6 +16,7 @@ import { createApiToken, revokeApiToken } from "@/server/actions/org";
 import { ADMIN_GRANT_INFO, EXPIRY_OPTIONS, normalizeGrants, tokenGrants, type TokenGrant } from "@/lib/api-scopes";
 import { PERMISSION_INFO, PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { CiTrusts, type CiTrustRow } from "./ci-trusts";
 import { SENSITIVE, TokenAccess } from "@/components/token-access";
 
 type Token = {
@@ -33,7 +34,7 @@ type Token = {
   userName: string;
   userId: string;
 };
-type Project = { id: string; name: string };
+export type Project = { id: string; name: string };
 
 const DAY = 86_400_000;
 
@@ -44,7 +45,7 @@ function expiryState(expiresAt: string | null, now: number | null) {
   return { tone: days <= 7 ? ("warn" as const) : ("neutral" as const), label: `Expires in ${days} day${days === 1 ? "" : "s"}` };
 }
 
-function GrantBadges({ scopes }: { scopes: string[] }) {
+export function GrantBadges({ scopes }: { scopes: string[] }) {
   const { permissions, admin } = tokenGrants(scopes);
   if (admin)
     return (
@@ -239,6 +240,7 @@ function CreateTokenDialog({
 
 export function TokensView({
   tokens,
+  trusts,
   projects,
   canManage,
   me,
@@ -247,6 +249,7 @@ export function TokensView({
   baseUrl,
 }: {
   tokens: Token[];
+  trusts: CiTrustRow[];
   projects: Project[];
   /** Sees and revokes every token of the organization. */
   canManage: boolean;
@@ -304,6 +307,8 @@ export function TokensView({
           </div>
         )}
       </Card>
+
+      <CiTrusts trusts={trusts} projects={projects} allowed={allowed} limitedToProjects={limitedToProjects} baseUrl={baseUrl} />
 
       <CreateTokenDialog key={dialog} open={open} onOpenChange={setOpen} projects={projects} baseUrl={baseUrl} allowed={allowed} limitedToProjects={limitedToProjects} />
     </div>

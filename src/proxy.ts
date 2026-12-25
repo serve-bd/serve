@@ -22,6 +22,7 @@ const PUBLIC = [
   "/api/servers/join",
   "/api/agent",
   "/api/cli/login",
+  "/api/ci/login",
   "/api/gate",
   "/gate",
   "/status",
@@ -41,6 +42,7 @@ const NOT_SESSION = [
   "/api/auth",
   "/api/github",
   "/api/cli/login",
+  "/api/ci/login",
   "/api/gate",
 ];
 

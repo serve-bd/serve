@@ -1,3 +1,4 @@
+import type { CiProvider } from "@/lib/ci-login";
 import { type AnyPgColumn, bigint, bigserial, boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import type {
@@ -1354,6 +1355,27 @@ export const notificationDelivery = pgTable(
   (t) => [index("notification_delivery_channel_idx").on(t.channelId, t.createdAt), index("notification_delivery_org_idx").on(t.organizationId, t.createdAt)],
 );
 
+/** A repository whose CI jobs may sign in with the identity token their provider signs (see src/lib/ci-login.ts). */
+export const ciTrust = pgTable("ci_trust", {
+  id: id(),
+  organizationId: orgRef(),
+  /** Its tokens act as this person, like any API token. */
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  provider: text("provider").$type<CiProvider>().notNull(),
+  /** A self-hosted server's host. Null: github.com or gitlab.com. */
+  host: text("host"),
+  repository: text("repository").notNull(),
+  repositoryId: text("repository_id"),
+  branch: text("branch"),
+  environment: text("environment"),
+  scopes: text("scopes").array().notNull(),
+  projectIds: text("project_ids").array(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
 export const apiToken = pgTable("api_token", {
   id: id(),
   organizationId: orgRef(),
@@ -1373,6 +1395,8 @@ export const apiToken = pgTable("api_token", {
   lastUsedIp: text("last_used_ip"),
   /** Made by connecting an app (an AI tool) with OAuth: revoking the token disconnects it. */
   oauthClientId: text("oauth_client_id").references(() => oauthClient.id, { onDelete: "set null" }),
+  /** Handed to a CI job for an hour; removing the CI sign-in ends it at once. */
+  ciTrustId: text("ci_trust_id").references(() => ciTrust.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
 });
 

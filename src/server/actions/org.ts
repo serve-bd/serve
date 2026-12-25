@@ -14,7 +14,8 @@ import { getSetting } from "@/server/settings";
 import { newId } from "@/server/id";
 import { logActivity } from "@/server/activity";
 import type { MemberRole } from "@/server/db/schema";
-import { allowedGrants, normalizeGrants } from "@/lib/api-scopes";
+import { CI_PROVIDERS, ciRepository } from "@/lib/ci-login";
+import { allowedGrants, normalizeGrants, type TokenGrant } from "@/lib/api-scopes";
 import { BUILTIN_ROLE_INFO, canGrant, cannotMessage, isBuiltinRole, memberRoleFor, normalizePermissions } from "@/lib/permissions";
 import { organizationRoles } from "@/server/permissions";
 
@@ -393,28 +394,34 @@ const tokenSchema = z.object({
   projectIds: z.array(z.string()).max(200).nullable(),
 });
 
+/** Checks a token against its maker: never more than their role allows. Answers the projects it is limited to. */
+async function tokenLimits(ctx: OrgContext, data: { scopes: TokenGrant[]; projectIds: string[] | null }) {
+  const allowed = allowedGrants(ctx.permissions, ctx.isAdmin);
+  const denied = data.scopes.filter((s) => !allowed.has(s));
+  if (denied.length) throw new UserError(`Your role does not allow ${denied.join(", ")}.`);
+  let projectIds: string[] | null = null;
+  if (data.projectIds?.length) {
+    const owned = await db
+      .select({ id: schema.project.id })
+      .from(schema.project)
+      .where(and(eq(schema.project.organizationId, ctx.org.id), inArray(schema.project.id, data.projectIds)));
+    if (owned.length !== new Set(data.projectIds).size) throw new UserError("One of the selected projects was not found.");
+    projectIds = owned.map((p) => p.id);
+  }
+  if (ctx.projectIds) {
+    // Limited members only make tokens for projects they can reach.
+    if (!projectIds) projectIds = ctx.projectIds;
+    else if (projectIds.some((id) => !ctx.canAccessProject(id))) throw new UserError("You can only choose projects you can reach.");
+  }
+  return projectIds;
+}
+
 /** Create a token for yourself. It can never do more than your role allows. */
 export async function createApiToken(input: z.input<typeof tokenSchema>) {
   return act(async () => {
     const ctx = await requireOrg();
     const data = tokenSchema.parse(input);
-    const allowed = allowedGrants(ctx.permissions, ctx.isAdmin);
-    const denied = data.scopes.filter((s) => !allowed.has(s));
-    if (denied.length) throw new UserError(`Your role does not allow ${denied.join(", ")}.`);
-    let projectIds: string[] | null = null;
-    if (data.projectIds?.length) {
-      const owned = await db
-        .select({ id: schema.project.id })
-        .from(schema.project)
-        .where(and(eq(schema.project.organizationId, ctx.org.id), inArray(schema.project.id, data.projectIds)));
-      if (owned.length !== new Set(data.projectIds).size) throw new UserError("One of the selected projects was not found.");
-      projectIds = owned.map((p) => p.id);
-    }
-    if (ctx.projectIds) {
-      // Limited members only make tokens for projects they can reach.
-      if (!projectIds) projectIds = ctx.projectIds;
-      else if (projectIds.some((id) => !ctx.canAccessProject(id))) throw new UserError("You can only choose projects you can reach.");
-    }
+    const projectIds = await tokenLimits(ctx, data);
     const { randomSecret, sha256 } = await import("@/server/crypto");
     const token = `srv_${randomSecret(30)}`;
     await db.insert(schema.apiToken).values({
@@ -444,6 +451,74 @@ export async function revokeApiToken(id: string) {
       .returning({ name: schema.apiToken.name });
     if (!row) throw new UserError("Token not found.");
     await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "token.revoked", message: `Revoked API token "${row.name}"` });
+    return null;
+  });
+}
+
+const optional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullable()
+    .transform((v) => v || null);
+
+const ciTrustSchema = tokenSchema.pick({ scopes: true, projectIds: true }).extend({
+  provider: z.enum(["github", "gitlab"]),
+  host: optional(253)
+    .transform(
+      (v) =>
+        v
+          ?.replace(/^https?:\/\//i, "")
+          .replace(/\/.*$/, "")
+          .toLowerCase() || null,
+    )
+    .refine((v) => !v || /^[a-z0-9.-]+(:\d{1,5})?$/.test(v), "Enter the server's address, like git.example.com"),
+  repository: z
+    .string()
+    .max(500)
+    .transform(ciRepository)
+    .refine((v) => /^[\w.-]+(\/[\w.-]+)+$/.test(v), "Enter the repository as owner/name"),
+  branch: optional(255),
+  environment: optional(255),
+});
+
+/** Let a repository's CI jobs sign in for an hour at a time, with nothing secret saved there. */
+export async function createCiTrust(input: z.input<typeof ciTrustSchema>) {
+  return act(async () => {
+    const ctx = await requireOrg();
+    const data = ciTrustSchema.parse(input);
+    if (data.provider === "github" && data.repository.split("/").length !== 2) throw new UserError("Enter the repository as owner/name");
+    const projectIds = await tokenLimits(ctx, data);
+    const id = newId();
+    // The hosted service typed out is the same as left empty.
+    const host = data.host === CI_PROVIDERS[data.provider].host ? null : data.host;
+    await db.insert(schema.ciTrust).values({ ...data, id, host, projectIds, organizationId: ctx.org.id, userId: ctx.user.id });
+    await logActivity({
+      userId: ctx.user.id,
+      organizationId: ctx.org.id,
+      action: "token.ci-added",
+      message: `Allowed ${CI_PROVIDERS[data.provider].label} of ${data.repository} to sign in (${data.scopes.join(", ")})`,
+    });
+    return { id };
+  });
+}
+
+export async function deleteCiTrust(id: string) {
+  return act(async () => {
+    const ctx = await requireOrg();
+    const own = ctx.can("members.manage") ? undefined : eq(schema.ciTrust.userId, ctx.user.id);
+    const [row] = await db
+      .delete(schema.ciTrust)
+      .where(and(eq(schema.ciTrust.id, id), eq(schema.ciTrust.organizationId, ctx.org.id), own))
+      .returning({ provider: schema.ciTrust.provider, repository: schema.ciTrust.repository });
+    if (!row) throw new UserError("That CI sign-in was not found.");
+    await logActivity({
+      userId: ctx.user.id,
+      organizationId: ctx.org.id,
+      action: "token.ci-removed",
+      message: `${CI_PROVIDERS[row.provider].label} of ${row.repository} may no longer sign in`,
+    });
     return null;
   });
 }

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { allowedGrants } from "@/lib/api-scopes";
 import { requireOrg } from "@/server/auth";
 import { db, schema } from "@/server/db";
@@ -9,7 +9,7 @@ export const metadata = { title: "API tokens" };
 
 export default async function TokensPage() {
   const ctx = await requireOrg();
-  const [tokens, projects, baseUrl] = await Promise.all([
+  const [tokens, trusts, projects, baseUrl] = await Promise.all([
     db
       .select({
         id: schema.apiToken.id,
@@ -28,8 +28,16 @@ export default async function TokensPage() {
       .from(schema.apiToken)
       .innerJoin(schema.user, eq(schema.apiToken.userId, schema.user.id))
       // Members who do not manage members only see their own tokens.
-      .where(and(eq(schema.apiToken.organizationId, ctx.org.id), ctx.can("members.manage") ? undefined : eq(schema.apiToken.userId, ctx.user.id)))
+      .where(
+        and(eq(schema.apiToken.organizationId, ctx.org.id), isNull(schema.apiToken.ciTrustId), ctx.can("members.manage") ? undefined : eq(schema.apiToken.userId, ctx.user.id)),
+      )
       .orderBy(desc(schema.apiToken.createdAt)),
+    db
+      .select({ trust: schema.ciTrust, userName: schema.user.name })
+      .from(schema.ciTrust)
+      .innerJoin(schema.user, eq(schema.ciTrust.userId, schema.user.id))
+      .where(and(eq(schema.ciTrust.organizationId, ctx.org.id), ctx.can("members.manage") ? undefined : eq(schema.ciTrust.userId, ctx.user.id)))
+      .orderBy(desc(schema.ciTrust.createdAt)),
     db
       .select({ id: schema.project.id, name: schema.project.name })
       .from(schema.project)
@@ -47,6 +55,19 @@ export default async function TokensPage() {
         limitedToProjects={!!ctx.projectIds}
         baseUrl={baseUrl}
         projects={projects}
+        trusts={trusts.map(({ trust: t, userName }) => ({
+          id: t.id,
+          provider: t.provider,
+          host: t.host,
+          repository: t.repository,
+          branch: t.branch,
+          environment: t.environment,
+          scopes: t.scopes,
+          projectIds: t.projectIds,
+          userName,
+          lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
+          createdAt: t.createdAt.toISOString(),
+        }))}
         tokens={tokens.map((t) => ({
           ...t,
           expiresAt: t.expiresAt?.toISOString() ?? null,

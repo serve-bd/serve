@@ -729,6 +729,13 @@
       "when": 1798219541184,
       "tag": "0103_github_deployments",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1798220731717,
+      "tag": "0104_ci_trust",
+      "breakpoints": true
     }
   ]
 }

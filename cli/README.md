@@ -38,7 +38,9 @@ and `--context <name>` picks one for a single command. A folder linked to a dash
 context for that dashboard.
 
 In CI, set `SERVE_URL` and `SERVE_TOKEN` instead of logging in. Both are needed: the token is
-only ever sent to `SERVE_URL`, never to the address in a folder's link. Nothing ever prompts without a
+only ever sent to `SERVE_URL`, never to the address in a folder's link. GitHub Actions and GitLab CI
+can also sign in with no saved token: add the repository under Keys & tokens, CI sign-in, and paste
+the workflow it shows. Nothing ever prompts without a
 terminal: where a choice is needed, the error names the flag to pass.
 
 For a dashboard with a self-signed certificate, pass `--insecure` (or set `SERVE_INSECURE=1`).

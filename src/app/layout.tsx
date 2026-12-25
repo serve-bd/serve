@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { paletteCss, paletteScript } from "@/lib/palettes";
 import { getBrand } from "@/server/branding";
 import "./globals.css";
 
@@ -40,6 +41,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${body.variable} ${code.variable} h-full`}>
       <body className="min-h-full">
+        {/* The person's own colour theme, before paint. Both strings are constants. */}
+        <script>{paletteScript}</script>
+        <style>{paletteCss}</style>
         {/* Accent override: built only from a validated hex colour. */}
         {brand.accentCss && <style>{brand.accentCss}</style>}
         <div className="root min-h-full">

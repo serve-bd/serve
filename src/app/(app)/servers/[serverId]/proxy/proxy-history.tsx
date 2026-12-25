@@ -48,7 +48,7 @@ export function ProxyHistoryCard({ serverId, changes, disabled }: { serverId: st
         {shown.map((c) => {
           const expanded = open === c.id;
           return (
-            <div key={c.id} className="flex flex-col gap-3 px-5 py-3">
+            <div key={c.id} className="flex flex-col gap-3 px-4 py-3">
               <div className="flex items-center gap-3">
                 <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : c.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
                   <ChevronRight className={cn("size-4 flex-none text-muted-foreground transition-transform", expanded && "rotate-90")} />
@@ -85,7 +85,7 @@ export function ProxyHistoryCard({ serverId, changes, disabled }: { serverId: st
         })}
       </div>
       {!all && changes.length > shown.length && (
-        <div className="border-t border-line px-5 py-2.5">
+        <div className="border-t border-line px-4 py-2.5">
           <Button size="sm" variant="ghost" onClick={() => setAll(true)}>
             Show all {changes.length} changes
           </Button>

@@ -14,6 +14,7 @@ import { toast } from "@/components/ui/toast";
 import useSWR from "swr";
 import { authClient } from "@/lib/auth-client";
 import { useProductName } from "@/components/brand";
+import { AppearanceCard } from "./appearance";
 import { SignInMethods } from "./sign-in-methods";
 import { authErrorMessage, needsFreshSession } from "@/lib/reauth";
 import { useConfirmFailure, useFreshSession, useResumeAfterConfirm } from "./confirm-identity";
@@ -99,6 +100,8 @@ export function AccountView({
           </CardFooter>
         </form>
       </Card>
+
+      <AppearanceCard />
 
       {hasPassword ? (
         <Card>

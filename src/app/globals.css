@@ -6,33 +6,35 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * shadcn/ui tokens (neutral), unchanged. Files added with `shadcn add` use them directly.
+ * shadcn/ui tokens (neutral). Files added with `shadcn add` use them directly.
+ * --tint is the chroma and hue of every grey: none here, a little in some colour themes (lib/palettes.ts).
  * An organization's brand colour replaces --primary and --ring (lib/branding.ts).
  */
 :root {
+  --tint: 0 0;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.145 var(--tint));
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.145 var(--tint));
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.145 var(--tint));
+  --primary: oklch(0.205 var(--tint));
+  --primary-foreground: oklch(0.985 var(--tint));
+  --secondary: oklch(0.97 var(--tint));
+  --secondary-foreground: oklch(0.205 var(--tint));
+  --muted: oklch(0.97 var(--tint));
+  --muted-foreground: oklch(0.556 var(--tint));
+  --accent: oklch(0.97 var(--tint));
+  --accent-foreground: oklch(0.205 var(--tint));
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
+  --border: oklch(0.922 var(--tint));
+  --input: oklch(0.922 var(--tint));
+  --ring: oklch(0.708 var(--tint));
+  --sidebar: oklch(0.985 var(--tint));
 
   /* Serve's additions: states, logs, and the primary's hover and tint. */
-  --primary-strong: oklch(0.32 0 0);
+  --primary-strong: oklch(0.32 var(--tint));
   --primary-soft: oklch(0 0 0 / 6%);
   --ok: oklch(0.55 0.14 150);
   --ok-soft: oklch(0.55 0.14 150 / 10%);
@@ -42,10 +44,10 @@
   --warn-soft: oklch(0.6 0.14 65 / 11%);
   --bad: var(--destructive);
   --bad-soft: oklch(0.577 0.245 27.325 / 9%);
-  --idle: oklch(0.72 0 0);
-  --faint: oklch(0.63 0 0);
-  --surface-2: oklch(0.985 0 0);
-  --sunken: oklch(0.97 0 0);
+  --idle: oklch(0.72 var(--tint));
+  --faint: oklch(0.63 var(--tint));
+  --surface-2: oklch(0.985 var(--tint));
+  --sunken: oklch(0.97 var(--tint));
   --backdrop: oklch(0 0 0 / 30%);
   --log-bg: oklch(0.17 0 0);
   --log-fg: oklch(0.92 0 0);
@@ -53,27 +55,27 @@
 }
 
 [data-theme="dark"] {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.145 var(--tint));
+  --foreground: oklch(0.985 var(--tint));
+  --card: oklch(0.205 var(--tint));
+  --card-foreground: oklch(0.985 var(--tint));
+  --popover: oklch(0.205 var(--tint));
+  --popover-foreground: oklch(0.985 var(--tint));
+  --primary: oklch(0.922 var(--tint));
+  --primary-foreground: oklch(0.205 var(--tint));
+  --secondary: oklch(0.269 var(--tint));
+  --secondary-foreground: oklch(0.985 var(--tint));
+  --muted: oklch(0.269 var(--tint));
+  --muted-foreground: oklch(0.708 var(--tint));
+  --accent: oklch(0.269 var(--tint));
+  --accent-foreground: oklch(0.985 var(--tint));
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.175 0 0);
+  --ring: oklch(0.556 var(--tint));
+  --sidebar: oklch(0.175 var(--tint));
 
-  --primary-strong: oklch(0.985 0 0);
+  --primary-strong: oklch(0.985 var(--tint));
   --primary-soft: oklch(1 0 0 / 9%);
   --ok: oklch(0.76 0.16 152);
   --ok-soft: oklch(0.76 0.16 152 / 13%);
@@ -82,10 +84,10 @@
   --warn: oklch(0.8 0.14 75);
   --warn-soft: oklch(0.8 0.14 75 / 13%);
   --bad-soft: oklch(0.704 0.191 22.216 / 13%);
-  --idle: oklch(0.55 0 0);
-  --faint: oklch(0.6 0 0);
-  --surface-2: oklch(0.235 0 0);
-  --sunken: oklch(0.165 0 0);
+  --idle: oklch(0.55 var(--tint));
+  --faint: oklch(0.6 var(--tint));
+  --surface-2: oklch(0.235 var(--tint));
+  --sunken: oklch(0.165 var(--tint));
   --backdrop: oklch(0 0 0 / 55%);
   --log-bg: oklch(0.125 0 0);
   --log-fg: oklch(0.87 0 0);

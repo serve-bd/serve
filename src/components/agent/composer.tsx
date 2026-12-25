@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import useSWR from "swr";
-import { ArrowUp, Check, ChevronDown, Square } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, ImagePlus, Square, X } from "lucide-react";
 import { useCan } from "@/components/permissions";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/menu";
 import type { AiChoice, AiMode } from "@/lib/ai";
 import { cn } from "@/lib/utils";
+import { showError } from "@/hooks/use-action";
 import { type Action, commandIn, entriesFor } from "./commands";
+import { MAX_CHARS, toJpeg } from "./pictures";
 
 const MODES: { value: AiMode; label: string; description: string }[] = [
   { value: "ask", label: "Ask before changes", description: "Looks things up by itself. Each change waits for you." },
@@ -16,6 +18,48 @@ const MODES: { value: AiMode; label: string; description: string }[] = [
 ];
 
 export type Picked = { providerId: string; model: string; mode: AiMode };
+
+/** The pictures of the next message, as data URLs. They can be dropped anywhere on the page. */
+function usePictures() {
+  const [pictures, setPictures] = React.useState<string[]>([]);
+  const [dragging, setDragging] = React.useState(false);
+  const add = React.useCallback(async (files: FileList | null) => {
+    // The list empties when the event ends.
+    const read = await Promise.allSettled([...(files ?? [])].map(toJpeg));
+    const added = read.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    if (added.length < read.length) showError("Only pictures can be added. For other files, paste the text.");
+    setPictures((had) => {
+      const all = [...had, ...added];
+      while (all.reduce((n, p) => n + p.length, 0) > MAX_CHARS) all.pop();
+      if (all.length < had.length + added.length) queueMicrotask(() => showError("These pictures are too big for one message. Send the rest in the next one."));
+      return all;
+    });
+  }, []);
+  React.useEffect(() => {
+    const files = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
+    const over = (e: DragEvent) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      setDragging(true);
+    };
+    const leave = (e: DragEvent) => !e.relatedTarget && setDragging(false);
+    const drop = (e: DragEvent) => {
+      setDragging(false);
+      if (!files(e)) return;
+      e.preventDefault();
+      void add(e.dataTransfer!.files);
+    };
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", drop);
+    };
+  }, [add]);
+  return { pictures, setPictures, add, dragging };
+}
 
 export function Composer({
   choices,
@@ -37,19 +81,30 @@ export function Composer({
   /** A chat that has begun: the start of a new one offers fewer commands. */
   inChat: boolean;
   /** True when it was sent: the box empties. `service`: the one picked from a command's list. */
-  onSend: (text: string, service?: string) => Promise<boolean>;
+  onSend: (text: string, pictures: string[], service?: string) => Promise<boolean>;
   onNew: () => void;
   onCompact: () => void;
   onStop: () => void;
 }) {
   const [text, setText] = React.useState("");
   const box = React.useRef<HTMLTextAreaElement>(null);
-  const label = choices.flatMap((c) => c.models.filter((m) => c.providerId === picked.providerId && m.id === picked.model))[0]?.label;
-  const send = async () => {
-    const t = text.trim();
-    if (!t || working || sending || !label) return;
+  const file = React.useRef<HTMLInputElement>(null);
+  const model = choices.flatMap((c) => c.models.filter((m) => c.providerId === picked.providerId && m.id === picked.model))[0];
+  const label = model?.label;
+  const { pictures, setPictures, add, dragging } = usePictures();
+  const blind = pictures.length > 0 && !!model && !model.images;
+  const ready = !!label && !blind && (!!text.trim() || pictures.length > 0);
+  const deliver = async (t: string, service?: string) => {
+    const before = { text, pictures };
     setText("");
-    if (!(await onSend(t))) setText(t);
+    setPictures([]);
+    if (await onSend(t, pictures, service)) return;
+    setText(before.text);
+    setPictures(before.pictures);
+  };
+  const send = async () => {
+    if (!ready || working || sending) return;
+    await deliver(text.trim());
     box.current?.focus();
   };
 
@@ -78,13 +133,12 @@ export function Composer({
     setAt(0);
   };
   const pick = async (does: Action) => {
-    const before = text;
+    if (does.type === "send") return blind ? undefined : deliver(does.text, does.service);
     type(does.type === "fill" ? does.text : "");
     box.current?.focus();
     if (does.type === "new") onNew();
     else if (does.type === "compact") onCompact();
     else if (does.type === "model") setPicked({ ...picked, providerId: does.providerId, model: does.model });
-    else if (does.type === "send" && !(await onSend(does.text, does.service))) setText(before);
   };
 
   return (
@@ -95,7 +149,10 @@ export function Composer({
         if (!found) void send();
         else if (current) void pick(current.does);
       }}
-      className="relative flex flex-col gap-1 rounded-2xl border border-input bg-background p-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30"
+      className={cn(
+        "relative flex flex-col gap-1 rounded-2xl border border-input bg-background p-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30",
+        dragging && "border-ring ring-3 ring-ring/50",
+      )}
     >
       {found && (
         <div
@@ -138,6 +195,25 @@ export function Composer({
           )}
         </div>
       )}
+      {pictures.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
+          {pictures.map((src, i) => (
+            <div key={src.slice(-40) + i} className="relative">
+              {/* biome-ignore lint/performance/noImgElement: a data URL. */}
+              <img src={src} alt={`Attachment ${i + 1}`} className="size-14 rounded-lg border object-cover" />
+              <button
+                type="button"
+                aria-label={`Remove picture ${i + 1}`}
+                onClick={() => setPictures(pictures.filter((_, n) => n !== i))}
+                className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border bg-popover text-popover-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-muted"
+              >
+                <X className="size-3" />
+              </button>
+            </div>
+          ))}
+          {blind && <p className="px-1 text-[13px] text-muted-foreground">{label} cannot see pictures. Pick another model.</p>}
+        </div>
+      )}
       <textarea
         ref={box}
         role="combobox"
@@ -151,6 +227,12 @@ export function Composer({
         rows={1}
         value={text}
         onChange={(e) => type(e.target.value)}
+        onPaste={(e) => {
+          // A copied table brings its text and a picture of it: the text counts.
+          if (!e.clipboardData.files.length || e.clipboardData.getData("text/plain")) return;
+          e.preventDefault();
+          void add(e.clipboardData.files);
+        }}
         onKeyDown={(e) => {
           if (found && !e.nativeEvent.isComposing) {
             const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
@@ -172,6 +254,25 @@ export function Composer({
         className="scrollbar-thin field-sizing-content max-h-[40vh] min-h-9 w-full resize-none bg-transparent px-2 py-1.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground sm:text-sm"
       />
       <div className="flex min-w-0 items-center gap-1">
+        {model?.images && (
+          <>
+            <input
+              ref={file}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={(e) => {
+                void add(e.target.files);
+                // The same file again counts as a change.
+                e.target.value = "";
+              }}
+            />
+            <Button size="icon-sm" variant="ghost" className="flex-none text-muted-foreground" onClick={() => file.current?.click()} aria-label="Add pictures" title="Add pictures">
+              <ImagePlus />
+            </Button>
+          </>
+        )}
         <Menu>
           <MenuTrigger render={<Button size="sm" variant="ghost" className="min-w-0 shrink text-muted-foreground" aria-label={`Model: ${label ?? "none"}`} />}>
             <span className="truncate">{label ?? "Pick a model"}</span>
@@ -213,16 +314,7 @@ export function Composer({
             <Square className="fill-current" />
           </Button>
         ) : (
-          <Button
-            type="submit"
-            size="icon"
-            variant="primary"
-            className="ml-auto rounded-full"
-            disabled={!text.trim() || !label}
-            loading={sending}
-            aria-label="Send"
-            title="Send (Enter)"
-          >
+          <Button type="submit" size="icon" variant="primary" className="ml-auto rounded-full" disabled={!ready} loading={sending} aria-label="Send" title="Send (Enter)">
             <ArrowUp />
           </Button>
         )}

@@ -52,6 +52,10 @@ export async function fakeAi(next: (r: FakeRequest) => FakeStep, port = 0) {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ object: "list", data, has_more: false }));
     }
+    if (url === "/api/show") {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ capabilities: ["completion", "tools", "vision"] }));
+    }
     const request = { url, headers: req.headers, body: JSON.parse(Buffer.concat(chunks).toString() || "{}") as Body };
     requests.push(request);
     const step = next(request);

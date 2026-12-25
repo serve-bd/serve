@@ -5,6 +5,8 @@ import { readBodyLimited } from "@/server/http-body";
 import { type ChatRow, ownChat } from "./chats";
 
 const MAX_BODY = 1_000_000;
+/** With pictures. Next.js cuts a request off at 10 MB. */
+export const MAX_PICTURES_BODY = 9_000_000;
 
 /** A route of the agent's page: the signed-in member, their input, and errors as {error}. */
 export async function agentRoute(run: (ctx: OrgContext) => Promise<Response>): Promise<Response> {
@@ -19,9 +21,9 @@ export async function agentRoute(run: (ctx: OrgContext) => Promise<Response>): P
   }
 }
 
-export async function readInput<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
-  const text = await readBodyLimited(request, MAX_BODY);
-  if (text === null) throw new UserError("This message is too long.");
+export async function readInput<T extends z.ZodType>(request: Request, schema: T, max = MAX_BODY): Promise<z.output<T>> {
+  const text = await readBodyLimited(request, max);
+  if (text === null) throw new UserError("This message is too big.");
   let json: unknown = null;
   try {
     json = JSON.parse(text);

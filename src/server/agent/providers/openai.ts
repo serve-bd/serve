@@ -7,13 +7,17 @@ type Item = OpenAI.Responses.ResponseInputItem;
 
 export function itemsFor(turns: Turn[]): Item[] {
   return turns.flatMap((t): Item[] => {
-    if (t.role === "user") return [{ role: "user", content: t.text }];
+    if (t.role === "user") {
+      if (!t.images?.length) return [{ role: "user", content: t.text }];
+      const pictures = t.images.map((data) => ({ type: "input_image" as const, image_url: `data:image/jpeg;base64,${data}`, detail: "auto" as const }));
+      return [{ role: "user", content: [...pictures, { type: "input_text", text: t.text }] }];
+    }
     if (t.role === "tool") return t.answers.map((a) => ({ type: "function_call_output", call_id: a.callId, output: a.isError ? `Error: ${a.output}` : a.output || "(empty)" }));
     if (Array.isArray(t.raw) && t.raw.length) return t.raw as Item[];
     return t.parts.flatMap((p): Item[] =>
       p.type === "tool_call"
         ? [{ type: "function_call", call_id: p.id, name: p.name, arguments: JSON.stringify(p.input) }]
-        : p.text.trim()
+        : p.type !== "image" && p.text.trim()
           ? [{ role: "assistant", content: p.text }]
           : [],
     );

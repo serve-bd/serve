@@ -54,10 +54,10 @@ export function AiProviders({ providers, settings, people }: Props) {
         <Card>
           <CardHeader title="What the provider sees" />
           <CardBody className="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
-            <p>The agent sends your messages and what it looks up to the provider: names, settings, logs and command output.</p>
+            <p>The agent sends your messages, your pictures and what it looks up to the provider: names, settings, logs and command output.</p>
             <p>
               Serve removes the secrets it stores, like variables marked secret and database passwords. A secret that Serve does not know, such as a customer&apos;s token printed
-              in a log, can get through.
+              in a log or shown in a picture, can get through.
             </p>
             <p>Logs can hold text written by strangers. Strong models are better at ignoring instructions hidden in it, and every change still waits for a person.</p>
           </CardBody>
@@ -398,6 +398,10 @@ function OwnPrice({ model, free, onChange }: { model: AiModel; free: boolean; on
       <Field label="Context tokens">
         <Input inputMode="numeric" value={text.context} onChange={(e) => set({ context: e.target.value })} />
       </Field>
+      <label className="col-span-full flex items-center gap-2.5 text-sm">
+        <Checkbox checked={!!model.images} onCheckedChange={(c) => onChange({ images: !!c })} />
+        Can see pictures
+      </label>
     </div>
   );
 }

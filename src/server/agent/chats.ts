@@ -4,6 +4,7 @@ import { decrypt, decryptOrNull, encrypt } from "@/server/crypto";
 import { db, schema } from "@/server/db";
 import { newId } from "@/server/id";
 import { isRunning } from "./hub";
+import { seesPictures } from "./pictures";
 import { readable } from "./readable";
 import type { Connection } from "./providers/types";
 import { chatUsage } from "./usage";
@@ -109,7 +110,7 @@ export async function choicesOf(organizationId: string): Promise<{ choices: AiCh
   const [providers, settings] = await Promise.all([providersOf(organizationId), settingsOf(organizationId)]);
   const choices = providers
     .filter((p) => p.enabled && p.models.length)
-    .map((p) => ({ providerId: p.id, providerName: p.name, models: p.models.map((m) => ({ id: m.id, label: m.label })) }));
+    .map((p) => ({ providerId: p.id, providerName: p.name, models: p.models.map((m) => ({ id: m.id, label: m.label, images: seesPictures(p.kind, m) })) }));
   const has = (providerId: string | null, model: string | null) => choices.some((c) => c.providerId === providerId && c.models.some((m) => m.id === model));
   const first = has(settings.providerId, settings.model)
     ? { providerId: settings.providerId!, model: settings.model! }

@@ -10,12 +10,16 @@ const UPDATES = /^claude-(fable-5|mythos-5|opus-5-[5-9]|sonnet-5-[5-9])/;
 
 export function messagesFor(turns: Turn[]): Param[] {
   return turns.flatMap((t): Param[] => {
-    if (t.role === "user") return [{ role: "user", content: t.text }];
+    if (t.role === "user") {
+      if (!t.images?.length) return [{ role: "user", content: t.text }];
+      const pictures = t.images.map((data) => ({ type: "image" as const, source: { type: "base64" as const, media_type: "image/jpeg" as const, data } }));
+      return [{ role: "user", content: [...pictures, { type: "text", text: t.text }] }];
+    }
     if (t.role === "tool")
       return [{ role: "user", content: t.answers.map((a) => ({ type: "tool_result" as const, tool_use_id: a.callId, content: a.output || "(empty)", is_error: a.isError })) }];
     if (Array.isArray(t.raw) && t.raw.length) return [{ role: "assistant", content: t.raw as Anthropic.Beta.BetaContentBlockParam[] }];
     const content = t.parts.flatMap((p): Anthropic.Beta.BetaContentBlockParam[] =>
-      p.type === "tool_call" ? [{ type: "tool_use", id: p.id, name: p.name, input: p.input }] : p.text.trim() ? [{ type: "text", text: p.text }] : [],
+      p.type === "tool_call" ? [{ type: "tool_use", id: p.id, name: p.name, input: p.input }] : p.type !== "image" && p.text.trim() ? [{ type: "text", text: p.text }] : [],
     );
     return content.length ? [{ role: "assistant", content }] : [];
   });
@@ -37,6 +41,7 @@ export function anthropic(c: Connection): Provider {
             maxOutput: m.max_tokens ?? undefined,
             adaptive: !!m.capabilities?.thinking?.types?.adaptive?.supported,
             effort: !!m.capabilities?.effort?.supported,
+            images: m.capabilities?.image_input?.supported,
           }),
         );
       }

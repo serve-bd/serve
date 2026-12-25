@@ -11,7 +11,8 @@ import { Markdown } from "./markdown";
 import { post } from "./use-chat";
 
 type Block =
-  | { type: "user" | "text" | "note" | "summary"; key: string; text: string }
+  | { type: "text" | "note" | "summary"; key: string; text: string }
+  | { type: "user"; key: string; text: string; pictures: string[] }
   | { type: "steps"; key: string; calls: AiCallView[] }
   | { type: "card"; key: string; call: AiCallView };
 
@@ -22,12 +23,15 @@ export function blocksOf(messages: AiMessageView[]): Block[] {
   const out: Block[] = [];
   for (const m of messages) {
     if (m.role !== "assistant") {
-      out.push({ type: m.role, key: m.id, text: m.parts.map((p) => (p.type === "tool_call" ? "" : p.text)).join("\n\n") });
+      const text = m.parts.flatMap((p) => ("text" in p ? [p.text] : [])).join("\n\n");
+      if (m.role === "summary") out.push({ type: m.role, key: m.id, text });
+      else out.push({ type: m.role, key: m.id, text, pictures: m.parts.flatMap((p) => (p.type === "image" ? [p.id] : [])) });
       continue;
     }
     let n = 0;
     for (const [i, p] of m.parts.entries()) {
       const key = `${m.id}:${i}`;
+      if (p.type === "image") continue;
       if (p.type !== "tool_call") {
         if (p.text.trim()) out.push({ type: p.type, key, text: p.text });
         continue;
@@ -43,15 +47,30 @@ export function blocksOf(messages: AiMessageView[]): Block[] {
   return out;
 }
 
+/** What the person wrote. `pictures`: their addresses. */
+export function UserMessage({ text, pictures }: { text: string; pictures: string[] }) {
+  return (
+    <div className="flex max-w-[85%] min-w-0 flex-col items-end gap-2 self-end">
+      {pictures.length > 0 && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {pictures.map((src, i) => (
+            <a key={i} href={src} target="_blank" rel="noreferrer" className="overflow-hidden rounded-xl border bg-muted transition-opacity hover:opacity-85">
+              {/* biome-ignore lint/performance/noImgElement: a private picture, already small. */}
+              <img src={src} alt={`Attachment ${i + 1}`} className="h-32 w-44 object-cover object-top" />
+            </a>
+          ))}
+        </div>
+      )}
+      {text && <div className="max-w-full rounded-2xl bg-muted px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap">{text}</div>}
+    </div>
+  );
+}
+
 export function Blocks({ chatId, blocks, working }: { chatId: string; blocks: Block[]; working: boolean }) {
   return blocks.map((b, i) => {
     switch (b.type) {
       case "user":
-        return (
-          <div key={b.key} className="max-w-[85%] self-end rounded-2xl bg-muted px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap">
-            {b.text}
-          </div>
-        );
+        return <UserMessage key={b.key} text={b.text} pictures={b.pictures.map((id) => `/api/ai/chats/${chatId}/pictures/${id}`)} />;
       case "text":
         return <Markdown key={b.key} text={b.text} />;
       case "note":

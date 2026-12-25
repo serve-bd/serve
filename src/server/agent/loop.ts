@@ -22,6 +22,7 @@ import {
   unseal,
 } from "./chats";
 import { beginRun, emit, endRun } from "./hub";
+import { picturesFor, seesPictures } from "./pictures";
 import { SUMMARY_REQUEST } from "./prompt";
 import { aiErrorMessage, providerFor } from "./providers";
 import type { Answer, Turn } from "./providers/types";
@@ -34,6 +35,8 @@ const MAX_STEPS = 100;
 const MAX_REPEATS = 3;
 /** Part of the model's context a chat may fill before it is summarized. */
 const FULL = 0.8;
+/** About what a large picture counts for. */
+const PICTURE_TOKENS = 3000;
 /** A new deploy or restart of Serve cut a change off: nobody knows how far it came. */
 const CUT_OFF = "Serve restarted while this ran. It may have happened, in whole or in part: check before you do it again.";
 const CUT_ANSWER = "This did not run: your answer ended before it was complete.";
@@ -58,15 +61,22 @@ async function show(message: MessageRow) {
   emit(message.chatId, { type: "message", message: messageView(message, calls) });
 }
 
+const sinceSummary = (messages: MessageRow[]) => messages.slice(Math.max(0, messages.map((m) => m.role).lastIndexOf("summary")));
+
 /** The conversation for the AI: from the last summary on. `raw` answers only go back to the provider and model that wrote them. */
-export function turnsFor(messages: MessageRow[], calls: CallRow[], providerId: string, model: string): Turn[] {
-  const from = Math.max(0, messages.map((m) => m.role).lastIndexOf("summary"));
-  return messages.slice(from).flatMap((m): Turn[] => {
+export function turnsFor(messages: MessageRow[], calls: CallRow[], providerId: string, model: string, pictures = new Map<string, string>()): Turn[] {
+  return sinceSummary(messages).flatMap((m): Turn[] => {
     const parts = unseal<AiPart[]>(m.content);
-    const text = parts.flatMap((p) => (p.type === "tool_call" ? [] : [p.text])).join("\n\n");
+    const text = parts.flatMap((p) => ("text" in p ? [p.text] : [])).join("\n\n");
     if (m.role === "summary") return [{ role: "user", text: `[From Serve: a summary of this conversation so far.]\n\n${text}\n\n[Go on from here.]` }];
     // What was sent, with the facts of that moment in front.
-    if (m.role === "user") return [{ role: "user", text: m.raw ? unseal<string>(m.raw) : text }];
+    if (m.role === "user") {
+      const ids = parts.flatMap((p) => (p.type === "image" ? [p.id] : []));
+      const images = ids.flatMap((id) => pictures.get(id) ?? []);
+      const left = ids.length - images.length;
+      const note = left ? `\n\n[From Serve: ${left} of the pictures the person added here ${left === 1 ? "is" : "are"} not shown to you.]` : "";
+      return [{ role: "user", text: (m.raw ? unseal<string>(m.raw) : text) + note, ...(images.length ? { images } : {}) }];
+    }
     const mine = calls.filter((c) => c.messageId === m.id);
     const turn: Turn = { role: "assistant", parts, raw: m.raw && m.providerId === providerId && m.model === model ? unseal(m.raw) : null };
     if (!mine.length) return parts.length ? [turn] : [];
@@ -220,12 +230,18 @@ async function askOnce(chat: ChatRow, auth: ApiAuth, request: Request, signal: A
   const over = limitReason(monthlyLimit, monthlyLimit === null ? 0 : await spentThisMonth(chat.organizationId), model);
   if (over) throw new Pause(over);
 
-  const turns = turnsFor(await messagesOf(chat.id), await callsOf(chat.id), provider.id, model.id);
+  const messages = await messagesOf(chat.id);
+  const added = seesPictures(provider.kind, model)
+    ? sinceSummary(messages).flatMap((m) => (m.role === "user" ? unseal<AiPart[]>(m.content).flatMap((p) => (p.type === "image" ? [p.id] : [])) : []))
+    : [];
+  const pictures = await picturesFor(chat.id, added);
+  const turns = turnsFor(messages, await callsOf(chat.id), provider.id, model.id, pictures);
   // The last answer was cut at its length and has no tool to answer: the AI needs a word from this side.
   if (!compact && turns.at(-1)?.role === "assistant") turns.push({ role: "user", text: "[From Serve: the person pressed Continue. Go on where you stopped.]" });
 
   // ponytail: about 4 characters a token. Good enough to stop in time, since the summary starts at 80%.
-  const size = (chat.system.length + JSON.stringify(chat.tools).length + JSON.stringify(turns).length) / 4;
+  const size =
+    (chat.system.length + JSON.stringify(chat.tools).length + JSON.stringify(turns, (k, v) => (k === "images" ? undefined : v)).length) / 4 + pictures.size * PICTURE_TOKENS;
   const summarize = compact || (size > model.context * FULL && turns.length > 2);
   if (summarize) turns.push({ role: "user", text: SUMMARY_REQUEST });
 

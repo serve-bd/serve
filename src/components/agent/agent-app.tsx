@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageSquare, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { MessageSquare, MoreHorizontal, Pencil, Plus, Settings, Trash2 } from "lucide-react";
 import useSWR from "swr";
 import { TopBar } from "@/components/shell/page-header";
 import { useSidebarView } from "@/components/shell/sidebar-view";
@@ -21,8 +21,12 @@ import { deleteAiChat, myAiChats, renameAiChat } from "@/server/actions/ai";
 import { Composer, type Picked } from "./composer";
 import { lastPage, takeQuestion } from "./handoff";
 import { Markdown } from "./markdown";
-import { Blocks, blocksOf, Note } from "./messages";
+import { Blocks, blocksOf, Note, UserMessage } from "./messages";
 import { post, useChat } from "./use-chat";
+
+/** What the person sends. `pictures`: data URLs. */
+type Message = { text: string; pictures: string[] };
+const NOTHING: Message = { text: "", pictures: [] };
 
 type Props = { choices: AiChoice[]; first: { providerId: string; model: string } | null; isAdmin: boolean };
 
@@ -31,14 +35,14 @@ export function AgentApp(props: Props) {
   const pathname = usePathname();
   const inPath = /^\/agent\/([^/]+)/.exec(pathname)?.[1] ?? null;
   // The new chat of this page. It stays the same component when it gets its id, a moment before its
-  // address: drawing it again would flash. `text`: its first message, shown until the chat arrives.
-  const [draft, setDraft] = React.useState<{ n: number; chatId: string | null; text: string; arrived: boolean }>({ n: 0, chatId: null, text: "", arrived: false });
+  // address: drawing it again would flash. `sent`: its first message, shown until the chat arrives.
+  const [draft, setDraft] = React.useState<{ n: number; chatId: string | null; sent: Message; arrived: boolean }>({ n: 0, chatId: null, sent: NOTHING, arrived: false });
   if (draft.chatId && inPath === draft.chatId && !draft.arrived) setDraft({ ...draft, arrived: true });
   // Left for another chat, or for a new one.
-  else if (draft.chatId && inPath !== draft.chatId && (draft.arrived || inPath)) setDraft({ n: draft.n + 1, chatId: null, text: "", arrived: false });
+  else if (draft.chatId && inPath !== draft.chatId && (draft.arrived || inPath)) setDraft({ n: draft.n + 1, chatId: null, sent: NOTHING, arrived: false });
   const chatId = inPath ?? draft.chatId;
   const mine = !chatId || chatId === draft.chatId;
-  const setSent = (s: { chatId: string; text: string }) => setDraft((d) => ({ ...d, ...s }));
+  const setSent = (s: { chatId: string; sent: Message }) => setDraft((d) => ({ ...d, ...s }));
   const { data: chats, mutate } = useSWR("ai-chats", async () => {
     const res = await myAiChats();
     if (!res.ok) throw new Error(res.error);
@@ -61,13 +65,15 @@ export function AgentApp(props: Props) {
     back: { href: "/", label: "Main menu" },
     title: "Chats",
     groups: [{ items: [{ href: "/agent", label: "New chat", icon: <Plus />, active: !chatId }] }, ...group("Today", true), ...group("Earlier", false)],
+    // The page is for admins only.
+    footer: props.isAdmin ? { href: "/integrations/ai", label: "Settings", icon: <Settings /> } : undefined,
   });
   return (
     <Chat
       key={mine ? `new-${draft.n}` : chatId}
       chatId={chatId}
       title={chats?.find((c) => c.id === chatId)?.title}
-      sent={mine && draft.chatId ? draft.text : null}
+      sent={mine && draft.chatId ? draft.sent : null}
       setSent={setSent}
       refresh={refresh}
       {...props}
@@ -86,27 +92,35 @@ function Chat({
   choices,
   first,
   isAdmin,
-}: Props & { chatId: string | null; title?: string; sent: string | null; setSent: (s: { chatId: string; text: string }) => void; refresh: () => void }) {
+}: Props & { chatId: string | null; title?: string; sent: Message | null; setSent: (s: { chatId: string; sent: Message }) => void; refresh: () => void }) {
   const { chat, live, missing } = useChat(chatId);
   const [own, setPicked] = React.useState<Picked | null>(null);
-  const [sending, setSending] = React.useState<string | null>(null);
+  const [sending, setSending] = React.useState<Message | null>(null);
   /** What the person asked of the run, for the line that says it works. */
   const [doing, setDoing] = React.useState<"stop" | "compact" | null>(null);
   const picked: Picked = own ?? { providerId: chat?.providerId ?? first?.providerId ?? "", model: chat?.model ?? first?.model ?? "", mode: chat?.mode ?? "ask" };
   const working = chat?.status === "running" || (!!sent && !chat);
 
   const router = useRouter();
-  const send = async (text: string, service?: string) => {
-    setSending(text);
+  const send = async (text: string, pictures: string[] = [], service?: string) => {
+    const message = { text, pictures };
+    setSending(message);
     setDoing(null);
-    const res = await post<{ chatId: string }>("/api/ai/chats", { chatId, text, ...picked, page: lastPage(), service });
+    const res = await post<{ chatId: string }>("/api/ai/chats", {
+      chatId,
+      text,
+      ...picked,
+      page: lastPage(),
+      service,
+      pictures: pictures.map((p) => p.slice(p.indexOf(",") + 1)),
+    });
     setSending(null);
     if (res.error !== undefined) {
       showError(res.error);
       return false;
     }
     if (!chatId) {
-      setSent({ chatId: res.data.chatId, text });
+      setSent({ chatId: res.data.chatId, sent: message });
       window.history.replaceState(null, "", `/agent/${res.data.chatId}`);
     }
     refresh();
@@ -138,8 +152,8 @@ function Chat({
   const blocks = React.useMemo(() => blocksOf(messages ?? []), [messages]);
   const newest = messages?.at(-1);
   // Its own copy arrives with the chat's events: never both.
-  const arrived = newest?.role === "user" && newest.parts.some((p) => p.type === "text" && p.text === sending);
-  const pendingText = arrived ? null : (sending ?? (chat ? null : sent));
+  const arrived = newest?.role === "user" && newest.parts.map((p) => (p.type === "text" ? p.text : "")).join("") === sending?.text;
+  const pending = arrived ? null : (sending ?? (chat ? null : sent));
 
   // Stays at the newest text, unless the person scrolled up to read.
   const scroller = React.useRef<HTMLDivElement>(null);
@@ -150,14 +164,14 @@ function Chat({
     if (el && follow.current) el.scrollTop = el.scrollHeight;
   }, [blocks, live, sending, chat?.status, chat?.error]);
 
-  const empty = !chatId && !pendingText;
+  const empty = !chatId && !pending;
   const spoken =
     chat && chat.status !== "running" ? (chat.error ?? (chat.status === "waiting" ? "The agent wants to change something and waits for you." : "The agent has finished.")) : "";
 
   return (
     <div className="flex h-dvh flex-col">
       <TopBar
-        items={[{ label: chat?.title ?? title ?? pendingText?.replace(/\s+/g, " ").slice(0, 60).trim() ?? (chatId ? "Chat" : "New chat") }]}
+        items={[{ label: chat?.title ?? title ?? (pending && (pending.text.replace(/\s+/g, " ").slice(0, 60).trim() || "Picture")) ?? (chatId ? "Chat" : "New chat") }]}
         actions={
           chat && (
             <>
@@ -197,9 +211,9 @@ function Chat({
               className="scrollbar-thin min-h-0 flex-1 overflow-y-auto"
             >
               <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-8">
-                {chatId && !chat && !pendingText && <ChatSkeleton />}
+                {chatId && !chat && !pending && <ChatSkeleton />}
                 {chatId && <Blocks chatId={chatId} blocks={blocks} working={working} />}
-                {pendingText && <div className="max-w-[85%] self-end rounded-2xl bg-muted px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap">{pendingText}</div>}
+                {pending && <UserMessage {...pending} />}
                 {live.map((l, i) => (l.kind === "text" ? <Markdown key={i} text={l.text} /> : <Note key={i} text={l.text} />))}
                 {(working || sending) && !live.length && (
                   <p className="animate-pulse text-[13px] text-muted-foreground">{doing === "stop" ? "Stopping…" : doing === "compact" ? "Summarizing the chat…" : "Working…"}</p>

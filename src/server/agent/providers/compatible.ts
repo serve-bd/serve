@@ -11,11 +11,13 @@ type Extra = { reasoning_content?: string | null; reasoning_details?: unknown[] 
 export function chatFor(system: string, turns: Turn[]): Message[] {
   const out: Message[] = [{ role: "system", content: system }];
   for (const t of turns) {
-    if (t.role === "user") out.push({ role: "user", content: t.text });
-    else if (t.role === "tool") for (const a of t.answers) out.push({ role: "tool", tool_call_id: a.callId, content: a.isError ? `Error: ${a.output}` : a.output || "(empty)" });
+    if (t.role === "user") {
+      const pictures = (t.images ?? []).map((data) => ({ type: "image_url" as const, image_url: { url: `data:image/jpeg;base64,${data}` } }));
+      out.push({ role: "user", content: pictures.length ? [...pictures, { type: "text", text: t.text }] : t.text });
+    } else if (t.role === "tool") for (const a of t.answers) out.push({ role: "tool", tool_call_id: a.callId, content: a.isError ? `Error: ${a.output}` : a.output || "(empty)" });
     else if (t.raw && typeof t.raw === "object") out.push(t.raw as Message);
     else {
-      const text = t.parts.flatMap((p) => (p.type === "tool_call" ? [] : [p.text])).join("\n\n");
+      const text = t.parts.flatMap((p) => ("text" in p ? [p.text] : [])).join("\n\n");
       const calls = t.parts.flatMap((p) =>
         p.type === "tool_call" ? [{ id: p.id, type: "function" as const, function: { name: p.name, arguments: JSON.stringify(p.input) } }] : [],
       );
@@ -36,7 +38,25 @@ function listed(m: Record<string, unknown>): Pick<AiModel, "id"> & Partial<AiMod
   const price: AiPrice | null =
     input !== null && output !== null ? { input, output, cached: rate(p?.input_cache_read) ?? input, cacheWrite: rate(p?.input_cache_write) ?? input } : null;
   const context = Number(m.context_length ?? m.max_model_len);
-  return { id: String(m.id), label: typeof m.name === "string" ? m.name : undefined, context: context > 0 ? context : undefined, price };
+  const takes = (m.architecture as { input_modalities?: unknown } | undefined)?.input_modalities;
+  const images = Array.isArray(takes) ? takes.includes("image") : undefined;
+  return { id: String(m.id), label: typeof m.name === "string" ? m.name : undefined, context: context > 0 ? context : undefined, price, images };
+}
+
+/** Ollama's model list does not say what a model can do; its own API does. */
+async function ollamaSees(c: Connection, model: string): Promise<boolean | undefined> {
+  try {
+    const res = await ownAddressFetch(c.allowPrivate)(`${c.baseUrl?.replace(/\/v1$/, "")}/api/show`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) },
+      body: JSON.stringify({ model }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const { capabilities } = (await res.json()) as { capabilities?: unknown };
+    return Array.isArray(capabilities) ? capabilities.includes("vision") : undefined;
+  } catch {
+    // Not known: an admin can say it in the model's settings.
+  }
 }
 
 export function compatible(c: Connection): Provider {
@@ -54,7 +74,8 @@ export function compatible(c: Connection): Provider {
     async models() {
       const out: AiModel[] = [];
       for await (const m of client.models.list()) out.push(describe(c.kind, listed(m as unknown as Record<string, unknown>)));
-      return out;
+      if (c.kind !== "ollama") return out;
+      return Promise.all(out.map(async (m) => ({ ...m, images: await ollamaSees(c, m.id) })));
     },
     async ask({ model, system, tools, turns, signal }: AskInput, live: Live) {
       const messages = chatFor(system, turns);
@@ -118,7 +139,12 @@ export function compatible(c: Connection): Provider {
         parts,
         raw,
         // ponytail: about 4 characters a token, for addresses that do not count them.
-        usage: usage ?? { input: Math.ceil(JSON.stringify(messages).length / 4), cached: 0, cacheWrite: 0, output: Math.ceil(JSON.stringify(raw).length / 4) },
+        usage: usage ?? {
+          input: Math.ceil(JSON.stringify(messages, (k, v) => (k === "image_url" ? undefined : v)).length / 4),
+          cached: 0,
+          cacheWrite: 0,
+          output: Math.ceil(JSON.stringify(raw).length / 4),
+        },
         stop: STOPS[finish] ?? (made.length ? "tools" : "end"),
       };
     },

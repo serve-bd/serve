@@ -441,6 +441,46 @@ describe.skipIf(!live)("AI agent", () => {
     expect(JSON.stringify(ai.requests[1].body.messages)).toContain("building");
   });
 
+  it("sends pictures to a model that sees them, keeps them encrypted, and shows them to their owner only", async () => {
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString("base64");
+    script();
+    const id = await start("", { pictures: [jpeg] });
+    expect((await chat(id)).title).toBe("Picture");
+    expect(JSON.stringify(ai.requests[0].body.messages)).toContain(jpeg);
+    const [row] = await db.select().from(schema.aiPicture).where(eq(schema.aiPicture.chatId, id));
+    expect(row.data).not.toContain(jpeg);
+
+    const { GET } = await import("@/app/api/ai/chats/[chatId]/pictures/[pictureId]/route");
+    const get = (chatId: string, pictureId: string) => GET(request({}), { params: Promise.resolve({ chatId, pictureId }) });
+    const res = await get(id, row.id);
+    expect(res.headers.get("content-type")).toBe("image/jpeg");
+    expect(Buffer.from(await res.arrayBuffer()).toString("base64")).toBe(jpeg);
+    expect((await get(await start(), row.id)).status).toBe(404);
+    await db.update(schema.aiChat).set({ organizationId: OTHER }).where(eq(schema.aiChat.id, id));
+    expect((await get(id, row.id)).status).toBe(400);
+    await db.update(schema.aiChat).set({ organizationId: ORG }).where(eq(schema.aiChat.id, id));
+
+    // A model that cannot see them gets a word about it instead, and no new ones.
+    const models = (await db.select().from(schema.aiProvider).where(eq(schema.aiProvider.id, "zztest-ai-p")))[0].models;
+    await db
+      .update(schema.aiProvider)
+      .set({ models: [{ ...models[0], images: false }] })
+      .where(eq(schema.aiProvider.id, "zztest-ai-p"));
+    const refuse = await send({ text: "x", pictures: [jpeg], providerId: "zztest-ai-p", model: "claude-opus-5-6", mode: "ask" });
+    expect(((await refuse.json()) as { error: string }).error).toContain("cannot see pictures");
+    ai.requests.length = 0;
+    await start("and now?", { chatId: id });
+    expect(JSON.stringify(ai.requests[0].body.messages)).not.toContain(jpeg);
+    expect(JSON.stringify(ai.requests[0].body.messages)).toContain("1 of the pictures the person added here is not shown");
+    await db.update(schema.aiProvider).set({ models }).where(eq(schema.aiProvider.id, "zztest-ai-p"));
+
+    const bad = await send({ text: "x", pictures: ["PHN2Zz4="], providerId: "zztest-ai-p", model: "claude-opus-5-6", mode: "ask" });
+    expect(((await bad.json()) as { error: string }).error).toContain("cannot be read");
+
+    await db.delete(schema.aiChat).where(eq(schema.aiChat.id, id));
+    expect(await db.select().from(schema.aiPicture).where(eq(schema.aiPicture.chatId, id))).toHaveLength(0);
+  });
+
   it("gives another person nothing", async () => {
     const id = await start();
     const { ownChat } = await import("@/server/agent/chats");

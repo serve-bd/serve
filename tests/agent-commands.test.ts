@@ -11,8 +11,8 @@ const base: Situation = {
       providerId: "p",
       providerName: "Fake",
       models: [
-        { id: "m1", label: "Big" },
-        { id: "m2", label: "Small" },
+        { id: "m1", label: "Big", images: true },
+        { id: "m2", label: "Small", images: false },
       ],
     },
   ],

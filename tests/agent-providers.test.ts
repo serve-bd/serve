@@ -5,6 +5,7 @@ import { type FakeStep, fakeAi } from "./fake-ai";
 
 vi.mock("@/server/db", () => ({ db: {}, sql: {}, schema: {} }));
 const { aiErrorMessage, providerFor } = await import("@/server/agent/providers");
+const { seesPictures } = await import("@/server/agent/pictures");
 const { describe: describeModel } = await import("@/server/agent/prices");
 
 let step: FakeStep = {};
@@ -117,11 +118,22 @@ describe.each(["anthropic", "openai", "deepseek", "ollama", "compatible"] as con
     expect(await message({ status: 500 })).toContain("has a problem right now");
   });
 
+  it("sends pictures in front of the text", async () => {
+    step = { text: "A cat." };
+    await ask(kind, [{ role: "user", text: "what is this", images: ["/9j/AAAA", "/9j/BBBB"] }]);
+    const sent = JSON.stringify(ai.requests[0].body);
+    const at = ["/9j/AAAA", "/9j/BBBB", "what is this"].map((x) => sent.indexOf(x));
+    expect(at[0]).toBeGreaterThan(0);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(sent).toContain(kind === "anthropic" ? '"media_type":"image/jpeg"' : "data:image/jpeg;base64,/9j/AAAA");
+  });
+
   it("lists the models of a key, and refuses a wrong one", async () => {
     const listed = await providerFor(connection(kind)).models();
     const mine = listed.find((m) => m.id === MODEL[kind]);
     if (kind === "ollama") expect(mine?.price?.input).toBe(0);
     else expect(mine?.price?.input).toBeGreaterThan(0);
+    if (kind === "ollama") expect(mine?.images).toBe(true);
     const e = await providerFor(connection(kind, "wrong"))
       .models()
       .catch((x) => x);
@@ -136,6 +148,17 @@ it("does not reach a private address unless a Root admin saved it", async () => 
     .catch((x) => x);
   expect(aiErrorMessage(e, "Test AI")).toContain("private network");
   expect(ai.requests).toHaveLength(0);
+});
+
+it("knows which models can see pictures", () => {
+  const sees = (kind: AiKind, id: string, images?: boolean) => seesPictures(kind, { id, images });
+  expect(["gpt-6.2-sol", "gpt-6-luna", "gpt-4o", "gpt-4.1-mini", "o3", "o4-mini"].every((id) => sees("openai", id))).toBe(true);
+  expect(["gpt-4", "o3-mini"].some((id) => sees("openai", id))).toBe(false);
+  expect(sees("anthropic", "claude-opus-5-6")).toBe(true);
+  expect(sees("deepseek", "deepseek-flash")).toBe(true);
+  expect(sees("deepseek", "deepseek-v4-pro")).toBe(false);
+  expect(sees("compatible", "some/model")).toBe(false);
+  expect(sees("compatible", "some/model", true)).toBe(true);
 });
 
 it("counts Ollama's models as free, so a monthly limit does not lock them out", () => {

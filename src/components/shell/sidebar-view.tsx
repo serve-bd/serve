@@ -38,6 +38,8 @@ export type SidebarView = {
   /** For screen readers only: the page shows the name already. */
   title: string;
   groups: { title?: string; items: SidebarItem[] }[];
+  /** A link that stays at the bottom while the list scrolls. */
+  footer?: { href: string; label: string; icon: React.ReactNode };
 };
 
 type Views = Record<string, SidebarView>;
@@ -250,6 +252,18 @@ function ViewMenu({ view, onNavigate }: { view: SidebarView; onNavigate?: () => 
           </div>
         ))}
       </div>
+      {view.footer && (
+        <div className="flex-none px-3 py-2">
+          <Link
+            href={view.footer.href}
+            onClick={onNavigate}
+            className={cn(rowClass, "text-fg-2 hover:bg-foreground/5 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground")}
+          >
+            {view.footer.icon}
+            <span className="truncate">{view.footer.label}</span>
+          </Link>
+        </div>
+      )}
     </>
   );
 }

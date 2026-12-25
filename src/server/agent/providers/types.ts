@@ -12,7 +12,10 @@ export type Connection = {
 export type ToolAnswer = { callId: string; name: string; output: string; isError: boolean };
 
 /** The conversation in Serve's own form. `raw`: the provider's own answer, only when the same provider and model gets it back. */
-export type Turn = { role: "user"; text: string } | { role: "assistant"; parts: AiPart[]; raw: unknown | null } | { role: "tool"; answers: ToolAnswer[] };
+export type Turn =
+  | { role: "user"; text: string /** JPEGs in base64. */; images?: string[] }
+  | { role: "assistant"; parts: AiPart[]; raw: unknown | null }
+  | { role: "tool"; answers: ToolAnswer[] };
 
 export type AskInput = {
   model: AiModel;

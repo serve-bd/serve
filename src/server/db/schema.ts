@@ -2432,6 +2432,21 @@ export const aiMessage = pgTable(
   (t) => [index("ai_message_chat_idx").on(t.chatId, t.seq)],
 );
 
+/** A picture a person added to a message (an image part names it). */
+export const aiPicture = pgTable(
+  "ai_picture",
+  {
+    id: id(),
+    chatId: text("chat_id")
+      .notNull()
+      .references(() => aiChat.id, { onDelete: "cascade" }),
+    /** Encrypted: a JPEG in base64. */
+    data: text("data").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_picture_chat_idx").on(t.chatId)],
+);
+
 /** A tool the agent asked for: a look-up that ran, or a change that waits for the person. */
 export const aiToolCall = pgTable(
   "ai_tool_call",

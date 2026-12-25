@@ -30,6 +30,8 @@ export type AiModel = {
   /** What the provider's model list says it accepts (Anthropic). */
   adaptive?: boolean;
   effort?: boolean;
+  /** Whether it can look at pictures, when the provider or an admin says so. */
+  images?: boolean;
 };
 
 export type AiMode = "ask" | "read";
@@ -40,7 +42,9 @@ export type AiCallStatus = "pending" | "allowed" | "denied" | "running" | "done"
 export type AiTool = { name: string; description: string; schema: Record<string, unknown> };
 
 export type AiToolCallPart = { type: "tool_call"; id: string; name: string; input: Record<string, unknown> };
-export type AiPart = { type: "text"; text: string } | { type: "note"; text: string } | AiToolCallPart;
+/** A picture the person added; its data is stored apart. */
+export type AiImagePart = { type: "image"; id: string };
+export type AiPart = AiImagePart | { type: "text"; text: string } | { type: "note"; text: string } | AiToolCallPart;
 
 /** What a step or an approval card shows. Written by Serve from the real call, never by the AI. */
 export type AiPreview = {
@@ -72,7 +76,7 @@ export type AiChatView = {
 };
 
 /** Models a chat can pick, grouped by their provider. */
-export type AiChoice = { providerId: string; providerName: string; models: { id: string; label: string }[] };
+export type AiChoice = { providerId: string; providerName: string; models: { id: string; label: string; images: boolean }[] };
 
 export type AiTokens = { input: number; cached: number; cacheWrite: number; output: number };
 

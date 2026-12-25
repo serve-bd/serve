@@ -162,6 +162,7 @@ const models = z
       price: z.object({ ...rates, long: z.object({ ...rates, over: z.number().int().min(1) }).optional() }).nullable(),
       adaptive: z.boolean().optional(),
       effort: z.boolean().optional(),
+      images: z.boolean().optional(),
     }),
   )
   .min(1, "Pick at least one model.")

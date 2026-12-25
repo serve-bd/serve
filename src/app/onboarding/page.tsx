@@ -34,13 +34,12 @@ export default async function OnboardingPage() {
   const tunnel = { address: local?.publicIp ?? (/^(localhost|127\.|0\.0\.0\.0$|\[?::1\]?$)/.test(fromUrl) ? "" : fromUrl), port: tunnelPort() };
 
   return (
-    <div className="relative min-h-screen">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--primary-soft),transparent)]" />
-      <header className="relative flex h-16 items-center justify-between px-6">
+    <div className="min-h-screen">
+      <header className="flex h-16 items-center justify-between px-6">
         <Logo />
         <span className="hidden text-sm text-muted-foreground sm:inline">Signed in as {ctx.user.email}</span>
       </header>
-      <main className="relative mx-auto w-full max-w-4xl px-4 pt-6 pb-20">
+      <main className="mx-auto w-full max-w-4xl px-4 pt-6 pb-20">
         <OnboardingWizard
           userName={ctx.user.name}
           initial={{ instanceName: settings.instanceName, serverIp: settings.serverIp ?? detectedIp ?? "" }}

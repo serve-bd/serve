@@ -1,10 +1,11 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { remedy } from "@/lib/image-scan";
 import { db, schema } from "@/server/db";
 import { getSetting } from "@/server/settings";
 import { composeSecurityIssues } from "@/server/security";
 
 /** Tab of the service page that fixes the problem. */
-export type IssueTab = "overview" | "deployments" | "domains";
+export type IssueTab = "overview" | "deployments" | "domains" | "security";
 
 /** `onPage`: the service's page shows it already (the image updates strip): the banner leaves it out. */
 export type ServiceIssue = { tone: "bad" | "warn"; text: string; tab: IssueTab; onPage?: boolean };
@@ -45,6 +46,8 @@ export async function serviceIssues(serviceIds: string[]): Promise<Map<string, S
       .select({
         id: schema.service.id,
         status: schema.service.status,
+        type: schema.service.type,
+        source: schema.service.source,
         serverName: schema.server.name,
         proxyStopped: schema.server.proxyStopped,
         proxyError: schema.server.proxyError,
@@ -93,6 +96,22 @@ export async function serviceIssues(serviceIds: string[]): Promise<Map<string, S
         tab: "overview",
         onPage: true,
       });
+  }
+  // Only critical holes the user can close now: nearly every image has lesser ones, and the newest
+  // build of a public image can only wait for its maker.
+  const scans = await db
+    .select({ serviceId: schema.imageScan.serviceId, composeService: schema.imageScan.composeService, counts: schema.imageScan.counts })
+    .from(schema.imageScan)
+    .where(inArray(schema.imageScan.serviceId, serviceIds));
+  for (const [id, rows] of Map.groupBy(scans, (r) => r.serviceId)) {
+    const s = services.find((s) => s.id === id);
+    if (!s) continue;
+    const service = { type: s.type, fromImage: s.source?.type === "image", check: s.imageCheck };
+    const open = rows.map((r) => ({ urgent: r.counts?.urgent ?? 0, remedy: remedy(service, r.composeService || null) })).filter((r) => r.urgent && r.remedy !== "wait");
+    const urgent = open.reduce((n, r) => n + r.urgent, 0);
+    if (!urgent) continue;
+    const how = open.every((r) => r.remedy === "update") ? "Update the image" : "Update the packages or the base image, then deploy";
+    add(id, { tone: "warn", text: `${urgent} critical security ${urgent === 1 ? "hole has" : "holes have"} a fix. ${how}`, tab: "security" });
   }
   // With its reason: "is down" alone reads like the deploy broke it, when it may be the check that cannot reach it.
   for (const i of incidents) add(i.serviceId, { tone: i.severity === "warning" ? "warn" : "bad", text: i.detail ? `${i.title}: ${i.detail}` : i.title, tab: "overview" });

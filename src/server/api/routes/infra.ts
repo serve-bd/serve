@@ -93,7 +93,7 @@ export const infraRoutes: ApiRoute[] = [
     tag: "Servers",
     summary: "Change a server",
     description:
-      "name, description, host, port, username, privateKeyId, publicIp, wildcardDomain, buildConcurrency, imageRetention, metricsEnabled, metricsRetentionHours, proxy ports, ...",
+      "name, description, host, port, username, privateKeyId, publicIp, wildcardDomain, buildConcurrency, imageRetention, metricsEnabled, metricsRetentionHours, imageScan, proxy ports, ...",
     needs: ["admin"],
     body: loose,
     handler: async ({ params, body }) => (await unwrap(servers.updateServer(params.serverId, body as never))) ?? { ok: true },

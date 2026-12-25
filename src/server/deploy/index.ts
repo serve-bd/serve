@@ -1965,6 +1965,7 @@ export async function runDeployment(deploymentId: string, signal?: AbortSignal) 
       data: { ...details, durationSeconds: Number(seconds), commit: commitSha ?? null, commitMessage: commitMessage ?? null },
     });
     // What it runs now may be the newer build: look again, so an update shown before goes away.
+    if (!service.parentServiceId) void import("@/server/images/scan").then((m) => m.queueScan(service.id)).catch(() => {});
     if (service.imageCheck) void import("@/server/images/updates").then((m) => m.checkServiceImages(service.id)).catch(() => {});
   } catch (thrown) {
     // A deploy the worker stopped for running too long failed; it was not cancelled by anyone.

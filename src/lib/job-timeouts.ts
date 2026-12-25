@@ -24,6 +24,8 @@ const LIMITS: Record<string, number> = {
   "server.os-updates": 2 * HOUR,
   "task.run": 2 * HOUR,
   cleanup: HOUR,
+  // A stack can run many images, and the list of holes is downloaded first.
+  "image.scan": 3 * HOUR,
   "service.stop": HOUR,
   "service.start": HOUR,
   "service.restart": HOUR,

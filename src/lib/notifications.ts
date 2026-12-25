@@ -35,6 +35,7 @@ export const notifyEventCatalog = [
   { id: "server.disk", label: "Disk full, cleanup ran", group: "Servers", severity: "warning" },
   { id: "server.updates", label: "Operating system updates available", group: "Servers", severity: "info" },
   { id: "service.image-update", label: "Newer image build or version available", group: "Servers", severity: "info" },
+  { id: "service.vulnerable", label: "Serious security hole with a fix in an image", group: "Servers", severity: "warning" },
   { id: "task.failed", label: "Scheduled task failed", group: "Tasks", severity: "warning" },
   { id: "org.limit", label: "Organization limit reached", group: "Organization", severity: "warning" },
   { id: "instance.backup.success", label: "Instance backup succeeded", group: "Instance", severity: "info" },

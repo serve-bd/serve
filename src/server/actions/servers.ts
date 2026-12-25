@@ -148,6 +148,7 @@ const serverSchema = z.object({
     .min(1, "Keep at least 1 hour")
     .max(24 * 30, "At most 30 days"),
   metricsEnabled: z.boolean(),
+  imageScan: z.boolean(),
 });
 
 const empty = (v: string | null | undefined) => (v ? v : null);
@@ -333,6 +334,14 @@ export async function updateServer(id: string, input: Partial<z.input<typeof ser
           else await removeMetricsAgent(c);
         })
         .catch(() => {});
+    }
+    if (data.imageScan !== undefined && data.imageScan !== before.imageScan) {
+      const scan = await import("@/server/images/scan");
+      if (data.imageScan) await scan.scheduleScans();
+      else
+        void getServer(id)
+          .then((c) => scan.removeScanner(c))
+          .catch(() => {});
     }
     const connectionChanged = ["host", "port", "username", "privateKeyId", "dataDir"].some((k) => k in data && data[k as keyof typeof data] !== before[k as keyof typeof before]);
     if (connectionChanged && !before.isLocal) await enqueue("server.setup", { serverId: id }, { concurrencyKey: `server:${id}` });

@@ -708,6 +708,13 @@
       "when": 1798217804401,
       "tag": "0100_removed_containers",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1798218293861,
+      "tag": "0101_image_scan",
+      "breakpoints": true
     }
   ]
 }

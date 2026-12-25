@@ -43,6 +43,7 @@ export type JobType =
   | "status.notify"
   | "status.outage"
   | "cleanup"
+  | "image.scan"
   | "task.run"
   | "server.setup"
   | "server.os-updates"
@@ -109,6 +110,7 @@ export type JobPayloads = {
   /** An uptime check found a service down or back: status pages that send outages tell their subscribers. */
   "status.outage": { serviceId: string; incidentId: string };
   cleanup: { full?: boolean; serverId?: string };
+  "image.scan": { serviceId: string };
   "server.setup": { serverId: string; installDocker?: boolean };
   "server.os-updates": { serverId: string; op: "check" | "install"; what?: "all" | string[]; notify?: boolean };
   "proxy.switch": { serverId: string; to: "nginx" | "caddy" | "traefik" | "none" };

@@ -1456,6 +1456,29 @@ export const serviceRoutes: ApiRoute[] = [
       return { deleted: true };
     },
   }),
+  route({
+    method: "GET",
+    path: "/services/{serviceId}/scan",
+    tag: "Services",
+    summary: "Known security holes in the images a service runs",
+    description:
+      "The last scan of each image: counts per severity and the findings, worst first, with the versions that fix them (fixedIn; empty when none is out). state is pending or running while a scan is on its way. enabled is false when image scans are off on the server.",
+    needs: ["projects.view"],
+    handler: async ({ auth, params }) => {
+      const { service } = await loadService(auth, params.serviceId);
+      const { scanView } = await import("@/server/images/scan");
+      const [server] = await db.select({ on: schema.server.imageScan }).from(schema.server).where(eq(schema.server.id, service.serverId));
+      return { enabled: server?.on ?? false, ...(await scanView(service.id)) };
+    },
+  }),
+  route({
+    method: "POST",
+    path: "/services/{serviceId}/scan",
+    tag: "Services",
+    summary: "Scan the images of a service now",
+    needs: ["services.deploy"],
+    handler: async ({ params }) => (await unwrap(actions.scanImagesNow(params.serviceId))) ?? { queued: true },
+  }),
   // Logs
   route({
     method: "GET",

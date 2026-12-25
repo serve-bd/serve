@@ -2649,3 +2649,19 @@ export async function updateServiceImages(serviceId: string) {
     return { deploymentId };
   });
 }
+
+/* -------------------------------------------------------------------------- */
+/*                             Image security scan                            */
+/* -------------------------------------------------------------------------- */
+
+/** Scan the images the service runs now, instead of at the weekly round. */
+export async function scanImagesNow(serviceId: string) {
+  return act(async () => {
+    const ctx = await requirePermission("services.deploy");
+    const { service } = await serviceInOrg(serviceId, ctx.org.id);
+    if (service.status !== "running") throw new UserError("Start the service first: the scan looks at the images it runs.");
+    const { queueScan } = await import("@/server/images/scan");
+    if (!(await queueScan(serviceId))) throw new UserError("Image scans are off on this server. An admin of the server can turn them on.");
+    return null;
+  });
+}

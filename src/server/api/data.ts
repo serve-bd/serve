@@ -188,6 +188,7 @@ export function serverView(s: Server) {
     proxyStopped: s.proxyStopped,
     buildConcurrency: s.buildConcurrency,
     metricsEnabled: s.metricsEnabled,
+    imageScan: s.imageScan,
     metricsRetentionHours: s.metricsRetentionHours,
     info: s.info,
     lastSeenAt: iso(s.lastSeenAt),

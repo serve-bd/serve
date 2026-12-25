@@ -134,6 +134,8 @@ async function handle(job: Job, signal: AbortSignal) {
       const payload = job.payload as { full?: boolean; serverId?: string };
       return void (await runCleanup(payload.full === true ? "manual" : "schedule", payload.serverId));
     }
+    case "image.scan":
+      return (await import("@/server/images/scan")).scanService(p.serviceId);
     case "task.run":
       return runTask(p.runId);
     case "server.setup":
@@ -981,6 +983,8 @@ async function main() {
   every(5 * 60_000, "db-tunnels", async () => (await import("@/server/cloudflare/tunnels")).reattachDatabaseTunnels(), true);
   // Newer builds and versions of the registry images services run: each service once a day.
   every(60 * 60_000, "image-updates", async () => (await import("@/server/images/updates")).checkImageUpdates(), 5 * 60_000);
+  // Servers with image scans on: each running service once a week (and after every deploy).
+  every(60 * 60_000, "image-scans", async () => (await import("@/server/images/scan")).scheduleScans(), 5 * 60_000);
   every(5 * 60_000, "proxy-health", checkProxies, true);
   // Servers that trust Cloudflare's proxy follow its published ranges; a failed fetch keeps the last list.
   every(

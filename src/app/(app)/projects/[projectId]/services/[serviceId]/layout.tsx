@@ -26,6 +26,7 @@ export default async function ServiceLayout(props: LayoutProps<"/projects/[proje
         publicIp: schema.server.publicIp,
         isLocal: schema.server.isLocal,
         metricsEnabled: schema.server.metricsEnabled,
+        imageScan: schema.server.imageScan,
         proxyKind: schema.server.proxyKind,
       })
       .from(schema.server)
@@ -74,6 +75,7 @@ export default async function ServiceLayout(props: LayoutProps<"/projects/[proje
             ? previews.length
             : null,
         metrics: server?.metricsEnabled ?? true,
+        security: !!server?.imageScan && !service.parentServiceId,
         tags: (await (await import("@/server/tags")).tagsOf([service.id])).get(service.id) ?? [],
         parent: parent && service.previewPr !== null ? { id: parent.id, name: parent.name, pr: service.previewPr } : null,
         icon: service.icon,

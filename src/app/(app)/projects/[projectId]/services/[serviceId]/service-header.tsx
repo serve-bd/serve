@@ -29,6 +29,7 @@ import {
   RotateCw,
   ScrollText,
   Settings,
+  ShieldCheck,
   Square,
   SquareTerminal,
   Table2,
@@ -74,6 +75,8 @@ type Props = {
     isPreview: boolean;
     /** Open previews, for an app that can have them (the Previews tab); null for other services. */
     previews: number | null;
+    /** Image scans are on for its server. */
+    security: boolean;
     /** The app a preview belongs to. */
     parent: { id: string; name: string; pr: number } | null;
     /** Its server records metrics (CPU, memory). Off: the Metrics tab shows request counts only (with a domain), or is hidden. */
@@ -137,7 +140,8 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
   const tabHref = (tab: ServiceIssue["tab"]) => (tab === "overview" ? base : `${base}/${tab}`);
   /** Worst issue tone for a tab (the Overview tab only marks incidents). */
   // What the page shows itself (the image updates strip) stays out of the banner.
-  const banner = issues.filter((i) => !i.onPage);
+  // On the Security page the list itself says it.
+  const banner = issues.filter((i) => !i.onPage && !(i.tab === "security" && pathname.startsWith(tabHref("security"))));
   const tabIssue = (href: string) => {
     const hit = issues.filter((i) => tabHref(i.tab) === href);
     return hit.length ? (hit.some((i) => i.tone === "bad") ? "bad" : "warn") : null;
@@ -151,6 +155,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
     ...(can("logs.view") ? [{ href: `${base}/logs`, label: "Logs", icon: ScrollText, group: "Monitor" as const }] : []),
     // Request counts come from the proxy: only a service with a domain has them.
     ...(service.metrics || live.domains.length > 0 ? [{ href: `${base}/metrics`, label: "Metrics", icon: Activity, group: "Monitor" as const }] : []),
+    ...(service.security ? [{ href: `${base}/security`, label: "Security", icon: ShieldCheck, group: "Monitor" as const }] : []),
     ...(can("console.access")
       ? [
           { href: `${base}/console`, label: "Console", icon: SquareTerminal, group: "Work with it" as const },
@@ -435,7 +440,7 @@ export function ServiceHeader({ project, environment, service, initialLive, serv
                     <span className="min-w-0">{i.text}</span>
                     {!(i.tab === "overview" ? pathname === base : pathname.startsWith(tabHref(i.tab))) && (
                       <Link href={tabHref(i.tab)} className="font-medium whitespace-nowrap text-primary hover:underline">
-                        {i.tab === "domains" ? "Open Domains & ports" : i.tab === "deployments" ? "See deployments" : "Open overview"}
+                        {i.tab === "domains" ? "Open Domains & ports" : i.tab === "deployments" ? "See deployments" : i.tab === "security" ? "Open Security" : "Open overview"}
                       </Link>
                     )}
                   </li>

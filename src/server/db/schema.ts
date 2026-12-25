@@ -435,6 +435,8 @@ export const server = pgTable("server", {
   metricsRetentionHours: integer("metrics_retention_hours").notNull().default(48),
   /** Sample CPU, memory and disk of this server and its services. Off: no agent, no samples, no charts. */
   metricsEnabled: boolean("metrics_enabled").notNull().default(true),
+  /** Scan the images its services run for known security holes (see images/scan.ts). Off: nothing is downloaded. */
+  imageScan: boolean("image_scan").notNull().default(false),
   /** Metrics agent of a remote server; null until it is installed (and on the local server). */
   agent: jsonb("agent").$type<ServerAgent>(),
   /** Reverse proxy running on this server. */
@@ -2238,4 +2240,27 @@ export const removedContainer = pgTable(
     removedAt: timestamp("removed_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("removed_container_service_idx").on(t.serviceId, t.removedAt)],
+);
+
+/** The last security scan of an image a service runs: one row, or one per service of a stack. */
+export const imageScan = pgTable(
+  "image_scan",
+  {
+    id: id(),
+    serviceId: text("service_id")
+      .notNull()
+      .references(() => service.id, { onDelete: "cascade" }),
+    /** The stack service that runs it; empty for an app or a database. */
+    composeService: text("compose_service").notNull().default(""),
+    ref: text("ref").notNull(),
+    imageId: text("image_id").notNull(),
+    /** Null until a scan of it worked. */
+    scannedAt: timestamp("scanned_at", { withTimezone: true }),
+    triedAt: timestamp("tried_at", { withTimezone: true }).notNull(),
+    findings: jsonb("findings").$type<import("@/lib/image-scan").Finding[]>().notNull().default([]),
+    counts: jsonb("counts").$type<import("@/lib/image-scan").ScanCounts>(),
+    /** Why the last try failed; the findings are then from the one before. */
+    error: text("error"),
+  },
+  (t) => [uniqueIndex("image_scan_service_idx").on(t.serviceId, t.composeService)],
 );

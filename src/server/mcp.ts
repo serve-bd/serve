@@ -108,6 +108,14 @@ const TOOLS: Tool[] = [
     run: (a) => ({ method: "GET", path: `/services/${seg(a.serviceId)}/logs/removed`, query: { container: a.container, tail: a.tail } }),
   },
   {
+    name: "image_scan",
+    title: "Security holes in the images",
+    description: "Known security holes in the images a service runs, worst first, with the package versions that fix them.",
+    input: z.object({ serviceId: id("service") }),
+    annotations: read,
+    run: (a) => ({ method: "GET", path: `/services/${seg(a.serviceId)}/scan` }),
+  },
+  {
     name: "control_service",
     title: "Start, stop or restart a service",
     description: "Stop takes the service offline until it is started again. Its data stays.",

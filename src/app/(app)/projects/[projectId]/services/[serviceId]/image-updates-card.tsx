@@ -41,7 +41,7 @@ export function ImageUpdatesCard({
   return (
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm", className)}>
       <ArrowUpCircle className={cn("size-4 flex-none", builds.length ? "text-warn" : "text-muted-foreground")} />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
         {builds.length > 0 && (
           <p className="text-fg">
             Newer build of <span className="font-mono text-xs">{builds.map(name).join(", ")}</span>

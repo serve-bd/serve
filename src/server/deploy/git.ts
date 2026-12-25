@@ -18,15 +18,16 @@ export type CloneResult = {
 /**
  * Git config (through the environment) that sends a token to the repository's host only.
  * Kept out of the clone URL, so it never lands in .git/config or in an image built from the repo.
- * GitHub x-access-token, Bitbucket x-token-auth, GitLab/Gitea oauth2 (token as password).
+ * GitHub x-access-token, Bitbucket Cloud x-token-auth, GitLab/Gitea oauth2 (token as password).
  */
 export function tokenConfig(url: string, provider: string, token: string): Record<string, string> {
   const user = provider === "github" ? "x-access-token" : provider === "bitbucket" ? "x-token-auth" : "oauth2";
-  const basic = Buffer.from(`${user}:${token}`).toString("base64");
+  // Data Center wants the owner's own name for a personal token; as a Bearer every token works without one.
+  const authorization = provider === "bitbucket-dc" ? `Bearer ${token}` : `Basic ${Buffer.from(`${user}:${token}`).toString("base64")}`;
   return {
     GIT_CONFIG_COUNT: "1",
     GIT_CONFIG_KEY_0: `http.${new URL(url).origin}/.extraHeader`,
-    GIT_CONFIG_VALUE_0: `Authorization: Basic ${basic}`,
+    GIT_CONFIG_VALUE_0: `Authorization: ${authorization}`,
   };
 }
 

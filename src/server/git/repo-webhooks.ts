@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import type { GitSource, RepoWebhook } from "@/server/services/types";
-import { apiBase, authHeaders } from "./providers";
+import { apiBase, authHeaders, bitbucketDcRepo } from "./providers";
 import { gitHttp } from "./http";
 import { withCredentialToken } from "./oauth";
 import { webhookBaseUrl } from "./public-url";
@@ -10,12 +10,12 @@ type Service = typeof schema.service.$inferSelect;
 type Credential = typeof schema.gitCredential.$inferSelect;
 export type HookProvider = RepoWebhook["provider"];
 
-const labels: Record<HookProvider, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket" };
+const labels: Record<HookProvider, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket", "bitbucket-dc": "Bitbucket Data Center" };
 
 /** Providers Serve can manage webhooks on (GitHub App credentials get events from the app instead). */
 export function hookProvider(cred: Pick<Credential, "provider"> | null | undefined): HookProvider | null {
   const p = cred?.provider;
-  return p === "github" || p === "gitlab" || p === "gitea" || p === "bitbucket" ? p : null;
+  return p === "github" || p === "gitlab" || p === "gitea" || p === "bitbucket" || p === "bitbucket-dc" ? p : null;
 }
 
 /**
@@ -36,7 +36,8 @@ export function repoPath(repository: string, baseUrl?: string | null) {
   }
   const path = rest.replace(/\.git$/, "").replace(/\/+$/, "");
   // No "." or ".." part: the path goes into API URLs, where those would climb out of the repository.
-  if (!/^[\w.-]+(\/[\w.-]+)+$/.test(path) || path.split("/").some((p) => /^\.+$/.test(p))) throw new Error(`Could not read the repository path from ${repository}.`);
+  // A leading ~ is a person's own project on Bitbucket Data Center.
+  if (!/^~?[\w.-]+(\/~?[\w.-]+)+$/.test(path) || path.split("/").some((p) => /^\.+$/.test(p))) throw new Error(`Could not read the repository path from ${repository}.`);
   return path;
 }
 
@@ -69,6 +70,18 @@ export function createHookRequest(provider: HookProvider, api: string, path: str
           events: ["repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected"],
         },
       };
+    case "bitbucket-dc":
+      return {
+        method: "POST",
+        url: `${api}/${bitbucketDcRepo(path)}/webhooks`,
+        body: {
+          name: label,
+          url,
+          active: true,
+          configuration: { secret },
+          events: ["repo:refs_changed", "pr:opened", "pr:from_ref_updated", "pr:merged", "pr:declined", "pr:deleted"],
+        },
+      };
     case "github":
       return {
         method: "POST",
@@ -81,6 +94,7 @@ export function createHookRequest(provider: HookProvider, api: string, path: str
 export function deleteHookRequest(provider: HookProvider, api: string, path: string, id: string): HookRequest {
   if (provider === "gitlab") return { method: "DELETE", url: `${api}/projects/${encodeURIComponent(path)}/hooks/${id}` };
   if (provider === "bitbucket") return { method: "DELETE", url: `${api}/repositories/${path}/hooks/${encodeURIComponent(id)}` };
+  if (provider === "bitbucket-dc") return { method: "DELETE", url: `${api}/${bitbucketDcRepo(path)}/webhooks/${encodeURIComponent(id)}` };
   return { method: "DELETE", url: `${api}/repos/${path}/hooks/${id}` };
 }
 

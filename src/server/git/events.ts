@@ -101,6 +101,26 @@ export function parsePullRequest(headers: Headers, body: Record<string, unknown>
     if (bbEvent === "pullrequest:created" || bbEvent === "pullrequest:updated") return { action: "deploy", pr: info };
     return null;
   }
+  // Bitbucket Data Center has its own names for everything.
+  if (bbEvent?.startsWith("pr:")) {
+    type Ref = { displayId: string; latestCommit?: string; repository?: { slug?: string; project?: { key?: string } } };
+    const pr = body.pullRequest as { id: number; title: string; author?: { user?: { name?: string } }; fromRef?: Ref; toRef?: Ref } | undefined;
+    if (!pr?.fromRef?.displayId) return null;
+    const repoOf = (ref?: Ref) => `${ref?.repository?.project?.key}/${ref?.repository?.slug}`;
+    const info: PullRequest = {
+      number: pr.id,
+      branch: pr.fromRef.displayId,
+      // Always the app's own repository: forks are not deployed.
+      repository: "",
+      title: pr.title,
+      sha: pr.fromRef.latestCommit ?? null,
+      author: pr.author?.user?.name ?? null,
+    };
+    if (["pr:merged", "pr:declined", "pr:deleted"].includes(bbEvent)) return { action: "close", pr: info };
+    if (repoOf(pr.fromRef) !== repoOf(pr.toRef)) return { action: "fork", pr: info };
+    if (bbEvent === "pr:opened" || bbEvent === "pr:from_ref_updated") return { action: "deploy", pr: info };
+    return null;
+  }
   if (headers.get("x-gitlab-event") === "Merge Request Hook") {
     const mr = body.object_attributes as {
       iid: number;
@@ -138,6 +158,18 @@ export function parsePush(headers: Headers, body: Record<string, unknown>): Push
   if (glEvent && glEvent !== "Push Hook") return null;
   if (bbEvent) {
     if (bbEvent === "diagnostics:ping") return "ping";
+    if (bbEvent === "repo:refs_changed") {
+      // Data Center sends one delivery per changed branch. toCommit is missing on older versions.
+      const change = (body.changes as { ref?: { displayId?: string; type?: string }; toHash?: string }[] | undefined)?.[0];
+      const commit = body.toCommit as { message?: string; author?: { name?: string } } | undefined;
+      return {
+        branch: change?.ref?.type === "BRANCH" ? (change.ref.displayId ?? null) : null,
+        sha: change?.toHash ?? null,
+        message: commit?.message?.trim() ?? null,
+        author: commit?.author?.name ?? null,
+        skip: skipMarker(commit?.message),
+      };
+    }
     if (bbEvent !== "repo:push") return null;
     const change = ((body.push as { changes?: unknown[] })?.changes?.[0] ?? {}) as {
       new?: { name?: string; target?: { hash?: string; message?: string; author?: { raw?: string } } };

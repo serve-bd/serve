@@ -1260,7 +1260,7 @@ export const cloudflareTunnel = pgTable(
   ],
 );
 
-export type GitProviderType = "github-app" | "github" | "gitlab" | "bitbucket" | "gitea" | "ssh";
+export type GitProviderType = "github-app" | "github" | "gitlab" | "bitbucket" | "bitbucket-dc" | "gitea" | "ssh";
 
 /** An OAuth application the org registered on GitLab, Gitea/Forgejo or Bitbucket. */
 export const gitOAuthApp = pgTable("git_oauth_app", {

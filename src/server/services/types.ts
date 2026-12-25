@@ -1,6 +1,6 @@
 /** A webhook Serve registered on the repository through the provider API. */
 export type RepoWebhook = {
-  provider: "github" | "gitlab" | "gitea" | "bitbucket";
+  provider: "github" | "gitlab" | "gitea" | "bitbucket" | "bitbucket-dc";
   /** Remote hook id (Bitbucket: uuid). Null when registration failed or was skipped. */
   id: string | null;
   url: string | null;

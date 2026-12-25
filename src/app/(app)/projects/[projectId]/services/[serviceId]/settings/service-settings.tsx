@@ -188,7 +188,14 @@ function ServerCard({ service, server, servers }: { service: Props["service"]; s
   );
 }
 
-const PROVIDER_NAMES: Record<string, string> = { github: "GitHub", "github-app": "GitHub", gitlab: "GitLab", gitea: "Gitea or Forgejo", bitbucket: "Bitbucket" };
+const PROVIDER_NAMES: Record<string, string> = {
+  github: "GitHub",
+  "github-app": "GitHub",
+  gitlab: "GitLab",
+  gitea: "Gitea or Forgejo",
+  bitbucket: "Bitbucket",
+  "bitbucket-dc": "Bitbucket",
+};
 
 /** Report deployments on their commits: needs a git connection that can write commit statuses. */
 function CommitStatusRow({
@@ -843,7 +850,7 @@ export function ServiceSettings(props: Props) {
   );
 }
 
-const hookProviderNames: Record<string, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket" };
+const hookProviderNames: Record<string, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket", "bitbucket-dc": "Bitbucket" };
 
 /** Status of the repository webhook Serve manages through the provider API. */
 function RepoWebhookStatus({ serviceId, webhook }: { serviceId: string; webhook: RepoWebhook | null }) {

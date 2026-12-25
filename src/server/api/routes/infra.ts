@@ -1020,11 +1020,11 @@ export const infraRoutes: ApiRoute[] = [
     tag: "Integrations",
     summary: "Add a Git access token",
     description:
-      "provider github, gitlab, gitea or bitbucket; baseUrl for a self-hosted GitLab or Gitea. Serve checks the token with the provider and stores it encrypted; it is never shown again. warning: scopes the token lacks.",
+      "provider github, gitlab, gitea, bitbucket (Bitbucket Cloud) or bitbucket-dc (Bitbucket Data Center); baseUrl for a self-hosted GitLab or Gitea, and always for bitbucket-dc. Serve checks the token with the provider and stores it encrypted; it is never shown again. warning: scopes the token lacks.",
     needs: ["integrations.manage"],
     status: 201,
     body: z.object({
-      provider: z.enum(["github", "gitlab", "gitea", "bitbucket"]),
+      provider: z.enum(["github", "gitlab", "gitea", "bitbucket", "bitbucket-dc"]),
       name: z.string().max(100).default(""),
       token: z.string().max(2000),
       baseUrl: z.string().max(500).optional(),

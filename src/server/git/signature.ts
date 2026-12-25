@@ -5,7 +5,7 @@ const hmac = (secret: string, body: string) => crypto.createHmac("sha256", secre
 
 /**
  * True when a git webhook delivery is authentic: GitHub (X-Hub-Signature-256), Gitea/Forgejo/Gogs
- * (X-Gitea-Signature, hex HMAC), GitLab (X-Gitlab-Token), Bitbucket (X-Hub-Signature: sha256=…)
+ * (X-Gitea-Signature, hex HMAC), GitLab (X-Gitlab-Token), Bitbucket Cloud and Data Center (X-Hub-Signature: sha256=…)
  * or a ?secret= query for providers without signing.
  */
 export function verifyWebhookSignature(headers: Headers, raw: string, secret: string, query?: string | null): boolean {

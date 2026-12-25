@@ -14,6 +14,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { cancelDeployment, forceStartDeployment, redeployDeployment, rollbackTo } from "@/server/actions/services";
 import { approveDeployment, rejectDeployment } from "@/server/actions/deploy-rules";
+import { commitUrl } from "@/lib/repo-url";
 import { formatBytes, formatDuration } from "@/lib/utils";
 import { triggerText } from "@/lib/labels";
 import { useCan } from "@/components/permissions";
@@ -185,7 +186,7 @@ export function DeploymentView({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {deployment.commitSha && (
                 <a
-                  href={repoUrl?.startsWith("http") ? `${repoUrl}/commit/${deployment.commitSha}` : undefined}
+                  href={(repoUrl && commitUrl(repoUrl, deployment.commitSha)) || undefined}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 font-mono hover:text-fg"

@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import type { DeploymentStatus, GitProviderType } from "@/server/db/schema";
-import { apiBase, authHeaders } from "./providers";
+import { apiBase, authHeaders, bitbucketDcRepo } from "./providers";
 
 /**
  * Commit statuses: each deployment of a git app reports its state on the commit it deploys, so the
@@ -10,7 +10,7 @@ import { apiBase, authHeaders } from "./providers";
  */
 
 type Credential = typeof schema.gitCredential.$inferSelect;
-export type StatusProvider = "github" | "gitlab" | "gitea" | "bitbucket";
+export type StatusProvider = "github" | "gitlab" | "gitea" | "bitbucket" | "bitbucket-dc";
 
 /** A deployment's state in provider-neutral words. */
 export type CommitState = "pending" | "running" | "success" | "failure" | "cancelled";
@@ -57,6 +57,7 @@ export function commitStatusFor(dep: { status: DeploymentStatus; error?: string 
 export function providerState(provider: StatusProvider, state: CommitState) {
   if (provider === "gitlab") return { pending: "pending", running: "running", success: "success", failure: "failed", cancelled: "canceled" }[state];
   if (provider === "bitbucket") return { pending: "INPROGRESS", running: "INPROGRESS", success: "SUCCESSFUL", failure: "FAILED", cancelled: "STOPPED" }[state];
+  if (provider === "bitbucket-dc") return { pending: "INPROGRESS", running: "INPROGRESS", success: "SUCCESSFUL", failure: "FAILED", cancelled: "CANCELLED" }[state];
   // GitHub, Gitea and Forgejo: no "running" (pending until it ends) and no "cancelled" (error).
   return { pending: "pending", running: "pending", success: "success", failure: "failure", cancelled: "error" }[state];
 }
@@ -84,6 +85,14 @@ export function statusRequest(
       // Bitbucket wants a link; without a public dashboard it points at the commit's own page.
       body: { key: target.key, state, name: context, description: status.description, url: targetUrl ?? `https://bitbucket.org/${repo}/commits/${sha}` },
     };
+  if (provider === "bitbucket-dc") {
+    const path = bitbucketDcRepo(repo);
+    return {
+      method: "POST",
+      url: `${api}/${path}/commits/${sha}/builds`,
+      body: { key: target.key, state, name: context, description: status.description, url: targetUrl ?? `${api.replace(/\/rest\/api\/.*$/, "")}/${path}/commits/${sha}` },
+    };
+  }
   return {
     method: "POST",
     url: `${api}/repos/${repo}/statuses/${sha}`,
@@ -100,7 +109,7 @@ export function statusContext(product: string, service: { name: string; preview:
 /** The provider the credential reports through, or null when it cannot (an SSH deploy key). */
 export function statusProvider(provider: GitProviderType): StatusProvider | null {
   if (provider === "github-app" || provider === "github") return "github";
-  if (provider === "gitlab" || provider === "gitea" || provider === "bitbucket") return provider;
+  if (provider === "gitlab" || provider === "gitea" || provider === "bitbucket" || provider === "bitbucket-dc") return provider;
   return null;
 }
 
@@ -117,6 +126,8 @@ export function permissionHint(provider: GitProviderType) {
       return "Gitea refused the status: the token needs the write:repository scope.";
     case "bitbucket":
       return "Bitbucket refused the status: the token needs write access to the repository.";
+    case "bitbucket-dc":
+      return "Bitbucket refused the status: the token needs read access to the repository, on Bitbucket 7.4 or newer.";
     default:
       return "The provider refused the status.";
   }
@@ -130,11 +141,13 @@ export function readAnswer(provider: GitProviderType, res: { status: number; tex
   if (provider === "gitlab" && res.status === 400 && /Cannot transition status/i.test(res.text)) return { ok: true };
   let detail = "";
   try {
-    const j = JSON.parse(res.text) as { message?: unknown; error?: unknown };
-    const m = j.message ?? j.error;
+    const j = JSON.parse(res.text) as { message?: unknown; error?: unknown; errors?: unknown };
+    const m = j.message ?? j.error ?? (Array.isArray(j.errors) ? j.errors[0] : undefined);
     detail = typeof m === "string" ? m : m && typeof m === "object" && "message" in m ? String((m as { message: unknown }).message) : "";
   } catch {}
-  const name = ({ github: "GitHub", "github-app": "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket" } as Record<string, string>)[provider] ?? "The provider";
+  const name =
+    ({ github: "GitHub", "github-app": "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket", "bitbucket-dc": "Bitbucket" } as Record<string, string>)[provider] ??
+    "The provider";
   // Private repositories answer 404 to a token that cannot see them.
   if (res.status === 401 || res.status === 403 || res.status === 404) return { ok: false, permission: true, retry: false, message: permissionHint(provider) };
   const message = `${name} answered HTTP ${res.status}${detail ? `: ${short(detail, 200)}` : ""}`;

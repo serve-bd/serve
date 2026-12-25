@@ -13,15 +13,9 @@ import { getTemplate } from "@/server/services/templates";
 import { pickPrimaryDomain } from "@/lib/domains";
 import { readComposeMounts } from "@/lib/compose-mounts";
 import { dockerfileBase } from "@/lib/dockerfile";
+import { commitUrl } from "@/lib/repo-url";
 
 type Service = typeof schema.service.$inferSelect;
-
-/** Commit link for GitHub, GitLab and Gitea style repositories. */
-function commitUrl(repository: string, sha: string) {
-  const web = repository.replace(/^git@([^:]+):/, "https://$1/").replace(/\.git$/, "");
-  if (!/^https:\/\//.test(web)) return null;
-  return web.includes("gitlab") ? `${web}/-/commit/${sha}` : `${web}/commit/${sha}`;
-}
 
 export async function loadOverview(service: Service, projectId: string, orgId: string) {
   const deploymentRows = () =>

@@ -70,7 +70,7 @@ export type CatalogTemplate = {
 
 type ServerOption = { id: string; name: string; host: string; status: string; isLocal: boolean; isDefault?: boolean };
 
-const gitProviderNames: Record<string, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket" };
+const gitProviderNames: Record<string, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket", "bitbucket-dc": "Bitbucket" };
 
 type Props = {
   projectId: string;

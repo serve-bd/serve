@@ -1,13 +1,13 @@
 import type { schema } from "@/server/db";
 import { statusProvider, type StatusProvider } from "./commit-status";
 import { gitHttp } from "./http";
-import { apiBase, authHeaders } from "./providers";
+import { apiBase, authHeaders, bitbucketDcRepo } from "./providers";
 import { repoPath } from "./repo-webhooks";
 import { hmac } from "@/server/crypto";
 
 /**
  * The preview comment on a pull request (GitHub, Gitea/Forgejo issue comments, GitLab merge
- * request notes, Bitbucket Cloud pull request comments): made once, then edited in place. The
+ * request notes, Bitbucket pull request comments): made once, then edited in place. The
  * comment is found again by a hidden marker in its text.
  */
 
@@ -24,13 +24,14 @@ export function previewMarker(repository: string, number: number, bitbucket = fa
   return bitbucket ? `[//]: # (serve-preview ${tag})` : `<!-- serve-preview ${tag} -->`;
 }
 
-type Existing = { id: number; text: string };
+/** `version`: Bitbucket Data Center takes an edit only with the version it replaces. */
+type Existing = { id: number; text: string; version?: number };
 type CommentApi = {
   list: string;
   create: string;
   update: (id: number) => string;
   updateMethod: "PATCH" | "PUT";
-  payload: (body: string) => unknown;
+  payload: (body: string, existing?: Existing) => unknown;
   read: (json: unknown) => Existing[];
   marker: string;
 };
@@ -69,6 +70,23 @@ export function commentApi(provider: StatusProvider, api: string, repo: string, 
       marker,
     };
   }
+  if (provider === "bitbucket-dc") {
+    const pr = `${api}/${bitbucketDcRepo(repo)}/pull-requests/${number}`;
+    return {
+      // Its comment list needs a file path; comments on the whole pull request are only among the activities.
+      list: `${pr}/activities?limit=500`,
+      create: `${pr}/comments`,
+      update: (id) => `${pr}/comments/${id}`,
+      updateMethod: "PUT",
+      payload: (body, existing) => ({ text: body, ...(existing ? { version: existing.version ?? 0 } : {}) }),
+      read: (json) =>
+        array((json as { values?: unknown } | null)?.values)
+          .filter((a) => a.action === "COMMENTED" && a.comment)
+          .map((a) => a.comment as Record<string, unknown>)
+          .map((c) => ({ id: Number(c.id), text: String(c.text ?? ""), version: Number(c.version ?? 0) })),
+      marker,
+    };
+  }
   // GitHub and Gitea/Forgejo share the issue comments API.
   const comments = `${api}/repos/${repo}/issues/${number}/comments`;
   return {
@@ -83,7 +101,7 @@ export function commentApi(provider: StatusProvider, api: string, repo: string, 
   };
 }
 
-const NAMES: Record<StatusProvider, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket" };
+const NAMES: Record<StatusProvider, string> = { github: "GitHub", gitlab: "GitLab", gitea: "Gitea", bitbucket: "Bitbucket", "bitbucket-dc": "Bitbucket" };
 
 async function tokenFor(cred: Credential) {
   if (cred.provider === "github-app") return (await import("./github-app")).installationToken(cred);
@@ -100,7 +118,13 @@ export async function upsertPreviewComment(cred: Credential, repository: string,
   const name = NAMES[provider];
   // The credential's own host (Bitbucket Cloud: always its API), and the service's own repository.
   const repo = repoPath(repository, cred.baseUrl);
-  const c = commentApi(provider, apiBase(provider, cred.baseUrl), repo, number, previewMarker(`${provider}:${cred.baseUrl ?? ""}:${repo}`, number, provider === "bitbucket"));
+  const c = commentApi(
+    provider,
+    apiBase(provider, cred.baseUrl),
+    repo,
+    number,
+    previewMarker(`${provider}:${cred.baseUrl ?? ""}:${repo}`, number, provider.startsWith("bitbucket")),
+  );
   const token = await tokenFor(cred);
   const headers = {
     ...(cred.provider === "github-app" ? { authorization: `Bearer ${token}` } : authHeaders(cred.provider, token, { oauth: !!cred.oauthAppId })),
@@ -122,7 +146,7 @@ export async function upsertPreviewComment(cred: Credential, repository: string,
   }
   const text = `${c.marker}\n${body}`;
   if (found) {
-    await call(c.update(found.id), c.updateMethod, c.payload(text));
+    await call(c.update(found.id), c.updateMethod, c.payload(text, found));
     return "updated";
   }
   if (!opts.create) return "none";

@@ -242,6 +242,7 @@ export async function addGitToken(input: { provider: GitProviderType; name: stri
     const token = z.string().trim().min(8, "Paste an access token").parse(input.token);
     const baseUrl = input.baseUrl?.trim() || null;
     await assertGitBase(ctx, baseUrl);
+    if (input.provider === "bitbucket-dc" && !baseUrl) throw new UserError("Enter the address of your Bitbucket server.");
     let login: string;
     try {
       login = await verifyGitToken(input.provider, token, baseUrl, { organizationId: ctx.org.id });
@@ -252,7 +253,7 @@ export async function addGitToken(input: { provider: GitProviderType; name: stri
     await db.insert(schema.gitCredential).values({
       id,
       organizationId: ctx.org.id,
-      name: input.name.trim() || `${input.provider} · ${login}`,
+      name: input.name.trim() || `${input.provider === "bitbucket-dc" ? "bitbucket" : input.provider} · ${login}`,
       provider: input.provider,
       secret: encrypt(token),
       publicInfo: login,

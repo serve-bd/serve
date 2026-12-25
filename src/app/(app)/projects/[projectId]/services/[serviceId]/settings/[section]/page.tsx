@@ -219,7 +219,7 @@ export default async function SettingsSectionPage(props: PageProps<"/projects/[p
   const source = service.source;
   const credProvider = source?.type === "git" ? credentials.find((c) => c.id === source.credentialId)?.provider : undefined;
   const viaApp = credProvider === "github-app";
-  const managedWebhook = credProvider === "github" || credProvider === "gitlab" || credProvider === "gitea" || credProvider === "bitbucket";
+  const managedWebhook = credProvider === "github" || credProvider === "gitlab" || credProvider === "gitea" || credProvider === "bitbucket" || credProvider === "bitbucket-dc";
   const hideSecrets = !ctx.can("variables.view-secrets");
   // A replica runs on the database's server or one linked to it privately.
   const members = replicasSupported(service.database?.engine) ? await meshMemberIds() : null;

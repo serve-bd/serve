@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import type { PullRequest } from "@/server/services/previews";
-import { apiBase, authHeaders } from "./providers";
+import { apiBase, authHeaders, bitbucketDcRepo } from "./providers";
 import { gitHttp } from "./http";
 import { withCredentialToken } from "./oauth";
 import { repoPath } from "./repo-webhooks";
@@ -12,7 +12,7 @@ type Credential = typeof schema.gitCredential.$inferSelect;
 /** An open pull request, as its provider lists it. Pull requests from forks are listed but never deployed. */
 export type OpenPullRequest = PullRequest & { fork: boolean; url: string | null; updatedAt: string | null };
 
-type Provider = "github" | "gitlab" | "gitea" | "bitbucket";
+type Provider = "github" | "gitlab" | "gitea" | "bitbucket" | "bitbucket-dc";
 
 /** The provider, API base and headers to read the repository's pull requests with. */
 async function apiAccess(service: Service, cred: Credential | null): Promise<{ provider: Provider; api: string; call: <T>(url: string) => Promise<T> }> {
@@ -108,6 +108,23 @@ export async function openPullRequests(service: Service): Promise<OpenPullReques
       fork: mr.source_project_id !== mr.target_project_id,
       url: mr.web_url ?? null,
       updatedAt: mr.updated_at ?? null,
+    }));
+  }
+  if (provider === "bitbucket-dc") {
+    type Ref = { displayId: string; latestCommit?: string; repository?: { slug?: string; project?: { key?: string } } };
+    type Dc = { id: number; title: string; updatedDate?: number; author?: { user?: { name?: string } }; links?: { self?: { href?: string }[] }; fromRef: Ref; toRef: Ref };
+    const repoOf = (ref: Ref) => `${ref.repository?.project?.key}/${ref.repository?.slug}`;
+    const res = await call<{ values: Dc[] }>(`${api}/${bitbucketDcRepo(path)}/pull-requests?state=OPEN&order=NEWEST&limit=100`);
+    return res.values.map((pr) => ({
+      number: pr.id,
+      branch: pr.fromRef.displayId,
+      repository: source.repository,
+      title: pr.title,
+      sha: pr.fromRef.latestCommit ?? null,
+      author: pr.author?.user?.name ?? null,
+      fork: repoOf(pr.fromRef) !== repoOf(pr.toRef),
+      url: pr.links?.self?.[0]?.href ?? null,
+      updatedAt: pr.updatedDate ? new Date(pr.updatedDate).toISOString() : null,
     }));
   }
   type Bb = {

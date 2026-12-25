@@ -25,9 +25,20 @@ export function apiBase(provider: GitProviderType, baseUrl?: string | null) {
       return `${base ?? "https://gitea.com"}/api/v1`;
     case "bitbucket":
       return "https://api.bitbucket.org/2.0";
+    case "bitbucket-dc":
+      return base ? `${base}/rest/api/1.0` : "";
     default:
       return "";
   }
+}
+
+/**
+ * Bitbucket Data Center's API path of a repository. Its clone URLs have /scm/ before the project,
+ * its SSH ones do not; a person's own repositories are in the project ~name.
+ */
+export function bitbucketDcRepo(path: string) {
+  const [project, repo] = path.split("/").slice(-2);
+  return `projects/${project}/repos/${repo}`;
 }
 
 async function getJson<T>(url: string, headers: Record<string, string>, target: GitTarget): Promise<T> {
@@ -66,6 +77,20 @@ export async function verifyGitToken(provider: GitProviderType, token: string, b
     const user = await getJson<{ username?: string; display_name: string }>(`${base}/user`, headers, target);
     return user.username ?? user.display_name;
   }
+  if (provider === "bitbucket-dc") {
+    if (!base) throw new Error("Enter the address of your Bitbucket server.");
+    const res = await gitHttp(`${base}/repos?limit=1`, { headers: { accept: "application/json", ...headers } }, target);
+    if (res.status === 401 || res.status === 403) throw new Error("The token was rejected. Check that it is valid and has repository access.");
+    if (!res.ok) throw new Error(`Bitbucket answered HTTP ${res.status}. Check the server URL.`);
+    let page: { values?: unknown } | null = null;
+    try {
+      page = JSON.parse(res.text);
+    } catch {}
+    if (!Array.isArray(page?.values)) throw new Error("That address did not answer like a Bitbucket server. Check the server URL.");
+    // Bitbucket names the signed-in account in this header only; a proxy may drop it.
+    const user = res.header("x-ausername");
+    return user ? decodeURIComponent(user.replace(/%(?![0-9a-f]{2})/gi, "%25")) : "access token";
+  }
   throw new Error("Unsupported provider");
 }
 
@@ -74,6 +99,7 @@ export const webhookScopeHelp: Record<string, string> = {
   gitlab: "Needs the api scope so Serve can add the deploy webhook.",
   gitea: "Needs write:repository so Serve can add the deploy webhook.",
   bitbucket: "Use an access token with Repositories: read and Webhooks: read and write.",
+  "bitbucket-dc": "Use an HTTP access token with repository admin permission, so Serve can add the deploy webhook.",
   github: "Needs repo and admin:repo_hook so Serve can add the deploy webhook.",
 };
 
@@ -180,6 +206,34 @@ export async function listRepositories(provider: GitProviderType, token: string,
       updatedAt: r.updated_on,
       description: r.description || null,
     }));
+  }
+  if (provider === "bitbucket-dc") {
+    type Page = {
+      values: { slug: string; project: { key: string }; public?: boolean; archived?: boolean; description?: string; defaultBranch?: string }[];
+      isLastPage?: boolean;
+      nextPageStart?: number | null;
+    };
+    const web = baseUrl?.trim().replace(/\/$/, "");
+    const out: RemoteRepo[] = [];
+    let start = 0;
+    for (let page = 0; page < 20; page++) {
+      const res = await getJson<Page>(`${base}/repos?limit=100&start=${start}`, headers, target);
+      for (const r of res.values) {
+        if (r.archived) continue;
+        out.push({
+          fullName: `${r.project.key}/${r.slug}`,
+          // Built from the address Serve reaches: the server's own links may name another one.
+          cloneUrl: `${web}/scm/${r.project.key.toLowerCase()}/${r.slug}.git`,
+          defaultBranch: r.defaultBranch?.replace(/^refs\/heads\//, "") || "main",
+          private: !r.public,
+          updatedAt: null,
+          description: r.description || null,
+        });
+      }
+      if (res.isLastPage !== false || !res.nextPageStart) break;
+      start = res.nextPageStart;
+    }
+    return out;
   }
   return [];
 }

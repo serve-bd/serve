@@ -36,7 +36,8 @@ const providerNames: Record<string, string> = {
   github: "GitHub token",
   gitlab: "GitLab",
   gitea: "Gitea",
-  bitbucket: "Bitbucket",
+  bitbucket: "Bitbucket Cloud",
+  "bitbucket-dc": "Bitbucket Data Center",
   ssh: "SSH deploy key",
 };
 
@@ -45,6 +46,7 @@ const tokenHelp: Record<string, string> = {
   gitlab: "Preferences → Access tokens with the api scope, so repositories can be read and the deploy webhook added.",
   gitea: "Settings → Applications → Generate token with read:user and write:repository.",
   bitbucket: "Repository or workspace access token with Repositories: read and Webhooks: read and write.",
+  "bitbucket-dc": "HTTP access token with repository admin permission, so the deploy webhook can be added. Read permission is enough to only pull code.",
 };
 
 function OwnerOption({ selected, title, body, onSelect }: { selected: boolean; title: string; body: string; onSelect: () => void }) {
@@ -221,15 +223,20 @@ function OtherProviders({ isAdmin, dialogs }: { isAdmin: boolean; dialogs: Dialo
                 <Select
                   value={provider}
                   onValueChange={(v) => setProvider(v as GitProviderType)}
-                  options={["gitlab", "gitea", "bitbucket", "github"].map((p) => ({ value: p, label: providerNames[p] }))}
+                  options={["gitlab", "gitea", "bitbucket", "bitbucket-dc", "github"].map((p) => ({ value: p, label: providerNames[p] }))}
                 />
               </Field>
               {provider !== "bitbucket" && (
-                <Field label="Server URL" optional description={provider === "github" ? "Only for GitHub Enterprise Server." : "Leave empty for the hosted service."}>
+                <Field
+                  label="Server URL"
+                  optional={provider !== "bitbucket-dc"}
+                  description={provider === "github" ? "Only for GitHub Enterprise Server." : provider === "bitbucket-dc" ? undefined : "Leave empty for the hosted service."}
+                >
                   <Input
                     value={baseUrl}
                     onChange={(e) => setBaseUrl(e.target.value)}
-                    placeholder={provider === "gitea" ? "https://git.example.com" : "https://gitlab.example.com"}
+                    required={provider === "bitbucket-dc"}
+                    placeholder={provider === "gitea" ? "https://git.example.com" : provider === "bitbucket-dc" ? "https://bitbucket.example.com" : "https://gitlab.example.com"}
                   />
                 </Field>
               )}
@@ -350,6 +357,15 @@ export function GitProviders({
                     <FolderGit2 /> {providerNames[p]}
                   </MenuItem>
                 ))}
+                {/* Access tokens only: no OAuth step to choose. */}
+                <MenuItem
+                  onClick={() => {
+                    dialogs.setProvider("bitbucket-dc");
+                    dialogs.setTokenOpen(true);
+                  }}
+                >
+                  <FolderGit2 /> {providerNames["bitbucket-dc"]}
+                </MenuItem>
                 <MenuSeparator />
                 <MenuItem onClick={() => dialogs.setKeyOpen(true)}>
                   <KeyRound /> SSH deploy key

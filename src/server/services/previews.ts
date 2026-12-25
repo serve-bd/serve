@@ -362,7 +362,7 @@ const commentLocks = new Map<string, Promise<unknown>>();
 
 /**
  * Writes the preview's state into its pull request comment (GitHub, GitLab, Gitea/Forgejo and
- * Bitbucket Cloud): made on the first deploy, edited after, and only edited (never made) when the
+ * Bitbucket): made on the first deploy, edited after, and only edited (never made) when the
  * preview is removed. Best effort: a failure is logged, never thrown.
  */
 export function commentOnPullRequest(parent: Service, pr: Pick<PullRequest, "number" | "sha" | "fullName">, state: PreviewCommentState) {

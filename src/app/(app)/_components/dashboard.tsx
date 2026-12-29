@@ -2,19 +2,32 @@
 
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  ArrowUpCircle,
   Blocks,
   Box,
+  Bug,
+  CalendarClock,
   CalendarDays,
+  ChartLine,
   Check,
   Columns2,
   Copy,
+  Cpu,
+  DatabaseBackup,
+  Flame,
   Gauge,
+  Globe,
   GripVertical,
+  Hammer,
+  HardDrive,
+  HeartPulse,
+  History,
   LayoutDashboard,
   Link2,
   Loader2,
@@ -25,12 +38,17 @@ import {
   Rocket,
   Server,
   Settings2,
+  ShieldCheck,
+  Siren,
+  Sparkles,
   StickyNote,
   Sun,
+  Timer,
   Trash2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
@@ -53,8 +71,9 @@ import {
   newColumn,
   newInnerRow,
   newWidget,
+  TRAFFIC_HOURS,
   type Widget,
-  WIDGET_TYPES,
+  WIDGET_GROUPS,
   WIDGETS,
   type WidgetType,
   widgetSchema,
@@ -63,7 +82,35 @@ import {
 import { cn } from "@/lib/utils";
 import { resetDashboard, saveDashboard } from "@/server/actions/dashboard";
 
-const ICONS: Record<string, React.ComponentType<{ className?: string }>> = { Sun, Gauge, AlertTriangle, Rocket, CalendarDays, Blocks, Box, Server, Activity, Link2, StickyNote };
+const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  Sun,
+  Gauge,
+  AlertTriangle,
+  Rocket,
+  CalendarDays,
+  Blocks,
+  Box,
+  Server,
+  Activity,
+  Link2,
+  StickyNote,
+  Globe,
+  Hammer,
+  Timer,
+  ArrowUpCircle,
+  HeartPulse,
+  Siren,
+  DatabaseBackup,
+  CalendarClock,
+  ShieldCheck,
+  Bug,
+  ChartLine,
+  Cpu,
+  Flame,
+  HardDrive,
+  Sparkles,
+  History,
+};
 const WidgetIcon = ({ type, className }: { type: WidgetType; className?: string }) => {
   const Icon = ICONS[WIDGETS[type].icon] ?? Box;
   return <Icon className={className} />;
@@ -71,18 +118,21 @@ const WidgetIcon = ({ type, className }: { type: WidgetType; className?: string 
 
 /* ------------------------------------------------------------------ editing state */
 
-const EditingContext = React.createContext<{ editing: boolean; setEditing: (v: boolean) => void }>({ editing: false, setEditing: () => {} });
+type Editing = { editing: boolean; setEditing: (v: boolean) => void; bar: HTMLElement | null; setBar: (el: HTMLElement | null) => void };
+const EditingContext = React.createContext<Editing>({ editing: false, setEditing: () => {}, bar: null, setBar: () => {} });
 
 /** Holds whether the overview is being customized, for the header button and the layout. */
 export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [editing, setEditing] = React.useState(false);
-  const value = React.useMemo(() => ({ editing, setEditing }), [editing]);
+  const [bar, setBar] = React.useState<HTMLElement | null>(null);
+  const value = React.useMemo(() => ({ editing, setEditing, bar, setBar }), [editing, bar]);
   return <EditingContext.Provider value={value}>{children}</EditingContext.Provider>;
 }
 
+/** The header's button. While customizing, its place holds the layout's Reset and Done (see EditBar). */
 export function CustomizeButton() {
-  const { editing, setEditing } = React.useContext(EditingContext);
-  if (editing) return null;
+  const { editing, setEditing, setBar } = React.useContext(EditingContext);
+  if (editing) return <div ref={setBar} className="flex items-center gap-2" />;
   return (
     <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
       <LayoutDashboard /> Customize
@@ -182,7 +232,8 @@ function moveRow(layout: DashboardLayout, id: string, index: number): DashboardL
 
 /** A copy with new ids, so it saves as a second widget or row. */
 function cloneItem(item: Item): Item {
-  if (item.kind === "widget") return { ...item, id: layoutId(), options: { ...item.options, links: item.options.links?.map((l) => ({ ...l })) } };
+  if (item.kind === "widget")
+    return { ...item, id: layoutId(), options: { ...item.options, links: item.options.links?.map((l) => ({ ...l })), projectIds: item.options.projectIds?.slice() } };
   return { ...item, id: layoutId(), columns: item.columns.map((c) => ({ ...c, id: layoutId(), items: c.items.map((w) => cloneItem(w) as Widget) })) };
 }
 
@@ -219,7 +270,7 @@ function ViewItem({ item, nodes }: { item: Item; nodes: Record<string, React.Rea
 
 /* ------------------------------------------------------------------ the layout */
 
-type Choices = { projects: { id: string; name: string }[]; servers: { id: string; name: string }[] };
+type Choices = { projects: { id: string; name: string }[]; services: { id: string; name: string }[]; servers: { id: string; name: string }[] };
 
 type EditApi = {
   nodes: Record<string, React.ReactNode>;
@@ -276,8 +327,8 @@ function dropAt(x: number, y: number, kind: NonNullable<Drag>["kind"]): Drop {
   return null;
 }
 
-export function Dashboard({ initial, nodes, projects, servers }: { initial: DashboardLayout; nodes: Record<string, React.ReactNode> } & Choices) {
-  const { editing, setEditing } = React.useContext(EditingContext);
+export function Dashboard({ initial, nodes, projects, services, servers }: { initial: DashboardLayout; nodes: Record<string, React.ReactNode> } & Choices) {
+  const { editing, setEditing, bar } = React.useContext(EditingContext);
   const router = useRouter();
   const confirm = useConfirm();
   const [layout, setLayout] = React.useState(initial);
@@ -404,7 +455,7 @@ export function Dashboard({ initial, nodes, projects, servers }: { initial: Dash
   const newRowDrops = drag !== null && drag.kind !== "row";
 
   return (
-    <div ref={rootRef} className={cn("relative flex flex-col", editing ? "gap-3 pb-28" : "gap-8")}>
+    <div ref={rootRef} className={cn("relative flex flex-col", editing ? "gap-3" : "gap-8")}>
       {ghost && (
         <div
           aria-hidden
@@ -441,7 +492,7 @@ export function Dashboard({ initial, nodes, projects, servers }: { initial: Dash
       {editing && (
         <>
           <AddRowMenu onAdd={(cols) => change((l) => ({ ...l, rows: [...l.rows, { id: layoutId(), columns: Array.from({ length: cols }, () => newColumn()) }] }))} />
-          <EditBar saving={saving} onReset={reset} onDone={() => setEditing(false)} />
+          {bar && createPortal(<EditBar saving={saving} onReset={reset} onDone={() => setEditing(false)} />, bar)}
         </>
       )}
 
@@ -458,6 +509,7 @@ export function Dashboard({ initial, nodes, projects, servers }: { initial: Dash
           const w = newWidget(type);
           if (type === "project") w.options.projectId = projects[0]?.id;
           if (type === "server") w.options.serverId = servers[0]?.id;
+          if (type === "service") w.options.serviceId = services[0]?.id;
           change((l) => insertItem(l, loc, w));
           // Notes and shortcuts are empty until written, so their settings open right away.
           if (type === "note" || type === "shortcuts") setSettingsFor(w.id);
@@ -469,6 +521,7 @@ export function Dashboard({ initial, nodes, projects, servers }: { initial: Dash
           key={settingsWidget.id}
           widget={settingsWidget}
           projects={projects}
+          services={services}
           servers={servers}
           onClose={() => setSettingsFor(null)}
           onSave={(next) => {
@@ -862,32 +915,29 @@ function AddRowMenu({ onAdd }: { onAdd: (cols: number) => void }) {
 
 function EditBar({ saving, onReset, onDone }: { saving: "idle" | "saving" | "saved" | "error"; onReset: () => void; onDone: () => void }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
-      <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-line bg-surface/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur-xl">
-        <span className="hidden text-sm font-medium text-fg sm:inline">Customizing</span>
-        <span className="flex min-w-16 items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
-          {saving === "saving" ? (
-            <>
-              <Loader2 className="size-3 animate-spin" /> Saving
-            </>
-          ) : saving === "saved" ? (
-            <>
-              <Check className="size-3" /> Saved
-            </>
-          ) : saving === "error" ? (
-            <span className="text-bad">Not saved</span>
-          ) : (
-            "Drag to move"
-          )}
-        </span>
-        <Button variant="ghost" size="sm" onClick={onReset}>
-          <RotateCcw /> Reset
-        </Button>
-        <Button variant="primary" size="sm" onClick={onDone}>
-          Done
-        </Button>
-      </div>
-    </div>
+    <>
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
+        {saving === "saving" ? (
+          <>
+            <Loader2 className="size-3 animate-spin" /> Saving
+          </>
+        ) : saving === "saved" ? (
+          <>
+            <Check className="size-3" /> Saved
+          </>
+        ) : saving === "error" ? (
+          <span className="text-bad">Not saved</span>
+        ) : (
+          <span className="max-sm:hidden">Drag to move</span>
+        )}
+      </span>
+      <Button variant="ghost" size="sm" onClick={onReset}>
+        <RotateCcw /> Reset
+      </Button>
+      <Button variant="primary" size="sm" onClick={onDone}>
+        Done
+      </Button>
+    </>
   );
 }
 
@@ -913,21 +963,26 @@ function AddWidgetDialog({ open, inner, onOpenChange, onPick }: { open: boolean;
                 </span>
               </button>
             )}
-            {WIDGET_TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => onPick(type)}
-                className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-hover/60 focus-visible:border-primary focus-visible:outline-none"
-              >
-                <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-sunken text-fg-2">
-                  <WidgetIcon type={type} className="size-4" />
-                </span>
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-sm font-medium text-fg">{WIDGETS[type].name}</span>
-                  <span className="text-xs leading-relaxed text-muted-foreground">{WIDGETS[type].description}</span>
-                </span>
-              </button>
+            {WIDGET_GROUPS.map((g) => (
+              <React.Fragment key={g.title}>
+                <h3 className="mt-3 text-xs font-medium text-muted-foreground first:mt-0 sm:col-span-2">{g.title}</h3>
+                {g.types.map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => onPick(type)}
+                    className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-hover/60 focus-visible:border-primary focus-visible:outline-none"
+                  >
+                    <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-sunken text-fg-2">
+                      <WidgetIcon type={type} className="size-4" />
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-sm font-medium text-fg">{WIDGETS[type].name}</span>
+                      <span className="text-xs leading-relaxed text-muted-foreground">{WIDGETS[type].description}</span>
+                    </span>
+                  </button>
+                ))}
+              </React.Fragment>
             ))}
           </div>
         </DialogBody>
@@ -955,6 +1010,17 @@ function Segmented<T extends string | number>({ value, options, onChange, label 
   );
 }
 
+/** One setting: its name on the left, its control on the right. */
+function SettingRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the control is the child
+    <label className="flex min-h-12 items-center justify-between gap-4 text-sm font-medium text-fg">
+      {label}
+      {children}
+    </label>
+  );
+}
+
 const PRESET_LINKS = [
   { label: "Projects", href: "/projects" },
   { label: "Servers", href: "/servers" },
@@ -965,20 +1031,30 @@ const PRESET_LINKS = [
   { label: "Account", href: "/account" },
 ];
 
-function WidgetSettings({ widget, projects, servers, onClose, onSave }: { widget: Widget; onClose: () => void; onSave: (w: Widget) => void } & Choices) {
+function WidgetSettings({ widget, projects, services, servers, onClose, onSave }: { widget: Widget; onClose: () => void; onSave: (w: Widget) => void } & Choices) {
   const [draft, setDraft] = React.useState<Widget>(widget);
   const [error, setError] = React.useState<string | null>(null);
   const meta = WIDGETS[widget.type];
   const set = (patch: Partial<Widget>) => setDraft((d) => ({ ...d, ...patch }));
   const setOption = (patch: Partial<Widget["options"]>) => setDraft((d) => ({ ...d, options: { ...d.options, ...patch } }));
   const links = draft.options.links ?? [];
+  // Text while typing, so the field can be emptied; made a number in range on save.
+  const [rows, setRows] = React.useState(String(widget.limit ?? meta.limit?.default ?? ""));
+  /** Projects widget: the ticked projects, or null for all of them. */
+  const picked = widget.type === "projects" ? (draft.options.projectIds ?? null) : null;
 
   const save = () => {
+    const n = Math.round(Number(rows));
     const clean: Widget = {
       ...draft,
+      limit: meta.limit && n > 0 ? Math.min(meta.limit.max, n) : undefined,
       title: draft.title?.trim() || undefined,
       options: { ...draft.options, links: draft.options.links?.filter((l) => l.label.trim() || l.href.trim()) },
     };
+    if (picked && !picked.length) {
+      setError("Tick at least one project");
+      return;
+    }
     const parsed = widgetSchema.safeParse(clean);
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check the values");
@@ -990,17 +1066,48 @@ function WidgetSettings({ widget, projects, servers, onClose, onSave }: { widget
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent size="md">
-        <DialogHeader title={`${meta.name} settings`} description={meta.description} />
+        <DialogHeader title={`${meta.name} settings`} />
         <DialogBody>
           <Field label="Title" optional>
             <Input
               value={draft.title ?? ""}
-              placeholder={widget.type === "project" || widget.type === "server" ? "The project or server name" : meta.name}
+              placeholder={widget.type === "project" || widget.type === "server" || widget.type === "service" ? `The ${widget.type}'s name` : meta.name}
               onChange={(e) => set({ title: e.target.value })}
               maxLength={60}
             />
           </Field>
 
+          {widget.type === "projects" && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium">Show</span>
+              <Segmented
+                label="Show"
+                value={picked ? "picked" : "all"}
+                options={[
+                  { value: "all", label: "All projects" },
+                  { value: "picked", label: "Pick projects" },
+                ]}
+                onChange={(v) => setOption({ projectIds: v === "all" ? undefined : (picked ?? []) })}
+              />
+              {picked && (
+                <div className="max-h-56 divide-y divide-line overflow-y-auto rounded-lg border border-line scrollbar-thin">
+                  {projects.map((p) => (
+                    <label key={p.id} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm text-fg transition-colors hover:bg-hover/60">
+                      <Checkbox
+                        checked={picked.includes(p.id)}
+                        onCheckedChange={(on) => {
+                          setError(null);
+                          setOption({ projectIds: on ? [...picked, p.id] : picked.filter((id) => id !== p.id) });
+                        }}
+                      />
+                      <span className="min-w-0 truncate">{p.name}</span>
+                    </label>
+                  ))}
+                  {!projects.length && <p className="px-3 py-2 text-sm text-muted-foreground">No projects yet.</p>}
+                </div>
+              )}
+            </div>
+          )}
           {widget.type === "project" && (
             <Field label="Project">
               <Select
@@ -1020,6 +1127,35 @@ function WidgetSettings({ widget, projects, servers, onClose, onSave }: { widget
                 placeholder="Pick a server"
               />
             </Field>
+          )}
+          {widget.type === "service" && (
+            <Field label="Service">
+              <Select
+                value={draft.options.serviceId ?? null}
+                onValueChange={(v) => setOption({ serviceId: v })}
+                options={services.map((s) => ({ value: s.id, label: s.name }))}
+                placeholder="Pick a service"
+              />
+            </Field>
+          )}
+          {widget.type === "traffic" && (
+            <>
+              <Field label="Project">
+                <Select
+                  value={draft.options.projectId ?? "all"}
+                  onValueChange={(v) => setOption({ projectId: v === "all" ? undefined : v })}
+                  options={[{ value: "all", label: "All projects" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]}
+                />
+              </Field>
+              <Field label="Period">
+                <Segmented
+                  label="Period"
+                  value={draft.options.hours ?? TRAFFIC_HOURS[0]}
+                  options={TRAFFIC_HOURS.map((n) => ({ value: n as number, label: n === 24 ? "24 hours" : `${n / 24} days` }))}
+                  onChange={(v) => setOption({ hours: v })}
+                />
+              </Field>
+            </>
           )}
           {widget.type === "activity" && (
             <Field label="Period">
@@ -1086,42 +1222,19 @@ function WidgetSettings({ widget, projects, servers, onClose, onSave }: { widget
             </Field>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Look">
-              <Segmented
-                label="Look"
-                value={draft.frame}
-                options={[
-                  { value: "card", label: "Card" },
-                  { value: "plain", label: "No card" },
-                ]}
-                onChange={(v) => set({ frame: v })}
-              />
-            </Field>
-            {meta.limit && (
-              <Field label="Most items" description={`Up to ${meta.limit.max}.`}>
-                <Input
-                  type="number"
-                  min={1}
-                  max={meta.limit.max}
-                  className="w-24"
-                  value={draft.limit ?? meta.limit.default}
-                  onChange={(e) => {
-                    const n = Number(e.target.value);
-                    const max = meta.limit?.max ?? 50;
-                    set({ limit: Number.isFinite(n) ? Math.max(1, Math.min(max, Math.round(n))) : undefined });
-                  }}
-                />
-              </Field>
+          <div className="divide-y divide-line border-t border-line">
+            {meta.limit && picked === null && (
+              <SettingRow label="Rows">
+                <Input type="number" min={1} max={meta.limit.max} className="h-8 w-18" value={rows} onChange={(e) => setRows(e.target.value)} />
+              </SettingRow>
             )}
+            <SettingRow label="Card around it">
+              <Switch checked={draft.frame === "card"} onCheckedChange={(v) => set({ frame: v ? "card" : "plain" })} />
+            </SettingRow>
+            <SettingRow label="Stretch to the column's height">
+              <Switch checked={draft.fill} onCheckedChange={(v) => set({ fill: v })} />
+            </SettingRow>
           </div>
-          <label className="flex items-center justify-between gap-4 rounded-xl border border-line px-3 py-2.5">
-            <span className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium text-fg">Fill the space</span>
-              <span className="text-xs text-muted-foreground">Grow to the bottom of its column when a column beside it is taller.</span>
-            </span>
-            <Switch checked={draft.fill} onCheckedChange={(v) => set({ fill: v })} />
-          </label>
           {error && <p className="text-xs text-bad">{error}</p>}
         </DialogBody>
         <DialogFooter>

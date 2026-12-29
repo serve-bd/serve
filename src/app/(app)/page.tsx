@@ -1,5 +1,6 @@
 import { requireOrg } from "@/server/auth";
 import { deployBuckets, loadDashboard, serverCards } from "@/server/dashboard";
+import { widgetData } from "@/server/dashboard-widgets";
 import { projectSummaries, recentDeployments } from "@/server/queries";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { allWidgets, widgetLimit } from "@/lib/dashboard";
@@ -18,8 +19,9 @@ export default async function OverviewPage() {
   // Days of deploy history the widgets need: the calendar's period, or 30 days for the success rate.
   const days = Math.max(0, ...widgets.map((w) => (w.type === "activity" ? (w.options.weeks ?? 26) * 7 + 7 : w.type === "glance" ? 30 : 0)));
 
-  const [projects, deployments, buckets, servers] = await Promise.all([
-    projectSummaries(ctx.org.id, ctx.projectIds),
+  const projects = await projectSummaries(ctx.org.id, ctx.projectIds);
+  const [more, deployments, buckets, servers] = await Promise.all([
+    widgetData(ctx, layout, projects),
     deployCount ? recentDeployments(ctx.org.id, deployCount, undefined, ctx.projectIds) : [],
     days ? deployBuckets(ctx.org.id, ctx.projectIds, days) : [],
     // Servers it manages, plus the ones every member sees: owned by or shared with this organization.
@@ -28,14 +30,20 @@ export default async function OverviewPage() {
       return ids.length ? serverCards(ids, new Set(listed), ctx.org.id) : [];
     }),
   ]);
-  const data: DashboardData = { userName: ctx.user.name, canCreate, projects, servers, deployments, buckets };
+  const data: DashboardData = { userName: ctx.user.name, canCreate, projects, servers, deployments, buckets, more };
   const nodes = Object.fromEntries(widgets.map((w) => [w.id, renderWidget(w, data) ?? null]));
 
   return (
     <DashboardProvider>
       <PageHeader title="Overview" actions={<CustomizeButton />} />
       <PageBody>
-        <Dashboard initial={layout} nodes={nodes} projects={projects.map((p) => ({ id: p.id, name: p.name }))} servers={servers.map((s) => ({ id: s.id, name: s.name }))} />
+        <Dashboard
+          initial={layout}
+          nodes={nodes}
+          projects={projects.map((p) => ({ id: p.id, name: p.name }))}
+          services={projects.flatMap((p) => p.services.map((s) => ({ id: s.id, name: `${s.name} in ${p.name}` })))}
+          servers={servers.map((s) => ({ id: s.id, name: s.name }))}
+        />
       </PageBody>
     </DashboardProvider>
   );

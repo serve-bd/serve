@@ -7,14 +7,27 @@ import { z } from "zod";
  * own that splits that column again (one level deep). Phones stack everything.
  */
 
-export const WIDGET_TYPES = ["greeting", "glance", "attention", "deploys", "activity", "projects", "project", "servers", "server", "shortcuts", "note"] as const;
-export type WidgetType = (typeof WIDGET_TYPES)[number];
+/** Every widget, in the groups the "add" window shows. */
+export const WIDGET_GROUPS = [
+  { title: "Overview", types: ["glance", "attention", "projects", "project", "servers", "sites"] },
+  { title: "Deploys", types: ["deploys", "progress", "activity", "builds", "updates"] },
+  { title: "Health", types: ["uptime", "incidents", "backups", "tasks", "certificates", "security"] },
+  { title: "Usage", types: ["traffic", "server", "service", "busiest", "storage", "ai"] },
+  { title: "Yours", types: ["greeting", "feed", "shortcuts", "note"] },
+] as const;
+export type WidgetType = (typeof WIDGET_GROUPS)[number]["types"][number];
+export const WIDGET_TYPES = WIDGET_GROUPS.flatMap((g): readonly WidgetType[] => g.types);
 
 export type ShortcutLink = { label: string; href: string };
 
 export type WidgetOptions = {
   projectId?: string;
+  /** Projects: only these; all of them when unset. */
+  projectIds?: string[];
   serverId?: string;
+  serviceId?: string;
+  /** Traffic: how far back it looks. */
+  hours?: number;
   text?: string;
   weeks?: number;
   links?: ShortcutLink[];
@@ -76,11 +89,42 @@ export const WIDGETS: Record<WidgetType, WidgetMeta> = {
   project: { name: "One project", description: "Every service of one project you pick, with its status.", icon: "Box", limit: { default: 10, max: 50 }, frame: "card" },
   servers: { name: "Servers", description: "Your servers with CPU, memory and disk now.", icon: "Server", limit: { default: 10, max: 50 }, frame: "card" },
   server: { name: "Server usage", description: "CPU and memory of one server over the last 6 hours.", icon: "Activity", frame: "card" },
+  sites: { name: "Sites", description: "The address of every service that has a domain.", icon: "Globe", limit: { default: 6, max: 50 }, frame: "card" },
+  progress: {
+    name: "In progress",
+    description: "Deploys that run, wait in line or wait for approval.",
+    icon: "Hammer",
+    limit: { default: 5, max: 50 },
+    frame: "card",
+    emptyHint: "Nothing deploys now. This widget appears when a deploy starts.",
+  },
+  builds: { name: "Deploy times", description: "Which services take longest to deploy.", icon: "Timer", limit: { default: 5, max: 50 }, frame: "card" },
+  updates: { name: "Image updates", description: "Services with a newer image to update to.", icon: "ArrowUpCircle", limit: { default: 5, max: 50 }, frame: "card" },
+  uptime: { name: "Uptime", description: "Your uptime checks over the last 30 days.", icon: "HeartPulse", limit: { default: 5, max: 50 }, frame: "card" },
+  incidents: { name: "Incidents", description: "What went down, and for how long.", icon: "Siren", limit: { default: 5, max: 50 }, frame: "card" },
+  backups: { name: "Backups", description: "The last backup of each database, failed ones first.", icon: "DatabaseBackup", limit: { default: 5, max: 50 }, frame: "card" },
+  tasks: { name: "Scheduled tasks", description: "What runs next, and how it went last time.", icon: "CalendarClock", limit: { default: 5, max: 50 }, frame: "card" },
+  certificates: { name: "Certificates", description: "HTTPS certificates, the next to expire first.", icon: "ShieldCheck", limit: { default: 5, max: 50 }, frame: "card" },
+  security: { name: "Security holes", description: "Critical and high holes found in your images.", icon: "Bug", limit: { default: 5, max: 50 }, frame: "card" },
+  traffic: {
+    name: "Traffic",
+    description: "Requests, errors and response time of your domains.",
+    icon: "ChartLine",
+    frame: "card",
+    emptyHint: "No domains yet. This widget appears when a service has one.",
+  },
+  service: { name: "Service usage", description: "CPU and memory of one service over the last 6 hours.", icon: "Cpu", frame: "card" },
+  busiest: { name: "Busiest services", description: "Which services use the most memory now.", icon: "Flame", limit: { default: 5, max: 50 }, frame: "card" },
+  storage: { name: "Storage", description: "Your largest volumes.", icon: "HardDrive", limit: { default: 5, max: 50 }, frame: "card" },
+  ai: { name: "AI usage", description: "What the AI agent used this month.", icon: "Sparkles", frame: "card" },
+  feed: { name: "Team activity", description: "Who changed what.", icon: "History", limit: { default: 6, max: 50 }, frame: "card" },
   shortcuts: { name: "Shortcuts", description: "Links you open often, inside Serve or anywhere else.", icon: "Link2", frame: "card" },
   note: { name: "Note", description: "Write anything down. Only you see it.", icon: "StickyNote", frame: "card", emptyHint: "Open the settings of this note to write in it." },
 };
 
 export const ACTIVITY_WEEKS = [12, 26, 52] as const;
+/** One day, one week, one month: request counts are kept for 30 days. */
+export const TRAFFIC_HOURS = [24, 168, 720] as const;
 export const MAX_COLS = 4;
 export const MAX_WIDTH = 4;
 
@@ -106,32 +150,20 @@ const col = (id: string, width: number, items: Item[]): Column => ({ id, width, 
 const w = (type: WidgetType, id: string, extra: Partial<Widget> = {}): Widget => ({ ...newWidget(type), id, ...extra });
 
 /**
- * What a member sees before changing anything: a greeting, then trouble if there is any, the
- * numbers and recent deploys beside projects, servers and shortcuts.
+ * What a member sees before changing anything: a greeting, trouble if there is any, the numbers,
+ * then traffic and deploys beside servers, projects, uptime and backups.
  */
 export function defaultLayout(): DashboardLayout {
   return {
     version: 2,
     rows: [
       { id: "greeting", columns: [col("greetingc", 1, [w("greeting", "greetingw")])] },
+      { id: "now", columns: [col("nowc", 1, [w("attention", "attentionw"), w("glance", "glance")])] },
       {
         id: "main",
         columns: [
-          col("mainl", 2, [w("attention", "attentionw"), w("glance", "glance"), w("deploys", "deploys", { fill: true })]),
-          col("mainr", 1, [
-            w("projects", "projects"),
-            w("servers", "servers"),
-            w("shortcuts", "shortcuts", {
-              options: {
-                links: [
-                  { label: "New project", href: "/projects/new" },
-                  { label: "Templates", href: "/templates" },
-                  { label: "Domains", href: "/domains" },
-                  { label: "Monitoring", href: "/monitoring" },
-                ],
-              },
-            }),
-          ]),
+          col("mainl", 2, [w("traffic", "traffic"), w("deploys", "deploys", { limit: 6, fill: true })]),
+          col("mainr", 1, [w("servers", "servers"), w("projects", "projects", { limit: 5 }), w("uptime", "uptime", { limit: 3 }), w("backups", "backups", { limit: 3 })]),
         ],
       },
     ],
@@ -161,7 +193,14 @@ export const widgetSchema = z.object({
   options: z
     .object({
       projectId: z.string().max(64).optional(),
+      projectIds: z.array(z.string().max(64)).max(500).optional(),
       serverId: z.string().max(64).optional(),
+      serviceId: z.string().max(64).optional(),
+      hours: z
+        .number()
+        .int()
+        .refine((v) => (TRAFFIC_HOURS as readonly number[]).includes(v))
+        .optional(),
       text: z.string().max(4000).optional(),
       weeks: z
         .number()

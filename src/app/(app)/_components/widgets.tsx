@@ -1,17 +1,19 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, ArrowUpRight, Blocks, Rocket } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { AlertTriangle, ArrowUpRight, Blocks, Rocket } from "lucide-react";
 import { NewProjectButton as OpenNewProject } from "@/components/new-project-dialog";
-import { Card, CardBody, CardHeader, EmptyState } from "@/components/ui/misc";
+import { EmptyState } from "@/components/ui/misc";
 import { StatusDot, statusText } from "@/components/ui/status";
 import { serverReachable } from "@/lib/server-services";
 import { cn } from "@/lib/utils";
-import { type Widget, widgetLimit, widgetTitle } from "@/lib/dashboard";
+import { type Widget, widgetLimit } from "@/lib/dashboard";
 import type { DeployBucket } from "@/server/dashboard";
+import type { WidgetData } from "@/server/dashboard-widgets";
 import { DeployTimeline, type DeploymentTableRow } from "./deploy-timeline";
 import type { ProjectSummary } from "./project-card";
 import { navIconFor } from "@/components/shell/nav-items";
 import { ProjectRow, ROW_PAD, type ServerCardData, ServerRow } from "./racks";
+import { Frame, Hint, ViewAll } from "./widget-frame";
+import { renderMore } from "./widgets-more";
 import { ActivityCalendar, Greeting, ServerUsage } from "./widgets-client";
 
 export type DashboardData = {
@@ -21,62 +23,10 @@ export type DashboardData = {
   servers: ServerCardData[];
   deployments: DeploymentTableRow[];
   buckets: DeployBucket[];
+  more: WidgetData;
 };
 
 const BROKEN = new Set(["failed", "crashed"]);
-
-/**
- * A widget's frame: a card with a title bar, or no card and a small title on the page.
- * `flush` content (lists) runs edge to edge in a card.
- */
-function Frame({
-  widget,
-  title,
-  action,
-  flush,
-  bare,
-  children,
-}: {
-  widget: Widget;
-  title?: string;
-  action?: React.ReactNode;
-  flush?: boolean;
-  bare?: boolean;
-  children: React.ReactNode;
-}) {
-  const heading = title ?? widgetTitle(widget);
-  if (widget.frame === "plain") {
-    return (
-      <section data-frame="plain" className={cn("group/frame flex min-w-0 flex-col gap-2", widget.fill && "h-full")}>
-        {!bare && (
-          <h2 className="flex min-h-7 items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
-            <span className="truncate">{heading}</span>
-            {action}
-          </h2>
-        )}
-        <div className={cn("min-w-0", flush && "divide-y divide-line", widget.fill && "flex-1")}>{children}</div>
-      </section>
-    );
-  }
-  return (
-    <Card data-frame="card" className={cn("group/frame flex min-w-0 flex-col", widget.fill && "h-full")}>
-      {!bare && <CardHeader className="flex-nowrap items-center" title={<span className="truncate">{heading}</span>} actions={action} />}
-      {flush ? <div className={cn("divide-y divide-line", widget.fill && "flex-1")}>{children}</div> : <CardBody className={cn(widget.fill && "flex-1")}>{children}</CardBody>}
-    </Card>
-  );
-}
-
-function ViewAll({ href, more }: { href: string; more: number }) {
-  return (
-    <Link href={href} className={cn(buttonVariants({ variant: "ghost", size: "xs" }), "flex-none")}>
-      {more > 0 ? `${more} more` : "View all"} <ArrowRight />
-    </Link>
-  );
-}
-
-function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="py-2 text-sm text-muted-foreground">{children}</p>;
-}
 
 function Glance({ data }: { data: DashboardData }) {
   const services = data.projects.flatMap((p) => p.services);
@@ -201,11 +151,16 @@ export function renderWidget(widget: Widget, data: DashboardData): React.ReactNo
         </Frame>
       );
     case "projects": {
-      const shown = data.projects.slice(0, limit);
+      const picked = widget.options.projectIds;
+      const shown = picked ? data.projects.filter((p) => picked.includes(p.id)) : data.projects.slice(0, limit);
       return (
-        <Frame widget={widget} flush action={shown.length > 0 && <ViewAll href="/projects" more={data.projects.length - shown.length} />}>
+        <Frame widget={widget} flush action={shown.length > 0 && <ViewAll href="/projects" more={picked ? 0 : data.projects.length - shown.length} />}>
           {shown.length ? (
             shown.map((p) => <ProjectRow key={p.id} project={p} />)
+          ) : picked && data.projects.length ? (
+            <div className={ROW_PAD}>
+              <Hint>These projects are gone, or you cannot open them. Pick others in the widget's settings.</Hint>
+            </div>
           ) : (
             <EmptyState
               icon={<Blocks />}
@@ -326,5 +281,7 @@ export function renderWidget(widget: Widget, data: DashboardData): React.ReactNo
         </Frame>
       );
     }
+    default:
+      return renderMore(widget, data.more, limit);
   }
 }

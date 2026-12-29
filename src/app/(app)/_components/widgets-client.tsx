@@ -2,7 +2,7 @@
 
 import { AreaChart } from "@/components/charts/area-chart";
 import { useNow } from "@/hooks/use-client";
-import { cn } from "@/lib/utils";
+import { cn, formatBytes } from "@/lib/utils";
 import type { DeployBucket } from "@/server/dashboard";
 
 function partOfDay(hour: number) {
@@ -126,13 +126,21 @@ export function ActivityCalendar({ buckets, weeks }: { buckets: DeployBucket[]; 
 
 type Sample = { t: number; cpu: number; memory: number; memoryLimit: number };
 
-/** CPU and memory of one server, last 6 hours. */
-export function ServerUsage({ series }: { series: Sample[] }) {
+/** CPU and memory over the last 6 hours: of a server, or of a service (`bytes`: its memory as an amount). */
+export function ServerUsage({ series, bytes }: { series: Sample[]; bytes?: boolean }) {
   const last = series.at(-1);
-  const mem = (s: Sample) => (s.memoryLimit ? (s.memory / s.memoryLimit) * 100 : null);
+  const mem = (s: Sample) => (bytes ? s.memory : s.memoryLimit ? (s.memory / s.memoryLimit) * 100 : null);
+  const percent = (v: number) => `${v.toFixed(0)}%`;
   const rows = [
-    { label: "CPU", data: series.map((s) => ({ t: s.t, v: s.cpu })), now: last?.cpu ?? null },
-    { label: "Memory", data: series.map((s) => ({ t: s.t, v: mem(s) })), now: last ? mem(last) : null },
+    // A service on several cores goes over 100%, so its chart finds its own top.
+    { label: "CPU", data: series.map((s) => ({ t: s.t, v: s.cpu })), now: last?.cpu ?? null, max: bytes ? undefined : 100, format: percent },
+    {
+      label: "Memory",
+      data: series.map((s) => ({ t: s.t, v: mem(s) })),
+      now: last ? mem(last) : null,
+      max: bytes ? undefined : 100,
+      format: bytes ? (v: number) => formatBytes(v, 0) : percent,
+    },
   ];
   return (
     <div className="flex flex-col gap-4">
@@ -140,11 +148,15 @@ export function ServerUsage({ series }: { series: Sample[] }) {
         <div key={r.label} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between text-xs">
             <span className="text-faint">{r.label}</span>
-            <span className={cn("font-mono tabular-nums", r.now !== null && r.now > 90 ? "text-bad" : "text-fg-2")}>{r.now === null ? "–" : `${Math.round(r.now)}%`}</span>
+            <span className={cn("font-mono tabular-nums", !bytes && r.now !== null && r.now > 90 ? "text-bad" : "text-fg-2")}>{r.now === null ? "–" : r.format(r.now)}</span>
           </div>
-          <AreaChart data={r.data} height={56} max={100} color="var(--foreground)" format={(v) => `${v.toFixed(0)}%`} />
+          <AreaChart data={r.data} height={56} max={r.max} color="var(--foreground)" format={r.format} />
         </div>
       ))}
     </div>
   );
+}
+
+export function TrafficChart({ points }: { points: { t: number; v: number }[] }) {
+  return <AreaChart data={points} height={96} color="var(--foreground)" format={(v) => `${Math.round(v)} requests`} />;
 }

@@ -18,7 +18,7 @@ export type ServerCardData = {
 };
 
 /** Row padding: wide inside a card, flush with the title when the widget has no card. */
-export const ROW_PAD = "px-5 group-data-[frame=plain]/frame:-mx-2 group-data-[frame=plain]/frame:rounded-lg group-data-[frame=plain]/frame:px-2";
+export const ROW_PAD = "px-4 group-data-[frame=plain]/frame:-mx-2 group-data-[frame=plain]/frame:rounded-lg group-data-[frame=plain]/frame:px-2";
 
 /** One project: a status light per service, like the lamps on a rack unit. */
 export function ProjectRow({ project }: { project: ProjectSummary }) {

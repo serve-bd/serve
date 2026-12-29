@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allWidgets, defaultLayout, layoutSchema, newInnerRow, newWidget, normalizeLayout } from "@/lib/dashboard";
+import { allWidgets, defaultLayout, layoutSchema, newInnerRow, newWidget, normalizeLayout, WIDGET_TYPES, WIDGETS } from "@/lib/dashboard";
 
 describe("dashboard layout", () => {
   it("falls back to the default for unknown or older shapes", () => {
@@ -32,5 +32,18 @@ describe("dashboard layout", () => {
     expect(withLink("javascript:alert(1)")).toBe(false);
     expect(withLink("//evil.example")).toBe(false);
     expect(withLink("/\\evil.example")).toBe(false);
+  });
+
+  it("offers every widget once and saves each", () => {
+    expect([...WIDGET_TYPES].sort()).toEqual(Object.keys(WIDGETS).sort());
+    for (const type of WIDGET_TYPES)
+      expect(layoutSchema.safeParse({ version: 2, rows: [{ id: "r1", columns: [{ id: "c1", width: 1, items: [newWidget(type)] }] }] }).success).toBe(true);
+  });
+
+  it("only looks back over periods with request counts", () => {
+    const back = (hours: number) =>
+      layoutSchema.safeParse({ version: 2, rows: [{ id: "r1", columns: [{ id: "c1", width: 1, items: [{ ...newWidget("traffic"), options: { hours } }] }] }] }).success;
+    expect(back(168)).toBe(true);
+    expect(back(9000)).toBe(false);
   });
 });

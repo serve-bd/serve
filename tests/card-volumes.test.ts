@@ -67,6 +67,7 @@ describe("volumes on canvas cards", () => {
 
   it("shows the data volume a database was started on, or its folder", () => {
     const base = { type: "database", name: "pg", slug: "db-x1", serverId: "s1", runtime: { volumes: [] } };
+    expect(cardVolumes({ ...base, database: { engine: "postgres", dataVolume: "serve-db-x1-data-v19-ab12cd" } as never }, sizes)[0].label).toBe("pg-data-v19-ab12cd");
     expect(cardVolumes({ ...base, database: { engine: "postgres", dataVolume: "legacy-pg", dataMountPath: "/data" } as never }, sizes)).toEqual([
       { name: "legacy-pg", label: "legacy-pg", mountPath: "/data", bytes: 70, bind: false },
     ]);

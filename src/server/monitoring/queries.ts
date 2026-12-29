@@ -89,9 +89,10 @@ export async function monitorSummary(serviceId: string): Promise<MonitorSummary>
 }
 
 /** Incidents with service and server names, newest first. */
-export async function incidentRows(filter: { organizationId?: string; serviceId?: string; openOnly?: boolean; limit?: number }): Promise<IncidentRow[]> {
+export async function incidentRows(filter: { organizationId?: string; projectId?: string; serviceId?: string; openOnly?: boolean; limit?: number }): Promise<IncidentRow[]> {
   const where = and(
     filter.organizationId ? eq(schema.incident.organizationId, filter.organizationId) : undefined,
+    filter.projectId ? eq(schema.service.projectId, filter.projectId) : undefined,
     filter.serviceId ? eq(schema.incident.serviceId, filter.serviceId) : undefined,
     filter.openOnly ? isNull(schema.incident.resolvedAt) : undefined,
   );
@@ -124,14 +125,15 @@ export async function incidentRows(filter: { organizationId?: string; serviceId?
   }));
 }
 
-/** Monitors of an organization's services, for the Monitoring page. */
-export async function orgMonitors(organizationId: string) {
+/** Monitors of an organization's services, or of one project's. */
+export async function orgMonitors(organizationId: string, projectId?: string) {
   const rows = await db
-    .select({ monitor: schema.monitor, service: schema.service, project: schema.project })
+    .select({ monitor: schema.monitor, service: schema.service, project: schema.project, environmentName: schema.environment.name })
     .from(schema.monitor)
     .innerJoin(schema.service, eq(schema.monitor.serviceId, schema.service.id))
     .innerJoin(schema.project, eq(schema.service.projectId, schema.project.id))
-    .where(eq(schema.project.organizationId, organizationId));
+    .innerJoin(schema.environment, eq(schema.service.environmentId, schema.environment.id))
+    .where(and(eq(schema.project.organizationId, organizationId), projectId ? eq(schema.project.id, projectId) : undefined));
   const ids = rows.map((r) => r.monitor.id);
   const daily = ids.length
     ? await db
@@ -145,6 +147,7 @@ export async function orgMonitors(organizationId: string) {
       serviceName: r.service.name,
       projectId: r.project.id,
       projectName: r.project.name,
+      environmentName: r.environmentName,
       kind: r.monitor.kind,
       status: r.monitor.status,
       enabled: r.monitor.enabled,

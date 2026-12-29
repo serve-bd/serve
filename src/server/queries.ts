@@ -76,8 +76,8 @@ export async function recentDeployments(orgId: string, limit = 8, projectId?: st
     .limit(limit);
 }
 
-/** With `projectIds`, only entries of those projects (and organization-wide ones). */
-export async function recentActivity(orgId: string, limit = 12, projectIds: string[] | null = null) {
+/** With `projectIds`, only entries of those projects (and organization-wide ones); with `projectId`, only that project's. */
+export async function recentActivity(orgId: string, limit = 12, projectIds: string[] | null = null, projectId?: string) {
   return db
     .select({
       id: schema.activity.id,
@@ -94,6 +94,7 @@ export async function recentActivity(orgId: string, limit = 12, projectIds: stri
     .where(
       and(
         eq(schema.activity.organizationId, orgId),
+        projectId ? eq(schema.activity.projectId, projectId) : undefined,
         projectIds ? or(isNull(schema.activity.projectId), projectIds.length ? inArray(schema.activity.projectId, projectIds) : undefined) : undefined,
       ),
     )

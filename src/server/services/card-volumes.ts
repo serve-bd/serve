@@ -49,8 +49,9 @@ export function cardVolumes(
     if (v.kind === "bind") return [{ name: v.source, label: v.source, mountPath: v.mountPath, bytes: null, bind: true }];
     if (v.kind !== "volume") return [];
     const name = v.external ? v.source : volumeName(s.slug, v.source);
-    // Made outside Serve: its own name is the one people know.
-    const label = v.external ? v.source : `${s.name}-${v.source}`;
+    // Made outside Serve: its own name is the one people know. One Serve made (a version upgrade's copy) reads like the others.
+    const ours = volumeName(s.slug, "");
+    const label = !v.external ? `${s.name}-${v.source}` : v.source.startsWith(ours) ? `${s.name}-${v.source.slice(ours.length)}` : v.source;
     return [{ name, label, mountPath: v.mountPath, bytes: onServer.find((x) => x.name === name)?.bytes ?? null, bind: false }];
   });
 }

@@ -45,7 +45,7 @@ function dayLabel(date: Date, now: Date) {
  * Recent deployments on a rail, grouped by day in the viewer's timezone. Each stop is a status
  * light; the rail makes the order of what shipped readable at a glance.
  */
-export function DeployTimeline({ rows }: { rows: DeploymentTableRow[] }) {
+export function DeployTimeline({ rows, inProject }: { rows: DeploymentTableRow[] /** On a project's own page its name goes without saying. */; inProject?: boolean }) {
   // Grouped after mounting: the server does not know the viewer's timezone.
   const nowMs = useNow();
   const now = nowMs === null ? null : new Date(nowMs);
@@ -82,7 +82,8 @@ export function DeployTimeline({ rows }: { rows: DeploymentTableRow[] }) {
                       <span className="flex min-w-0 items-baseline gap-2 leading-5">
                         <span className="truncate text-sm font-medium text-fg">{d.serviceName}</span>
                         <span className="hidden truncate text-xs text-faint sm:inline">
-                          {d.projectName} · {d.environmentName ?? "production"}
+                          {!inProject && `${d.projectName} · `}
+                          {d.environmentName ?? "production"}
                         </span>
                       </span>
                       <span className="truncate text-xs text-muted-foreground">{d.commitMessage || (d.status === "failed" ? "Deployment failed" : "Redeployed")}</span>

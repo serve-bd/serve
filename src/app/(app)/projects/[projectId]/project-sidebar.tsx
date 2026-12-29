@@ -2,7 +2,7 @@
 
 import type * as React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Layers3, LayoutDashboard, Settings2, ShieldCheck, Variable } from "lucide-react";
+import { Activity, ArchiveRestore, CalendarClock, ChartLine, Globe, HeartPulse, Layers3, LayoutDashboard, Rocket, Settings2, ShieldCheck, Variable } from "lucide-react";
 import { useCan } from "@/components/permissions";
 import { useSidebarView } from "@/components/shell/sidebar-view";
 
@@ -25,7 +25,17 @@ export function ProjectSidebar({ projectId }: { projectId: string }) {
     back: { href: "/projects", label: "All projects" },
     title: "Project",
     groups: [
-      { items: [page("", "Services", <LayoutDashboard />)] },
+      { items: [page("", "Services", <LayoutDashboard />), page("/deployments", "Deployments", <Rocket />), page("/domains", "Domains", <Globe />)] },
+      {
+        title: "Monitor",
+        items: [
+          page("/uptime", "Uptime", <HeartPulse />),
+          page("/usage", "Usage", <ChartLine />),
+          ...(can("databases.backups") ? [page("/backups", "Backups", <ArchiveRestore />)] : []),
+          page("/tasks", "Scheduled tasks", <CalendarClock />),
+          page("/activity", "Activity", <Activity />),
+        ],
+      },
       ...(can("projects.manage")
         ? [
             {
@@ -34,7 +44,7 @@ export function ProjectSidebar({ projectId }: { projectId: string }) {
                 page("/settings", "General", <Settings2 />),
                 page("/settings/variables", "Shared variables", <Variable />),
                 page("/settings/environments", "Environments", <Layers3 />),
-                page("/settings/deploys", "Deploys", <ShieldCheck />),
+                page("/settings/deploys", "Deploy rules", <ShieldCheck />),
               ],
             },
           ]

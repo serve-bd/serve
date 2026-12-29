@@ -281,7 +281,8 @@ export async function widgetData(ctx: OrgContext, layout: DashboardLayout, proje
       list("builds", builds),
       when("incidents", () => incidents(ctx)),
       when("uptime", async () => (await orgMonitors(ctx.org.id)).filter((m) => ctx.canAccessProject(m.projectId))),
-      list("backups", backups),
+      // The same permission as a service's Backups page.
+      ctx.can("databases.backups") ? list("backups", backups) : null,
       when("certificates", () => certificates(ctx.org.id)),
       when("security", async () => {
         if (!ids.length) return { on: false, rows: [] };

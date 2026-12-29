@@ -176,6 +176,7 @@ export function renderMore(widget: Widget, data: WidgetData, limit: number): Rea
         </List>
       );
     case "backups":
+      if (data.backups === null) return null;
       return (
         <List widget={widget} rows={data.backups ?? []} limit={limit} empty="No databases yet.">
           {(b) => (

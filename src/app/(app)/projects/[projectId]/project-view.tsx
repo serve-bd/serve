@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 import { useCan } from "@/components/permissions";
 
 type Props = {
-  project: { id: string; name: string; description: string | null; color: string; groupServices: boolean };
+  project: { id: string; name: string; color: string; groupServices: boolean };
   environments: { id: string; name: string }[];
   environment: { id: string; name: string };
   initialServices: ServiceCardData[];
@@ -359,7 +359,7 @@ export function ProjectView({ project, environments, environment, initialService
         </div>
       ) : (
         <>
-          <PageHeader breadcrumbs={breadcrumbs} title={project.name} description={project.description} actions={actions} />
+          <PageHeader breadcrumbs={breadcrumbs} title={project.name} actions={actions} />
           <PageBody>
             {services.length || kept.length ? (
               <div className="flex flex-col gap-8">

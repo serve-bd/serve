@@ -23,7 +23,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[projectId
   const chosen = typeof view === "string" ? view : (await cookies()).get("serve-project-view")?.value;
   return (
     <ProjectView
-      project={{ id: project.id, name: project.name, description: project.description, color: project.color, groupServices: project.groupServices }}
+      project={{ id: project.id, name: project.name, color: project.color, groupServices: project.groupServices }}
       environments={envs.map((e) => ({ id: e.id, name: e.name }))}
       environment={{ id: current.id, name: current.name }}
       initialServices={services}

@@ -103,7 +103,7 @@ export async function recoverInterruptedDeployment(dep: { id: string; serviceId:
     .from(schema.service)
     .where(eq(schema.service.id, dep.serviceId));
   // A database cut off in the middle of a version upgrade has no network: its old version is put back.
-  if (service?.type === "database") await (await import("@/server/databases/pg-upgrade")).undoPgUpgrade(dep.serviceId, server);
+  if (service?.type === "database") await (await import("@/server/databases/pg-upgrade")).undoUpgrade(dep.serviceId, server);
   const containers = await listServiceContainers(dep.serviceId, true, d);
   if (service?.type !== "app" || service.currentDeploymentId === dep.id || !dep.startedAt) return containers.some((c) => c.State === "running");
   const since = dep.startedAt.getTime();
@@ -1291,8 +1291,8 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
   const server = await serverOf(service);
   const d = server.docker;
   // A version upgrade the worker was stopped in: the old version is put back before anything else.
-  const { undoPgUpgrade, upgradePgData } = await import("@/server/databases/pg-upgrade");
-  if (await undoPgUpgrade(service.id, server, log?.line)) service = (await db.query.service.findFirst({ where: eq(schema.service.id, service.id) })) ?? service;
+  const { undoUpgrade, upgradePgData } = await import("@/server/databases/pg-upgrade");
+  if (await undoUpgrade(service.id, server, log?.line)) service = (await db.query.service.findFirst({ where: eq(schema.service.id, service.id) })) ?? service;
   let cfg = service.database!;
   const engine = engines[cfg.engine];
   const serviceDir = server.paths.service(service.id);
@@ -1309,10 +1309,6 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
   }
   checkCancelled(signal);
 
-  // Generated files: configuration, initialization scripts and TLS certificates.
-  for (const dir of plan.resetDirs) await server.fs.rm(dir);
-  for (const f of plan.files) await server.fs.writeFile(f.path, f.content, f.mode);
-  if (plan.files.length) line(`Wrote ${plan.files.length} configuration file${plan.files.length === 1 ? "" : "s"}`);
   if (plan.tls) {
     await ensureDatabaseTls(server, service.id, [service.slug, "localhost", "127.0.0.1", server.row.publicIp ?? "", server.local ? "" : server.row.host], line);
     line(`TLS on (${cfg.tls?.mode === "require" ? "required" : "optional"} for clients)${plan.verified ? `, with the certificate of ${cfg.domain}` : ""}`);
@@ -1339,8 +1335,10 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
   const keptNames = kept.map((k) => k.name);
   for (const k of kept)
     line(`Warning: the old private hostname ${k.name} still works, because ${k.users.join(", ")} may use it. Redeploy ${k.users.length === 1 ? "it" : "them"} to use the new one.`);
-  // A new major version of PostgreSQL: its data is copied into the new format first.
-  const upgraded = cfg.engine === "postgres" && !handoff ? await upgradePgData(service, server, plan, serviceDir, { step: (s) => log?.step(s), line }, signal, keptNames) : null;
+  // A new version with another data format: it gets a copy of the data, checked before it takes over.
+  const { upgradeOnCopy, upgradesOnCopy } = await import("@/server/databases/copy-upgrade");
+  const upgrade = handoff ? null : cfg.engine === "postgres" ? upgradePgData : upgradesOnCopy(cfg.engine) ? upgradeOnCopy : null;
+  const upgraded = (await upgrade?.(service, server, plan, serviceDir, { step: (s) => log?.step(s), line }, signal, keptNames)) ?? null;
   if (upgraded) cfg = upgraded.database;
   // A database moved into a project keeps its data where it was: a volume or folder made outside Serve.
   const dataMount: VolumeMount = !cfg.dataVolume
@@ -1364,11 +1362,15 @@ export async function deployDatabase(service: Service, log: DeployLogger | null,
   const adoptPolicy = adopt ? await restartPolicyOf(d, adopt) : null;
   if (adopt) await retireOld(d, adopt, line, 60);
   try {
+    // Generated files: configuration and initialization scripts. After an upgrade, whose old version runs with the ones before.
+    for (const dir of plan.resetDirs) await server.fs.rm(dir);
+    for (const f of plan.files) await server.fs.writeFile(f.path, f.content, f.mode);
+    if (plan.files.length) line(`Wrote ${plan.files.length} configuration file${plan.files.length === 1 ? "" : "s"}`);
     await startDatabase();
     await upgraded?.finish();
   } catch (error) {
     if (upgraded)
-      await undoPgUpgrade(service.id, server, line, keptNames).catch((e: Error) => line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
+      await undoUpgrade(service.id, server, line, keptNames).catch((e: Error) => line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
     if (adopt) {
       await removeContainer(service.slug, 0, d);
       line(`Putting ${adopt.name} back`);

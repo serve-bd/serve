@@ -97,12 +97,15 @@ function useDbSave(props: DatabaseSettingsProps, what: string) {
   };
 }
 
-/** What a change of version does to the data. */
-function versionNote(engine: string, from: string, to: string) {
-  if (engine !== "postgres") return "A new major version may need a manual upgrade. Back up first.";
-  const [a, b] = [Number.parseInt(from, 10), Number.parseInt(to, 10)];
-  if (b > a) return `Serve copies the data to PostgreSQL ${b}, checks the copy, then switches. The database is offline until then. The old data is kept.`;
-  if (b < a) return `PostgreSQL ${b} cannot open data from PostgreSQL ${a}. The database stays on ${a}.`;
+/** What a change of version does to the data. `versions`: newest first. */
+function versionNote(engine: string, label: string, versions: string[], from: string, to: string) {
+  if (!["postgres", "mysql", "mariadb", "mongodb"].includes(engine)) return "A new major version may need a manual upgrade. Back up first.";
+  const [a, b] = [Number.parseFloat(from), Number.parseFloat(to)];
+  if (b < a) return `${label} ${b} cannot open data from ${label} ${a}. The database stays on ${a}.`;
+  // MySQL and MongoDB go one version at a time.
+  const [i, j] = [versions.indexOf(from), versions.indexOf(to)];
+  if ((engine === "mysql" || engine === "mongodb") && i - j > 1) return `Upgrade to ${versions[i - 1]} first. ${label} cannot skip a version.`;
+  if (b > a) return `Serve copies the data to ${label} ${b}, checks the copy, then switches. The database is offline until then. The old data is kept.`;
   return undefined;
 }
 
@@ -141,7 +144,7 @@ function DetailsSection(props: DatabaseSettingsProps) {
               />
             </Field>
             {v.mode === "official" ? (
-              <Field label="Version" description={versionNote(config.engine, config.version, v.version)}>
+              <Field label="Version" description={versionNote(config.engine, engine.label, engine.versions, config.version, v.version)}>
                 <Select value={v.version} onValueChange={(x) => set({ version: x })} options={engine.versions.map((x) => ({ value: x, label: `${engine.image}:${x}` }))} />
               </Field>
             ) : (

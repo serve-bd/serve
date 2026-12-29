@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import path from "node:path";
 import { PassThrough, type Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { and, eq, or } from "drizzle-orm";
@@ -10,7 +11,7 @@ import { execExitCode, LABEL, removeContainer } from "@/server/docker/client";
 import { ensureEnvNetwork, envNetworkName } from "@/server/docker/networks";
 import { newId } from "@/server/id";
 import type { ServerCtx } from "@/server/servers/context";
-import type { DatabaseConfig } from "@/server/services/types";
+import type { DatabaseConfig, DbEngine } from "@/server/services/types";
 import { engines, pgDbname } from "./engines";
 import type { DatabasePlan } from "./options";
 
@@ -24,12 +25,16 @@ import type { DatabasePlan } from "./options";
 
 type Service = typeof schema.service.$inferSelect;
 
-const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
+export const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 /** The new version while it is filled, and the old container between the switch and the new one's first start. */
-const newName = (s: Service) => `${s.slug}-upgrade`;
+export const newName = (s: Service) => `${s.slug}-upgrade`;
 /** Old private hostnames the database still answers to (see oldNames), noted on the new version while it is filled. */
-const NAMES_LABEL = "serve.old-names";
+export const NAMES_LABEL = "serve.old-names";
 const oldName = (s: Service) => `${s.slug}-before-upgrade`;
+/** What works on the copy before the new version starts on it (MySQL, MariaDB, MongoDB: see copy-upgrade.ts). */
+export const stepName = (s: Service) => `${s.slug}-upgrade-step`;
+/** The old version's configuration file, kept beside the new one until the new version is up. */
+export const keptFile = (file: string) => `${file}.before-upgrade`;
 
 /** Tables, sequences and the like that belong to the user: not PostgreSQL's own, nor an extension's. */
 const OWN = (table: string, oid: string) =>
@@ -55,9 +60,9 @@ export function inventoryDifference(before: string, after: string): string | nul
 }
 
 /** The version setting (or custom image) that runs this image again. */
-export function versionOfImage(ref: string): Pick<DatabaseConfig, "version" | "image"> | { image: string } {
+export function versionOfImage(ref: string, engine: DbEngine = "postgres"): Pick<DatabaseConfig, "version" | "image"> | { image: string } {
   const [name, tag] = [ref.slice(0, ref.lastIndexOf(":")), ref.slice(ref.lastIndexOf(":") + 1)];
-  return name === engines.postgres.image && engines.postgres.versions.includes(tag) ? { version: tag, image: null } : { image: ref };
+  return name === engines[engine].image && engines[engine].versions.includes(tag) ? { version: tag, image: null } : { image: ref };
 }
 
 const envOf = (info: { Config: { Env?: string[] | null } }, key: string) => info.Config.Env?.find((e) => e.startsWith(`${key}=`))?.slice(key.length + 1);
@@ -92,12 +97,13 @@ async function* stdoutOf(stream: Readable, onStderr: (text: string) => void) {
 }
 
 /** A command that ran and said why it failed (a pipe that closed says nothing). */
-class CommandError extends Error {}
+export class CommandError extends Error {}
 
-type Side = { d: Docker; c: Docker.Container; user: string; password: string; signal?: AbortSignal };
+/** A version of the database, and how its admin signs in (`env`: for the commands run in it). */
+export type Side = { c: Docker.Container; env: string[]; password: string; signal?: AbortSignal };
 
-/** Runs a shell command as PostgreSQL's admin; `input` goes to its stdin. Its output, or an error with what it said. */
-async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?: (output: AsyncIterable<Buffer>) => Promise<void>) {
+/** Runs a shell command as the database's admin; `input` goes to its stdin. Its output, or an error with what it said. */
+export async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?: (output: AsyncIterable<Buffer>) => Promise<void>) {
   s.signal?.throwIfAborted();
   // Docker keeps the connection open, for up to a minute, when a command fails before it read all its
   // input. So the command says itself that it failed.
@@ -107,7 +113,7 @@ async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?
     AttachStdin: !!input,
     AttachStdout: true,
     AttachStderr: true,
-    Env: [`PGPASSWORD=${s.password}`, `PGUSER=${s.user}`, "PGOPTIONS=-c synchronous_commit=off"],
+    Env: s.env,
   });
   const stream = (await exec.start({ hijack: true, stdin: !!input })) as unknown as Readable & NodeJS.WritableStream;
   const stop = () => stream.destroy(new Error("Deployment cancelled"));
@@ -148,7 +154,7 @@ async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?
     const code = await execExitCode(exec, 60_000);
     if (code !== 0) {
       const lines = errors.replaceAll(s.password, "***").trim().split("\n");
-      const at = lines.findIndex((l) => /ERROR|FATAL|error:/.test(l));
+      const at = lines.findIndex((l) => /ERROR|FATAL|[Ee]rror:/.test(l));
       throw new CommandError(lines.slice(Math.max(0, at), Math.max(0, at) + 3).join("\n") || `The command stopped with code ${code}.`);
     }
     if (unwritten) throw unwritten;
@@ -160,28 +166,28 @@ async function run(s: Side, command: string, input?: AsyncIterable<Buffer>, out?
 
 const psql = (database: string) => `psql -X -A -t -q -v ON_ERROR_STOP=1 -d ${q(pgDbname(database))}`;
 const query = async (s: Side, database: string, sql: string) => (await run(s, `printf '%s' ${q(sql)} | ${psql(database)}`)).trim();
-const linesOf = (text: string) => text.split("\n").filter(Boolean);
+export const linesOf = (text: string) => text.split("\n").filter(Boolean);
 
-async function waitReady(s: Side, what: string) {
-  for (const started = Date.now(); Date.now() - started < 180_000; ) {
+/** `ready` asks over TCP: while the image sets up its data, its server answers on the socket only. */
+export async function waitReady(s: Side, what: string, ready = "pg_isready -q -h 127.0.0.1", minutes = 3) {
+  for (const started = Date.now(); Date.now() - started < minutes * 60_000; ) {
     s.signal?.throwIfAborted();
-    // Over TCP: while the image sets up its data, its server answers on the socket only.
     if (
-      await run(s, "pg_isready -q -h 127.0.0.1").then(
+      await run(s, ready).then(
         () => true,
         () => false,
       )
     )
       return;
     const { State } = await s.c.inspect();
-    if (!State.Running) {
+    if (!State.Running || State.Restarting) {
       const logs = (await s.c.logs({ stdout: true, stderr: true, tail: 12 })) as unknown as Buffer;
       const { demuxDockerBuffer } = await import("@/server/docker/client");
       throw new Error(`${what} did not start:\n${demuxDockerBuffer(logs).trim()}`);
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
-  throw new Error(`${what} did not accept connections within 3 minutes.`);
+  throw new Error(`${what} did not accept connections within ${minutes} minutes.`);
 }
 
 /** Everything both versions must agree on. */
@@ -226,7 +232,7 @@ async function connect(service: Service, server: ServerCtx, c: Docker.Container,
  * Puts the old database back after an upgrade that failed or was cut off by a restart: read from
  * what is on the server, so it needs nothing the stopped process knew. False: there was nothing to put back.
  */
-export function undoPgUpgrade(serviceId: string, server: ServerCtx, line: (s: string) => void = () => {}, keptNames?: string[]): Promise<boolean> {
+export function undoUpgrade(serviceId: string, server: ServerCtx, line: (s: string) => void = () => {}, keptNames?: string[]): Promise<boolean> {
   // A deploy past its time limit is undone by itself and by the worker: once is enough.
   let undo = undoing.get(serviceId);
   if (!undo) {
@@ -236,13 +242,18 @@ export function undoPgUpgrade(serviceId: string, server: ServerCtx, line: (s: st
   return undo;
 }
 
+/** The engines whose data is copied for a new version. */
+const UPGRADES: DbEngine[] = ["postgres", "mysql", "mariadb", "mongodb"];
+/** Where the data volume is mounted, for the engines other than PostgreSQL (whose containers say it: PGDATA). */
+export const dataPathOf = (cfg: DatabaseConfig) => (cfg.dataMountPath?.trim() || engines[cfg.engine].dataPath).replace(/\/+$/, "");
+
 const undoing = new Map<string, Promise<boolean>>();
 
 async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) => void, knownNames?: string[]) {
   const d = server.docker;
   const [service] = await db.select().from(schema.service).where(eq(schema.service.id, serviceId));
   const cfg = service?.database;
-  if (cfg?.engine !== "postgres") return false;
+  if (!cfg || !UPGRADES.includes(cfg.engine)) return false;
   const look = async (name: string) => {
     const info = await d
       .getContainer(name)
@@ -255,9 +266,13 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
   };
   const [filling, renamed, current] = [await look(newName(service)), await look(oldName(service)), await look(service.slug)];
   if (!filling && !renamed) return false;
-  // The innermost volume that holds the data: the images also declare one around it.
+  // The innermost volume that holds the data: PostgreSQL's images also declare one around it.
   const mountOf = (i: Docker.ContainerInspectInfo) =>
-    i.Mounts.filter((m) => m.Type === "volume" && (envOf(i, "PGDATA") ?? "/").startsWith(m.Destination)).sort((x, y) => y.Destination.length - x.Destination.length)[0]?.Name;
+    i.Mounts.filter((m) => m.Type === "volume" && (cfg.engine === "postgres" ? (envOf(i, "PGDATA") ?? "/").startsWith(m.Destination) : m.Destination === dataPathOf(cfg))).sort(
+      (x, y) => y.Destination.length - x.Destination.length,
+    )[0]?.Name;
+  const config = engines[cfg.engine].config;
+  const configFile = config.kind === "file" ? path.posix.join(server.paths.service(service.id), "config", config.file) : null;
   // Cut off after the switch: the new version may be up, with new data already. Then the upgrade is
   // done, and only the old container is left. It gets a minute to answer before the old one returns.
   if (renamed && current?.State.Running && cfg.dataVolume && mountOf(current) === cfg.dataVolume) {
@@ -267,6 +282,7 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
       if (State.Health?.Status === "healthy") {
         if (filling) await d.getContainer(filling.Id).remove({ force: true, v: true });
         await d.getContainer(renamed.Id).remove({ force: true, v: false });
+        if (configFile) await server.fs.rm(keptFile(configFile));
         return false;
       }
       await new Promise((r) => setTimeout(r, 1000));
@@ -281,6 +297,8 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
   const oldVolume = mountOf(old);
   const unused = new Set([filling && mountOf(filling), renamed && cfg.dataVolume].filter((v): v is string => !!v && v !== oldVolume));
   // v: the unnamed volumes the image declares, never a named one.
+  const step = await look(stepName(service));
+  if (step) await d.getContainer(step.Id).remove({ force: true, v: true });
   if (filling) await d.getContainer(filling.Id).remove({ force: true, v: true });
   if (renamed) {
     if (current) await removeContainer(service.slug, 30, d);
@@ -288,7 +306,7 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
   }
   await db.transaction(async (tx) => {
     const [row] = await tx.select({ database: schema.service.database }).from(schema.service).where(eq(schema.service.id, service.id)).for("update");
-    const next = { ...row.database!, ...versionOfImage(old.Config.Image) };
+    const next = { ...row.database!, ...versionOfImage(old.Config.Image, cfg.engine) };
     if (renamed && oldVolume) {
       const [kept] = await tx
         .delete(schema.keptDatabase)
@@ -303,6 +321,11 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
     }
     await tx.update(schema.service).set({ database: next }).where(eq(schema.service.id, service.id));
   });
+  if (renamed && configFile) {
+    const was = await server.fs.readFile(keptFile(configFile)).catch(() => null);
+    if (was !== null) await server.fs.writeFile(configFile, was, 0o644);
+    await server.fs.rm(keptFile(configFile));
+  }
   const c = d.getContainer(old.Id);
   await connect(service, server, c, keptNames);
   // A restart, not only a start: the published port opens again with the networks.
@@ -314,6 +337,127 @@ async function undoNow(serviceId: string, server: ServerCtx, line: (s: string) =
       .catch((e: Error) => line(`Warning: the unfinished copy in volume ${v} was not removed: ${e.message}`));
   line("The old version runs again with all its data");
   return true;
+}
+
+/** The version setting back to what the old container runs. */
+export async function keepOldSetting(service: Service, image: string) {
+  const [row] = await db.select({ database: schema.service.database }).from(schema.service).where(eq(schema.service.id, service.id));
+  if (row?.database)
+    await db
+      .update(schema.service)
+      .set({ database: { ...row.database, ...versionOfImage(image, row.database.engine) } })
+      .where(eq(schema.service.id, service.id));
+}
+
+/** Refuses data Serve cannot copy, and a copy while a backup or restore runs. */
+export async function assertCopyable(service: Service) {
+  if (service.database!.dataVolume?.startsWith("/")) throw new Error("The data is in a folder of the server. Serve upgrades data in Docker volumes only.");
+  const busy = await db
+    .select({ id: schema.backup.id })
+    .from(schema.backup)
+    .where(and(eq(schema.backup.serviceId, service.id), or(eq(schema.backup.status, "running"), eq(schema.backup.restoreStatus, "running"))));
+  if (busy.length) throw new Error("A backup or restore of this database is running. Deploy again when it is done.");
+}
+
+export const mb = (n: number) => `${Math.ceil(n / 1024 / 1024).toLocaleString("en")} MB`;
+
+/** Refuses a copy of `size` bytes that does not fit on the disk that holds `dir`. */
+export async function assertSpace(s: Side, dir: string, size: number) {
+  const free = Number((await run(s, `df -Pk ${q(dir)} | awk 'NR == 2 { print $4 }'`)).trim()) * 1024;
+  const needed = size * 1.2 + 300 * 1024 * 1024;
+  if (free < needed) throw new Error(`The copy needs ${mb(needed)} of free disk space, and the server has ${mb(free)}.`);
+}
+
+/** The new version's container on its own volume, without a network: nothing reaches it before the switch. */
+export async function createFilling(
+  service: Service,
+  server: ServerCtx,
+  plan: Pick<DatabasePlan, "image" | "env" | "cmd" | "binds" | "dataMountPath">,
+  volume: string,
+  serviceDir: string,
+  keptNames: string[],
+  opts: { name?: string; hosts?: string[]; readOnlyExtras?: boolean; container?: Partial<Docker.ContainerCreateOptions> } = {},
+) {
+  const spec = createSpec({
+    name: opts.name ?? newName(service),
+    image: plan.image,
+    slug: service.slug,
+    serviceId: service.id,
+    kind: "upgrade",
+    env: plan.env,
+    cmd: plan.cmd,
+    extraBinds: plan.binds.filter((b) => !b.includes(":/docker-entrypoint-initdb.d")),
+    serviceDir,
+    runtime: { ...service.runtime, port: null, command: null, ports: [], restartPolicy: "no", volumes: [] },
+    aliases: [],
+    network: "none",
+  });
+  const extra = service.runtime.volumes
+    .filter((v) => !(v.kind === "volume" && v.source === "data" && !v.external))
+    .map((v) => (opts.readOnlyExtras ? { ...v, readOnly: true } : v));
+  return server.docker.createContainer({
+    ...spec,
+    ...opts.container,
+    Labels: { ...spec.Labels, [NAMES_LABEL]: keptNames.join(",") },
+    NetworkingConfig: undefined,
+    HostConfig: {
+      ...spec.HostConfig,
+      NetworkMode: "none",
+      ExtraHosts: opts.hosts?.map((h) => `${h}:127.0.0.1`),
+      Dns: undefined,
+      DnsSearch: undefined,
+      DnsOptions: undefined,
+      Binds: [`${volume}:${plan.dataMountPath}`, ...mountBinds(service.slug, extra, serviceDir), ...(spec.HostConfig?.Binds ?? [])],
+    },
+  });
+}
+
+/** The new version (stopped, with everything copied) takes the old one's place; the old volume becomes kept data. */
+export async function switchOver(service: Service, server: ServerCtx, old: Docker.Container, oldImage: string, fresh: Docker.Container, volume: string, line: (s: string) => void) {
+  const cfg = service.database!;
+  await old.rename({ name: oldName(service) });
+  const oldVolume = cfg.dataVolume || volumeName(service.slug, "data");
+  const [project] = await db.select({ organizationId: schema.project.organizationId }).from(schema.project).where(eq(schema.project.id, service.projectId));
+  const was = versionOfImage(oldImage, cfg.engine);
+  const next = await db.transaction(async (tx) => {
+    await tx.insert(schema.keptDatabase).values({
+      id: newId(),
+      organizationId: project.organizationId,
+      serverId: service.serverId,
+      name: service.name,
+      engine: cfg.engine,
+      version: "version" in was ? was.version : cfg.version,
+      image: was.image ?? null,
+      username: cfg.username,
+      password: cfg.password,
+      database: cfg.database,
+      volume: oldVolume,
+      owned: !cfg.dataVolume || !!cfg.dataVolumeOwned,
+      dataMountPath: cfg.dataMountPath ?? null,
+      pgdata: cfg.pgdata ?? null,
+      projectId: service.projectId,
+      environmentId: service.environmentId,
+    });
+    const [row] = await tx.select({ database: schema.service.database }).from(schema.service).where(eq(schema.service.id, service.id)).for("update");
+    const database = { ...row.database!, dataVolume: volume, dataVolumeOwned: true };
+    await tx.update(schema.service).set({ database }).where(eq(schema.service.id, service.id));
+    return database;
+  });
+  await fresh.remove({ v: true });
+  return {
+    database: { ...cfg, dataVolume: next.dataVolume, dataVolumeOwned: true },
+    finish: async () => {
+      await removeContainer(oldName(service), 0, server.docker);
+      line(`The old data stays in volume ${oldVolume}. Delete it on the project page when you do not need it any more.`);
+    },
+  };
+}
+
+/** A failed upgrade: the old version runs again and is what the settings say. */
+export async function giveUp(service: Service, server: ServerCtx, oldImage: string, line: (s: string) => void, keptNames: string[]) {
+  await undoUpgrade(service.id, server, line, keptNames).catch((e: Error) => line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
+  // Failed before there was anything to undo: only the version setting goes back.
+  await keepOldSetting(service, oldImage);
 }
 
 /**
@@ -341,29 +485,21 @@ export async function upgradePgData(
   const to = Number.parseInt(envOf(await d.getImage(plan.image).inspect(), "PG_MAJOR") ?? "", 10);
   const from = await dataMajor(old, envOf(info, "PGDATA") ?? plan.env.PGDATA);
   if (!to || !from || to === from) return null;
-  const keepOldSetting = async () => {
-    const [row] = await db.select({ database: schema.service.database }).from(schema.service).where(eq(schema.service.id, service.id));
-    if (row?.database)
-      await db
-        .update(schema.service)
-        .set({ database: { ...row.database, ...versionOfImage(info.Config.Image) } })
-        .where(eq(schema.service.id, service.id));
-  };
   if (to < from) {
-    await keepOldSetting();
+    await keepOldSetting(service, info.Config.Image);
     throw new Error(`The data is from PostgreSQL ${from}, and PostgreSQL ${to} cannot open it. Nothing was changed: the database stays on ${from}.`);
   }
 
   log.step(`Upgrading the data from PostgreSQL ${from} to ${to}`);
-  const side = (c: Docker.Container): Side => ({ d, c, user: cfg.username, password: plan.creds.password, signal });
+  const side = (c: Docker.Container): Side => ({
+    c,
+    env: [`PGPASSWORD=${plan.creds.password}`, `PGUSER=${cfg.username}`, "PGOPTIONS=-c synchronous_commit=off"],
+    password: plan.creds.password,
+    signal,
+  });
   const a = side(old);
   try {
-    if (cfg.dataVolume?.startsWith("/")) throw new Error("The data is in a folder of the server. Serve upgrades data in Docker volumes only.");
-    const busy = await db
-      .select({ id: schema.backup.id })
-      .from(schema.backup)
-      .where(and(eq(schema.backup.serviceId, service.id), or(eq(schema.backup.status, "running"), eq(schema.backup.restoreStatus, "running"))));
-    if (busy.length) throw new Error("A backup or restore of this database is running. Deploy again when it is done.");
+    await assertCopyable(service);
     if (!info.State.Running) await old.start();
     await waitReady(a, `PostgreSQL ${from}`);
 
@@ -374,43 +510,12 @@ export async function upgradePgData(
     const logical = await query(a, "postgres", "SELECT (SELECT count(*) FROM pg_replication_slots WHERE slot_type = 'logical') + (SELECT count(*) FROM pg_subscription)");
     if (logical !== "0") throw new Error("This database uses logical replication, which a copy would break. Remove its slots and subscriptions first.");
     const size = Number(await query(a, "postgres", "SELECT sum(pg_database_size(oid)) FROM pg_database"));
-    const free = Number((await run(a, `df -Pk ${q(envOf(info, "PGDATA") ?? plan.env.PGDATA)} | awk 'NR == 2 { print $4 }'`)).trim()) * 1024;
-    const mb = (n: number) => `${Math.ceil(n / 1024 / 1024).toLocaleString("en")} MB`;
-    const needed = size * 1.2 + 300 * 1024 * 1024;
-    if (free < needed) throw new Error(`The copy needs ${mb(needed)} of free disk space, and the server has ${mb(free)}.`);
+    await assertSpace(a, envOf(info, "PGDATA") ?? plan.env.PGDATA, size);
 
     // The new version, empty, with the database's own settings: one it cannot start with shows now.
     const volume = volumeName(service.slug, `data-v${to}-${crypto.randomBytes(3).toString("hex")}`);
-    const spec = createSpec({
-      name: newName(service),
-      image: plan.image,
-      slug: service.slug,
-      serviceId: service.id,
-      kind: "upgrade",
-      // The databases come with the copy.
-      env: { ...plan.env, POSTGRES_DB: "postgres" },
-      cmd: plan.cmd,
-      extraBinds: plan.binds.filter((b) => !b.includes(":/docker-entrypoint-initdb.d")),
-      serviceDir,
-      runtime: { ...service.runtime, port: null, command: null, ports: [], restartPolicy: "no", volumes: [] },
-      aliases: [],
-      network: "none",
-    });
-    const extra = service.runtime.volumes.filter((v) => !(v.kind === "volume" && v.source === "data" && !v.external));
-    const fresh = await d.createContainer({
-      ...spec,
-      Labels: { ...spec.Labels, [NAMES_LABEL]: keptNames.join(",") },
-      NetworkingConfig: undefined,
-      HostConfig: {
-        ...spec.HostConfig,
-        NetworkMode: "none",
-        ExtraHosts: undefined,
-        Dns: undefined,
-        DnsSearch: undefined,
-        DnsOptions: undefined,
-        Binds: [`${volume}:${plan.dataMountPath}`, ...mountBinds(service.slug, extra, serviceDir), ...(spec.HostConfig?.Binds ?? [])],
-      },
-    });
+    // The databases come with the copy.
+    const fresh = await createFilling(service, server, { ...plan, env: { ...plan.env, POSTGRES_DB: "postgres" } }, volume, serviceDir, keptNames);
     const b = side(fresh);
     await fresh.start();
     await waitReady(b, `PostgreSQL ${to}`);
@@ -476,46 +581,9 @@ export async function upgradePgData(
     log.step(`Switching to PostgreSQL ${to}`);
     await fresh.stop({ t: 120 });
     await old.stop({ t: 120 });
-    await old.rename({ name: oldName(service) });
-    const oldVolume = cfg.dataVolume || volumeName(service.slug, "data");
-    const [project] = await db.select({ organizationId: schema.project.organizationId }).from(schema.project).where(eq(schema.project.id, service.projectId));
-    const was = versionOfImage(info.Config.Image);
-    const next = await db.transaction(async (tx) => {
-      await tx.insert(schema.keptDatabase).values({
-        id: newId(),
-        organizationId: project.organizationId,
-        serverId: service.serverId,
-        name: service.name,
-        engine: "postgres",
-        version: "version" in was ? was.version : cfg.version,
-        image: was.image ?? null,
-        username: cfg.username,
-        password: cfg.password,
-        database: cfg.database,
-        volume: oldVolume,
-        owned: !cfg.dataVolume || !!cfg.dataVolumeOwned,
-        dataMountPath: cfg.dataMountPath ?? null,
-        pgdata: cfg.pgdata ?? null,
-        projectId: service.projectId,
-        environmentId: service.environmentId,
-      });
-      const [row] = await tx.select({ database: schema.service.database }).from(schema.service).where(eq(schema.service.id, service.id)).for("update");
-      const database = { ...row.database!, dataVolume: volume, dataVolumeOwned: true };
-      await tx.update(schema.service).set({ database }).where(eq(schema.service.id, service.id));
-      return database;
-    });
-    await fresh.remove({ v: true });
-    return {
-      database: { ...cfg, dataVolume: next.dataVolume, dataVolumeOwned: true },
-      finish: async () => {
-        await removeContainer(oldName(service), 0, d);
-        log.line(`The old data stays in volume ${oldVolume}. Delete it on the project page when you do not need it any more.`);
-      },
-    };
+    return await switchOver(service, server, old, info.Config.Image, fresh, volume, log.line);
   } catch (error) {
-    await undoPgUpgrade(service.id, server, log.line, keptNames).catch((e: Error) => log.line(`Warning: the old version was not put back: ${e.message}. Its data is untouched.`));
-    // Failed before there was anything to undo: only the version setting goes back.
-    await keepOldSetting();
+    await giveUp(service, server, info.Config.Image, log.line, keptNames);
     throw error;
   }
 }

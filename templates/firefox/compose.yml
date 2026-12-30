@@ -1,6 +1,6 @@
 services:
   firefox:
-    image: jlesage/firefox:v26.09.1
+    image: jlesage/firefox:v26.12.2
     restart: unless-stopped
     shm_size: 2gb
     environment:

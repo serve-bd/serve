@@ -1,6 +1,6 @@
 services:
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6
     restart: unless-stopped
     environment:
       PAPERLESS_REDIS: redis://redis:6379

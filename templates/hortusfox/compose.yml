@@ -1,6 +1,6 @@
 services:
   hortusfox:
-    image: ghcr.io/danielbrendel/hortusfox-web:latest
+    image: ghcr.io/danielbrendel/hortusfox-web:v6.6
     restart: unless-stopped
     environment:
       APP_ADMIN_EMAIL: ${ADMIN_EMAIL}

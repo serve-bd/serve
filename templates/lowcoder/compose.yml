@@ -1,7 +1,7 @@
 services:
   # All in one: frontend, API, node service, MongoDB and Redis in one container.
   lowcoder:
-    image: lowcoderorg/lowcoder-ce:latest
+    image: lowcoderorg/lowcoder-ce:3.0.2
     restart: unless-stopped
     environment:
       LOWCODER_REDIS_ENABLED: "true"

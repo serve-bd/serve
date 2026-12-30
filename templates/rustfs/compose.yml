@@ -1,6 +1,6 @@
 services:
   rustfs:
-    image: rustfs/rustfs:1.0.1
+    image: rustfs/rustfs:1.1.0
     restart: unless-stopped
     environment:
       RUSTFS_VOLUMES: /data

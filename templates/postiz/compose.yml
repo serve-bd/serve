@@ -1,6 +1,6 @@
 services:
   postiz:
-    image: ghcr.io/gitroomhq/postiz-app:v2.25.0
+    image: ghcr.io/gitroomhq/postiz-app:v2.31.0
     restart: unless-stopped
     environment:
       MAIN_URL: ${PUBLIC_URL}
@@ -30,7 +30,7 @@ services:
         condition: service_healthy
   # Runs Postiz's scheduled jobs; stores its state in the same PostgreSQL server.
   temporal:
-    image: temporalio/auto-setup:1.28.1
+    image: temporalio/auto-setup:1.29.3
     restart: unless-stopped
     environment:
       DB: postgres12
@@ -55,7 +55,7 @@ services:
         condition: service_healthy
   # Search index for Temporal's workflow visibility.
   elasticsearch:
-    image: elasticsearch:7.17.27
+    image: elasticsearch:7.17.28
     restart: unless-stopped
     environment:
       discovery.type: single-node

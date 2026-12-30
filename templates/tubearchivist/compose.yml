@@ -1,6 +1,6 @@
 services:
   tubearchivist:
-    image: bbilly1/tubearchivist:latest
+    image: bbilly1/tubearchivist:v0.6.1
     restart: unless-stopped
     environment:
       ES_URL: http://elasticsearch:9200
@@ -21,7 +21,7 @@ services:
       redis:
         condition: service_healthy
   elasticsearch:
-    image: bbilly1/tubearchivist-es:latest
+    image: bbilly1/tubearchivist-es:9.5.5
     restart: unless-stopped
     environment:
       ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}

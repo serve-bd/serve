@@ -1,6 +1,6 @@
 services:
   goatcounter:
-    image: arp242/goatcounter:latest
+    image: arp242/goatcounter:2.7
     restart: unless-stopped
     volumes:
       - goatcounter-data:/home/goatcounter/goatcounter-data

@@ -1,6 +1,6 @@
 services:
   esphome:
-    image: esphome/esphome:2026.9
+    image: esphome/esphome:2026.12
     restart: unless-stopped
     environment:
       USERNAME: ${ESPHOME_USERNAME}

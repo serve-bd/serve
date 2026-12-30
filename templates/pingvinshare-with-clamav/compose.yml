@@ -13,7 +13,7 @@ services:
         condition: service_healthy
   # Scans every upload; the first start can take a minute or two.
   clamav:
-    image: clamav/clamav:stable
+    image: clamav/clamav:1.5
     restart: unless-stopped
     volumes:
       - clamav-data:/var/lib/clamav

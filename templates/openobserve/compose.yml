@@ -1,6 +1,6 @@
 services:
   openobserve:
-    image: public.ecr.aws/zinclabs/openobserve:latest
+    image: public.ecr.aws/zinclabs/openobserve:v1.3.0
     restart: unless-stopped
     environment:
       ZO_ROOT_USER_EMAIL: ${ADMIN_EMAIL}

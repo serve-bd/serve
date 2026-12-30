@@ -1,6 +1,6 @@
 services:
   gowa:
-    image: aldinokemal2104/go-whatsapp-web-multidevice:v9.6.0
+    image: aldinokemal2104/go-whatsapp-web-multidevice:v9.12.4
     restart: unless-stopped
     command: rest
     environment:

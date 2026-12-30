@@ -1,6 +1,6 @@
 services:
   wakapi:
-    image: ghcr.io/muety/wakapi:latest
+    image: ghcr.io/muety/wakapi:2
     restart: unless-stopped
     environment:
       WAKAPI_PUBLIC_URL: ${PUBLIC_URL}

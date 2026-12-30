@@ -1,4 +1,4 @@
 services:
   big-agi:
-    image: ghcr.io/enricoros/big-agi:latest
+    image: ghcr.io/enricoros/big-agi:2.2.0
     restart: unless-stopped

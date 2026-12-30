@@ -1,6 +1,6 @@
 services:
   spliit:
-    image: ghcr.io/spliit-app/spliit:latest
+    image: ghcr.io/spliit-app/spliit:1.30.0
     restart: unless-stopped
     environment:
       POSTGRES_PRISMA_URL: postgresql://spliit:${POSTGRES_PASSWORD}@postgres:5432/spliit

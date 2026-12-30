@@ -1,6 +1,6 @@
 services:
   lubelogger:
-    image: ghcr.io/hargata/lubelogger:latest
+    image: ghcr.io/hargata/lubelogger:v1.7.6
     restart: unless-stopped
     environment:
       LC_ALL: en_US.UTF-8

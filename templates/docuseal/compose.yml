@@ -1,6 +1,6 @@
 services:
   app:
-    image: docuseal/docuseal:latest
+    image: docuseal/docuseal:3.4.5
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://docuseal:${DB_PASSWORD}@postgres:5432/docuseal

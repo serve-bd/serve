@@ -6,7 +6,7 @@ x-penpot-flags: &penpot-flags
 services:
   # The service names penpot-backend and penpot-exporter are the addresses the frontend expects.
   penpot-frontend:
-    image: penpotapp/frontend:latest
+    image: penpotapp/frontend:2.19
     restart: unless-stopped
     environment: *penpot-flags
     volumes:
@@ -15,7 +15,7 @@ services:
       - penpot-backend
       - penpot-exporter
   penpot-backend:
-    image: penpotapp/backend:latest
+    image: penpotapp/backend:2.19
     restart: unless-stopped
     environment:
       <<: *penpot-flags
@@ -35,7 +35,7 @@ services:
       valkey:
         condition: service_healthy
   penpot-exporter:
-    image: penpotapp/exporter:latest
+    image: penpotapp/exporter:2.19
     restart: unless-stopped
     environment:
       <<: *penpot-flags

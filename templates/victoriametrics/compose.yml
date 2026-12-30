@@ -1,6 +1,6 @@
 services:
   victoriametrics:
-    image: victoriametrics/victoria-metrics:latest
+    image: victoriametrics/victoria-metrics:v1.159.0
     restart: unless-stopped
     command:
       - -storageDataPath=/storage

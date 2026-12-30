@@ -1,6 +1,6 @@
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: docker.n8n.io/n8nio/n8n:3.7.7
     restart: unless-stopped
     environment:
       DB_TYPE: postgresdb
@@ -24,7 +24,7 @@ services:
       redis:
         condition: service_healthy
   worker:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: docker.n8n.io/n8nio/n8n:3.7.7
     restart: unless-stopped
     command: worker
     environment:

@@ -1,6 +1,6 @@
 services:
   rspamd:
-    image: rspamd/rspamd:latest
+    image: rspamd/rspamd:4
     restart: unless-stopped
     environment:
       # Read by the controller config below as env.CONTROLLER_PASSWORD.

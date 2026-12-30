@@ -1,6 +1,6 @@
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:release
+    image: ghcr.io/immich-app/immich-server:v4
     restart: unless-stopped
     environment:
       DB_HOSTNAME: database
@@ -16,7 +16,7 @@ services:
       database:
         condition: service_healthy
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:release
+    image: ghcr.io/immich-app/immich-machine-learning:v4
     restart: unless-stopped
     volumes:
       - immich-model-cache:/cache

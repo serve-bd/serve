@@ -1,6 +1,6 @@
 services:
   wallos:
-    image: bellamy/wallos:latest
+    image: bellamy/wallos:6.2.1
     restart: unless-stopped
     environment:
       TZ: Etc/UTC

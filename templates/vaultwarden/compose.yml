@@ -1,6 +1,6 @@
 services:
   vaultwarden:
-    image: vaultwarden/server:latest
+    image: vaultwarden/server:1.38.0
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN}

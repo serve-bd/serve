@@ -1,6 +1,6 @@
 services:
   peertube:
-    image: chocobozzz/peertube:production
+    image: chocobozzz/peertube:v9.0.1
     restart: unless-stopped
     environment:
       PEERTUBE_DB_HOSTNAME: postgres

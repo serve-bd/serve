@@ -1,6 +1,6 @@
 services:
   matomo:
-    image: matomo:apache
+    image: matomo:6
     restart: unless-stopped
     environment:
       MATOMO_DATABASE_HOST: mysql

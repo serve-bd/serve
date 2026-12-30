@@ -8,7 +8,7 @@ x-flarum-env: &flarum-env
   UPLOAD_MAX_SIZE: 32M
 services:
   flarum:
-    image: crazymax/flarum:latest
+    image: crazymax/flarum:2.0.2
     restart: unless-stopped
     environment: *flarum-env
     volumes:
@@ -18,7 +18,7 @@ services:
         condition: service_healthy
   # Runs Flarum's scheduled tasks every minute.
   cron:
-    image: crazymax/flarum:latest
+    image: crazymax/flarum:2.0.2
     restart: unless-stopped
     environment:
       <<: *flarum-env

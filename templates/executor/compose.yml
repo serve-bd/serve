@@ -1,6 +1,6 @@
 services:
   executor:
-    image: ghcr.io/rhyssullivan/executor-selfhost:1.6.10
+    image: ghcr.io/rhyssullivan/executor-selfhost:1.6.13
     restart: unless-stopped
     environment:
       EXECUTOR_WEB_BASE_URL: ${PUBLIC_URL}

@@ -1,6 +1,6 @@
 services:
   kafka-ui:
-    image: kafbat/kafka-ui:v1.5.0
+    image: kafbat/kafka-ui:v1.5.1
     restart: unless-stopped
     environment:
       KAFKA_CLUSTERS_0_NAME: kafka
@@ -12,7 +12,7 @@ services:
       kafka:
         condition: service_healthy
   kafka:
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     restart: unless-stopped
     # Advertises the container's hostname, which resolves on every network the container joins.
     entrypoint:

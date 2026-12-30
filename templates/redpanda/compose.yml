@@ -16,7 +16,7 @@ services:
     depends_on:
       - console
   console:
-    image: redpandadata/console:v3.12.0
+    image: redpandadata/console:v3.15.0
     restart: unless-stopped
     environment:
       CONFIG_FILEPATH: /etc/console/config.yml
@@ -27,7 +27,7 @@ services:
       redpanda:
         condition: service_healthy
   redpanda:
-    image: redpandadata/redpanda:v26.2.3
+    image: redpandadata/redpanda:v26.3.2
     restart: unless-stopped
     # Advertises the container's hostname, which resolves on every network the container joins. It goes
     # in the config file because the --advertise-kafka-addr flag rejects hostnames that start with a digit.

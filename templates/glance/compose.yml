@@ -1,6 +1,6 @@
 services:
   glance:
-    image: glanceapp/glance:latest
+    image: glanceapp/glance:v0.8.9
     restart: unless-stopped
     configs:
       - source: glance-config

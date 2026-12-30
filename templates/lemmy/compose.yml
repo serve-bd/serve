@@ -10,7 +10,7 @@ services:
       - lemmy
       - lemmy-ui
   lemmy:
-    image: dessalines/lemmy:0.19.20
+    image: dessalines/lemmy:0.19.22
     restart: unless-stopped
     environment:
       RUST_LOG: warn
@@ -23,7 +23,7 @@ services:
       pictrs:
         condition: service_started
   lemmy-ui:
-    image: dessalines/lemmy-ui:0.19.20
+    image: dessalines/lemmy-ui:0.19.22
     restart: unless-stopped
     environment:
       LEMMY_UI_LEMMY_INTERNAL_HOST: lemmy:8536

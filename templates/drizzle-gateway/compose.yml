@@ -1,6 +1,6 @@
 services:
   gateway:
-    image: ghcr.io/drizzle-team/gateway:1.6.2
+    image: ghcr.io/drizzle-team/gateway:1.7.0
     restart: unless-stopped
     environment:
       STORE_PATH: /app

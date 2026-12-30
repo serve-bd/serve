@@ -1,4 +1,4 @@
 services:
   bentopdf:
-    image: ghcr.io/alam00000/bentopdf:latest
+    image: ghcr.io/alam00000/bentopdf:2.8.12
     restart: unless-stopped

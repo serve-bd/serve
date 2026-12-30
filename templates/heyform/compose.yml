@@ -1,6 +1,6 @@
 services:
   heyform:
-    image: heyform/community-edition:v3.0.3
+    image: heyform/community-edition:v3.0.8
     restart: unless-stopped
     environment:
       APP_HOMEPAGE_URL: ${APP_HOMEPAGE_URL}

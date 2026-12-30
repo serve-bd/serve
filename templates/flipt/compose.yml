@@ -1,6 +1,6 @@
 services:
   flipt:
-    image: flipt/flipt:v1.61.1
+    image: flipt/flipt:v1.62.2
     restart: unless-stopped
     environment:
       FLIPT_META_TELEMETRY_ENABLED: "false"

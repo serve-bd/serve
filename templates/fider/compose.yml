@@ -1,6 +1,6 @@
 services:
   fider:
-    image: getfider/fider:stable
+    image: getfider/fider:v0.43.0
     restart: unless-stopped
     environment:
       BASE_URL: ${BASE_URL}

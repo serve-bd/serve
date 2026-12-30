@@ -1,6 +1,6 @@
 services:
   adguardhome:
-    image: adguard/adguardhome:latest
+    image: adguard/adguardhome:v1.0.3
     restart: unless-stopped
     # DNS for your devices; the web UI is served on the domain.
     ports:

@@ -1,6 +1,6 @@
 services:
   trilium:
-    image: triliumnext/trilium:latest
+    image: triliumnext/trilium:v0.109.0
     restart: unless-stopped
     volumes:
       - trilium-data:/home/node/trilium-data

@@ -1,6 +1,6 @@
 services:
   paymenter:
-    image: ghcr.io/paymenter/paymenter:v1.4.5
+    image: ghcr.io/paymenter/paymenter:v1.6.2
     restart: unless-stopped
     environment:
       APP_ENV: production

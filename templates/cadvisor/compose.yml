@@ -1,6 +1,6 @@
 services:
   cadvisor:
-    image: ghcr.io/google/cadvisor:latest
+    image: ghcr.io/google/cadvisor:0.62
     restart: unless-stopped
     privileged: true
     devices:

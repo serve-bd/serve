@@ -1,6 +1,6 @@
 services:
   appsmith:
-    image: index.docker.io/appsmith/appsmith-ce:latest
+    image: index.docker.io/appsmith/appsmith-ce:v2.8.4
     restart: unless-stopped
     volumes:
       - appsmith-stacks:/appsmith-stacks

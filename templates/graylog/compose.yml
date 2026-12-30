@@ -1,6 +1,6 @@
 services:
   graylog:
-    image: graylog/graylog:7.1
+    image: graylog/graylog:7.2
     restart: unless-stopped
     # Graylog wants the admin password as a SHA-256 hash: it is made from ADMIN_PASSWORD at start.
     entrypoint:

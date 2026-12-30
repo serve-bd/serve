@@ -6,7 +6,7 @@ x-affine-env: &affine-env
   DEPLOYMENT_TYPE: selfhosted
 services:
   affine:
-    image: ghcr.io/toeverything/affine:stable
+    image: ghcr.io/toeverything/affine:0.27.5
     restart: unless-stopped
     environment: *affine-env
     volumes:
@@ -21,7 +21,7 @@ services:
         condition: service_completed_successfully
   # Runs once on every start: migrates the database.
   migration:
-    image: ghcr.io/toeverything/affine:stable
+    image: ghcr.io/toeverything/affine:0.27.5
     command: ["sh", "-c", "node ./scripts/self-host-predeploy.js"]
     environment: *affine-env
     volumes:

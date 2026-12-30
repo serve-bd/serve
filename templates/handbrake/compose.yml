@@ -1,6 +1,6 @@
 services:
   handbrake:
-    image: jlesage/handbrake:latest
+    image: jlesage/handbrake:v26.12.3
     restart: unless-stopped
     environment:
       USER_ID: "1000"

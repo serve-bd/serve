@@ -1,6 +1,6 @@
 services:
   moodle:
-    image: erseco/alpine-moodle:latest
+    image: erseco/alpine-moodle:5
     restart: unless-stopped
     environment:
       SITE_URL: ${SITE_URL}

@@ -38,7 +38,7 @@ services:
       - api
       - ui
   api:
-    image: jhumanj/opnform-api:2.5.0
+    image: jhumanj/opnform-api:2.10.0
     restart: unless-stopped
     environment: *api-env
     volumes:
@@ -49,7 +49,7 @@ services:
       redis:
         condition: service_healthy
   api-worker:
-    image: jhumanj/opnform-api:2.5.0
+    image: jhumanj/opnform-api:2.10.0
     restart: unless-stopped
     command: ["php", "artisan", "queue:work"]
     environment: *api-env
@@ -61,7 +61,7 @@ services:
       redis:
         condition: service_healthy
   api-scheduler:
-    image: jhumanj/opnform-api:2.5.0
+    image: jhumanj/opnform-api:2.10.0
     restart: unless-stopped
     command: ["php", "artisan", "schedule:work"]
     environment: *api-env
@@ -73,7 +73,7 @@ services:
       redis:
         condition: service_healthy
   ui:
-    image: jhumanj/opnform-client:2.5.0
+    image: jhumanj/opnform-client:2.10.0
     restart: unless-stopped
     environment:
       NUXT_PUBLIC_APP_URL: /

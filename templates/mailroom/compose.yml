@@ -1,6 +1,6 @@
 services:
   mailroom:
-    image: ghcr.io/shahriyardx/mailroom:latest
+    image: ghcr.io/shahriyardx/mailroom:0.3
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://mail:${POSTGRES_PASSWORD}@postgres:5432/mail

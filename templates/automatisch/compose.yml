@@ -16,7 +16,7 @@ x-automatisch-env: &automatisch-env
   TELEMETRY_ENABLED: "false"
 services:
   automatisch:
-    image: automatischio/automatisch:latest
+    image: automatischio/automatisch:0.15.0
     restart: unless-stopped
     environment:
       <<: *automatisch-env
@@ -28,7 +28,7 @@ services:
       redis:
         condition: service_healthy
   worker:
-    image: automatischio/automatisch:latest
+    image: automatischio/automatisch:0.15.0
     restart: unless-stopped
     environment:
       <<: *automatisch-env

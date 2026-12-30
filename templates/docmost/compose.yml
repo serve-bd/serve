@@ -1,6 +1,6 @@
 services:
   docmost:
-    image: docmost/docmost:latest
+    image: docmost/docmost:0.98
     restart: unless-stopped
     environment:
       APP_URL: ${APP_URL}

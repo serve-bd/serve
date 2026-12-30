@@ -1,6 +1,6 @@
 services:
   navidrome:
-    image: deluan/navidrome:latest
+    image: deluan/navidrome:0.66.0
     restart: unless-stopped
     volumes:
       - navidrome-data:/data

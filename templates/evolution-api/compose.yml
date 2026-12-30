@@ -1,6 +1,6 @@
 services:
   api:
-    image: evoapicloud/evolution-api:v2.3.7
+    image: evoapicloud/evolution-api:v2.4.0
     restart: unless-stopped
     environment:
       SERVER_URL: ${PUBLIC_URL}

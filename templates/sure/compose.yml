@@ -12,7 +12,7 @@ x-sure-env: &sure-env
   REDIS_URL: redis://redis:6379/1
 services:
   web:
-    image: ghcr.io/we-promise/sure:stable
+    image: ghcr.io/we-promise/sure:2026.12.9
     restart: unless-stopped
     environment: *sure-env
     volumes:
@@ -23,7 +23,7 @@ services:
       redis:
         condition: service_healthy
   worker:
-    image: ghcr.io/we-promise/sure:stable
+    image: ghcr.io/we-promise/sure:2026.12.9
     restart: unless-stopped
     command: bundle exec sidekiq
     environment: *sure-env

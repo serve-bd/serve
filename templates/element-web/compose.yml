@@ -1,6 +1,6 @@
 services:
   element:
-    image: vectorim/element-web:latest
+    image: vectorim/element-web:v1.12.38
     restart: unless-stopped
     environment:
       ELEMENT_WEB_PORT: "8080"

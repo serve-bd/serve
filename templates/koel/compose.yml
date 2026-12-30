@@ -1,6 +1,6 @@
 services:
   koel:
-    image: phanan/koel:latest
+    image: phanan/koel:10.0.0
     restart: unless-stopped
     environment:
       DB_CONNECTION: mysql

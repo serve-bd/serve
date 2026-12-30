@@ -1,6 +1,6 @@
 services:
   zero:
-    image: rocicorp/zero:latest
+    image: rocicorp/zero:1.14.0
     restart: unless-stopped
     environment:
       ZERO_UPSTREAM_DB: postgres://zero:${POSTGRES_PASSWORD}@postgres:5432/zero

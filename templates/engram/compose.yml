@@ -1,6 +1,6 @@
 services:
   engram:
-    image: ghcr.io/gentleman-programming/engram:3.0
+    image: ghcr.io/gentleman-programming/engram:3.9
     restart: unless-stopped
     command: ["cloud", "serve"]
     environment:

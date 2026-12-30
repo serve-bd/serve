@@ -12,14 +12,14 @@ x-hoppscotch-env: &hoppscotch-env
   VITE_BACKEND_API_URL: ${HOPP_URL}/backend/v1
 services:
   hoppscotch:
-    image: hoppscotch/hoppscotch:latest
+    image: hoppscotch/hoppscotch:2026.11.1
     restart: unless-stopped
     environment: *hoppscotch-env
     depends_on:
       migrate:
         condition: service_completed_successfully
   migrate:
-    image: hoppscotch/hoppscotch:latest
+    image: hoppscotch/hoppscotch:2026.11.1
     restart: "no"
     working_dir: /dist/backend
     command: ["pnpm", "exec", "prisma", "migrate", "deploy"]

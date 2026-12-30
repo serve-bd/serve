@@ -1,6 +1,6 @@
 services:
   jellyfin:
-    image: jellyfin/jellyfin:latest
+    image: jellyfin/jellyfin:12
     restart: unless-stopped
     volumes:
       - jellyfin-config:/config

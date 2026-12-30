@@ -1,6 +1,6 @@
 services:
   onetimesecret:
-    image: onetimesecret/onetimesecret:latest
+    image: onetimesecret/onetimesecret:v0.27.1
     restart: unless-stopped
     environment:
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0

@@ -1,6 +1,6 @@
 services:
   kitchenowl:
-    image: tombursch/kitchenowl:latest
+    image: tombursch/kitchenowl:v0.9.1
     restart: unless-stopped
     environment:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}

@@ -1,6 +1,6 @@
 services:
   mealie:
-    image: ghcr.io/mealie-recipes/mealie:latest
+    image: ghcr.io/mealie-recipes/mealie:v3.33.0
     restart: unless-stopped
     environment:
       BASE_URL: ${BASE_URL}

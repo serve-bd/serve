@@ -1,6 +1,6 @@
 services:
   faraday:
-    image: faradaysec/faraday:5.24.2
+    image: faradaysec/faraday:5.26.1
     restart: unless-stopped
     entrypoint: /entrypoint.sh
     environment: &faraday-env
@@ -24,7 +24,7 @@ services:
       timeout: 5s
       retries: 15
   worker:
-    image: faradaysec/faraday:5.24.2
+    image: faradaysec/faraday:5.26.1
     restart: unless-stopped
     command: ["faraday-worker"]
     environment: *faraday-env

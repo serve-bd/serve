@@ -35,7 +35,7 @@ services:
       redis:
         condition: service_healthy
   nginx:
-    image: nginx:alpine
+    image: nginx:1-alpine
     restart: unless-stopped
     configs:
       - source: nginx-conf

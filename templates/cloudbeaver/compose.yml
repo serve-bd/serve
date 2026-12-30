@@ -1,6 +1,6 @@
 services:
   cloudbeaver:
-    image: dbeaver/cloudbeaver:26
+    image: dbeaver/cloudbeaver:26.3
     restart: unless-stopped
     environment:
       CB_SERVER_NAME: CloudBeaver

@@ -1,6 +1,6 @@
 services:
   kibana:
-    image: docker.elastic.co/kibana/kibana:9.5.3
+    image: docker.elastic.co/kibana/kibana:9.6.0
     restart: unless-stopped
     environment:
       ELASTICSEARCH_HOSTS: http://elasticsearch:9200
@@ -17,7 +17,7 @@ services:
         condition: service_completed_successfully
   # Sets the password of the built-in kibana_system user, which Kibana connects with.
   setup:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.3
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     restart: "no"
     environment:
       ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
@@ -30,7 +30,7 @@ services:
       elasticsearch:
         condition: service_healthy
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.3
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     restart: unless-stopped
     environment:
       discovery.type: single-node

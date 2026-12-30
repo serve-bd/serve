@@ -1,6 +1,6 @@
 services:
   nextcloud:
-    image: nextcloud:apache
+    image: nextcloud:35
     restart: unless-stopped
     environment:
       SQLITE_DATABASE: nextcloud

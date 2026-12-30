@@ -1,6 +1,6 @@
 services:
   duplicati:
-    image: duplicati/duplicati:latest
+    image: duplicati/duplicati:2.4.1.2
     restart: unless-stopped
     environment:
       SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY}

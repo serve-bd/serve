@@ -1,6 +1,6 @@
 services:
   fileflows:
-    image: revenz/fileflows:26.09
+    image: revenz/fileflows:26.12
     restart: unless-stopped
     environment:
       TZ: UTC

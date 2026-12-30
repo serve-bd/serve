@@ -1,6 +1,6 @@
 services:
   hatchet:
-    image: ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.110.2
+    image: ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.110.23
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://hatchet:${POSTGRES_PASSWORD}@postgres:5432/hatchet?sslmode=disable

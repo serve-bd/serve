@@ -1,6 +1,6 @@
 services:
   uptrace:
-    image: uptrace/uptrace:2.0.3
+    image: uptrace/uptrace:2.2.0
     restart: unless-stopped
     configs:
       - source: uptrace-config
@@ -13,7 +13,7 @@ services:
       redis:
         condition: service_healthy
   clickhouse:
-    image: clickhouse/clickhouse-server:25.8
+    image: clickhouse/clickhouse-server:25.12
     restart: unless-stopped
     environment:
       CLICKHOUSE_USER: uptrace

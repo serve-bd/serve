@@ -1,6 +1,6 @@
 services:
   windows:
-    image: dockurr/windows:latest
+    image: dockurr/windows:6.06
     restart: unless-stopped
     environment:
       VERSION: ${WINDOWS_VERSION}

@@ -1,6 +1,6 @@
 services:
   mediawiki:
-    image: mediawiki:lts
+    image: mediawiki:1.47
     restart: unless-stopped
     environment:
       MW_DB_PASSWORD: ${DB_PASSWORD}

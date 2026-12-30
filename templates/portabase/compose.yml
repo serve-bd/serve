@@ -1,6 +1,6 @@
 services:
   portabase:
-    image: portabase/portabase:1.31
+    image: portabase/portabase:1.39
     restart: unless-stopped
     environment:
       PROJECT_NAME: Portabase

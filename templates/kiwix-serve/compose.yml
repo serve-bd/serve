@@ -1,6 +1,6 @@
 services:
   kiwix:
-    image: ghcr.io/kiwix/kiwix-serve:latest
+    image: ghcr.io/kiwix/kiwix-serve:4.0.0
     restart: unless-stopped
     # Serves every .zim file in /data. Add files and restart to pick them up.
     entrypoint: ["/usr/bin/dumb-init", "--", "/bin/sh", "-c"]

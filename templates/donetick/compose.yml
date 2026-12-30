@@ -1,6 +1,6 @@
 services:
   donetick:
-    image: donetick/donetick:latest
+    image: donetick/donetick:v0.1.91
     restart: unless-stopped
     environment:
       DT_ENV: selfhosted

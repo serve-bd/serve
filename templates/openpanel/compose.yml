@@ -79,7 +79,7 @@ services:
       interval: 5s
       retries: 20
   clickhouse:
-    image: clickhouse/clickhouse-server:25.10
+    image: clickhouse/clickhouse-server:25.12
     restart: unless-stopped
     environment:
       # Only reachable on the stack's private network.

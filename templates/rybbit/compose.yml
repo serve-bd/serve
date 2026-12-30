@@ -10,7 +10,7 @@ services:
       - backend
       - client
   backend:
-    image: ghcr.io/rybbit-io/rybbit-backend:latest
+    image: ghcr.io/rybbit-io/rybbit-backend:v2.10.0
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -39,7 +39,7 @@ services:
       redis:
         condition: service_healthy
   client:
-    image: ghcr.io/rybbit-io/rybbit-client:latest
+    image: ghcr.io/rybbit-io/rybbit-client:v2.10.0
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -48,7 +48,7 @@ services:
     depends_on:
       - backend
   clickhouse:
-    image: clickhouse/clickhouse-server:26.3
+    image: clickhouse/clickhouse-server:26.12
     restart: unless-stopped
     environment:
       CLICKHOUSE_DB: analytics

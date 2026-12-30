@@ -1,6 +1,6 @@
 services:
   pocketbase:
-    image: ghcr.io/muchobien/pocketbase:latest
+    image: ghcr.io/muchobien/pocketbase:0.44
     restart: unless-stopped
     volumes:
       - pocketbase-data:/pb_data

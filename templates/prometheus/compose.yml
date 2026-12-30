@@ -1,6 +1,6 @@
 services:
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3
     restart: unless-stopped
     volumes:
       - prometheus-data:/prometheus

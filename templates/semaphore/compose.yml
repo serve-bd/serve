@@ -1,6 +1,6 @@
 services:
   semaphore:
-    image: semaphoreui/semaphore:latest
+    image: semaphoreui/semaphore:v2.20.26
     restart: unless-stopped
     environment:
       SEMAPHORE_DB_DIALECT: postgres

@@ -1,6 +1,6 @@
 services:
   unstructured:
-    image: downloads.unstructured.io/unstructured-io/unstructured-api:latest
+    image: downloads.unstructured.io/unstructured-io/unstructured-api:0.1.16
     restart: unless-stopped
     environment:
       UNSTRUCTURED_API_KEY: ${API_KEY}

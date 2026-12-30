@@ -1,6 +1,6 @@
 services:
   directus:
-    image: directus/directus:latest
+    image: directus/directus:12
     restart: unless-stopped
     environment:
       SECRET: ${SECRET}

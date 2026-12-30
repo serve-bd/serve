@@ -1,6 +1,6 @@
 services:
   rocketchat:
-    image: registry.rocket.chat/rocketchat/rocket.chat:latest
+    image: registry.rocket.chat/rocketchat/rocket.chat:9.1.2
     restart: unless-stopped
     environment:
       ROOT_URL: ${ROOT_URL}

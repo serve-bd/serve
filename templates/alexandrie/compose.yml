@@ -10,7 +10,7 @@ services:
       - frontend
       - backend
   frontend:
-    image: ghcr.io/smaug6739/alexandrie-frontend:v8.14.2
+    image: ghcr.io/smaug6739/alexandrie-frontend:v8.14.4
     restart: unless-stopped
     environment:
       PORT: "8200"
@@ -21,7 +21,7 @@ services:
     depends_on:
       - backend
   backend:
-    image: ghcr.io/smaug6739/alexandrie-backend:v8.14.2
+    image: ghcr.io/smaug6739/alexandrie-backend:v8.14.4
     restart: unless-stopped
     environment:
       BACKEND_PORT: "8201"
@@ -61,7 +61,7 @@ services:
       interval: 5s
       retries: 20
   rustfs:
-    image: rustfs/rustfs:1.0.1
+    image: rustfs/rustfs:1.1.0
     restart: unless-stopped
     environment:
       RUSTFS_ACCESS_KEY: alexandrie

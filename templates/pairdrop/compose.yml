@@ -1,6 +1,6 @@
 services:
   pairdrop:
-    image: lscr.io/linuxserver/pairdrop:latest
+    image: lscr.io/linuxserver/pairdrop:1.11.3
     restart: unless-stopped
     environment:
       PUID: "1000"

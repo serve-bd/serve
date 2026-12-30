@@ -1,6 +1,6 @@
 services:
   9router:
-    image: decolua/9router:latest
+    image: decolua/9router:0.6.5
     restart: unless-stopped
     environment:
       DATA_DIR: /app/data

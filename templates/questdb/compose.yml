@@ -1,6 +1,6 @@
 services:
   questdb:
-    image: questdb/questdb:10.0.1
+    image: questdb/questdb:10.4.0
     restart: unless-stopped
     environment:
       QDB_HTTP_USER: ${QUESTDB_USER}

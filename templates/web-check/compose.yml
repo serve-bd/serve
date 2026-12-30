@@ -1,4 +1,4 @@
 services:
   web-check:
-    image: lissy93/web-check:2.3
+    image: lissy93/web-check:2.4
     restart: unless-stopped

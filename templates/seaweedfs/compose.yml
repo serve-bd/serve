@@ -1,7 +1,7 @@
 services:
   # Master, volume, filer and S3 gateway in one process.
   seaweedfs:
-    image: chrislusf/seaweedfs:4.48
+    image: chrislusf/seaweedfs:4.59
     restart: unless-stopped
     command: ["server", "-dir=/data", "-master.port=9333", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json"]
     configs:
@@ -14,7 +14,7 @@ services:
       interval: 10s
       retries: 30
   admin:
-    image: chrislusf/seaweedfs:4.48
+    image: chrislusf/seaweedfs:4.59
     restart: unless-stopped
     command: ["admin", "-master=seaweedfs:9333", "-port=23646", "-dataDir=/data", "-adminUser=admin", "-adminPassword=${ADMIN_PASSWORD}"]
     volumes:

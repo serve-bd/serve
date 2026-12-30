@@ -1,6 +1,6 @@
 services:
   zitadel:
-    image: ghcr.io/zitadel/zitadel:v4.19.3
+    image: ghcr.io/zitadel/zitadel:v4.23.2
     restart: unless-stopped
     user: "0"
     command: start-from-init --masterkey "${ZITADEL_MASTERKEY}"
@@ -34,7 +34,7 @@ services:
       postgres:
         condition: service_healthy
   login:
-    image: ghcr.io/zitadel/zitadel-login:v4.19.3
+    image: ghcr.io/zitadel/zitadel-login:v4.23.2
     restart: unless-stopped
     user: "0"
     environment:

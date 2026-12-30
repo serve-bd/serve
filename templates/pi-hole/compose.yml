@@ -1,6 +1,6 @@
 services:
   pihole:
-    image: pihole/pihole:latest
+    image: pihole/pihole:2026.12.0
     restart: unless-stopped
     # DNS for your devices; the web UI is served on the domain.
     ports:

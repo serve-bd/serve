@@ -1,6 +1,6 @@
 services:
   easyappointments:
-    image: alextselegidis/easyappointments:latest
+    image: alextselegidis/easyappointments:1.6.1
     restart: unless-stopped
     environment:
       BASE_URL: ${BASE_URL}

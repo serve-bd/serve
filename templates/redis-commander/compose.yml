@@ -1,6 +1,6 @@
 services:
   redis-commander:
-    image: ghcr.io/joeferner/redis-commander:latest
+    image: ghcr.io/joeferner/redis-commander:1
     restart: unless-stopped
     environment:
       REDIS_HOSTS: local:redis:6379:0:${REDIS_PASSWORD}

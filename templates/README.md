@@ -58,3 +58,12 @@ release's image is the fallback when GitHub cannot be reached.
 
 4. Run `pnpm templates:build` and commit the folder and `templates/index.json` together.
    `pnpm test` checks every template and that `index.json` is up to date.
+
+## Keep the versions up to date
+
+`pnpm templates:versions` looks up every image in its registry. It writes small updates, turns tags
+such as `latest` into the version they are today, and asks before each big step. Parts of one app
+move together, and nothing goes above what the project itself calls `latest`. `--list` changes
+nothing. The report is `.data/template-versions.html`.
+
+A service keeps the compose file it was created with, so a new version here is only for new services.

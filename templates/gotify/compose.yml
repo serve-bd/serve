@@ -1,6 +1,6 @@
 services:
   gotify:
-    image: gotify/server:latest
+    image: gotify/server:3
     restart: unless-stopped
     environment:
       GOTIFY_DEFAULTUSER_NAME: admin

@@ -1,4 +1,4 @@
 services:
   adminer:
-    image: adminer:latest
+    image: adminer:6
     restart: unless-stopped

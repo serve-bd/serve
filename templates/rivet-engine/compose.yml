@@ -1,6 +1,6 @@
 services:
   rivet-engine:
-    image: rivetdev/engine:2.3.23
+    image: rivetdev/engine:2.3.37
     restart: unless-stopped
     environment:
       RIVET__FILE_SYSTEM__PATH: /data

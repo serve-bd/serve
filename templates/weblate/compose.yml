@@ -1,6 +1,6 @@
 services:
   weblate:
-    image: weblate/weblate:latest
+    image: weblate/weblate:2026
     restart: unless-stopped
     environment:
       WEBLATE_SITE_DOMAIN: ${WEBLATE_HOST}

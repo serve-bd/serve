@@ -1,6 +1,6 @@
 services:
   misskey:
-    image: misskey/misskey:latest
+    image: misskey/misskey:2026
     restart: unless-stopped
     configs:
       - source: misskey-config

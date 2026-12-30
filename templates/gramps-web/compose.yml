@@ -1,6 +1,6 @@
 services:
   grampsweb:
-    image: ghcr.io/gramps-project/grampsweb:26.9.1
+    image: ghcr.io/gramps-project/grampsweb:26.12.1
     restart: unless-stopped
     environment: &env
       GRAMPSWEB_TREE: Gramps Web
@@ -27,7 +27,7 @@ services:
       redis:
         condition: service_healthy
   celery:
-    image: ghcr.io/gramps-project/grampsweb:26.9.1
+    image: ghcr.io/gramps-project/grampsweb:26.12.1
     restart: unless-stopped
     command: celery -A gramps_webapi.celery worker --loglevel=INFO --concurrency=2
     environment: *env

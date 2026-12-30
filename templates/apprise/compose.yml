@@ -1,6 +1,6 @@
 services:
   apprise:
-    image: caronc/apprise:latest
+    image: caronc/apprise:2
     restart: unless-stopped
     environment:
       APPRISE_STATEFUL_MODE: simple

@@ -1,6 +1,6 @@
 services:
   garage:
-    image: dxflrs/garage:v2.4.1
+    image: dxflrs/garage:v2.6.0
     restart: unless-stopped
     # One node, with an access key and a bucket made on the first start.
     command: ["/garage", "server", "--single-node", "--default-bucket"]

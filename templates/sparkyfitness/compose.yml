@@ -1,6 +1,6 @@
 services:
   frontend:
-    image: codewithcj/sparkyfitness:v1.7.3
+    image: codewithcj/sparkyfitness:v1.14.1
     restart: unless-stopped
     environment:
       SPARKY_FITNESS_FRONTEND_URL: ${PUBLIC_URL}
@@ -9,7 +9,7 @@ services:
     depends_on:
       - server
   server:
-    image: codewithcj/sparkyfitness_server:v1.7.3
+    image: codewithcj/sparkyfitness_server:v1.14.1
     restart: unless-stopped
     environment:
       SPARKY_FITNESS_DB_HOST: postgres

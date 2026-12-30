@@ -1,6 +1,6 @@
 services:
   panel:
-    image: ghcr.io/pterodactyl/panel:v1.12.4
+    image: ghcr.io/pterodactyl/panel:v1.15.3
     restart: unless-stopped
     # The image migrates the database, then runs this: it adds the admin user once and starts the panel.
     command:

@@ -8,11 +8,12 @@ import { useAction } from "@/hooks/use-action";
 import { useRouter } from "@/hooks/use-router";
 import type { ImageCheck } from "@/server/db/schema";
 import { checkImageUpdatesNow, updateServiceImages } from "@/server/actions/services";
+import { buildNote } from "@/lib/image-versions";
 import { cn } from "@/lib/utils";
 
 /**
  * A strip at the top of the overview when the registry has something newer for an image the
- * service runs: a newer build of the same tag (often security fixes) is one click away; a newer
+ * service runs: a newer build of the same tag (fixes, or for latest a new version) is one click away; a newer
  * version on the same line is written into the stack's file by the same button; a bigger step is
  * only named, since it can need changes. Nothing new: nothing shown.
  */
@@ -47,12 +48,18 @@ export function ImageUpdatesCard({
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm", className)}>
       <ArrowUpCircle className={cn("size-4 flex-none", canUpdate ? "text-warn" : "text-muted-foreground")} />
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-        {builds.length > 0 && (
-          <p className="text-fg">
-            Newer build of <span className="font-mono text-xs">{builds.map(name).join(", ")}</span>
-            <span className="text-muted-foreground"> · same version, usually security fixes</span>
+        {[...new Set(builds.map(buildNote))].map((note) => (
+          <p key={note} className="text-fg">
+            Newer build of{" "}
+            <span className="font-mono text-xs">
+              {builds
+                .filter((i) => buildNote(i) === note)
+                .map(name)
+                .join(", ")}
+            </span>
+            <span className="text-muted-foreground"> · {note}</span>
           </p>
-        )}
+        ))}
         {small.map((i) => (
           <p key={name(i)} className="text-fg">
             Small update <span className="font-mono text-xs">{i.smallUpdate}</span> for <span className="font-mono text-xs">{name(i)}</span>

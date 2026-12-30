@@ -871,6 +871,9 @@ export type ImageCheck = {
     newerVersion: string | null;
     /** The highest tag on the same line (5.3.2 after 5.3.1) that Update image writes into the stack's file. */
     smallUpdate?: string | null;
+    /** For a newer build of a tag such as latest: the version that runs, and the one the build is, when the registry tells. */
+    from?: string | null;
+    to?: string | null;
     error: string | null;
   }[];
   /** What was last notified, so the same finding is not notified again. */

@@ -8,7 +8,7 @@ import { getRegistry } from "@/server/registries";
 import { listTags, splitImage } from "@/server/registries/browse";
 import { getServer } from "@/server/servers/context";
 import { notify } from "@/server/notifications/deliver";
-import { newerVersionTag, ownerOf, replaceImage, safeUpdateTag } from "@/lib/image-versions";
+import { buildNote, isMovingTag, newerVersionTag, newestVersions, ownerOf, replaceImage, safeUpdateTag, versionWith } from "@/lib/image-versions";
 
 /*
  * Image updates: for the registry images a service runs (a database, an app from an image, the
@@ -67,6 +67,24 @@ async function runningDigests(service: Service, d: Docker) {
   return out;
 }
 
+/** Which version a tag such as latest went from and to: the version tags with the same digests. */
+async function versionsOfBuild(image: Image, tag: string, tags: string[], digest: string, runs: Set<string>, d: Docker) {
+  const name = image.ref.slice(0, -tag.length - 1);
+  // The newest ones only: each is a question to the registry.
+  const digests = Object.fromEntries(
+    await Promise.all(
+      newestVersions(tag, tags, 12).map(async (t) => {
+        const answer = await d
+          .getImage(`${name}:${t}`)
+          .distribution(image.auth ? { authconfig: image.auth } : {})
+          .catch(() => null);
+        return [t, (answer as { Descriptor: { digest: string } } | null)?.Descriptor.digest ?? null] as const;
+      }),
+    ),
+  );
+  return { from: versionWith(digests, (x) => runs.has(x)), to: versionWith(digests, (x) => x === digest) };
+}
+
 /** Look at one service now, save what was found, and notify about findings not notified before. */
 export async function checkServiceImages(serviceId: string): Promise<ImageCheck | null> {
   const [service] = await db.select().from(schema.service).where(eq(schema.service.id, serviceId));
@@ -106,7 +124,9 @@ export async function checkServiceImages(serviceId: string): Promise<ImageCheck 
         // Tags are a hint: a registry that does not list them still gets the build check.
       }
     }
-    found.push({ ref: image.ref, composeService: image.composeService, newerBuild: !!digest && !runs.has(digest), digest, newerVersion, error });
+    const newerBuild = !!digest && !runs.has(digest);
+    const versions = newerBuild && tag && isMovingTag(tag) ? await versionsOfBuild(image, tag, tagsOf.get(image.ref) ?? [], digest as string, runs, ctx.docker) : {};
+    found.push({ ref: image.ref, composeService: image.composeService, newerBuild, digest, newerVersion, error, ...versions });
   }
   // A stack edited in Serve can go to the next small version by itself. Parts of one app go together.
   const content = service.type === "compose" && service.compose?.mode !== "git" ? (service.compose?.content ?? "") : "";
@@ -153,7 +173,7 @@ async function notifyUpdates(service: Service, found: ImageCheck["images"]) {
   const lines = found.flatMap((i) => {
     const name = i.composeService ? `${i.composeService} (${i.ref})` : i.ref;
     return [
-      ...(i.newerBuild ? [`A newer build of ${name}: Update image pulls it.`] : []),
+      ...(i.newerBuild ? [`A newer build of ${name} (${buildNote(i)}): Update image pulls it.`] : []),
       ...(i.smallUpdate ? [`Version ${i.smallUpdate} of ${name} is out: Update image installs it.`] : []),
       ...(i.newerVersion && i.newerVersion !== i.smallUpdate ? [`Version ${i.newerVersion} of ${name} is out.`] : []),
     ];

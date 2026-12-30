@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mainImage, withVersion } from "@/lib/compose-main-image";
-import { fixedTagFor, newerVersionTag, replaceImage, safeUpdateTag, smallUpdateTag, versionChoices } from "@/lib/image-versions";
+import { buildNote, newestVersions, versionWith, fixedTagFor, newerVersionTag, replaceImage, safeUpdateTag, smallUpdateTag, versionChoices } from "@/lib/image-versions";
 
 describe("newer version tags", () => {
   it("picks the highest tag of the same form", () => {
@@ -91,5 +91,27 @@ describe("choosing a version for a template", () => {
     expect(mainImage("services:\n  p:\n    image: caddy:2\n", "p")?.tag).toBe("2");
     expect(mainImage("services:\n  p:\n    image: acme/app:${TAG}\n", "p")).toBeNull();
     expect(mainImage("services:\n  p:\n    image: acme/app\n", null)?.tag).toBe("latest");
+  });
+});
+
+describe("what a newer build means", () => {
+  it("is the same version only for a tag with a number", () => {
+    expect(buildNote({ ref: "redis:8-alpine" })).toBe("same version, usually security fixes");
+    expect(buildNote({ ref: "acme/app:latest" })).toMatch(/can be a new main version: make a backup/);
+    expect(buildNote({ ref: "localhost:5000/acme/app" })).toMatch(/can be a new main version/);
+    expect(buildNote({ ref: "acme/app:latest", from: "3.1.0", to: "3.2.0" })).toBe("version 3.1.0 to 3.2.0");
+    expect(buildNote({ ref: "acme/app:latest", from: "3.2.0", to: "4.0.1" })).toMatch(/3\.2\.0 to 4\.0\.1, a big step/);
+    expect(buildNote({ ref: "acme/app:latest", from: "0.4.0", to: "0.5.0" })).toMatch(/big step/);
+    expect(buildNote({ ref: "acme/app:latest", from: null, to: "4.0.1" })).toMatch(/version 4\.0\.1, can be a big step/);
+    expect(buildNote({ ref: "acme/app:latest", from: "3.2.0", to: "3.2.0" })).toMatch(/still version 3\.2\.0/);
+  });
+
+  it("finds the version by digest", () => {
+    const tags = ["latest", "4", "4.0", "4.0.1", "3.2.0", "4.1.0-rc1", "20261229"];
+    expect(newestVersions("latest", tags, 12)).toEqual(["4.0.1", "4", "4.0", "3.2.0"]);
+    const digests = { "4": "new", "4.0.1": "new", "3.2.0": "old", "4.0": null };
+    expect(versionWith(digests, (d) => d === "new")).toBe("4.0.1");
+    expect(versionWith(digests, (d) => d === "old")).toBe("3.2.0");
+    expect(versionWith(digests, (d) => d === "x")).toBeNull();
   });
 });

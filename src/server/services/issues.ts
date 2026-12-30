@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { buildNote } from "@/lib/image-versions";
 import { remedy } from "@/lib/image-scan";
 import { db, schema } from "@/server/db";
 import { getSetting } from "@/server/settings";
@@ -86,13 +87,13 @@ export async function serviceIssues(serviceIds: string[]): Promise<Map<string, S
       add(s.id, { tone: "bad", text: `The proxy on ${s.serverName} is not running, so no domain answers: ${reason}`, tab: "domains" });
     }
   }
-  // A newer build of a tag it runs: usually security fixes, and updating keeps the same version.
+  // A newer build of a tag it runs: the same version with fixes, or for latest perhaps a new one.
   for (const s of services) {
     const newer = s.imageCheck?.images.filter((i) => i.newerBuild) ?? [];
     if (newer.length)
       add(s.id, {
         tone: "warn",
-        text: `A newer build of ${newer.map((i) => i.ref).join(", ")} is out (often security fixes). Update the image on the Overview`,
+        text: `A newer build is out: ${newer.map((i) => `${i.ref} (${buildNote(i)})`).join(", ")}. Update the image on the Overview`,
         tab: "overview",
         onPage: true,
       });

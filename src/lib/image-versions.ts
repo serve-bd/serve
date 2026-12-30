@@ -139,3 +139,33 @@ export function versionChoices(current: string, tags: string[]): string[] {
   versions.sort((a, b) => compareVersions(number(b), number(a)) || a.length - b.length);
   return [current, ...(current !== "latest" && !now?.[3] && tags.includes("latest") ? ["latest"] : []), ...versions];
 }
+
+const tagOf = (ref: string) => (ref.lastIndexOf(":") > ref.lastIndexOf("/") ? ref.slice(ref.lastIndexOf(":") + 1) : "latest");
+
+/** The newest version tags of an image, to find out which version a moving tag is. */
+export function newestVersions(moving: string, tags: string[], count: number): string[] {
+  return versionChoices(moving, tags)
+    .filter((t) => VERSION.test(t) && Number(VERSION.exec(t)?.[2].split(".")[0]) <= 9999)
+    .slice(0, count);
+}
+
+/** The version with this digest, as exact as the tags say it (4.0.1 before 4), or null. */
+export function versionWith(digests: Record<string, string | null>, wanted: (digest: string) => boolean): string | null {
+  const parts = (t: string) => (VERSION.exec(t)?.[2] ?? "").split(".").length;
+  const same = Object.keys(digests).filter((t) => digests[t] !== null && wanted(digests[t] as string));
+  return same.sort((a, b) => parts(b) - parts(a) || a.length - b.length)[0] ?? null;
+}
+
+/**
+ * What a newer build of a tag means. 8-alpine stays version 8; latest follows every new version,
+ * so there it can be a big step.
+ */
+export function buildNote(i: { ref: string; from?: string | null; to?: string | null }): string {
+  const image = i.ref.slice(0, i.ref.lastIndexOf(":") > i.ref.lastIndexOf("/") ? i.ref.lastIndexOf(":") : undefined);
+  if (!isMovingTag(tagOf(i.ref))) return "same version, usually security fixes";
+  if (i.from && i.to && i.from === i.to) return `still version ${i.to}, usually security fixes`;
+  if (i.from && i.to && sameLine(image, i.from, i.to)) return `version ${i.from} to ${i.to}`;
+  if (i.from && i.to) return `version ${i.from} to ${i.to}, a big step: make a backup first`;
+  if (i.to) return `version ${i.to}, can be a big step: make a backup first`;
+  return "can be a new main version: make a backup first";
+}

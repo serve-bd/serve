@@ -39,7 +39,7 @@ x-pixelfed-env: &pixelfed-env
   AUTORUN_ENABLED: "false"
 services:
   pixelfed:
-    image: ghcr.io/pixelfed/pixelfed:v0.15.2
+    image: ghcr.io/pixelfed/pixelfed:stable
     restart: unless-stopped
     environment:
       <<: *pixelfed-env
@@ -57,7 +57,7 @@ services:
         condition: service_completed_successfully
   # Runs once on every start: migrates the database and makes the OAuth and federation keys on the first start.
   setup:
-    image: ghcr.io/pixelfed/pixelfed:v0.15.2
+    image: ghcr.io/pixelfed/pixelfed:stable
     environment: *pixelfed-env
     command:
       - /bin/sh
@@ -80,7 +80,7 @@ services:
       redis:
         condition: service_healthy
   horizon:
-    image: ghcr.io/pixelfed/pixelfed:v0.15.2
+    image: ghcr.io/pixelfed/pixelfed:stable
     restart: unless-stopped
     environment: *pixelfed-env
     command: ["php", "artisan", "horizon"]
@@ -90,7 +90,7 @@ services:
       setup:
         condition: service_completed_successfully
   scheduler:
-    image: ghcr.io/pixelfed/pixelfed:v0.15.2
+    image: ghcr.io/pixelfed/pixelfed:stable
     restart: unless-stopped
     environment: *pixelfed-env
     command: ["php", "artisan", "schedule:work"]

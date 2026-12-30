@@ -1,6 +1,6 @@
 services:
   convertx:
-    image: ghcr.io/c4illin/convertx:v0.20.0
+    image: ghcr.io/c4illin/convertx:latest
     restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET}

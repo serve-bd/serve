@@ -1,6 +1,6 @@
 services:
   wallabag:
-    image: wallabag/wallabag:2
+    image: wallabag/wallabag:latest
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}

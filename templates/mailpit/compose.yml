@@ -1,6 +1,6 @@
 services:
   mailpit:
-    image: axllent/mailpit:v1
+    image: axllent/mailpit:latest
     restart: unless-stopped
     environment:
       MP_DATABASE: /data/mailpit.db

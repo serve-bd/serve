@@ -1,6 +1,6 @@
 services:
   obsidian:
-    image: lscr.io/linuxserver/obsidian:1.16.2
+    image: lscr.io/linuxserver/obsidian:latest
     restart: unless-stopped
     shm_size: 1gb
     environment:

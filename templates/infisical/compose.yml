@@ -1,6 +1,6 @@
 services:
   infisical:
-    image: infisical/infisical:v0.167.32
+    image: infisical/infisical:latest
     restart: unless-stopped
     environment:
       NODE_ENV: production

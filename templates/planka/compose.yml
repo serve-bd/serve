@@ -1,6 +1,6 @@
 services:
   planka:
-    image: ghcr.io/plankanban/planka:2.3.1
+    image: ghcr.io/plankanban/planka:latest
     restart: unless-stopped
     environment:
       BASE_URL: ${BASE_URL}

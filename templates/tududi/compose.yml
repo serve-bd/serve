@@ -1,6 +1,6 @@
 services:
   tududi:
-    image: chrisvel/tududi:2.2.1
+    image: chrisvel/tududi:latest
     restart: unless-stopped
     environment:
       TUDUDI_USER_EMAIL: ${TUDUDI_USER_EMAIL}

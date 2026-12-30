@@ -1,6 +1,6 @@
 services:
   linkwarden:
-    image: ghcr.io/linkwarden/linkwarden:v2.18.0
+    image: ghcr.io/linkwarden/linkwarden:latest
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://linkwarden:${POSTGRES_PASSWORD}@postgres:5432/linkwarden

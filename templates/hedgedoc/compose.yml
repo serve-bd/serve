@@ -1,6 +1,6 @@
 services:
   app:
-    image: quay.io/hedgedoc/hedgedoc:1.12.3
+    image: quay.io/hedgedoc/hedgedoc:latest
     restart: unless-stopped
     environment:
       CMD_DB_URL: postgres://hedgedoc:${DB_PASSWORD}@database:5432/hedgedoc

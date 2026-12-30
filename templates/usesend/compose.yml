@@ -1,6 +1,6 @@
 services:
   usesend:
-    image: usesend/usesend:v1.11.1
+    image: usesend/usesend:latest
     restart: unless-stopped
     environment:
       HOSTNAME: 0.0.0.0

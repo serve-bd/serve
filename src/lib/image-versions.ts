@@ -36,7 +36,8 @@ export function newerVersionTag(current: string, tags: string[]): string | null 
 }
 
 /** Images whose second number is a big step too: their data changes form, or steps cannot be skipped. */
-const SECOND_NUMBER_IS_BIG = /(^|\/)(mysql|mariadb|mongo|mongodb-community-server|percona|percona-server|meilisearch|qdrant|cockroach|rabbitmq|goauthentik\/server)$/;
+const SECOND_NUMBER_IS_BIG =
+  /(^|\/)(mysql|mariadb|mongo|mongodb-community-server|percona|percona-server|meilisearch|qdrant|cockroach|rabbitmq|gitlab-ce|gitlab-ee|goauthentik\/server)$/;
 
 /**
  * Whether going from one version tag to another stays on the same line: the same first number, and

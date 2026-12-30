@@ -1,6 +1,6 @@
 services:
   gitlab:
-    image: gitlab/gitlab-ce:latest
+    image: gitlab/gitlab-ce:19.7.0-ce.0
     restart: unless-stopped
     shm_size: 256m
     environment:

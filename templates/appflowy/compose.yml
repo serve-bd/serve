@@ -12,7 +12,7 @@ services:
       - admin_frontend
       - appflowy_web
   appflowy_web:
-    image: appflowyinc/appflowy_web:0.24.0
+    image: appflowyinc/appflowy_web:latest
     restart: unless-stopped
     environment:
       APPFLOWY_BASE_URL: ${APPFLOWY_URL}
@@ -22,7 +22,7 @@ services:
       appflowy_cloud:
         condition: service_healthy
   appflowy_cloud:
-    image: appflowyinc/appflowy_cloud:0.24.0
+    image: appflowyinc/appflowy_cloud:latest
     restart: unless-stopped
     environment:
       RUST_LOG: info
@@ -57,7 +57,7 @@ services:
       interval: 5s
       retries: 30
   gotrue:
-    image: appflowyinc/gotrue:0.24.0
+    image: appflowyinc/gotrue:latest
     restart: unless-stopped
     environment:
       GOTRUE_ADMIN_EMAIL: ${ADMIN_EMAIL}
@@ -85,7 +85,7 @@ services:
       interval: 5s
       retries: 30
   admin_frontend:
-    image: appflowyinc/admin_frontend:0.24.1
+    image: appflowyinc/admin_frontend:latest
     restart: unless-stopped
     environment:
       APPFLOWY_GOTRUE_BASE_URL: http://gotrue:9999
@@ -96,7 +96,7 @@ services:
       appflowy_cloud:
         condition: service_healthy
   appflowy_worker:
-    image: appflowyinc/appflowy_worker:0.24.0
+    image: appflowyinc/appflowy_worker:latest
     restart: unless-stopped
     environment:
       RUST_LOG: info
@@ -116,7 +116,7 @@ services:
       appflowy_cloud:
         condition: service_healthy
   appflowy_search:
-    image: appflowyinc/appflowy_search:0.24.0
+    image: appflowyinc/appflowy_search:latest
     restart: unless-stopped
     environment:
       RUST_LOG: info

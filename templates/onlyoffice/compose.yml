@@ -1,6 +1,6 @@
 services:
   onlyoffice:
-    image: onlyoffice/documentserver:10.0
+    image: onlyoffice/documentserver:latest
     restart: unless-stopped
     environment:
       JWT_ENABLED: "true"

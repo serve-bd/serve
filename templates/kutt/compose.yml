@@ -1,6 +1,6 @@
 services:
   kutt:
-    image: kutt/kutt:v3.2.10
+    image: kutt/kutt:latest
     restart: unless-stopped
     environment:
       PORT: "3000"

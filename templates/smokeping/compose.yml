@@ -1,6 +1,6 @@
 services:
   smokeping:
-    image: lscr.io/linuxserver/smokeping:2.9.0
+    image: lscr.io/linuxserver/smokeping:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

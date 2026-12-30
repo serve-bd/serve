@@ -3,7 +3,7 @@
  *   pnpm templates:versions          small updates are written, each big one is asked
  *   pnpm templates:versions --list   change nothing, only write the report
  *
- * Tags such as latest become the version they are today. A stack made from a template keeps its own
+ * Apps with a known risk (NOTES) get the version that latest is today; the others follow latest. A stack made from a template keeps its own
  * copy of the compose file, so nobody who already runs one moves to a new main version by this.
  * The report is .data/template-versions.html. Look-ups are kept for 12 hours (--fresh asks again).
  */
@@ -19,7 +19,10 @@ const CACHE = path.join(DATA, "template-versions.json");
 const REPORT = path.join(DATA, "template-versions.html");
 const CACHE_MS = 12 * 60 * 60_000;
 
-/** What a big step needs, for the apps where starting the new image is not enough. */
+/**
+ * What a big step needs, for the apps where starting the new image is not enough. Only these get a
+ * fixed version instead of latest: add an app here when its own docs say that it cannot just jump.
+ */
 const NOTES: [RegExp, string][] = [
   [
     /(^|\/)(postgres|pgvector|postgis|timescaledb(-ha)?|vectorchord-postgres|paradedb)$/,
@@ -39,6 +42,20 @@ const NOTES: [RegExp, string][] = [
   [/(^|\/)nextcloud$/, "One main version at a time. Skipping one stops the upgrade."],
   [/(^|\/)gitlab-(ce|ee)$/, "Has fixed stops that cannot be skipped. Use GitLab's upgrade path tool."],
   [/(^|\/)sonarqube$/, "Upgrade through each LTA version, then confirm at /setup."],
+  [/(^|\/)immich-(server|machine-learning)$/, "Main versions need changes to the stack. Server and machine learning must have the same version."],
+  [/(^|\/)tubearchivist(-es)?$/, "The search database must fit the version of the app, and Elasticsearch goes one main version at a time."],
+  [/(^|\/)keycloak$/, "Main versions change settings and options: read the upgrading guide."],
+  [/(^|\/)directus$/, "Main versions have a list of breaking changes to go through first."],
+  [/(^|\/)peertube$/, "Some versions need a migration script, run by hand and in order."],
+  [/(^|\/)paperless-ngx$/, "A new main version starts only from the last release of the one before."],
+  [/(^|\/)mediawiki$/, "Run maintenance/update.php after each step. Very old versions need a stop in between."],
+  [/(^|\/)alpine-moodle$/, "Each main version needs a certain older version first."],
+  [/(^|\/)rocket\.chat$/, "One main version at a time, and each one supports only certain MongoDB versions."],
+  [/(^|\/)appsmith-(ce|ee)$/, "Has checkpoint versions that cannot be skipped."],
+  [/(^|\/)baserow$/, "The PostgreSQL inside the image does not upgrade its data by itself."],
+  [/(^|\/)weblate$/, "Upgrades only from this or the previous year's versions."],
+  [/(^|\/)jellyfin$/, "Some versions upgrade only from the last release of the one before."],
+  [/(^|\/)pocketbase$/, "Before 1.0 the second number can break hooks and migrations."],
   [/(^|\/)(zabbix-\S+)$/, "Server, web and agent parts must have the same version."],
 ];
 const noteFor = (image: string) => NOTES.find(([re]) => re.test(image))?.[1] ?? null;
@@ -216,6 +233,8 @@ export async function plan(uses: Use[], registry: Record<string, Registry>): Pro
     const row: Row = { use, fixed: null, small: null, big: null, why: reg?.error ? `The registry did not answer: ${reg.error}` : null };
     if (!reg || reg.error) return row;
     if (isMovingTag(use.tag)) {
+      // Every other app may follow latest: it takes a new version by itself.
+      if (!noteFor(use.image)) return { ...row, why: null };
       const all = parts.map((p) => fixedTagFor(use.image, use.tag, p?.digests ?? {}));
       if (all.every(Boolean)) row.fixed = fixedTagFor(use.image, use.tag, reg.digests);
       else if (fixedTagFor(use.image, use.tag, reg.digests)) row.why = "Another part of this app has no matching version";
@@ -294,7 +313,7 @@ function report(rows: Row[], applied: boolean, accepted: Set<string>) {
     ],
     [
       "Now a fixed version",
-      applied ? "The tag followed every version. The new tag is the same build today." : "Not written yet. The new tag is the same build today.",
+      applied ? "These cannot just jump to a new main version. The new tag is the same build today." : "Not written yet. The new tag is the same build today.",
       lines(
         rows,
         (r) => r.fixed,
@@ -303,7 +322,7 @@ function report(rows: Row[], applied: boolean, accepted: Set<string>) {
     ],
     [
       "Still without a fixed version",
-      "Left as they are.",
+      "Known risk or no answer: look at these by hand.",
       lines(
         rows,
         (r) => (r.why ? "" : null),
@@ -329,7 +348,7 @@ td:nth-child(-n+3){font:12.5px/1.7 ui-monospace,monospace;overflow-wrap:anywhere
 <h1>Template versions</h1><p>${new Date().toISOString().slice(0, 10)}. ${ids.size} templates, ${rows.length} images. ${current.length} images need nothing.</p>
 <input type="search" placeholder="Search an image or template" aria-label="Search" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
 ${sections.map(([title, text, l]) => `<h2>${title} (${l.length})</h2><p>${text}</p>${l.length ? table(l) : ""}`).join("")}
-<h2>Up to date (${current.length})</h2><p>The newest version of its kind already.</p>${table(
+<h2>Up to date (${current.length})</h2><p>The newest version of its kind already, or an app that may follow latest.</p>${table(
     lines(
       current,
       () => "",

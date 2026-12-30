@@ -1,6 +1,6 @@
 services:
   copyparty:
-    image: copyparty/ac:1.20.29
+    image: copyparty/ac:latest
     restart: unless-stopped
     configs:
       - source: copyparty-config

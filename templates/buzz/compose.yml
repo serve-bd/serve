@@ -1,6 +1,6 @@
 services:
   relay:
-    image: ghcr.io/block/buzz:0.5
+    image: ghcr.io/block/buzz:latest
     restart: unless-stopped
     environment:
       BUZZ_BIND_ADDR: 0.0.0.0:3000

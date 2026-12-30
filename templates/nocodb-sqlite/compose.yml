@@ -1,6 +1,6 @@
 services:
   nocodb:
-    image: nocodb/nocodb:2026.12.0
+    image: nocodb/nocodb:latest
     restart: unless-stopped
     environment:
       NC_AUTH_JWT_SECRET: ${NC_AUTH_JWT_SECRET}

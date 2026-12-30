@@ -1,4 +1,4 @@
 services:
   httpbin:
-    image: mccutchen/go-httpbin:2.26
+    image: mccutchen/go-httpbin:latest
     restart: unless-stopped

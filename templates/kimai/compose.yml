@@ -1,6 +1,6 @@
 services:
   kimai:
-    image: kimai/kimai2:2
+    image: kimai/kimai2:apache
     restart: unless-stopped
     environment:
       APP_SECRET: ${APP_SECRET}

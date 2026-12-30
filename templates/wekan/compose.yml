@@ -1,6 +1,6 @@
 services:
   wekan:
-    image: ghcr.io/wekan/wekan:v14.16
+    image: ghcr.io/wekan/wekan:latest
     restart: unless-stopped
     environment:
       MONGO_URL: mongodb://mongo:27017/wekan

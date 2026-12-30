@@ -1,6 +1,6 @@
 services:
   lychee:
-    image: ghcr.io/lycheeorg/lychee:v8
+    image: ghcr.io/lycheeorg/lychee:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

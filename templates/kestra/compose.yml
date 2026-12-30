@@ -1,6 +1,6 @@
 services:
   kestra:
-    image: kestra/kestra:v2.1
+    image: kestra/kestra:latest
     restart: unless-stopped
     stop_grace_period: 6m
     user: root

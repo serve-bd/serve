@@ -1,6 +1,6 @@
 services:
   continuwuity:
-    image: ghcr.io/continuwuity/continuwuity:v26
+    image: ghcr.io/continuwuity/continuwuity:latest
     restart: unless-stopped
     command: /sbin/conduwuit
     environment:

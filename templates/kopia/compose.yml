@@ -1,6 +1,6 @@
 services:
   kopia:
-    image: kopia/kopia:0.23
+    image: kopia/kopia:latest
     restart: unless-stopped
     hostname: kopia
     command:

@@ -1,6 +1,6 @@
 services:
   checkmate:
-    image: ghcr.io/bluewave-labs/checkmate:4.4.0
+    image: ghcr.io/bluewave-labs/checkmate:latest
     restart: unless-stopped
     environment:
       DB_CONNECTION_STRING: mongodb://mongodb:27017/uptime_db

@@ -1,6 +1,6 @@
 services:
   miniflux:
-    image: miniflux/miniflux:2.3.7
+    image: miniflux/miniflux:latest
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://miniflux:${POSTGRES_PASSWORD}@postgres/miniflux?sslmode=disable

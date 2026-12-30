@@ -1,6 +1,6 @@
 services:
   slskd:
-    image: slskd/slskd:0.26.2
+    image: slskd/slskd:latest
     restart: unless-stopped
     environment:
       SLSKD_REMOTE_CONFIGURATION: "true"

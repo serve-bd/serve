@@ -1,6 +1,6 @@
 services:
   radarr:
-    image: lscr.io/linuxserver/radarr:7.1.2
+    image: lscr.io/linuxserver/radarr:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

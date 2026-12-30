@@ -1,6 +1,6 @@
 services:
   stirling-pdf:
-    image: stirlingtools/stirling-pdf:3.6.3
+    image: stirlingtools/stirling-pdf:latest
     restart: unless-stopped
     volumes:
       - stirling-tessdata:/usr/share/tessdata

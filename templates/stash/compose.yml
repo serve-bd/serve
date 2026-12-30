@@ -1,6 +1,6 @@
 services:
   stash:
-    image: stashapp/stash:v0.32.1
+    image: stashapp/stash:latest
     restart: unless-stopped
     environment:
       STASH_STASH: /data/

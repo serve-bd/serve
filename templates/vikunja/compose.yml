@@ -1,6 +1,6 @@
 services:
   vikunja:
-    image: vikunja/vikunja:2
+    image: vikunja/vikunja:latest
     restart: unless-stopped
     environment:
       VIKUNJA_SERVICE_PUBLICURL: ${VIKUNJA_SERVICE_PUBLICURL}

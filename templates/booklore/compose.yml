@@ -1,6 +1,6 @@
 services:
   booklore:
-    image: ghcr.io/booklore-app/booklore:v2.4.0
+    image: ghcr.io/booklore-app/booklore:latest
     restart: unless-stopped
     environment:
       USER_ID: "1000"

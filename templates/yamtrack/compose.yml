@@ -1,6 +1,6 @@
 services:
   yamtrack:
-    image: ghcr.io/fuzzygrim/yamtrack:0.27
+    image: ghcr.io/fuzzygrim/yamtrack:latest
     restart: unless-stopped
     environment:
       SECRET: ${SECRET}

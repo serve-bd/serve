@@ -1,6 +1,6 @@
 services:
   ezbookkeeping:
-    image: mayswind/ezbookkeeping:2.2
+    image: mayswind/ezbookkeeping:latest
     restart: unless-stopped
     environment:
       EBK_SERVER_DOMAIN: ${EBK_SERVER_DOMAIN}

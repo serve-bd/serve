@@ -1,6 +1,6 @@
 services:
   kapowarr:
-    image: mrcas/kapowarr:v1.3.2
+    image: mrcas/kapowarr:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

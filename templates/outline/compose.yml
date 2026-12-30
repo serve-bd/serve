@@ -1,6 +1,6 @@
 services:
   outline:
-    image: outlinewiki/outline:1.14
+    image: outlinewiki/outline:latest
     restart: unless-stopped
     environment:
       NODE_ENV: production

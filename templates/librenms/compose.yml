@@ -15,7 +15,7 @@ x-librenms-env: &librenms-env
   LIBRENMS_SNMP_COMMUNITY: public
 services:
   librenms:
-    image: librenms/librenms:26.12.2
+    image: librenms/librenms:latest
     restart: unless-stopped
     environment:
       <<: *librenms-env
@@ -27,7 +27,7 @@ services:
       redis:
         condition: service_healthy
   dispatcher:
-    image: librenms/librenms:26.12.2
+    image: librenms/librenms:latest
     restart: unless-stopped
     environment:
       <<: *librenms-env

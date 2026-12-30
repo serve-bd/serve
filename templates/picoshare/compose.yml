@@ -1,6 +1,6 @@
 services:
   picoshare:
-    image: mtlynch/picoshare:v1.5.5
+    image: mtlynch/picoshare:latest
     restart: unless-stopped
     environment:
       PORT: "4001"

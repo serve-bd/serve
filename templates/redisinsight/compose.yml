@@ -1,6 +1,6 @@
 services:
   redisinsight:
-    image: redis/redisinsight:3.12
+    image: redis/redisinsight:latest
     restart: unless-stopped
     volumes:
       - redisinsight-data:/data

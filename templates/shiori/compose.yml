@@ -1,6 +1,6 @@
 services:
   shiori:
-    image: ghcr.io/go-shiori/shiori:v1.8.0
+    image: ghcr.io/go-shiori/shiori:latest
     restart: unless-stopped
     environment:
       SHIORI_DIR: /shiori

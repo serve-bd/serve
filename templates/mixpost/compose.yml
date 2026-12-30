@@ -1,6 +1,6 @@
 services:
   mixpost:
-    image: inovector/mixpost:v3
+    image: inovector/mixpost:latest
     restart: unless-stopped
     environment:
       APP_NAME: Mixpost

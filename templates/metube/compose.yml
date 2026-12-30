@@ -1,6 +1,6 @@
 services:
   metube:
-    image: ghcr.io/alexta69/metube:2026.12.25
+    image: ghcr.io/alexta69/metube:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

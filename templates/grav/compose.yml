@@ -1,6 +1,6 @@
 services:
   grav:
-    image: lscr.io/linuxserver/grav:2.2.48
+    image: lscr.io/linuxserver/grav:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

@@ -1,6 +1,6 @@
 services:
   leantime:
-    image: leantime/leantime:3.19.1
+    image: leantime/leantime:latest
     restart: unless-stopped
     environment:
       LEAN_APP_URL: ${LEAN_APP_URL}

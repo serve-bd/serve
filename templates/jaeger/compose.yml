@@ -1,9 +1,9 @@
 services:
   jaeger:
-    image: jaegertracing/jaeger:2.23.0
+    image: jaegertracing/jaeger:latest
     restart: unless-stopped
   otlp:
-    image: alpine/socat:1.8.1.3
+    image: alpine/socat:latest
     restart: unless-stopped
     command: ["TCP-LISTEN:4318,fork,reuseaddr", "TCP:jaeger:4318"]
     depends_on:

@@ -1,6 +1,6 @@
 services:
   dbgate:
-    image: dbgate/dbgate:7.4.0
+    image: dbgate/dbgate:latest
     restart: unless-stopped
     environment:
       LOGIN: ${DBGATE_LOGIN}

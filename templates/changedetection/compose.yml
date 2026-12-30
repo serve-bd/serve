@@ -1,6 +1,6 @@
 services:
   changedetection:
-    image: ghcr.io/dgtlmoon/changedetection.io:0.71
+    image: ghcr.io/dgtlmoon/changedetection.io:latest
     restart: unless-stopped
     environment:
       BASE_URL: ${BASE_URL}

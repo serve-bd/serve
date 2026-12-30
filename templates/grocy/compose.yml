@@ -1,6 +1,6 @@
 services:
   grocy:
-    image: lscr.io/linuxserver/grocy:4.7.1
+    image: lscr.io/linuxserver/grocy:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

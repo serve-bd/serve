@@ -1,6 +1,6 @@
 services:
   calibre:
-    image: lscr.io/linuxserver/calibre:9.21.0
+    image: lscr.io/linuxserver/calibre:latest
     restart: unless-stopped
     shm_size: 1gb
     environment:

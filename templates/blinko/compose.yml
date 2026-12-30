@@ -1,6 +1,6 @@
 services:
   blinko:
-    image: blinkospace/blinko:1.8.9
+    image: blinkospace/blinko:latest
     restart: unless-stopped
     environment:
       NODE_ENV: production

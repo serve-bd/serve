@@ -1,6 +1,6 @@
 services:
   emby:
-    image: emby/embyserver:4.10.3.0
+    image: emby/embyserver:latest
     restart: unless-stopped
     environment:
       UID: "1000"

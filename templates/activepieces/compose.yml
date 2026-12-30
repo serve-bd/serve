@@ -1,6 +1,6 @@
 services:
   activepieces:
-    image: ghcr.io/activepieces/activepieces:0.95.0
+    image: ghcr.io/activepieces/activepieces:latest
     restart: unless-stopped
     # AP_ENCRYPTION_KEY must be exactly 32 hex characters.
     entrypoint: ["sh", "-c", "export AP_ENCRYPTION_KEY=$$(printf %s \"$$AP_ENCRYPTION_KEY_SEED\" | cut -c1-32); exec ./docker-entrypoint.sh"]

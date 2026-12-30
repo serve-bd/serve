@@ -1,6 +1,6 @@
 services:
   tdarr:
-    image: ghcr.io/haveagitgat/tdarr:3.14.00
+    image: ghcr.io/haveagitgat/tdarr:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

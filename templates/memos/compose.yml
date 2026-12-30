@@ -1,6 +1,6 @@
 services:
   memos:
-    image: neosmemo/memos:26.11
+    image: neosmemo/memos:stable
     restart: unless-stopped
     volumes:
       - memos-data:/var/opt/memos

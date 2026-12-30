@@ -1,6 +1,6 @@
 services:
   documenso:
-    image: documenso/documenso:v2.23.1
+    image: documenso/documenso:latest
     restart: unless-stopped
     environment:
       PORT: "3000"
@@ -31,7 +31,7 @@ services:
   # Makes a self-signed signing certificate once. Replace cert.p12 in the
   # signing-cert volume with one from a trusted authority if you need that.
   cert:
-    image: documenso/documenso:v2.23.1
+    image: documenso/documenso:latest
     restart: "no"
     user: root
     entrypoint: ["/bin/sh", "-c"]

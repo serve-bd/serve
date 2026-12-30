@@ -1,6 +1,6 @@
 services:
   kanboard:
-    image: kanboard/kanboard:v1.2.60
+    image: kanboard/kanboard:latest
     restart: unless-stopped
     volumes:
       - kanboard-data:/var/www/app/data

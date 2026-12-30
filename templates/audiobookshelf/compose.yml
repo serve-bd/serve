@@ -1,6 +1,6 @@
 services:
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:3.0.1
+    image: ghcr.io/advplyr/audiobookshelf:latest
     restart: unless-stopped
     volumes:
       - abs-config:/config

@@ -1,6 +1,6 @@
 services:
   lidarr:
-    image: lscr.io/linuxserver/lidarr:3.1.6
+    image: lscr.io/linuxserver/lidarr:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

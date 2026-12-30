@@ -1,6 +1,6 @@
 services:
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:3.2.1
+    image: lscr.io/linuxserver/prowlarr:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

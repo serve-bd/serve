@@ -1,6 +1,6 @@
 services:
   filebrowser:
-    image: filebrowser/filebrowser:v2
+    image: filebrowser/filebrowser:latest
     restart: unless-stopped
     volumes:
       - filebrowser-files:/srv

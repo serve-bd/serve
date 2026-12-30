@@ -1,6 +1,6 @@
 services:
   ntfy:
-    image: binwiederhier/ntfy:v2
+    image: binwiederhier/ntfy:latest
     restart: unless-stopped
     command: serve
     environment:

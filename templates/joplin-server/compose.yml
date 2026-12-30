@@ -1,6 +1,6 @@
 services:
   joplin:
-    image: joplin/server:3.8.1
+    image: joplin/server:latest
     restart: unless-stopped
     environment:
       APP_BASE_URL: ${APP_BASE_URL}

@@ -1,6 +1,6 @@
 services:
   calcom:
-    image: calcom/cal.com:v6.2.0
+    image: calcom/cal.com:latest
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://calcom:${POSTGRES_PASSWORD}@postgres:5432/calcom

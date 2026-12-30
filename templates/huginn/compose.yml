@@ -1,6 +1,6 @@
 services:
   huginn:
-    image: ghcr.io/huginn/huginn:v2026.12.26
+    image: ghcr.io/huginn/huginn:latest
     restart: unless-stopped
     environment:
       DATABASE_ADAPTER: postgresql

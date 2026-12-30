@@ -1,6 +1,6 @@
 services:
   librechat:
-    image: registry.librechat.ai/librechat-ai/librechat:v0.9.0
+    image: registry.librechat.ai/librechat-ai/librechat:latest
     restart: unless-stopped
     environment:
       HOST: 0.0.0.0

@@ -1,6 +1,6 @@
 services:
   piik:
-    image: ghcr.io/tntcrafthim/piik:v3.2.1
+    image: ghcr.io/tntcrafthim/piik:latest
     restart: unless-stopped
     stop_grace_period: 20s
     read_only: true

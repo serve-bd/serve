@@ -1,6 +1,6 @@
 services:
   jdownloader:
-    image: jlesage/jdownloader-2:v26.12.2
+    image: jlesage/jdownloader-2:latest
     restart: unless-stopped
     environment:
       USER_ID: "1000"

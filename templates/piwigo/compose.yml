@@ -1,6 +1,6 @@
 services:
   piwigo:
-    image: lscr.io/linuxserver/piwigo:16.5.0
+    image: lscr.io/linuxserver/piwigo:latest
     restart: unless-stopped
     environment:
       PUID: "1000"

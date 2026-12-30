@@ -1,6 +1,6 @@
 services:
   budibase:
-    image: budibase/budibase:v4.6.0
+    image: budibase/budibase:latest
     restart: unless-stopped
     volumes:
       - budibase-data:/data

@@ -1,6 +1,6 @@
 services:
   linkding:
-    image: sissbruecker/linkding:1.47.0
+    image: sissbruecker/linkding:latest
     restart: unless-stopped
     environment:
       LD_SUPERUSER_NAME: ${LD_SUPERUSER_NAME}

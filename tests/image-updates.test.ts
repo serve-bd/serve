@@ -25,6 +25,7 @@ describe("small and big steps", () => {
     // 0.x and some databases change with the second number.
     expect(smallUpdateTag("acme/app", "0.4.1", ["0.4.7", "0.5.0"])).toBe("0.4.7");
     expect(smallUpdateTag("mysql", "8.0", ["8.4", "9.7"])).toBeNull();
+    expect(smallUpdateTag("gitlab/gitlab-ce", "19.7.0-ce.0", ["19.7.4-ce.0", "19.11.0-ce.0"])).toBe("19.7.4-ce.0");
     expect(smallUpdateTag("getmeili/meilisearch", "v1.10.1", ["v1.10.3", "v1.12.0"])).toBe("v1.10.3");
   });
 

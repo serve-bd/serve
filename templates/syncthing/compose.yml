@@ -1,6 +1,6 @@
 services:
   syncthing:
-    image: syncthing/syncthing:2
+    image: syncthing/syncthing:latest
     restart: unless-stopped
     volumes:
       - syncthing-data:/var/syncthing

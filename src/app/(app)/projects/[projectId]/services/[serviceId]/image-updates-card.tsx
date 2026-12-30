@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
 /**
  * A strip at the top of the overview when the registry has something newer for an image the
  * service runs: a newer build of the same tag (often security fixes) is one click away; a newer
- * version is only named, since it can need changes. Nothing new: nothing shown.
+ * version on the same line is written into the stack's file by the same button; a bigger step is
+ * only named, since it can need changes. Nothing new: nothing shown.
  */
 export function ImageUpdatesCard({
   serviceId,
@@ -34,13 +35,17 @@ export function ImageUpdatesCard({
   const update = useAction(() => updateServiceImages(serviceId), { onSuccess: (d) => router.push(`${base}/deployments/${d.deploymentId}`) });
   const recheck = useAction(() => checkImageUpdatesNow(serviceId));
   const builds = check?.images.filter((i) => i.newerBuild) ?? [];
-  const versions = check?.images.filter((i) => i.newerVersion) ?? [];
-  if (!builds.length && !versions.length) return null;
+  const small = check?.images.filter((i) => i.smallUpdate) ?? [];
+  const versions = check?.images.filter((i) => i.newerVersion && i.newerVersion !== i.smallUpdate) ?? [];
+  const canUpdate = builds.length > 0 || small.length > 0;
+  // A small version is written into the stack's compose file.
+  const need = small.length ? "services.manage" : "services.deploy";
+  if (!canUpdate && !versions.length) return null;
   const name = (i: ImageCheck["images"][number]) => (i.composeService ? `${i.composeService} (${i.ref})` : i.ref);
   const deny = cannot("services.deploy");
   return (
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm", className)}>
-      <ArrowUpCircle className={cn("size-4 flex-none", builds.length ? "text-warn" : "text-muted-foreground")} />
+      <ArrowUpCircle className={cn("size-4 flex-none", canUpdate ? "text-warn" : "text-muted-foreground")} />
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
         {builds.length > 0 && (
           <p className="text-fg">
@@ -48,6 +53,11 @@ export function ImageUpdatesCard({
             <span className="text-muted-foreground"> · same version, usually security fixes</span>
           </p>
         )}
+        {small.map((i) => (
+          <p key={name(i)} className="text-fg">
+            Small update <span className="font-mono text-xs">{i.smallUpdate}</span> for <span className="font-mono text-xs">{name(i)}</span>
+          </p>
+        ))}
         {versions.length > 0 && (
           <p className="text-muted-foreground">
             {versions.map((i) => (
@@ -67,8 +77,8 @@ export function ImageUpdatesCard({
         <Button size="sm" variant="ghost" loading={recheck.pending} disabled={!can("services.deploy")} title={deny} onClick={() => recheck.run()}>
           Check again
         </Button>
-        {builds.length > 0 && (
-          <Button size="sm" variant="primary" loading={update.pending} disabled={!can("services.deploy")} title={deny} onClick={() => update.run()}>
+        {canUpdate && (
+          <Button size="sm" variant="primary" loading={update.pending} disabled={!can("services.deploy") || !can(need)} title={deny ?? cannot(need)} onClick={() => update.run()}>
             Update image
           </Button>
         )}

@@ -8,7 +8,7 @@ import { getRegistry } from "@/server/registries";
 import { listTags, splitImage } from "@/server/registries/browse";
 import { getServer } from "@/server/servers/context";
 import { notify } from "@/server/notifications/deliver";
-import { newerVersionTag } from "@/lib/image-versions";
+import { newerVersionTag, ownerOf, replaceImage, safeUpdateTag } from "@/lib/image-versions";
 
 /*
  * Image updates: for the registry images a service runs (a database, an app from an image, the
@@ -79,6 +79,7 @@ export async function checkServiceImages(serviceId: string): Promise<ImageCheck 
   const ctx = await getServer(service.serverId);
   const running = await runningDigests(service, ctx.docker);
   const found: ImageCheck["images"] = [];
+  const tagsOf = new Map<string, string[]>();
   for (const image of images) {
     const { tag } = splitImage(image.ref);
     // A pinned digest never changes, and nothing runs yet: nothing to compare.
@@ -99,6 +100,7 @@ export async function checkServiceImages(serviceId: string): Promise<ImageCheck 
       try {
         const saved = image.auth ? await savedRegistryOf(service) : null;
         const tags = (await listTags(saved, image.ref)).map((t) => t.name);
+        tagsOf.set(image.ref, tags);
         newerVersion = newerVersionTag(tag, image.versions ? tags.filter((t) => image.versions!.includes(t)) : tags);
       } catch {
         // Tags are a hint: a registry that does not list them still gets the build check.
@@ -106,6 +108,31 @@ export async function checkServiceImages(serviceId: string): Promise<ImageCheck 
     }
     found.push({ ref: image.ref, composeService: image.composeService, newerBuild: !!digest && !runs.has(digest), digest, newerVersion, error });
   }
+  // A stack edited in Serve can go to the next small version by itself. Parts of one app go together.
+  const content = service.type === "compose" && service.compose?.mode !== "git" ? (service.compose?.content ?? "") : "";
+  const nameOf = (ref: string) => ref.slice(0, ref.lastIndexOf(":"));
+  const partsOf = (i: ImageCheck["images"][number]) => found.filter((o) => splitImage(o.ref).tag === splitImage(i.ref).tag && ownerOf(nameOf(o.ref)) === ownerOf(nameOf(i.ref)));
+  for (const i of found) {
+    const { tag } = splitImage(i.ref);
+    if (!tag || i.ref.includes("@") || replaceImage(content, i.ref, "x") === content) continue;
+    const parts = partsOf(i);
+    if (!i.newerVersion) continue;
+    const digestOf = (t: string) =>
+      ctx.docker
+        .getImage(`${nameOf(i.ref)}:${t}`)
+        .distribution()
+        .then((a) => (a as { Descriptor: { digest: string } }).Descriptor.digest)
+        .catch(() => null);
+    const shared = (tagsOf.get(i.ref) ?? []).filter((t) => parts.every((p) => tagsOf.get(p.ref)?.includes(t)));
+    const safe = await safeUpdateTag(nameOf(i.ref), tag, shared, digestOf);
+    i.smallUpdate = safe.tag;
+    if (safe.newest) i.newerVersion = safe.tag;
+  }
+  // Parts that cannot make the same step stay together where they are.
+  const steps = found.map((i) => partsOf(i).every((p) => (p.smallUpdate ?? null) === (i.smallUpdate ?? null)));
+  found.forEach((i, n) => {
+    if (!steps[n]) i.smallUpdate = null;
+  });
   const notified = found
     .filter((i) => i.newerBuild || i.newerVersion)
     .map((i) => `${i.ref}|${i.newerBuild ? i.digest : ""}|${i.newerVersion ?? ""}`)
@@ -125,7 +152,11 @@ async function notifyUpdates(service: Service, found: ImageCheck["images"]) {
   if (!project) return;
   const lines = found.flatMap((i) => {
     const name = i.composeService ? `${i.composeService} (${i.ref})` : i.ref;
-    return [...(i.newerBuild ? [`A newer build of ${name}: Update image pulls it.`] : []), ...(i.newerVersion ? [`Version ${i.newerVersion} of ${name} is out.`] : [])];
+    return [
+      ...(i.newerBuild ? [`A newer build of ${name}: Update image pulls it.`] : []),
+      ...(i.smallUpdate ? [`Version ${i.smallUpdate} of ${name} is out: Update image installs it.`] : []),
+      ...(i.newerVersion && i.newerVersion !== i.smallUpdate ? [`Version ${i.newerVersion} of ${name} is out.`] : []),
+    ];
   });
   await notify(project.organizationId, "service.image-update", {
     ok: true,

@@ -1,7 +1,10 @@
 import { decrypt } from "@/server/crypto";
 import { hostIsPrivate } from "@/server/net/public-host";
 import { publicRequest } from "@/server/net/public-fetch";
+import { DOCKER_HUB, splitImage } from "./image-name";
 import type { RegistryRow } from "./index";
+
+export { splitImage };
 
 /**
  * Lists the images of a saved registry and the tags of an image, for the image picker. GitHub and
@@ -19,28 +22,6 @@ const MAX_IMAGES = 500;
 const MAX_TAGS = 300;
 
 type Login = { username: string; password: string } | null;
-
-const DOCKER_HUB = new Set(["docker.io", "index.docker.io", "registry-1.docker.io"]);
-
-/** host, repository and tag of an image reference ("nginx" is docker.io/library/nginx). */
-export function splitImage(image: string): { host: string; repo: string; tag: string | null } {
-  let rest = image.trim().replace(/@sha256:[a-f0-9]+$/i, "");
-  let tag: string | null = null;
-  const colon = rest.lastIndexOf(":");
-  if (colon > rest.lastIndexOf("/")) {
-    tag = rest.slice(colon + 1);
-    rest = rest.slice(0, colon);
-  }
-  const first = rest.split("/")[0];
-  let host = "docker.io";
-  if (rest.includes("/") && (first.includes(".") || first.includes(":") || first === "localhost")) {
-    host = first.toLowerCase();
-    rest = rest.slice(first.length + 1);
-  }
-  if (DOCKER_HUB.has(host)) host = "docker.io";
-  if (host === "docker.io" && !rest.includes("/")) rest = `library/${rest}`;
-  return { host, repo: rest.toLowerCase(), tag };
-}
 
 /** The same registry, whatever spelling of Docker Hub is used. */
 export function sameRegistryHost(a: string, b: string) {

@@ -17,6 +17,9 @@ import { balances, distributionProblem, normalizeDistribution, runServerIds } fr
 import { balanceProblem } from "@/server/services/balance";
 import { pullsFromRegistry, usesRegistry } from "@/server/services/distribution-query";
 import { listImages, listTags } from "@/server/registries/browse";
+import { resolveTemplate } from "@/server/services/custom-templates";
+import { mainImage } from "@/lib/compose-main-image";
+import { versionChoices } from "@/lib/image-versions";
 import { serviceInOrg } from "@/server/services/access";
 import { resolveServerForOrg } from "@/server/servers/access";
 import { queueDeployment } from "@/server/services/create";
@@ -274,6 +277,31 @@ export async function browseRegistryImages(registryId: string) {
       return await listImages(row, ctx.isRoot);
     } catch (error) {
       throw new UserError(`Could not list the images of ${row.name}: ${(error as Error).message}`);
+    }
+  });
+}
+
+/** The versions a template's app can be created with, the template's own first. Null: nothing to choose. */
+export async function templateVersions(templateId: string) {
+  return act(async () => {
+    const ctx = await requirePermission("services.manage");
+    const template = await resolveTemplate(z.string().max(100).parse(templateId), ctx.org.id);
+    const main = template ? mainImage(template.compose, template.expose?.service ?? null) : null;
+    if (!main) return null;
+    const nameOf = (ref: string) => (ref.endsWith(`:${main.tag}`) ? ref.slice(0, -main.tag.length - 1) : ref);
+    try {
+      const lists = await Promise.all(main.refs.map(async (ref) => new Set((await listTags(null, nameOf(ref), ctx.isRoot)).map((t) => t.name))));
+      // Only versions every part of the app has.
+      return {
+        image: main.image,
+        versions: versionChoices(
+          main.tag,
+          [...lists[0]].filter((t) => lists.every((l) => l.has(t))),
+        ),
+      };
+    } catch {
+      // The registry does not answer: the template's own version still works.
+      return { image: main.image, versions: [main.tag] };
     }
   });
 }

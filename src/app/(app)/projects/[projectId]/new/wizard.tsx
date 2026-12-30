@@ -28,6 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, InputGroup, Textarea } from "@/components/ui/input";
+import { Combobox } from "@/components/ui/combobox";
 import { Select } from "@/components/ui/select";
 import { Card, CardBody, CardFooter, CardHeader, Badge } from "@/components/ui/misc";
 import { ServiceIcon } from "@/components/service-icon";
@@ -41,6 +42,7 @@ import { planStackAction, upStack } from "@/server/actions/stacks";
 import type { StackPlan } from "@/server/stacks/plan";
 import { parseEnvFile } from "@/lib/env-file";
 import { fetchBranches, fetchRepositories } from "@/server/actions/integrations";
+import { templateVersions } from "@/server/actions/registries";
 import { cn } from "@/lib/utils";
 import { parseEnv } from "@/lib/env";
 import { GithubMark } from "@/components/github-mark";
@@ -1287,6 +1289,16 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
   const [values, setValues] = React.useState<Record<string, string>>(() => Object.fromEntries(template.vars.filter((v) => !isAutomatic(v)).map((v) => [v.key, v.value ?? ""])));
   const [custom, setCustom] = React.useState<Record<string, string>>({});
   const [showGenerated, setShowGenerated] = React.useState(false);
+  const [version, setVersion] = React.useState<string | null>(null);
+  const choices = useSWR(
+    ["template-versions", template.id],
+    async () => {
+      const res = await templateVersions(template.id);
+      return res.ok ? res.data : null;
+    },
+    { revalidateOnFocus: false },
+  );
+  const versions = choices.data?.versions ?? [];
   const editable = template.vars.filter((v) => !isAutomatic(v));
   const automatic = template.vars.filter(isAutomatic);
   const { run, pending } = useAction(createComposeService, {
@@ -1307,6 +1319,7 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
           name: name.trim() || template.name,
           mode: "inline",
           template: template.id,
+          version: version ?? undefined,
           vars: overrides,
         });
       }}
@@ -1345,6 +1358,19 @@ function TemplateConfigure({ props, template, onBack }: { props: Props; template
             <Field label="Service name">
               <Input value={name} onChange={(e) => setName(typedServiceName(e.target.value))} placeholder={template.name} autoFocus />
             </Field>
+            {(choices.isLoading || versions.length > 1) && (
+              <Field label="Version">
+                <Combobox
+                  key={versions.length ? "ready" : "loading"}
+                  value={version ?? versions[0] ?? null}
+                  onValueChange={setVersion}
+                  disabled={!versions.length}
+                  placeholder={choices.isLoading ? "Loading versions…" : "Search versions"}
+                  emptyText="No such version"
+                  options={versions.map((v, i) => ({ value: v, label: i === 0 ? `${v} (recommended)` : v }))}
+                />
+              </Field>
+            )}
             {editable.map((v) => (
               <Field key={v.key} label={v.label ?? v.key} description={v.label ? v.key : undefined}>
                 <Input value={values[v.key] ?? ""} onChange={(e) => setValues((s) => ({ ...s, [v.key]: e.target.value }))} className="font-mono text-sm" />

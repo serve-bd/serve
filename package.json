@@ -22,6 +22,7 @@
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "templates:build": "tsx scripts/templates.ts",
     "templates:check": "tsx scripts/templates.ts --check",
+    "templates:versions": "tsx scripts/template-versions.ts",
     "serve-schema": "tsx scripts/serve-schema.ts"
   },
   "dependencies": {

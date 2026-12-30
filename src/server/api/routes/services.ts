@@ -109,6 +109,7 @@ const createBody = z.discriminatedUnion("type", [
     mode: z.enum(["inline", "git"]).default("inline"),
     content: z.string().optional().describe("The compose file, for mode inline without a template."),
     template: z.string().optional().describe("A template id from GET /templates; its compose file is used."),
+    version: z.string().optional().describe("Another version of the template's app: a tag of its main image. Left out: the template's own."),
     vars: z.record(z.string(), z.string()).optional().describe("Template values; missing ones are generated."),
     source: z.looseObject({ repository: z.string(), branch: z.string().optional() }).optional(),
     path: z.string().optional(),

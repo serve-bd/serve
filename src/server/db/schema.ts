@@ -869,6 +869,8 @@ export type ImageCheck = {
     digest: string | null;
     /** A higher version tag of the same form (9-alpine after 8-alpine), or null. */
     newerVersion: string | null;
+    /** The highest tag on the same line (5.3.2 after 5.3.1) that Update image writes into the stack's file. */
+    smallUpdate?: string | null;
     error: string | null;
   }[];
   /** What was last notified, so the same finding is not notified again. */

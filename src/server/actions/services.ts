@@ -1,5 +1,7 @@
 "use server";
 
+import { mainImage, withVersion } from "@/lib/compose-main-image";
+import { replaceImage } from "@/lib/image-versions";
 import { ALL_DATABASES, SKIP_PREFIX } from "@/lib/backup-databases";
 import { and, asc, isNotNull, isNull, eq, inArray, lt, ne, or, sql as dsql } from "drizzle-orm";
 import { runServerIds } from "@/server/deploy/distribution";
@@ -415,6 +417,11 @@ const composeSchema = z.object({
   path: z.string().optional(),
   source: z.object({ repository: repositoryField, branch: z.string().trim().default("main"), credentialId: z.string().nullable().optional() }).optional(),
   template: z.string().optional(),
+  /** Another version of the template's app than the template has: a tag of its image. */
+  version: z
+    .string()
+    .regex(/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/, "Not a version")
+    .optional(),
   /** Values chosen on the configure step; anything missing is generated from the template. */
   vars: z.record(z.string(), z.string().max(4000)).optional(),
   /** Variables typed on the create form (stacks without a template). */
@@ -432,6 +439,11 @@ export async function createComposeService(input: z.input<typeof composeSchema>)
     const template = data.template ? await resolveTemplate(data.template, ctx.org.id) : null;
     if (data.template && !template) throw new UserError("Template not found.");
     let content = template?.compose ?? data.content ?? "";
+    if (template && data.version) {
+      const main = mainImage(content, template.expose?.service ?? null);
+      if (!main) throw new UserError(`${template.name} has no single version to choose.`);
+      if (data.version !== main.tag) content = withVersion(content, main, data.version);
+    }
     if (data.mode === "inline") {
       try {
         parseCompose(content);
@@ -2647,8 +2659,29 @@ export async function checkImageUpdatesNow(serviceId: string) {
   });
 }
 
-/** Deploy again, pulling every image: the newer build of each tag replaces the running one. */
+/**
+ * Deploy again, pulling every image: the newer build of each tag replaces the running one. Small
+ * version updates the last check found are written into the stack's compose file first.
+ */
 export async function updateServiceImages(serviceId: string) {
+  const small = await act(async () => {
+    const ctx = await requirePermission("services.deploy");
+    const { service } = await serviceInOrg(serviceId, ctx.org.id);
+    if (service.status === "idle") throw new UserError("Deploy the service first.");
+    if (service.type !== "compose" || !service.compose || service.compose.mode === "git") return null;
+    const before = service.compose.content;
+    const after = (service.imageCheck?.images ?? []).reduce(
+      (text, i) => (i.smallUpdate ? replaceImage(text, i.ref, `${i.ref.slice(0, i.ref.lastIndexOf(":"))}:${i.smallUpdate}`) : text),
+      before,
+    );
+    return after === before ? null : after;
+  });
+  if (!small.ok) return small;
+  if (small.data) {
+    // The same save as the compose editor, with the same checks and permission.
+    const saved = await updateService(serviceId, { compose: { content: small.data } });
+    if (!saved.ok) return saved;
+  }
   return act(async () => {
     const ctx = await requirePermission("services.deploy");
     const { service } = await serviceInOrg(serviceId, ctx.org.id);

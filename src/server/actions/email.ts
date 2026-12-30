@@ -9,7 +9,7 @@ import { db, schema } from "@/server/db";
 import { logActivity } from "@/server/activity";
 import { newId } from "@/server/id";
 import { getSetting, updateSettings } from "@/server/settings";
-import { defaultSmtpPort, type EmailSettings, type EmailSettingsInput, emailSettingsInput, mailroomBase } from "@/server/email/config";
+import { defaultSmtpPort, type EmailSettings, type EmailSettingsInput, emailSettingsInput } from "@/server/email/config";
 import { sendTestEmailTo } from "@/server/email/messages";
 import { preferHttps, publicBaseUrl } from "@/server/git/github-app";
 
@@ -34,11 +34,9 @@ export async function saveEmailSettings(input: EmailSettingsInput) {
       };
       if (v.smtpUsername && !next.smtp.password && before?.smtp?.password) throw new UserError("Enter the password again: the server changed.");
     } else {
-      const sameTarget = before?.provider === v.provider && (v.provider !== "mailroom" || before.baseUrl === mailroomBase(v.baseUrl ?? ""));
-      const key = v.apiKey ? encrypt(v.apiKey) : sameTarget ? (before.apiKey ?? null) : null;
+      const key = v.apiKey ? encrypt(v.apiKey) : before?.provider === v.provider ? (before.apiKey ?? null) : null;
       if (!key) throw new UserError("Enter the API key.");
       next.apiKey = key;
-      if (v.provider === "mailroom") next.baseUrl = mailroomBase(v.baseUrl ?? "");
     }
     await updateSettings({ email: next });
     await logActivity({ userId: ctx.user.id, organizationId: ctx.org.id, action: "email.update", message: "Updated email settings" });

@@ -4,8 +4,9 @@ import * as React from "react";
 import { Check, ChevronDown, ChevronRight, Loader2, Minus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
+import { CopyButton } from "@/components/ui/misc";
 import { showError } from "@/hooks/use-action";
-import type { AiCallView, AiMessageView } from "@/lib/ai";
+import type { AiCallView, AiMessageView, AiPreview } from "@/lib/ai";
 import { cn } from "@/lib/utils";
 import { Markdown } from "./markdown";
 import { post } from "./use-chat";
@@ -16,9 +17,17 @@ type Block =
   | { type: "steps"; key: string; calls: AiCallView[] }
   | { type: "card"; key: string; call: AiCallView };
 
-const isCard = (c: AiCallView) => c.status === "pending" || c.status === "denied" || (!!c.preview?.request && !c.preview.request.startsWith("GET "));
+const isLookUp = (c: AiCallView) => !c.preview?.request || c.preview.request.startsWith("GET ");
+/** Commands, queries and tests: allowed by the person one by one, and steps on the way to an answer. */
+const WORK = /^POST \/.*\/(exec|data\/query|test|check|check-dns|scan|stacks\/plan|serve-json\/validate)(\?|$)/;
+/** What stays in sight: questions, changes, and work that failed or was marked as dangerous. */
+const isCard = (c: AiCallView) => {
+  if (c.status === "pending" || c.status === "denied") return true;
+  if (isLookUp(c)) return false;
+  return c.status === "failed" || !!c.preview?.danger || !WORK.test(c.preview?.request ?? "");
+};
 
-/** The conversation as blocks: look-ups that follow each other fold into one list, changes each get their card. */
+/** The conversation as blocks: steps that follow each other fold into one line, changes each get their card. */
 export function blocksOf(messages: AiMessageView[]): Block[] {
   const out: Block[] = [];
   for (const m of messages) {
@@ -142,26 +151,88 @@ function StatusIcon({ status }: { status: AiCallView["status"] }) {
   return <Loader2 className="size-3.5 flex-none animate-spin text-muted-foreground" aria-label="Working" />;
 }
 
-/** The same look-up made again is one line: how often, and its last answer. */
+/** The same step made again is one line: how often, and its last answer. */
 export function sameCalls(calls: AiCallView[]) {
   const out = new Map<string, { call: AiCallView; times: number }>();
   for (const c of calls) {
-    const key = JSON.stringify([c.name, c.preview?.title, c.preview?.target, c.preview?.request, c.status === "failed"]);
+    const key = JSON.stringify([c.name, c.preview?.title, c.preview?.target, c.preview?.request, c.preview?.lines, c.status === "failed"]);
     out.set(key, { call: c, times: (out.get(key)?.times ?? 0) + 1 });
   }
   return [...out.values()];
 }
 
-const stepTitle = (c: AiCallView) => (
-  <>
-    {c.preview?.title ?? c.name}
-    {c.preview?.target && <span className="text-fg"> · {c.preview.target}</span>}
-  </>
-);
+/** The command or query a step ran, on one line. */
+export const commandOf = (c: AiCallView) =>
+  c.preview?.lines
+    .find((l) => l.before === undefined && /^(command|sql|query)$/.test(l.key))
+    ?.after.replace(/\s+/g, " ")
+    .trim();
+
+function Command({ text }: { text: string }) {
+  return (
+    <span className="font-mono text-xs text-fg">
+      <span className="text-muted-foreground" aria-hidden>
+        ${" "}
+      </span>
+      {text}
+    </span>
+  );
+}
+
+const stepTitle = (c: AiCallView) => {
+  const command = commandOf(c);
+  return (
+    <>
+      {/* Beside a command there is room for the service only, not its project. */}
+      {command && c.preview?.target ? c.preview.target.split(" in ")[0] : (c.preview?.title ?? c.name)}
+      {command ? (
+        <>
+          {" · "}
+          <Command text={command} />
+        </>
+      ) : (
+        c.preview?.target && <span className="text-fg"> · {c.preview.target}</span>
+      )}
+    </>
+  );
+};
 
 function Output({ text }: { text: string }) {
   return <pre className="scrollbar-thin max-h-72 overflow-auto rounded-lg border bg-sunken p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">{text}</pre>;
 }
+
+type Line = AiPreview["lines"][number];
+
+const CODE = /(^|\.)(command|sql|query|script|content|compose|dockerfile)$/i;
+/** A command, a file or a query: reads as code, not as a value in a sentence. */
+export const isCodeLine = (l: Line) => l.before === undefined && (CODE.test(l.key) || l.after.trim().includes("\n"));
+
+const words = (key: string) => {
+  const text = key.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  return text[0].toUpperCase() + text.slice(1);
+};
+
+/** Texts that belong together, one under the other in one box: a command and its answer. */
+function Panes({ panes }: { panes: { label: string; text: string }[] }) {
+  return (
+    <div className="flex min-w-0 flex-col divide-y overflow-hidden rounded-lg border bg-sunken">
+      {panes.map((p, i) => (
+        <div key={i} className="min-w-0">
+          <div className="flex items-center justify-between pt-1 pr-1.5 pl-3 text-xs text-muted-foreground">
+            {p.label}
+            <CopyButton value={p.text} label={`Copy ${p.label.toLowerCase()}`} />
+          </div>
+          <pre className="scrollbar-thin max-h-72 overflow-auto px-3 pb-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-fg">{p.text}</pre>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** How the request was made, not what it did. Shown before the person allows it, left out of the finished step. */
+const worthALine = (l: Line) => l.before !== undefined || !/^(json|timeoutSeconds)$/.test(l.key);
+
+const codePanes = (lines: Line[]) => lines.filter(isCodeLine).map((l) => ({ label: words(l.key), text: l.after.replace(/\s+$/, "") }));
 
 /** The value, once it has stayed the same for a second: most look-ups are faster, and their names would flash by. */
 function useSettled(value: string | undefined) {
@@ -174,27 +245,83 @@ function useSettled(value: string | undefined) {
   return value === settled ? value : undefined;
 }
 
+type Same = ReturnType<typeof sameCalls>[number];
+
+/** Look-ups in a row, and commands in the same place in a row, belong together. */
+export function stepGroups(steps: Same[]) {
+  const out: { kind: "look-ups" | "commands" | "step"; target: string | null; steps: Same[] }[] = [];
+  for (const s of steps) {
+    const target = s.call.preview?.target ?? null;
+    const kind = isLookUp(s.call) ? "look-ups" : commandOf(s.call) && target ? "commands" : "step";
+    const last = out.at(-1);
+    if (last?.kind === kind && kind !== "step" && (kind === "look-ups" || last.target === target)) last.steps.push(s);
+    else out.push({ kind, target, steps: [s] });
+  }
+  return out;
+}
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const failedOf = (steps: Same[]) => {
+  const n = steps.filter((s) => s.call.status === "failed").length;
+  return n ? `, ${n} did not work` : "";
+};
+const lookUpTitle = (steps: Same[]) => `Looked up ${count(steps.length, "thing")}${failedOf(steps)}`;
+
+/** What was looked up, each kind once. */
+const looked = (steps: Same[]) => [...new Set(steps.map((s) => (s.call.preview?.title ?? s.call.name).toLowerCase()))].join(", ");
+
+/** Steps on the way to an answer: one quiet line, which says what runs while the agent works. */
 function Steps({ calls, working }: { calls: AiCallView[]; working: boolean }) {
   const steps = sameCalls(calls);
-  const failed = steps.filter((s) => s.call.status === "failed").length;
   const running = working ? calls.find((c) => c.status === "running" || c.status === "allowed") : undefined;
   const now = useSettled(running?.id) ? running : undefined;
-  const title = now ? stepTitle(now) : `Did ${steps.length} look-up${steps.length === 1 ? "" : "s"}${failed ? `, ${failed} did not work` : ""}`;
+  if (steps.length === 1 && !working) return <Step {...steps[0]} />;
+  const groups = stepGroups(steps);
+  const onlyLookUps = groups.length === 1 && groups[0].kind === "look-ups";
+  const title = now ? stepTitle(now) : onlyLookUps ? lookUpTitle(steps) : `${count(steps.length, "step")}${failedOf(steps)}`;
   return (
-    <Fold title={title} trailing={now && <StatusIcon status="running" />}>
-      <div className="flex flex-col gap-1.5 border-l pl-4">
-        {steps.map((s) => (
-          <Step key={s.call.id} {...s} />
-        ))}
+    <Fold
+      title={title}
+      trailing={
+        now && (
+          <>
+            <StatusIcon status="running" />
+            <span className="ml-auto flex-none text-xs tabular-nums">step {steps.length}</span>
+          </>
+        )
+      }
+    >
+      <div className="flex flex-col gap-2 border-l pl-4">
+        {groups.map((g) => {
+          const lines = g.steps.map((s) => <Step key={s.call.id} {...s} inGroup={g.kind === "commands" && g.steps.length > 1} />);
+          if (g.steps.length === 1 || onlyLookUps) return <React.Fragment key={g.steps[0].call.id}>{lines}</React.Fragment>;
+          if (g.kind === "commands")
+            return (
+              <div key={g.steps[0].call.id} className="flex min-w-0 flex-col gap-2 text-[13px] text-muted-foreground">
+                <span className="truncate">{g.target}</span>
+                {lines}
+              </div>
+            );
+          return (
+            <Fold
+              key={g.steps[0].call.id}
+              title={lookUpTitle(g.steps)}
+              trailing={<span className="min-w-0 flex-1 basis-0 truncate pl-4 text-right text-xs opacity-70 max-sm:hidden">{looked(g.steps)}</span>}
+            >
+              <div className="flex flex-col gap-2 border-l pl-4">{lines}</div>
+            </Fold>
+          );
+        })}
       </div>
     </Fold>
   );
 }
 
-function Step({ call, times }: { call: AiCallView; times: number }) {
+function Step({ call, times, inGroup }: Same & { inGroup?: boolean }) {
+  const command = commandOf(call);
   return (
     <Fold
-      title={stepTitle(call)}
+      title={inGroup && command ? <Command text={command} /> : stepTitle(call)}
       trailing={
         <>
           {times > 1 && <span className="flex-none tabular-nums">×{times}</span>}
@@ -202,8 +329,37 @@ function Step({ call, times }: { call: AiCallView; times: number }) {
         </>
       }
     >
-      {call.output && <Output text={call.output} />}
+      <Details call={call} />
     </Fold>
+  );
+}
+
+/** What a step sent and got. */
+function Details({ call }: { call: AiCallView }) {
+  const lines = call.preview?.lines ?? [];
+  const code = codePanes(lines);
+  const values = lines.filter((l) => !isCodeLine(l) && worthALine(l));
+  return (
+    <div className="flex flex-col gap-2.5">
+      {values.map((l, i) => (
+        <div key={i} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="text-muted-foreground">{l.key}</span>
+          {l.before !== undefined && (
+            <>
+              <span className="min-w-0 break-words text-muted-foreground line-through">{l.before}</span>
+              <span className="text-muted-foreground" aria-hidden>
+                →
+              </span>
+            </>
+          )}
+          <span className="min-w-0 break-words whitespace-pre-wrap">{l.after}</span>
+        </div>
+      ))}
+      {code.length > 0 ? <Panes panes={[...code, ...(call.output ? [{ label: "Answer", text: call.output }] : [])]} /> : call.output && <Output text={call.output} />}
+      {!values.length && !code.length && !call.output && (
+        <span className="text-muted-foreground">{call.status === "done" ? "Done. It gave no more details." : "No answer yet."}</span>
+      )}
+    </div>
   );
 }
 
@@ -234,9 +390,11 @@ function ChangeCard({ chatId, call }: { chatId: string; call: AiCallView }) {
     if (res.error) showError(res.error);
   };
 
-  const lines = !!p?.lines.length && (
+  const code = codePanes(p?.lines ?? []);
+  const values = p?.lines.filter((l) => !isCodeLine(l) && (waiting || worthALine(l))) ?? [];
+  const lines = values.length > 0 && (
     <dl className="scrollbar-thin flex max-h-80 flex-col gap-2 overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed">
-      {p.lines.map((l, i) => (
+      {values.map((l, i) => (
         <div key={i} className="grid min-w-0 gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
           <dt className="break-words text-muted-foreground">{l.key}</dt>
           <dd className="min-w-0 break-words whitespace-pre-wrap">
@@ -248,27 +406,29 @@ function ChangeCard({ chatId, call }: { chatId: string; call: AiCallView }) {
     </dl>
   );
 
+  // Work that failed is often tried again another way: one line too, but in sight.
+  if (call.status === "failed" && WORK.test(p?.request ?? ""))
+    return (
+      <Fold
+        title={stepTitle(call)}
+        trailing={
+          <span className="flex flex-none items-center gap-1 text-bad">
+            <StatusIcon status="failed" /> did not work
+          </span>
+        }
+      >
+        <div className="border-l pl-4">
+          <Details call={call} />
+        </div>
+      </Fold>
+    );
+
   // Done: one line, with the details behind it.
   if (call.status === "done")
     return (
       <Fold title={<span className="font-medium text-fg">{stepTitle(call)}</span>} trailing={<StatusIcon status="done" />}>
-        <div className="flex flex-col gap-2.5 border-l pl-4">
-          {p?.lines.map((l, i) => (
-            <div key={i} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-              <span className="text-muted-foreground">{l.key}</span>
-              {l.before !== undefined && (
-                <>
-                  <span className="min-w-0 break-words text-muted-foreground line-through">{l.before}</span>
-                  <span className="text-muted-foreground" aria-hidden>
-                    →
-                  </span>
-                </>
-              )}
-              <span className="min-w-0 break-words whitespace-pre-wrap">{l.after}</span>
-            </div>
-          ))}
-          {call.output && <Output text={call.output} />}
-          {!p?.lines.length && !call.output && <span className="text-muted-foreground">Done. It gave no more details.</span>}
+        <div className="border-l pl-4">
+          <Details call={call} />
         </div>
       </Fold>
     );
@@ -293,6 +453,11 @@ function ChangeCard({ chatId, call }: { chatId: string; call: AiCallView }) {
           </span>
         )}
       </div>
+      {code.length > 0 && (
+        <div className="px-4 py-3">
+          <Panes panes={code} />
+        </div>
+      )}
       {lines}
       {waiting ? (
         <div className="flex flex-wrap items-center gap-2 px-4 py-3">

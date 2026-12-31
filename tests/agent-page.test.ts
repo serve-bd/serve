@@ -3,7 +3,7 @@ import type { AiCallView, AiChatView, AiMessageView } from "@/lib/ai";
 
 vi.mock("@/server/actions/reauth", () => ({}));
 const { reduce } = await import("@/components/agent/use-chat");
-const { blocksOf, sameCalls } = await import("@/components/agent/messages");
+const { blocksOf, isCodeLine, sameCalls, stepGroups } = await import("@/components/agent/messages");
 
 const call = (id: string, status: AiCallView["status"], request: string): AiCallView => ({
   id,
@@ -56,5 +56,51 @@ describe("the agent's page", () => {
     expect(s.live).toEqual([]);
     s = reduce(s, { type: "message", message: message("a", [], "Hello again") });
     expect(s.chat?.messages.map((m) => m.id)).toEqual(["u", "a"]);
+  });
+});
+
+describe("isCodeLine", () => {
+  it("draws commands, files and long texts as code, and changes as before and after", () => {
+    expect(isCodeLine({ key: "command", after: "ls" })).toBe(true);
+    expect(isCodeLine({ key: "compose.content", after: "services: {}" })).toBe(true);
+    expect(isCodeLine({ key: "note", after: "a\nb" })).toBe(true);
+    expect(isCodeLine({ key: "timeoutSeconds", after: "50" })).toBe(false);
+    expect(isCodeLine({ key: "command", before: "a", after: "b" })).toBe(false);
+  });
+});
+
+describe("steps", () => {
+  const command = (id: string, target: string, text: string, status: AiCallView["status"] = "done"): AiCallView => {
+    const c = call(id, status, "POST /services/s/exec");
+    return { ...c, preview: { ...c.preview!, title: "Run a command in a container", target, lines: [{ key: "command", after: text }] } };
+  };
+
+  it("folds allowed commands and tests with the look-ups, and leaves changes and failures in sight", () => {
+    const shown = blocksOf([
+      message("a", [
+        call("1", "done", "GET /projects"),
+        call("2", "done", "POST /registries/r/test"),
+        command("3", "bot", "ls"),
+        call("4", "done", "POST /services/s/deploy"),
+        command("5", "bot", "curl x", "failed"),
+        command("6", "bot", "rm x", "pending"),
+        call("7", "done", "POST /servers/s/validate"),
+      ]),
+    ]).map((b) => (b.type === "steps" ? b.calls.map((c) => c.id).join("") : b.type === "card" ? `card ${b.call.id}` : b.type));
+    expect(shown).toEqual(["123", "card 4", "card 5", "card 6", "card 7"]);
+    const risky = command("8", "bot", "x");
+    expect(blocksOf([message("a", [{ ...risky, preview: { ...risky.preview!, danger: true } }])])[0].type).toBe("card");
+  });
+
+  it("puts commands of one container together, and never joins two different commands", () => {
+    const steps = sameCalls([
+      call("1", "done", "GET /a"),
+      call("2", "done", "GET /b"),
+      command("3", "bot", "ls"),
+      command("4", "bot", "env"),
+      command("5", "web", "ls"),
+      command("6", "web", "ls"),
+    ]);
+    expect(stepGroups(steps).map((g) => `${g.kind} ${g.steps.map((s) => `${s.call.id}x${s.times}`).join(" ")}`)).toEqual(["look-ups 1x1 2x1", "commands 3x1 4x1", "commands 6x2"]);
   });
 });

@@ -173,7 +173,8 @@ export function gpuError(error: Error, runtime: Pick<RuntimeConfig, "gpus">): Er
   );
 }
 
-async function sleep(ms: number, signal?: AbortSignal) {
+/** Waits, and rejects at once when the deployment is cancelled. */
+export async function sleep(ms: number, signal?: AbortSignal) {
   await new Promise<void>((resolve, reject) => {
     if (signal?.aborted) return reject(new Error("Deployment cancelled"));
     const onAbort = () => {

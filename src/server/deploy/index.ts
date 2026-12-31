@@ -11,6 +11,7 @@ import { currentVersion } from "@/server/instance/version";
 import type Docker from "dockerode";
 import { applyServeConfig, fileBuildSettings, finishServeConfig, forgetServeConfig, missingRequired, readServeConfigFile } from "@/server/services/serve-config";
 import { type BuildConfig, buildsImage, defaultBuild, type ImageSource, type PortMapping, type VolumeMount } from "@/server/services/types";
+import { pullForDeploy, runsAfterPush } from "@/server/deploy/pull";
 import { copyImage, ensureNetwork, imageExists, imageExistsFor, LABEL, listServiceContainers, pullImage, removeContainer } from "@/server/docker/client";
 import { forgetServer, getServer, serverOf, type ServerCtx } from "@/server/servers/context";
 import { paths } from "@/server/paths";
@@ -209,7 +210,7 @@ async function prepareAppImage(
     } else {
       log.step(`Pulling ${source.image}${platform ? ` for ${platform}` : ""}`);
       const auth = await imagePullAuth(source, log.line);
-      await pullImage(source.image, log.line, auth, d, platform);
+      await pullForDeploy(source.image, { justPushed: runsAfterPush(dep.trigger), log: log.line, auth, docker: d, platform, signal });
     }
     checkCancelled(signal);
     await d.getImage(ref).tag({ repo: imageRepo(service.slug), tag: dep.id });
@@ -561,7 +562,14 @@ async function ensureImageOn(
   if (prepared.registryImage && !native) {
     log.line(`Pulling ${prepared.registryImage}`);
     await foreignPlatform(service.runtime.platform ?? null, target, log.line);
-    await pullImage(prepared.registryImage, log.line, registry ? registryAuth(registry) : null, d, service.runtime.platform);
+    await pullForDeploy(prepared.registryImage, {
+      justPushed: true,
+      log: log.line,
+      auth: registry ? registryAuth(registry) : null,
+      docker: d,
+      platform: service.runtime.platform,
+      signal,
+    });
     await d.getImage(prepared.registryImage).tag({ repo, tag });
     // Keep only Serve's own tag, so image retention can clean this image up later.
     await d
@@ -580,7 +588,7 @@ async function ensureImageOn(
     } else {
       log.line(`Pulling ${source.image}`);
       const auth = await imagePullAuth(source, log.line);
-      await pullImage(source.image, log.line, auth, d, platform);
+      await pullForDeploy(source.image, { justPushed: runsAfterPush(dep.trigger), log: log.line, auth, docker: d, platform, signal });
     }
     await d.getImage(ref).tag({ repo, tag });
     if (foreign) await dropForeignTag(ref, d);

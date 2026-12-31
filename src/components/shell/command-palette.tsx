@@ -6,30 +6,12 @@ import { useRouter } from "@/hooks/use-router";
 import { Command } from "cmdk";
 import useSWR from "swr";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import {
-  Activity,
-  Blocks,
-  Box,
-  Cloud,
-  Database,
-  FolderGit2,
-  Globe,
-  Layers,
-  LayoutGrid,
-  MessageSquare,
-  Plus,
-  Search,
-  Server,
-  Settings,
-  ShieldCheck,
-  Users,
-  KeyRound,
-  Waypoints,
-} from "lucide-react";
+import { Activity, Blocks, Box, Cloud, Database, FolderGit2, Globe, Layers, LayoutGrid, MessageSquare, Plus, Search, Server, Settings, ShieldCheck, Waypoints } from "lucide-react";
 import { useCan } from "@/components/permissions";
 import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/components/ui/status";
 import { Tooltip } from "@/components/ui/tooltip";
+import { orgNav } from "./nav-items";
 import { projectColor } from "./project-color";
 
 type Ctx = { open: boolean; setOpen: (open: boolean) => void };
@@ -195,12 +177,13 @@ export function CommandPalette({
                         <FolderGit2 /> Git providers
                       </Command.Item>
                     )}
-                    <Command.Item onSelect={() => go("/organization/members")} className={itemClass}>
-                      <Users /> Members
-                    </Command.Item>
-                    <Command.Item onSelect={() => go("/keys/api-tokens")} className={itemClass}>
-                      <KeyRound /> Keys &amp; tokens
-                    </Command.Item>
+                    {orgNav
+                      .filter((item) => item.href !== "/templates" || canManageIntegrations)
+                      .map((item) => (
+                        <Command.Item key={item.href} value={`${item.label} organization`} onSelect={() => go(item.href)} className={itemClass}>
+                          <item.icon /> {item.href === "/organization" ? "Organization settings" : item.label}
+                        </Command.Item>
+                      ))}
                     <Command.Item onSelect={() => go("/activity")} className={itemClass}>
                       <Activity /> Activity
                     </Command.Item>

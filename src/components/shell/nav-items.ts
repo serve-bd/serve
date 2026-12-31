@@ -5,6 +5,7 @@ import {
   Blocks,
   Bot,
   BrainCircuit,
+  Building2,
   ChartLine,
   Cloud,
   Container,
@@ -68,7 +69,9 @@ export const integrationNav: NavItem[] = [
   { href: "/integrations/tailscale", label: "Tailscale", icon: Network },
 ];
 
+/** The organization's own menu, opened from one entry of the main menu. */
 export const orgNav: NavItem[] = [
+  { href: "/organization", label: "General", icon: Building2, exact: true },
   { href: "/organization/members", label: "Members", icon: Users },
   { href: "/organization/usage", label: "Usage", icon: Gauge },
   { href: "/organization/roles", label: "Roles", icon: ShieldCheck },

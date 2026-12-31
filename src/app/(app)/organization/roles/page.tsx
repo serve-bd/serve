@@ -25,7 +25,7 @@ export default async function RolesPage() {
   }
   return (
     <>
-      <PageHeader title="Roles" breadcrumbs={[{ label: "Members", href: "/organization/members" }]} />
+      <PageHeader title="Roles" />
       <PageBody>
         <RolesView roles={roles.map((r) => ({ ...r, members: counts.get(r.id) ?? 0 }))} canEdit={ctx.isAdmin} />
       </PageBody>

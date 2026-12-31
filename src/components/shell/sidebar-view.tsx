@@ -32,8 +32,8 @@ export type SidebarView = {
   id: string;
   /** How deep it is: a larger number slides in from the right, a smaller one from the left. */
   depth: number;
-  /** The path it covers, with everything below it. */
-  root: string;
+  /** The paths it covers, with everything below them. */
+  root: string | string[];
   back: { href: string; label: string };
   /** For screen readers only: the page shows the name already. */
   title: string;
@@ -71,9 +71,9 @@ export function useSidebarView(view: SidebarView) {
   );
 }
 
-const covers = (root: string, pathname: string) => pathname === root || pathname.startsWith(`${root}/`);
+const covers = (root: string | string[], pathname: string) => [root].flat().some((r) => pathname === r || pathname.startsWith(`${r}/`));
 /** Paths whose own menu arrives with the page. */
-const HAS_VIEW = /^\/(projects\/(?!new(\/|$))[^/]+|servers\/(?!new(\/|$))[^/]+|settings|keys|agent)(\/|$)/;
+const HAS_VIEW = /^\/(projects\/(?!new(\/|$))[^/]+|servers\/(?!new(\/|$))[^/]+|settings|agent)(\/|$)/;
 
 type Shown = SidebarView | "main" | "loading";
 const idOf = (s: Shown) => (typeof s === "string" ? s : s.id);

@@ -10,14 +10,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRouter } from "@/hooks/use-router";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { BookOpen, FolderOpen, LogOut, Moon, Server, Settings, SquareTerminal, Sun, User, Waypoints } from "lucide-react";
+import { BookOpen, Building2, FolderOpen, LogOut, Moon, Server, Settings, SquareTerminal, Sun, User, Waypoints } from "lucide-react";
 import { Logo, useBrand } from "@/components/brand";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Avatar } from "@/components/ui/misc";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { rememberPage } from "@/components/agent/handoff";
-import { SidebarNav, SidebarViewProvider } from "./sidebar-view";
+import { SidebarNav, SidebarViewProvider, useSidebarView } from "./sidebar-view";
 import { type OrgItem, useOrgSwitch } from "./org-switcher";
 import { CommandPalette, SearchButton } from "./command-palette";
 import { useTheme } from "@/hooks/use-client";
@@ -104,20 +104,13 @@ function MainMenu({ props, onNavigate }: { props: ShellProps; onNavigate?: () =>
         </NavGroup>
       )}
 
-      <NavGroup title="Organization">
-        {orgNav
-          .filter((item) => item.href !== "/templates" || props.access.permissions.includes("integrations.manage"))
-          .map((item) => (
-            <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
-          ))}
-      </NavGroup>
-
-      <NavGroup title="Server">
+      <NavGroup title="Manage">
         {/* Every member sees the servers read-only; admins also manage networks. */}
         <NavLink item={{ href: "/servers", label: "Servers", icon: Server }} pathname={pathname} onNavigate={onNavigate} />
         {(props.isInstanceAdmin || props.isOrgAdmin) && (
           <NavLink item={{ href: "/private-networks", label: "Private networks", icon: Waypoints }} pathname={pathname} onNavigate={onNavigate} />
         )}
+        <NavLink item={{ href: "/organization", label: "Organization settings", icon: Building2 }} pathname={pathname} onNavigate={onNavigate} />
         <a
           href="https://serve.bd/docs"
           target="_blank"
@@ -132,6 +125,38 @@ function MainMenu({ props, onNavigate }: { props: ShellProps; onNavigate?: () =>
       </NavGroup>
     </>
   );
+}
+
+/** The organization's pages as their own menu. They keep their addresses, so it covers several paths. */
+function OrganizationMenu({ access, org, isInstanceAdmin }: Pick<ShellProps, "access" | "org" | "isInstanceAdmin">) {
+  const pathname = usePathname();
+  const items = orgNav.filter((item) => item.href !== "/templates" || access.permissions.includes("integrations.manage"));
+  useSidebarView({
+    id: "organization",
+    depth: 1,
+    root: orgNav.map((item) => item.section ?? item.href),
+    back: { href: "/", label: "Main menu" },
+    title: "Organization settings",
+    groups: [
+      {
+        items: items.map((item) => ({
+          href: item.href,
+          label: item.label,
+          icon: <item.icon />,
+          active: isActive(pathname, item),
+          // As canAddServers: an organization's SSH keys reach the servers it brings.
+          sub:
+            item.section === "/keys" && (org.isRoot ? isInstanceAdmin : access.isAdmin)
+              ? [
+                  { href: "/keys/api-tokens", label: "API tokens" },
+                  { href: "/keys/ssh", label: "SSH keys" },
+                ].map((s) => ({ ...s, active: pathname.startsWith(s.href) }))
+              : undefined,
+        })),
+      },
+    ],
+  });
+  return null;
 }
 
 function SidebarContent({ props, onNavigate }: { props: ShellProps; onNavigate?: () => void }) {
@@ -234,6 +259,7 @@ export function AppShell(props: ShellProps) {
       >
         <NavContext.Provider value={nav}>
           <SidebarViewProvider>
+            <OrganizationMenu access={props.access} org={props.org} isInstanceAdmin={props.isInstanceAdmin} />
             <div className="flex min-h-screen">
               <aside
                 inert={!sidebar}

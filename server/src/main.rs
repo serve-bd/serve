@@ -149,12 +149,12 @@ impl LocalDocker {
 const USAGE: &str = "serve-server <web | worker | all | migrate | open-backup <file> <to>>";
 
 fn main() -> anyhow::Result<()> {
-    // For development. An install gets its settings from Docker.
+    // `cargo run` alone is enough for development. An install gets its settings from Docker.
     if cfg!(debug_assertions) {
         let _ = dotenvy::dotenv();
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let role = args.first().cloned().or_else(|| std::env::var("SERVE_ROLE").ok()).unwrap_or_else(|| "web".into());
+    let role = args.first().cloned().or_else(|| std::env::var("SERVE_ROLE").ok()).unwrap_or_else(|| if cfg!(debug_assertions) { "all" } else { "web" }.into());
     if role == "open-backup" {
         let [_, from, to] = &args[..] else { anyhow::bail!(USAGE) };
         let secret = config::encryption_key()?;

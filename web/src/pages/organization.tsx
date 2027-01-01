@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { OrgSettings } from "@/app/(app)/organization/org-settings";
+import { OrgSettings } from "@/screens/organization/org-settings";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Organization() {
   const page = usePage<React.ComponentProps<typeof OrgSettings>>("/api/app/organization", "Organization settings");

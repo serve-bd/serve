@@ -1,7 +1,7 @@
-import { ResetPasswordForm } from "@/app/(auth)/reset-password/reset-password-form";
-import { AuthFrame } from "../auth-frame";
+import { ResetPasswordForm } from "@/screens/auth/reset-password/reset-password-form";
+import { AuthFrame } from "@/auth-frame";
 import { useSearchParams } from "@/lib/navigation";
-import { useTitle } from "../title";
+import { useTitle } from "@/title";
 
 export default function Page() {
   useTitle("Choose a new password", true);

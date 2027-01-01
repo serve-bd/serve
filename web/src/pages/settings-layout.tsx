@@ -3,12 +3,12 @@ import { Outlet } from "react-router";
 import useSWR from "swr";
 import { PageHeader } from "@/components/shell/page-header";
 import { SectionNav } from "@/components/shell/section-nav";
-import { load } from "../api";
-import { useShell } from "../shell-data";
+import { load } from "@/api";
+import { useShell } from "@/shell-data";
 import { useRouter } from "@/lib/navigation";
-import { Loading } from "../states";
+import { Loading } from "@/states";
 
-/** src/app/(app)/settings/layout.tsx */
+/** The frame of the settings. */
 export default function SettingsLayout() {
   const shell = useShell();
   const router = useRouter();

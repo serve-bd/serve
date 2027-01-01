@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { TokensView } from "@/app/(app)/keys/api-tokens/tokens-view";
-import { usePage } from "../use-page";
+import { TokensView } from "@/screens/keys/api-tokens/tokens-view";
+import { usePage } from "@/use-page";
 
 export default function ApiTokens() {
   const page = usePage<React.ComponentProps<typeof TokensView>>("/api/app/api-tokens", "API tokens");

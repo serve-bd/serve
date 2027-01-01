@@ -1,11 +1,11 @@
 import type * as React from "react";
 import useSWR from "swr";
-import { ResourcesView } from "@/app/(app)/servers/[serverId]/resources/resources-view";
+import { ResourcesView } from "@/screens/server/resources/resources-view";
 import { Card, EmptyState } from "@/components/ui/misc";
-import { load } from "../api";
-import { useServerApi } from "../server-frame";
-import { Loading } from "../states";
-import { usePage } from "../use-page";
+import { load } from "@/api";
+import { useServerApi } from "@/server-frame";
+import { Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const api = useServerApi();

@@ -1,6 +1,6 @@
 [package]
 name = "serve-server"
-version = "0.0.0"
+version = "0.6.26"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
@@ -42,7 +42,7 @@ semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.10"
-sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "json", "macros"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "json", "macros", "migrate"] }
 strum = { version = "0.27", features = ["derive"] }
 thiserror = "2"
 subtle = "2"

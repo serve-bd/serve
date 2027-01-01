@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { OrgDetails } from "@/app/(app)/settings/organizations/[orgId]/org-details";
-import { usePage } from "../use-page";
+import { OrgDetails } from "@/screens/settings/organizations/org-details";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { orgId = "" } = useParams();

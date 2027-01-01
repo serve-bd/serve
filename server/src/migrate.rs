@@ -1,59 +1,69 @@
-//! Brings the database to this version: the SQL files of drizzle/, in the order of its journal. What ran is kept in the
-//! table that drizzle made, so an instance from before goes on where it is.
-
-use std::path::{Path, PathBuf};
+//! Brings the database to this version: the SQL files of migrations/, which are part of this program.
 
 use anyhow::Context;
-use serde::Deserialize;
-use sqlx::{Connection, PgConnection, PgPool};
+use sqlx::{Connection, PgConnection, PgPool, migrate::Migrator};
 
 use crate::crypto::sha256_hex;
 
-#[derive(Deserialize)]
-struct Journal {
-    entries: Vec<Entry>,
-}
+static MIGRATIONS: Migrator = sqlx::migrate!();
 
-#[derive(Deserialize)]
-struct Entry {
-    when: i64,
-    tag: String,
+/// The newest file, like "0112_updated_at". A worker that reports another one runs other code.
+pub fn newest() -> String {
+    MIGRATIONS.iter().next_back().map(|m| format!("{:04}_{}", m.version, m.description.replace(' ', "_"))).unwrap_or_default()
 }
-
-fn folder() -> PathBuf {
-    std::env::var_os("SERVE_MIGRATIONS_DIR").map_or_else(|| "drizzle".into(), PathBuf::from)
-}
-
-/// Between two statements of a file.
-const BREAK: &str = "--> statement-breakpoint";
 
 pub async fn run(db: &PgPool) -> anyhow::Result<()> {
     let mut c = db.acquire().await.context("The database does not answer")?;
-    let n = apply(&mut c, &folder()).await?;
+    let n = apply(&mut c).await?;
     tracing::info!("{n} migrations applied");
     Ok(())
 }
 
-async fn apply(c: &mut PgConnection, folder: &Path) -> anyhow::Result<usize> {
-    let read = |file: &str| std::fs::read_to_string(folder.join(file)).with_context(|| format!("Cannot read {}", folder.join(file).display()));
-    let journal: Journal = serde_json::from_str(&read("meta/_journal.json")?)?;
+/// All of them or none: an update that fails leaves the database as it was for the version before.
+async fn apply(c: &mut PgConnection) -> anyhow::Result<i64> {
+    let migrator = Migrator {
+        migrations: MIGRATIONS.migrations.clone(),
+        // An older version of Serve runs on a newer database: an update that does not start goes back.
+        ignore_missing: true,
+        // The lock below holds until the end of the transaction.
+        locking: false,
+        ..Migrator::DEFAULT
+    };
     let mut tx = c.begin().await?;
     // The server and the worker may start at once.
     sqlx::query("select pg_advisory_xact_lock(hashtext('serve:migrations'))").execute(&mut *tx).await?;
-    sqlx::raw_sql("create schema if not exists drizzle; create table if not exists drizzle.__drizzle_migrations (id serial primary key, hash text not null, created_at bigint)")
-        .execute(&mut *tx)
-        .await?;
-    let last: Option<i64> = sqlx::query_scalar("select max(created_at) from drizzle.__drizzle_migrations").fetch_one(&mut *tx).await?;
-    let new: Vec<&Entry> = journal.entries.iter().filter(|e| last.is_none_or(|l| e.when > l)).collect();
-    for e in &new {
-        let text = read(&format!("{}.sql", e.tag))?;
-        for part in text.split(BREAK).filter(|p| !p.trim().is_empty()) {
-            sqlx::raw_sql(sqlx::AssertSqlSafe(part.to_owned())).execute(&mut *tx).await.with_context(|| format!("The migration {} failed", e.tag))?;
-        }
-        sqlx::query("insert into drizzle.__drizzle_migrations (hash, created_at) values ($1, $2)").bind(sha256_hex(&text)).bind(e.when).execute(&mut *tx).await?;
+    if let Some(done) = by_node(&mut tx).await? {
+        migrator.run_direct(Some(done), &mut *tx, true).await?;
     }
+    let count = "select count(*) from _sqlx_migrations";
+    let is_new = sqlx::query_scalar("select to_regclass('_sqlx_migrations') is null").fetch_one(&mut *tx).await?;
+    let before: i64 = if is_new { 0 } else { sqlx::query_scalar(count).fetch_one(&mut *tx).await? };
+    migrator.run_direct(None, &mut *tx, false).await?;
+    let after: i64 = sqlx::query_scalar(count).fetch_one(&mut *tx).await?;
     tx.commit().await?;
-    Ok(new.len())
+    Ok(after - before)
+}
+
+/// The last file that ran already, when the database was made by Serve up to 0.6.26. That was written in Node, and noted
+/// the hash of each file in a table of its own.
+async fn by_node(c: &mut PgConnection) -> anyhow::Result<Option<i64>> {
+    let is_node: bool = sqlx::query_scalar("select to_regclass('_sqlx_migrations') is null and to_regclass('drizzle.__drizzle_migrations') is not null").fetch_one(&mut *c).await?;
+    if !is_node {
+        return Ok(None);
+    }
+    let hashes: Vec<String> = sqlx::query_scalar("select hash from drizzle.__drizzle_migrations").fetch_all(&mut *c).await?;
+    let last = MIGRATIONS.iter().filter(|m| hashes.contains(&sha256_hex(m.sql.as_str()))).map(|m| m.version).max();
+    anyhow::ensure!(hashes.is_empty() || last.is_some(), "This database was not made by a version of Serve that this one knows.");
+    Ok(last)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn newest() {
+        let name = super::newest();
+        assert!(name.len() > 5 && name[..4].parse::<u32>().is_ok_and(|n| n >= 112), "{name}");
+    }
 }
 
 #[cfg(test)]
@@ -63,12 +73,28 @@ mod live {
     /// Needs an empty database: DATABASE_URL.
     #[tokio::test]
     #[ignore = "needs a database"]
-    async fn from_nothing() {
+    async fn from_nothing_and_from_node() {
         let mut c = PgConnection::connect(&std::env::var("DATABASE_URL").unwrap()).await.unwrap();
-        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../drizzle");
-        let n = apply(&mut c, &folder).await.unwrap();
-        assert!(n > 100);
-        assert_eq!(apply(&mut c, &folder).await.unwrap(), 0);
+        let all = MIGRATIONS.iter().count() as i64;
+        assert_eq!(apply(&mut c).await.unwrap(), all);
+        assert_eq!(apply(&mut c).await.unwrap(), 0);
         sqlx::query("select id, data_dir from server").execute(&mut c).await.unwrap();
+
+        // As Serve 0.6.26 left it: everything but the files after 0111, noted by their hashes.
+        sqlx::raw_sql("drop schema public cascade; create schema public; create schema drizzle; create table drizzle.__drizzle_migrations (id serial primary key, hash text not null, created_at bigint)")
+            .execute(&mut c)
+            .await
+            .unwrap();
+        for m in MIGRATIONS.iter().filter(|m| m.version <= 111) {
+            sqlx::raw_sql(sqlx::AssertSqlSafe(m.sql.as_str().to_owned())).execute(&mut c).await.unwrap();
+            sqlx::query("insert into drizzle.__drizzle_migrations (hash, created_at) values ($1, $2)")
+                .bind(sha256_hex(m.sql.as_str()))
+                .bind(m.version)
+                .execute(&mut c)
+                .await
+                .unwrap();
+        }
+        assert_eq!(apply(&mut c).await.unwrap(), all - 112);
+        assert_eq!(apply(&mut c).await.unwrap(), 0);
     }
 }

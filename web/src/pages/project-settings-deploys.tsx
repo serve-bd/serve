@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { DeployRulesSettings } from "@/app/(app)/projects/[projectId]/settings/deploys/deploy-rules";
-import { usePage } from "../use-page";
+import { DeployRulesSettings } from "@/screens/project/settings/deploys/deploy-rules";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();

@@ -1,9 +1,9 @@
 import type * as React from "react";
 import useSWR from "swr";
-import { OnboardingWizard } from "@/app/onboarding/wizard";
+import { OnboardingWizard } from "@/screens/onboarding/wizard";
 import { Logo } from "@/components/brand";
-import { load } from "../api";
-import { usePage } from "../use-page";
+import { load } from "@/api";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<{ view: React.ComponentProps<typeof OnboardingWizard> }>("/api/app/page/onboarding", "Welcome");

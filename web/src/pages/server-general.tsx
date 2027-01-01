@@ -1,12 +1,12 @@
 import type * as React from "react";
 import useSWR from "swr";
-import { ServerOverview } from "@/app/(app)/servers/[serverId]/general";
-import { ConnectionSettings, ValidationCard, type ServerDetails } from "@/app/(app)/servers/[serverId]/server-settings";
-import { TailscaleCard } from "@/app/(app)/servers/[serverId]/tailscale-card";
-import { TunnelCard } from "@/app/(app)/servers/[serverId]/tunnel-card";
-import { load } from "../api";
-import { useServerApi } from "../server-frame";
-import { usePage } from "../use-page";
+import { ServerOverview } from "@/screens/server/general";
+import { ConnectionSettings, ValidationCard, type ServerDetails } from "@/screens/server/server-settings";
+import { TailscaleCard } from "@/screens/server/tailscale-card";
+import { TunnelCard } from "@/screens/server/tunnel-card";
+import { load } from "@/api";
+import { useServerApi } from "@/server-frame";
+import { usePage } from "@/use-page";
 
 type Overview = React.ComponentProps<typeof ServerOverview>;
 type Tailscale = React.ComponentProps<typeof TailscaleCard>;

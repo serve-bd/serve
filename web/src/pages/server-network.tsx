@@ -1,10 +1,10 @@
 import type * as React from "react";
 import useSWR from "swr";
-import { MeshView } from "@/app/(app)/servers/[serverId]/network/mesh-view";
-import { load } from "../api";
-import { useServerApi } from "../server-frame";
-import { LoadError, Loading } from "../states";
-import { usePage } from "../use-page";
+import { MeshView } from "@/screens/server/network/mesh-view";
+import { load } from "@/api";
+import { useServerApi } from "@/server-frame";
+import { LoadError, Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 type Props = React.ComponentProps<typeof MeshView>;
 

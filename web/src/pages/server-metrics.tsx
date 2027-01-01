@@ -1,9 +1,9 @@
 import type * as React from "react";
-import { ServerMetrics } from "@/app/(app)/servers/[serverId]/metrics/server-metrics";
-import { MetricsCard } from "@/app/(app)/servers/[serverId]/server-settings";
+import { ServerMetrics } from "@/screens/server/metrics/server-metrics";
+import { MetricsCard } from "@/screens/server/server-settings";
 import { Card, EmptyState } from "@/components/ui/misc";
-import { useServerApi } from "../server-frame";
-import { usePage } from "../use-page";
+import { useServerApi } from "@/server-frame";
+import { usePage } from "@/use-page";
 
 type Data = React.ComponentProps<typeof MetricsCard> & { manage: boolean };
 

@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { AdvancedSettings } from "@/app/(app)/settings/advanced/advanced-settings";
-import { CleanupPolicy } from "@/app/(app)/settings/advanced/cleanup-policy";
-import { usePage } from "../use-page";
+import { AdvancedSettings } from "@/screens/settings/advanced/advanced-settings";
+import { CleanupPolicy } from "@/screens/settings/advanced/cleanup-policy";
+import { usePage } from "@/use-page";
 
 type Data = { advanced: React.ComponentProps<typeof AdvancedSettings>; cleanup: React.ComponentProps<typeof CleanupPolicy> };
 

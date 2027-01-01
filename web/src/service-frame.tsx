@@ -2,10 +2,10 @@ import type * as React from "react";
 import { useOutletContext, useParams } from "react-router";
 import type { FileManager } from "@/components/files/file-manager";
 import type { Permission } from "@/lib/permissions";
-import { consoleHints } from "@/app/(app)/projects/[projectId]/services/[serviceId]/console/hints";
-import { domainsNav } from "@/app/(app)/projects/[projectId]/services/[serviceId]/domains/domains-nav";
-import type { ServiceHeader } from "@/app/(app)/projects/[projectId]/services/[serviceId]/service-header";
-import { type SettingsNavInput, settingsGroup, settingsNav } from "@/app/(app)/projects/[projectId]/services/[serviceId]/settings/settings-nav";
+import { consoleHints } from "@/screens/service/console/hints";
+import { domainsNav } from "@/screens/service/domains/domains-nav";
+import type { ServiceHeader } from "@/screens/service/service-header";
+import { type SettingsNavInput, settingsGroup, settingsNav } from "@/screens/service/settings/settings-nav";
 import type { ShellData } from "./shell-data";
 
 type HeaderProps = React.ComponentProps<typeof ServiceHeader>;

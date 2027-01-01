@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { AccessCard } from "@/app/(app)/servers/[serverId]/server-settings";
-import { useServerApi } from "../server-frame";
-import { usePage } from "../use-page";
+import { AccessCard } from "@/screens/server/server-settings";
+import { useServerApi } from "@/server-frame";
+import { usePage } from "@/use-page";
 
 /** Root admins share a server; its owner reads who deploys to it. */
 type Data = React.ComponentProps<typeof AccessCard> | { organization: string };

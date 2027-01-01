@@ -32,7 +32,6 @@ mod widgets;
 pub use self::service::run_on as service_servers;
 pub use self::{
     cards::kept as kept_data,
-    data::schema_version,
     data::shown_status,
     layout::Layout,
     log_drains::view as log_drains,

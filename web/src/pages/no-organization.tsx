@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { NoOrganization } from "@/app/no-organization/no-organization";
-import { usePage } from "../use-page";
+import { NoOrganization } from "@/screens/no-organization/no-organization";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<{ view: React.ComponentProps<typeof NoOrganization> }>("/api/app/page/no-organization", "No organization");

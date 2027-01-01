@@ -1,7 +1,7 @@
-import { SetupForm } from "@/app/(auth)/setup/setup-form";
-import { AuthFrame } from "../auth-frame";
-import { useTitle } from "../title";
-import { usePage } from "../use-page";
+import { SetupForm } from "@/screens/auth/setup/setup-form";
+import { AuthFrame } from "@/auth-frame";
+import { useTitle } from "@/title";
+import { usePage } from "@/use-page";
 
 /** The first account. Once there is one, the answer leads to the sign-in page. */
 export default function Page() {

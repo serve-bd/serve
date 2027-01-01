@@ -1,6 +1,6 @@
-import type { ProjectSummary } from "@/app/(app)/_components/project-card";
-import { ProjectsScreen } from "@/app/(app)/projects/projects-list";
-import { usePage } from "../use-page";
+import type { ProjectSummary } from "@/screens/overview/project-card";
+import { ProjectsScreen } from "@/screens/projects/projects-list";
+import { usePage } from "@/use-page";
 
 export default function Projects() {
   const page = usePage<{ projects: ProjectSummary[]; canCreate: boolean }>("/api/app/projects", "Projects");

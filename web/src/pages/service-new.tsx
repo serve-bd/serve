@@ -1,8 +1,8 @@
 import { useParams } from "react-router";
-import { NewServiceWizard } from "@/app/(app)/projects/[projectId]/new/wizard";
-import { type NewServiceData, newServiceProps } from "../new-service";
+import { NewServiceWizard } from "@/screens/project/new/wizard";
+import { type NewServiceData, newServiceProps } from "@/new-service";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();

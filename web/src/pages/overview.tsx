@@ -1,8 +1,8 @@
 import * as React from "react";
-import { CustomizeButton, Dashboard, DashboardProvider } from "@/app/(app)/_components/dashboard";
+import { CustomizeButton, Dashboard, DashboardProvider } from "@/screens/overview/dashboard";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "../use-page";
-import { type OverviewData, overviewProps } from "../widget-data";
+import { usePage } from "@/use-page";
+import { type OverviewData, overviewProps } from "@/widget-data";
 
 export default function Overview() {
   const page = usePage<OverviewData>("/api/app/overview", "Overview");

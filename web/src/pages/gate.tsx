@@ -1,9 +1,9 @@
 import type * as React from "react";
-import { GateScreen } from "@/app/gate/gate-screen";
+import { GateScreen } from "@/screens/gate/gate-screen";
 import { Logo, useProductName } from "@/components/brand";
 import { useSearchParams } from "@/lib/navigation";
-import { useTitle } from "../title";
-import { usePage } from "../use-page";
+import { useTitle } from "@/title";
+import { usePage } from "@/use-page";
 
 /** The login wall's page: the brand over a card with the form (visitors here came for an app, not for Serve). */
 export default function Page() {

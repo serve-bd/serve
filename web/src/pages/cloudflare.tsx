@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { CloudflareAccount, CloudflareAccounts } from "@/app/(app)/integrations/cloudflare/accounts";
-import { usePage } from "../use-page";
+import { CloudflareAccount, CloudflareAccounts } from "@/screens/integrations/cloudflare/accounts";
+import { usePage } from "@/use-page";
 
 type Data = { account: React.ComponentProps<typeof CloudflareAccount> | null; accounts?: React.ComponentProps<typeof CloudflareAccounts> | null };
 

@@ -1,8 +1,8 @@
 import type * as React from "react";
-import { SharedVariables } from "@/app/(app)/shared-variables/shared-variables";
+import { SharedVariables } from "@/screens/shared-variables/shared-variables";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function SharedVariablesPage() {
   const query = useSearchParams().toString();

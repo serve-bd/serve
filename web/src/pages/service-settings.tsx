@@ -1,13 +1,13 @@
 import type * as React from "react";
 import { useParams } from "react-router";
 import useSWR from "swr";
-import { ProxyOptionsCard } from "@/app/(app)/projects/[projectId]/services/[serviceId]/domains/proxy-options-card";
-import { PublicAccess } from "@/app/(app)/projects/[projectId]/services/[serviceId]/settings/public-access";
-import { ServiceSettings } from "@/app/(app)/projects/[projectId]/services/[serviceId]/settings/service-settings";
+import { ProxyOptionsCard } from "@/screens/service/domains/proxy-options-card";
+import { PublicAccess } from "@/screens/service/settings/public-access";
+import { ServiceSettings } from "@/screens/service/settings/service-settings";
 import { PageBody } from "@/components/shell/page-header";
-import { load } from "../api";
-import { useServiceApi } from "../service-frame";
-import { usePage } from "../use-page";
+import { load } from "@/api";
+import { useServiceApi } from "@/service-frame";
+import { usePage } from "@/use-page";
 
 type Access = React.ComponentProps<typeof PublicAccess>;
 type Data = {

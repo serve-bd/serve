@@ -98,8 +98,7 @@ fn rounds(app: &Shared, stop: &CancellationToken) {
     let c = Clock::new(app, stop);
     let now = Duration::ZERO;
     c.every(15 * SECOND, now, "heartbeat", async |app| {
-        let values =
-            [("workerHeartbeat", json!(instance::now_iso())), ("workerSchemaVersion", json!(crate::dashboard::schema_version())), ("workerVersion", json!(instance::version()))];
+        let values = [("workerHeartbeat", json!(instance::now_iso())), ("workerSchemaVersion", json!(crate::migrate::newest())), ("workerVersion", json!(instance::version()))];
         Ok(settings::save_all(&app.db, &values).await?)
     });
     // One round: the state is never looked at while the limit of crashes stops a replica. One list of containers for each

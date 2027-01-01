@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { NotificationChannels } from "@/app/(app)/integrations/notifications/channels";
-import { usePage } from "../use-page";
+import { NotificationChannels } from "@/screens/integrations/notifications/channels";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<React.ComponentProps<typeof NotificationChannels>>("/api/app/notifications", "Notifications");

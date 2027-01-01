@@ -68,7 +68,7 @@ struct Program {
 
 /// None: it was not built.
 async fn program(arch: &str) -> Option<Program> {
-    let dirs = [std::env::var_os("SERVE_AGENT_DIR").map(PathBuf::from), Some("dist/agent".into()), Some("../dist/agent".into())];
+    let dirs = [std::env::var_os("SERVE_AGENT_DIR").map(PathBuf::from), Some(concat!(env!("CARGO_MANIFEST_DIR"), "/../agent/dist").into())];
     for dir in dirs.into_iter().flatten() {
         if let Ok(data) = tokio::fs::read(dir.join(format!("serve-agent-linux-{arch}"))).await {
             let image = format!("{NAME}:{}", &sha256_hex_of(&data)[..12]);

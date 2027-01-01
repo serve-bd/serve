@@ -1,9 +1,9 @@
 import type * as React from "react";
-import { RuntimeLogs } from "@/app/(app)/projects/[projectId]/services/[serviceId]/logs/runtime-logs";
+import { RuntimeLogs } from "@/screens/service/logs/runtime-logs";
 import { PageBody } from "@/components/shell/page-header";
-import { useServiceApi } from "../service-frame";
+import { useServiceApi } from "@/service-frame";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 type Props = React.ComponentProps<typeof RuntimeLogs>;
 

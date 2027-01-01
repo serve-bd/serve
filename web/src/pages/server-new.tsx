@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { AddServer } from "@/app/(app)/servers/new/add-server";
+import { AddServer } from "@/screens/servers/new/add-server";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<React.ComponentProps<typeof AddServer>>("/api/app/servers/new", "Add server");

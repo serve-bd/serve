@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { DashboardSettings } from "@/app/(app)/settings/dashboard/dashboard-settings";
-import { GeneralSettings } from "@/app/(app)/settings/general-settings";
-import { usePage } from "../use-page";
+import { DashboardSettings } from "@/screens/settings/dashboard/dashboard-settings";
+import { GeneralSettings } from "@/screens/settings/general-settings";
+import { usePage } from "@/use-page";
 
 type Data = { general: React.ComponentProps<typeof GeneralSettings>; dashboard: React.ComponentProps<typeof DashboardSettings> };
 

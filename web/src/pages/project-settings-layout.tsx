@@ -2,11 +2,11 @@ import * as React from "react";
 import { Outlet, useParams } from "react-router";
 import { SectionNavPicker } from "@/components/shell/section-nav";
 import { PageHeader } from "@/components/shell/page-header";
-import { projectCrumbs } from "../project-frame";
-import { useShell } from "../shell-data";
-import { Loading } from "../states";
+import { projectCrumbs } from "@/project-frame";
+import { useShell } from "@/shell-data";
+import { Loading } from "@/states";
 
-/** src/app/(app)/projects/[projectId]/settings/layout.tsx */
+/** The frame of a project's settings. */
 export default function ProjectSettingsLayout() {
   const { projectId = "" } = useParams();
   const shell = useShell();

@@ -1,14 +1,14 @@
-node_modules
-.data*
-dist
-.git
-.env*
-*.log
+# Only what the image is built from.
+*
+!agent
+!deploy
+!server
+!templates/index.json
+!web
+agent/dist
 server/target
 server/tests
 web/dist
-docs
-tests
-cli
-templates/*
-!templates/index.json
+web/node_modules
+web/scripts
+web/tests

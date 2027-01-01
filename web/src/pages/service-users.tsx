@@ -1,11 +1,11 @@
 import type * as React from "react";
 import useSWR from "swr";
-import { UsersView } from "@/app/(app)/projects/[projectId]/services/[serviceId]/users/users-view";
+import { UsersView } from "@/screens/service/users/users-view";
 import { PageBody } from "@/components/shell/page-header";
 import { listDatabaseUsers } from "@/actions/database-users";
-import { useServiceApi } from "../service-frame";
-import { LoadError, Loading } from "../states";
-import { usePage } from "../use-page";
+import { useServiceApi } from "@/service-frame";
+import { LoadError, Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 type Props = React.ComponentProps<typeof UsersView>;
 

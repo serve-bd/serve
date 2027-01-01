@@ -1,11 +1,11 @@
 import { Rocket } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { type DeploymentTableRow, DeployTimeline } from "@/app/(app)/_components/deploy-timeline";
+import { type DeploymentTableRow, DeployTimeline } from "@/screens/overview/deploy-timeline";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardBody, EmptyState } from "@/components/ui/misc";
-import { ProjectFrame, type ProjectName } from "../project-frame";
+import { ProjectFrame, type ProjectName } from "@/project-frame";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 type Row = Omit<DeploymentTableRow, "createdAt" | "startedAt" | "finishedAt"> & { createdAt: string; startedAt: string | null; finishedAt: string | null };
 

@@ -1,12 +1,12 @@
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, loadEnv, type Plugin } from "vite";
-import { paletteCss, paletteScript } from "../src/lib/palettes";
+import { loadEnv, type Plugin } from "vite";
+import { defineConfig } from "vitest/config";
+import { paletteCss, paletteScript } from "./src/lib/palettes.ts";
 
-const root = import.meta.dirname;
-const src = path.resolve(root, "../src");
-const env = loadEnv("development", path.resolve(root, ".."), "SERVE_DEV_");
+const here = import.meta.dirname;
+const env = loadEnv("development", path.resolve(here, ".."), "SERVE_DEV_");
 
 /** next-themes sets this only once React runs, which would flash the light theme first. */
 const themeScript = `try{var t=localStorage.getItem("serve-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}`;
@@ -23,18 +23,14 @@ function palette(): Plugin {
 }
 
 export default defineConfig({
-  root,
-  publicDir: path.resolve(root, "../public"),
   plugins: [palette(), react(), tailwindcss()],
-  resolve: { alias: [{ find: /^@\//, replacement: `${src}/` }] },
+  resolve: { alias: { "@": path.resolve(here, "src") } },
   build: {
-    outDir: "dist",
-    emptyOutDir: true,
     target: "es2022",
     // The dashboard, and the public status pages.
-    rollupOptions: { input: [path.resolve(root, "index.html"), path.resolve(root, "status.html")] },
+    rollupOptions: { input: [path.resolve(here, "index.html"), path.resolve(here, "status.html")] },
   },
-  // `pnpm dev`: the dashboard with live reload. Everything else comes from the server (`pnpm dev:server`).
+  // `pnpm dev`: the dashboard with live reload. Everything else comes from the server (`cargo run` in server/).
   server: {
     port: 3000,
     strictPort: true,
@@ -43,4 +39,5 @@ export default defineConfig({
     allowedHosts: env.SERVE_DEV_ORIGINS?.split(",").map((name) => name.trim()) ?? [],
     proxy: Object.fromEntries(["/api", "/schema"].map((at) => [at, { target: "http://127.0.0.1:3001", changeOrigin: false, xfwd: true }])),
   },
+  test: { include: ["tests/**/*.test.ts"] },
 });

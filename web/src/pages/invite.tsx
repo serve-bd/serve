@@ -1,9 +1,9 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { InviteScreen } from "@/app/(auth)/invite/[id]/invite-screen";
-import { AuthFrame } from "../auth-frame";
-import { useTitle } from "../title";
-import { usePage } from "../use-page";
+import { InviteScreen } from "@/screens/auth/invite/invite-screen";
+import { AuthFrame } from "@/auth-frame";
+import { useTitle } from "@/title";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { id = "" } = useParams();

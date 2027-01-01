@@ -1,12 +1,12 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { StatusPageEditor } from "@/app/(app)/status-pages/[pageId]/editor";
-import { visibilityBadge } from "@/app/(app)/status-pages/badges";
+import { StatusPageEditor } from "@/screens/status-pages/editor";
+import { visibilityBadge } from "@/screens/status-pages/badges";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/misc";
 import { useSearchParams } from "@/lib/navigation";
-import { useTitle } from "../title";
-import { usePage } from "../use-page";
+import { useTitle } from "@/title";
+import { usePage } from "@/use-page";
 
 type Props = React.ComponentProps<typeof StatusPageEditor>;
 

@@ -215,7 +215,7 @@ async fn write(app: &App, id: &str, log: &(dyn Fn(String) + Sync)) -> anyhow::Re
         "kind": "serve-instance-backup",
         "version": own,
         "commit": std::env::var("SERVE_COMMIT").ok().filter(|c| !c.is_empty()),
-        "schemaVersion": crate::dashboard::schema_version(),
+        "schemaVersion": crate::migrate::newest(),
         "createdAt": at.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
         "database": { "file": "database.dump", "format": "pg_dump custom", "serverVersion": server },
         "files": files,

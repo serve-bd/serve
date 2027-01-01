@@ -1,13 +1,13 @@
 import type * as React from "react";
 import { useLocation } from "react-router";
-import { Console } from "@/app/(app)/projects/[projectId]/services/[serviceId]/console/console";
-import { consoleHints } from "@/app/(app)/projects/[projectId]/services/[serviceId]/console/hints";
-import { HostTerminal } from "@/app/(app)/servers/[serverId]/terminal/host-terminal";
-import { TerminalPicker, TerminalSwitcher } from "@/app/(app)/terminal/terminal-picker";
+import { Console } from "@/screens/service/console/console";
+import { consoleHints } from "@/screens/service/console/hints";
+import { HostTerminal } from "@/screens/server/terminal/host-terminal";
+import { TerminalPicker, TerminalSwitcher } from "@/screens/terminal/terminal-picker";
 import { FileManager } from "@/components/files/file-manager";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 /** /terminal and /files: one place to open a shell or the files of a server or of a service. */
 export default function Page() {

@@ -39,7 +39,8 @@ impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
         Ok(Self {
             host: var("SERVE_BIND").unwrap_or_else(|| "0.0.0.0".into()),
-            port: number("PORT", 3000)?,
+            // In development Vite has 3000, and asks here.
+            port: number("PORT", if cfg!(debug_assertions) { 3001 } else { 3000 })?,
             database_url: required("DATABASE_URL")?,
             pool_size: number("DATABASE_POOL_SIZE", 10)?,
             auth_secret: required("BETTER_AUTH_SECRET")?,

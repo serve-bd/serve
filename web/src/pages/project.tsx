@@ -1,8 +1,8 @@
 import * as React from "react";
 import { useParams } from "react-router";
-import { ProjectView } from "@/app/(app)/projects/[projectId]/project-view";
+import { ProjectView } from "@/screens/project/project-view";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();

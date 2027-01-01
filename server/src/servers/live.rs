@@ -1,5 +1,5 @@
 //! Setting up a real server, a new key for it, and one that connects out. Needs what `proxy::live` needs, the metrics
-//! agent in dist/agent, and that the throwaway server reaches this machine.
+//! agent in agent/dist, and that the throwaway server reaches this machine.
 
 use std::{sync::Arc, time::Duration};
 

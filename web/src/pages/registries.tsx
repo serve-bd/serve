@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { Registries } from "@/app/(app)/integrations/registries/registries";
-import { usePage } from "../use-page";
+import { Registries } from "@/screens/integrations/registries/registries";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<React.ComponentProps<typeof Registries>>("/api/app/registries", "Registries");

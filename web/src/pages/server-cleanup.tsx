@@ -1,8 +1,8 @@
 import * as React from "react";
-import { CleanupView } from "@/app/(app)/servers/[serverId]/cleanup/cleanup-view";
-import { load } from "../api";
-import { useServerApi } from "../server-frame";
-import { usePage } from "../use-page";
+import { CleanupView } from "@/screens/server/cleanup/cleanup-view";
+import { load } from "@/api";
+import { useServerApi } from "@/server-frame";
+import { usePage } from "@/use-page";
 
 type Props = React.ComponentProps<typeof CleanupView>;
 

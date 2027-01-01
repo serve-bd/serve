@@ -1,8 +1,8 @@
 import { useParams } from "react-router";
 import type * as React from "react";
-import { DomainRows } from "@/app/(app)/domains/domain-rows";
-import { ProjectFrame, type ProjectName } from "../project-frame";
-import { usePage } from "../use-page";
+import { DomainRows } from "@/screens/domains/domain-rows";
+import { ProjectFrame, type ProjectName } from "@/project-frame";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();

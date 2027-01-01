@@ -1,8 +1,8 @@
 import { useParams } from "react-router";
 import type { WidgetData } from "@/lib/api-types";
-import { ProjectFrame, type ProjectName } from "../project-frame";
-import { usePage } from "../use-page";
-import { projectNodes } from "../widget-data";
+import { ProjectFrame, type ProjectName } from "@/project-frame";
+import { usePage } from "@/use-page";
+import { projectNodes } from "@/widget-data";
 
 export default function Page() {
   const { projectId = "" } = useParams();

@@ -17,13 +17,9 @@ use sqlx::PgPool;
 
 use crate::settings;
 
-/// The release this image was built as, else the version in package.json.
+/// The release this image was built as, else the version in Cargo.toml.
 pub fn version() -> String {
-    static OWN: LazyLock<String> = LazyLock::new(|| {
-        let package: serde_json::Value = serde_json::from_str(include_str!("../../../package.json")).expect("package.json is JSON");
-        package["version"].as_str().unwrap_or("0.0.0").to_owned()
-    });
-    let built = std::env::var("SERVE_BUILD_VERSION").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| OWN.clone());
+    let built = std::env::var("SERVE_BUILD_VERSION").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| env!("CARGO_PKG_VERSION").into());
     built.strip_prefix(['v', 'V']).map(str::to_owned).unwrap_or(built)
 }
 

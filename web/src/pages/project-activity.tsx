@@ -1,7 +1,7 @@
 import { useParams } from "react-router";
-import { type ActivityRow, ActivityRows } from "@/app/(app)/activity/activity-rows";
-import { ProjectFrame, type ProjectName } from "../project-frame";
-import { usePage } from "../use-page";
+import { type ActivityRow, ActivityRows } from "@/screens/activity/activity-rows";
+import { ProjectFrame, type ProjectName } from "@/project-frame";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();

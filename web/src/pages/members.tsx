@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { MembersView } from "@/app/(app)/organization/members/members-view";
+import { MembersView } from "@/screens/organization/members/members-view";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Members() {
   const page = usePage<React.ComponentProps<typeof MembersView>>("/api/app/members", "Members");

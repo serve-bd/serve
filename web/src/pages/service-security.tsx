@@ -1,9 +1,9 @@
 import type * as React from "react";
-import { ImageUpdatesCard } from "@/app/(app)/projects/[projectId]/services/[serviceId]/image-updates-card";
-import { SecurityView } from "@/app/(app)/projects/[projectId]/services/[serviceId]/security/security-view";
+import { ImageUpdatesCard } from "@/screens/service/image-updates-card";
+import { SecurityView } from "@/screens/service/security/security-view";
 import { PageBody } from "@/components/shell/page-header";
-import { useService, useServiceApi } from "../service-frame";
-import { usePage } from "../use-page";
+import { useService, useServiceApi } from "@/service-frame";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { frame } = useService();

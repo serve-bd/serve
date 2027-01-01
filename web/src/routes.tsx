@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Navigate, type RouteObject } from "react-router";
-import NothingHere from "@/app/(app)/not-found";
+import NothingHere from "@/screens/not-found";
 import { Shell } from "./shell";
 import { Broken } from "./states";
 

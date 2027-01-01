@@ -7,10 +7,11 @@ time on it.
 ## What is where
 
 - `server/`: the server and the worker, in Rust. See [server/README.md](server/README.md).
-- `web/` and `src/`: the dashboard, in React. Vite builds it to static files that the server sends.
-- `drizzle/`: the migrations of Serve's own database.
+- `web/`: the dashboard, in React. Vite builds it to static files that the server sends.
 - `agent/` and `cli/`: the metrics agent and the command line tool, in Go.
 - `templates/`: the one-click services.
+- `deploy/`: the compose file of an install, and the script that restores one.
+- `dev/`: a database and a test server for your machine.
 
 ## Set up
 
@@ -19,8 +20,7 @@ You need Rust (stable), Node.js 26 with pnpm (only to build the dashboard) and D
 ```sh
 git clone https://github.com/serve-bd/serve.git
 cd serve
-pnpm install
-docker compose -f dev/docker-compose.yml up -d   # Postgres for Serve itself, on port 5436
+docker compose -f dev/compose.yml up -d   # Postgres for Serve itself, on port 5436
 cp .env.example .env
 ```
 
@@ -37,22 +37,22 @@ SERVE_DASHBOARD_UPSTREAM=host.docker.internal:3000
 Run the server with the worker, and the dashboard, in two terminals:
 
 ```sh
-pnpm dev:server   # the server and the worker, on port 3001. It brings the database up to date first
-pnpm dev          # the dashboard with live reload: http://localhost:3000
+cd server && cargo run               # the server and the worker, on port 3001. It brings the database up to date first
+cd web && pnpm install && pnpm dev   # the dashboard with live reload: http://localhost:3000
 ```
 
 ## Before a pull request
 
 ```sh
-pnpm lint && pnpm typecheck && pnpm test
+(cd web && pnpm lint && pnpm typecheck && pnpm test)
 cd server && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
 CI runs the same checks. Also:
 
-- **Database changes:** add the next file to `drizzle/`, like `0113_my_change.sql`, and its line to
-  `drizzle/meta/_journal.json`. A release never changes a migration that was in one before.
-- **Templates:** see [templates/README.md](templates/README.md). Run `pnpm templates:build` and
+- **Database changes:** add the next file to `server/migrations/`, like `0113_my_change.sql`. Never change one that
+  was in a release.
+- **Templates:** see [templates/README.md](templates/README.md). In `web/`, run `pnpm templates:build`, and
   commit `templates/index.json` with the template folder. A new template needs no release.
 - **Visible changes:** add screenshots in light and dark mode.
 

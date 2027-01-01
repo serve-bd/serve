@@ -1,6 +1,6 @@
 import { FileManager } from "@/components/files/file-manager";
-import { useServerApi } from "../server-frame";
-import { usePage } from "../use-page";
+import { useServerApi } from "@/server-frame";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<{ serverId: string; name: string }>(useServerApi().page("access"), "Files");

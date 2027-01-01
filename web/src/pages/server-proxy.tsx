@@ -1,12 +1,12 @@
 import useSWR from "swr";
 import type { proxyPageData } from "@/lib/api-types";
-import { ProxyPortsCard } from "@/app/(app)/servers/[serverId]/proxy/proxy-ports";
-import { ProxyView } from "@/app/(app)/servers/[serverId]/proxy/proxy-view";
+import { ProxyPortsCard } from "@/screens/server/proxy/proxy-ports";
+import { ProxyView } from "@/screens/server/proxy/proxy-view";
 import { Card, EmptyState } from "@/components/ui/misc";
-import { load } from "../api";
-import { useServerApi } from "../server-frame";
-import { Loading } from "../states";
-import { usePage } from "../use-page";
+import { load } from "@/api";
+import { useServerApi } from "@/server-frame";
+import { Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const api = useServerApi();

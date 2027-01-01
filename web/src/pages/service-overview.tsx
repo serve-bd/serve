@@ -1,12 +1,12 @@
 import useSWR from "swr";
-import { DatabaseOverview } from "@/app/(app)/projects/[projectId]/services/[serviceId]/database-overview";
-import { ImageUpdatesCard } from "@/app/(app)/projects/[projectId]/services/[serviceId]/image-updates-card";
-import { ServiceOverview } from "@/app/(app)/projects/[projectId]/services/[serviceId]/overview";
+import { DatabaseOverview } from "@/screens/service/database-overview";
+import { ImageUpdatesCard } from "@/screens/service/image-updates-card";
+import { ServiceOverview } from "@/screens/service/overview";
 import { PageBody } from "@/components/shell/page-header";
-import { load } from "../api";
-import { databaseProps, type OverviewAnswer, overviewProps } from "../service-data";
-import { useService, useServiceApi } from "../service-frame";
-import { usePage } from "../use-page";
+import { load } from "@/api";
+import { databaseProps, type OverviewAnswer, overviewProps } from "@/service-data";
+import { useService, useServiceApi } from "@/service-frame";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { frame } = useService();

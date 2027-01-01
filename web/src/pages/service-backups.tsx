@@ -1,15 +1,15 @@
 import type * as React from "react";
 import { Navigate, useLocation } from "react-router";
 import useSWR from "swr";
-import { BackupsManager } from "@/app/(app)/projects/[projectId]/services/[serviceId]/backups/backups-manager";
-import { ComposeBackups } from "@/app/(app)/projects/[projectId]/services/[serviceId]/backups/compose-backups";
+import { BackupsManager } from "@/screens/service/backups/backups-manager";
+import { ComposeBackups } from "@/screens/service/backups/compose-backups";
 import { PageBody } from "@/components/shell/page-header";
 import { backupDatabaseChoices } from "@/actions/services";
-import { load } from "../api";
-import type { BackupsAnswer } from "../service-data";
-import { useService, useServiceApi } from "../service-frame";
-import { Loading } from "../states";
-import { usePage } from "../use-page";
+import { load } from "@/api";
+import type { BackupsAnswer } from "@/service-data";
+import { useService, useServiceApi } from "@/service-frame";
+import { Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 const titles = { list: "Backups", import: "Import backup", auto: "Auto backup" };
 

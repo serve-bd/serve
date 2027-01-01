@@ -70,7 +70,7 @@ pub async fn shell(State(app): State<Shared>, me: Member) -> Answer {
         "canCreateOrg": me.is_instance_admin || is_true(&s, "allowOrganizationCreation"),
         "instanceName": text(&s, "instanceName").unwrap_or("Serve"),
         "workerOnline": online,
-        "workerOutdated": online && text(&s, "workerSchemaVersion") != schema_version().as_deref(),
+        "workerOutdated": online && text(&s, "workerSchemaVersion") != Some(crate::migrate::newest().as_str()),
         "version": instance::version(),
         "updateTo": latest.filter(|v| me.is_instance_admin && instance::is_newer(v, &instance::version())),
     })))
@@ -82,15 +82,6 @@ fn text<'a>(s: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
 
 fn is_true(s: &Map<String, Value>, key: &str) -> bool {
     s.get(key) == Some(&Value::Bool(true))
-}
-
-/// The latest database migration this build knows. A worker that reports another one runs other code.
-pub fn schema_version() -> Option<String> {
-    static TAG: std::sync::LazyLock<Option<String>> = std::sync::LazyLock::new(|| {
-        let journal: Value = serde_json::from_str(include_str!("../../../drizzle/meta/_journal.json")).ok()?;
-        Some(journal["entries"].as_array()?.last()?["tag"].as_str()?.to_owned())
-    });
-    TAG.clone()
 }
 
 /// Who is signed in.
@@ -236,8 +227,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn this_build_knows_its_version_and_migration() {
+    fn this_build_knows_its_version() {
         assert!(Version::parse(&instance::version()).is_ok());
-        assert!(schema_version().is_some());
     }
 }

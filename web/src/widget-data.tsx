@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { type DashboardData, renderWidget } from "@/app/(app)/_components/widgets";
-import { renderMore } from "@/app/(app)/_components/widgets-more";
+import { type DashboardData, renderWidget } from "@/screens/overview/widgets";
+import { renderMore } from "@/screens/overview/widgets-more";
 import { allWidgets, type DashboardLayout, newWidget, type WidgetType } from "@/lib/dashboard";
 import type { WidgetData } from "@/lib/api-types";
 

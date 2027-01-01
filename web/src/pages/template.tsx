@@ -1,9 +1,9 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { TemplateEditor } from "@/app/(app)/templates/template-editor";
+import { TemplateEditor } from "@/screens/templates/template-editor";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 /** Makes a template (/templates/new) or changes one. */
 export default function Page() {

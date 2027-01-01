@@ -1,5 +1,5 @@
 import type * as React from "react";
-import type { NewServiceWizard } from "@/app/(app)/projects/[projectId]/new/wizard";
+import type { NewServiceWizard } from "@/screens/project/new/wizard";
 
 type Props = React.ComponentProps<typeof NewServiceWizard>;
 type FromAddress = "initialServerId" | "initialType" | "initialTemplate" | "initialGit" | "initialKept";

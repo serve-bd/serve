@@ -1,9 +1,9 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { DeploymentView } from "@/app/(app)/projects/[projectId]/services/[serviceId]/deployments/[deploymentId]/deployment-view";
+import { DeploymentView } from "@/screens/service/deployments/deployment-view";
 import { PageBody } from "@/components/shell/page-header";
-import { useServiceApi } from "../service-frame";
-import { usePage } from "../use-page";
+import { useServiceApi } from "@/service-frame";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { deploymentId = "" } = useParams();

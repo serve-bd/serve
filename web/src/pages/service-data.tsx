@@ -1,11 +1,11 @@
 import type * as React from "react";
 import useSWR from "swr";
-import { DataBrowser } from "@/app/(app)/projects/[projectId]/services/[serviceId]/data/data-view";
+import { DataBrowser } from "@/screens/service/data/data-view";
 import { PageBody } from "@/components/shell/page-header";
 import { explorerOverview } from "@/actions/database-explorer";
-import { useServiceApi } from "../service-frame";
-import { LoadError, Loading } from "../states";
-import { usePage } from "../use-page";
+import { useServiceApi } from "@/service-frame";
+import { LoadError, Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 type Props = React.ComponentProps<typeof DataBrowser>;
 

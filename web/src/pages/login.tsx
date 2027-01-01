@@ -1,12 +1,12 @@
 import * as React from "react";
 import useSWR from "swr";
-import { LoginForm } from "@/app/(auth)/login/login-form";
+import { LoginForm } from "@/screens/auth/login/login-form";
 import { safeNextPath } from "@/lib/safe-next";
 import { useRouter, useSearchParams } from "@/lib/navigation";
-import { load } from "../api";
-import { AuthFrame } from "../auth-frame";
-import { LoadError } from "../states";
-import { useTitle } from "../title";
+import { load } from "@/api";
+import { AuthFrame } from "@/auth-frame";
+import { LoadError } from "@/states";
+import { useTitle } from "@/title";
 
 type LoginData = { signedIn: boolean; password: boolean; canReset: boolean; providers: { id: string; label: string }[] };
 

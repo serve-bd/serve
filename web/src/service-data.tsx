@@ -1,10 +1,10 @@
 import type * as React from "react";
-import type { BackupsManager } from "@/app/(app)/projects/[projectId]/services/[serviceId]/backups/backups-manager";
-import type { ComposeBackups } from "@/app/(app)/projects/[projectId]/services/[serviceId]/backups/compose-backups";
-import type { DatabaseOverview } from "@/app/(app)/projects/[projectId]/services/[serviceId]/database-overview";
-import type { ServiceOverview } from "@/app/(app)/projects/[projectId]/services/[serviceId]/overview";
-import { PreviewsCard } from "@/app/(app)/projects/[projectId]/services/[serviceId]/previews/previews-list";
-import { UptimeCard } from "@/app/(app)/projects/[projectId]/services/[serviceId]/uptime-card";
+import type { BackupsManager } from "@/screens/service/backups/backups-manager";
+import type { ComposeBackups } from "@/screens/service/backups/compose-backups";
+import type { DatabaseOverview } from "@/screens/service/database-overview";
+import type { ServiceOverview } from "@/screens/service/overview";
+import { PreviewsCard } from "@/screens/service/previews/previews-list";
+import { UptimeCard } from "@/screens/service/uptime-card";
 
 type AppProps = React.ComponentProps<typeof ServiceOverview>;
 type DatabaseProps = React.ComponentProps<typeof DatabaseOverview>;

@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Outlet, useParams } from "react-router";
 import useSWR from "swr";
-import { ServerFrame } from "@/app/(app)/servers/[serverId]/server-frame";
-import { load } from "../api";
-import { type ServerFrameAnswer, type ServerHealth, serverFrame, useServerApi } from "../server-frame";
-import { LoadError, Loading } from "../states";
+import { ServerFrame } from "@/screens/server/server-frame";
+import { load } from "@/api";
+import { type ServerFrameAnswer, type ServerHealth, serverFrame, useServerApi } from "@/server-frame";
+import { LoadError, Loading } from "@/states";
 
 /** The header and menu around every page of a server. */
 export default function ServerLayout() {

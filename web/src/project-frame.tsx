@@ -8,7 +8,7 @@ const crumbs = (project: ProjectName) => [
   { label: project.name, href: `/projects/${project.id}` },
 ];
 
-/** A page about the whole project: ProjectPageShell of src/app. */
+/** A page about the whole project. */
 export function ProjectFrame({ project, title, children }: { project: ProjectName; title: string; children: React.ReactNode }) {
   return (
     <>

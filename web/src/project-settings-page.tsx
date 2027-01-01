@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { ProjectSettings, type ProjectSettingsSection } from "@/app/(app)/projects/[projectId]/settings/project-settings";
+import { ProjectSettings, type ProjectSettingsSection } from "@/screens/project/settings/project-settings";
 import { useSearchParams } from "@/lib/navigation";
 import { usePage } from "./use-page";
 

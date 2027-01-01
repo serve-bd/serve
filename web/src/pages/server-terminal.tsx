@@ -1,9 +1,9 @@
 import useSWR from "swr";
-import { HostTerminal } from "@/app/(app)/servers/[serverId]/terminal/host-terminal";
-import { load } from "../api";
-import { useServerApi } from "../server-frame";
-import { Loading } from "../states";
-import { usePage } from "../use-page";
+import { HostTerminal } from "@/screens/server/terminal/host-terminal";
+import { load } from "@/api";
+import { useServerApi } from "@/server-frame";
+import { Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const api = useServerApi();

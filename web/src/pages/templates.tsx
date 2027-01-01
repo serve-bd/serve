@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { TemplatesView } from "@/app/(app)/templates/templates-view";
+import { TemplatesView } from "@/screens/templates/templates-view";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<React.ComponentProps<typeof TemplatesView>>("/api/app/templates", "Templates");

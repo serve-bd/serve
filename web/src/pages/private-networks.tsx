@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { PrivateNetworks } from "@/app/(app)/private-networks/private-networks";
+import { PrivateNetworks } from "@/screens/private-networks/private-networks";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function PrivateNetworksPage() {
   const asked = useSearchParams().get("view");

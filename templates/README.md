@@ -53,16 +53,16 @@ release's image is the fallback when GitHub cannot be reached.
    service, and the app waits for it with `depends_on: { setup: { condition: service_completed_successfully } }`.
 
 3. `compose.yml`: pin a major version for databases and for apps that cannot just jump to a new one
-   (`NOTES` in `scripts/template-versions.ts`); other apps may follow `latest`. Add `restart: unless-stopped`,
+   (`NOTES` in `web/scripts/template-versions.ts`); other apps may follow `latest`. Add `restart: unless-stopped`,
    health checks on databases and `depends_on: { condition: service_healthy }` on what needs them.
    Use named volumes and declare them. No `ports:` unless the app needs a non-HTTP port.
 
-4. Run `pnpm templates:build` and commit the folder and `templates/index.json` together.
-   `pnpm test` checks every template and that `index.json` is up to date.
+4. In `web/`, run `pnpm templates:build`, and commit the folder and `templates/index.json` together.
+   `pnpm templates:check` checks every template and that `index.json` is up to date.
 
 ## Keep the versions up to date
 
-`pnpm templates:versions` looks up every image in its registry. It writes small updates and asks
+`pnpm templates:versions`, in `web/`, looks up every image in its registry. It writes small updates and asks
 before each big step. Apps with a known risk get a fixed version; the others may stay on `latest`. Parts of one app
 move together, and nothing goes above what the project itself calls `latest`. `--list` changes
 nothing. The report is `.data/template-versions.html`.

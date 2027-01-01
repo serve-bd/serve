@@ -1,13 +1,13 @@
 import * as React from "react";
 import { Outlet, useParams } from "react-router";
 import useSWR from "swr";
-import Skeleton from "@/app/(app)/projects/[projectId]/services/[serviceId]/loading";
-import { ServiceHeader } from "@/app/(app)/projects/[projectId]/services/[serviceId]/service-header";
+import Skeleton from "@/screens/service/loading";
+import { ServiceHeader } from "@/screens/service/service-header";
 import type { ServiceLive } from "@/lib/api-types";
-import { load } from "../api";
-import { headerProps, type ServiceFrame, useServiceApi } from "../service-frame";
-import { useShell } from "../shell-data";
-import { LoadError } from "../states";
+import { load } from "@/api";
+import { headerProps, type ServiceFrame, useServiceApi } from "@/service-frame";
+import { useShell } from "@/shell-data";
+import { LoadError } from "@/states";
 
 /** The header and menu around every page of a service. */
 export default function ServiceLayout() {

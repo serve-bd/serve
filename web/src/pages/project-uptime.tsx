@@ -1,7 +1,7 @@
 import { useParams } from "react-router";
-import { type MonitoringData, MonitoringPanels } from "@/app/(app)/monitoring/monitoring-panels";
-import { ProjectFrame, type ProjectName } from "../project-frame";
-import { usePage } from "../use-page";
+import { type MonitoringData, MonitoringPanels } from "@/screens/monitoring/monitoring-panels";
+import { ProjectFrame, type ProjectName } from "@/project-frame";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();

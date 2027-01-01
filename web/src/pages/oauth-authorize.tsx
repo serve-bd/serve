@@ -1,10 +1,10 @@
 import type * as React from "react";
-import { OAuthApproval } from "@/app/oauth/authorize/oauth-approval";
-import { OAuthProblem } from "@/app/oauth/authorize/oauth-problem";
+import { OAuthApproval } from "@/screens/oauth/oauth-approval";
+import { OAuthProblem } from "@/screens/oauth/oauth-problem";
 import { Logo } from "@/components/brand";
 import { useSearchParams } from "@/lib/navigation";
-import { useTitle } from "../title";
-import { usePage } from "../use-page";
+import { useTitle } from "@/title";
+import { usePage } from "@/use-page";
 
 type Data = { approval: React.ComponentProps<typeof OAuthApproval> | null; problem: React.ComponentProps<typeof OAuthProblem> | null };
 

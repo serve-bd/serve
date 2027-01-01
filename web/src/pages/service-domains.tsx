@@ -1,16 +1,16 @@
 import type * as React from "react";
 import useSWR from "swr";
-import { DomainsManager } from "@/app/(app)/projects/[projectId]/services/[serviceId]/domains/domains-manager";
-import { domainsNav } from "@/app/(app)/projects/[projectId]/services/[serviceId]/domains/domains-nav";
-import { PortsCard } from "@/app/(app)/projects/[projectId]/services/[serviceId]/domains/ports-card";
-import { ProxyConfigCard } from "@/app/(app)/projects/[projectId]/services/[serviceId]/domains/proxy-config-card";
-import { ProxyOptionsCard, type ProxySection } from "@/app/(app)/projects/[projectId]/services/[serviceId]/domains/proxy-options-card";
+import { DomainsManager } from "@/screens/service/domains/domains-manager";
+import { domainsNav } from "@/screens/service/domains/domains-nav";
+import { PortsCard } from "@/screens/service/domains/ports-card";
+import { ProxyConfigCard } from "@/screens/service/domains/proxy-config-card";
+import { ProxyOptionsCard, type ProxySection } from "@/screens/service/domains/proxy-options-card";
 import { PageBody } from "@/components/shell/page-header";
-import { load } from "../api";
-import { useService, useServiceApi } from "../service-frame";
+import { load } from "@/api";
+import { useService, useServiceApi } from "@/service-frame";
 import { useSearchParams } from "@/lib/navigation";
-import { LoadError, Loading } from "../states";
-import { usePage } from "../use-page";
+import { LoadError, Loading } from "@/states";
+import { usePage } from "@/use-page";
 
 type Manager = React.ComponentProps<typeof DomainsManager>;
 type Ports = React.ComponentProps<typeof PortsCard>;

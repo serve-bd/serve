@@ -1,8 +1,8 @@
 import type * as React from "react";
-import { DomainRows } from "@/app/(app)/domains/domain-rows";
-import { VerifiedDomainsCard } from "@/app/(app)/domains/verified-domains";
+import { DomainRows } from "@/screens/domains/domain-rows";
+import { VerifiedDomainsCard } from "@/screens/domains/verified-domains";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 type Data = { list: React.ComponentProps<typeof DomainRows>; verified: React.ComponentProps<typeof VerifiedDomainsCard>["rows"] | null };
 

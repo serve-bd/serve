@@ -1,9 +1,9 @@
 import { Outlet } from "react-router";
 import { SectionNavPicker } from "@/components/shell/section-nav";
 import { PageHeader } from "@/components/shell/page-header";
-import { useShell } from "../shell-data";
+import { useShell } from "@/shell-data";
 
-/** src/app/(app)/keys/layout.tsx */
+/** The frame of the key pages. */
 export default function KeysLayout() {
   const shell = useShell();
   const { isRoot, name } = shell.org;

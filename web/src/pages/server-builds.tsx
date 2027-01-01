@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { BuildsCard, DeploymentsCard } from "@/app/(app)/servers/[serverId]/server-settings";
-import { useServerApi } from "../server-frame";
-import { usePage } from "../use-page";
+import { BuildsCard, DeploymentsCard } from "@/screens/server/server-settings";
+import { useServerApi } from "@/server-frame";
+import { usePage } from "@/use-page";
 
 type Data = { serverId: string; builds: React.ComponentProps<typeof BuildsCard>["limits"]; deployments: React.ComponentProps<typeof DeploymentsCard>["limits"] };
 

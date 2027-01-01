@@ -27,8 +27,8 @@ installer_url() {
   if [ -n "$REPO_RAW" ]; then
     case "$1" in
       install.sh) echo "$REPO_RAW/install.sh" ;;
-      compose.yml) echo "$REPO_RAW/docker/compose.yml" ;;
-      restore-instance.sh) echo "$REPO_RAW/scripts/restore-instance.sh" ;;
+      compose.yml) echo "$REPO_RAW/deploy/compose.yml" ;;
+      restore-instance.sh) echo "$REPO_RAW/deploy/restore-instance.sh" ;;
     esac
   elif [ "$1" = install.sh ]; then
     echo "$INSTALL_BASE/install.sh"

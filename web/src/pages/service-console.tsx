@@ -1,9 +1,9 @@
-import { Console } from "@/app/(app)/projects/[projectId]/services/[serviceId]/console/console";
+import { Console } from "@/screens/service/console/console";
 import { NoAccess } from "@/components/no-access";
 import { PageBody } from "@/components/shell/page-header";
-import { consoleProps, useService } from "../service-frame";
+import { consoleProps, useService } from "@/service-frame";
 import { useSearchParams } from "@/lib/navigation";
-import { useTitle } from "../title";
+import { useTitle } from "@/title";
 
 export default function Page() {
   useTitle("Console");

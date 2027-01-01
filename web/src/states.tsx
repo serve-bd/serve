@@ -6,7 +6,7 @@ import { PageBody } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Skeleton } from "@/components/ui/misc";
 import type { Permission } from "@/lib/permissions";
-import NothingHere from "@/app/(app)/not-found";
+import NothingHere from "@/screens/not-found";
 import { NoPermission, NotFound } from "./api";
 
 export function Loading() {

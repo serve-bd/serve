@@ -3,7 +3,7 @@ import { Logo, useBrand } from "@/components/brand";
 import { DEFAULT_PRODUCT_NAME } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 
-/** The frame of the sign-in pages: src/app/(auth)/layout.tsx. */
+/** The frame of the sign-in pages. */
 export function AuthFrame({ children }: { children: React.ReactNode }) {
   const brand = useBrand();
   const custom = brand.name !== DEFAULT_PRODUCT_NAME || !!brand.logoUrl;

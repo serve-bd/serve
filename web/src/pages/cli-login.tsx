@@ -1,9 +1,9 @@
 import type * as React from "react";
-import { CliLoginScreen } from "@/app/(auth)/cli/login/cli-screen";
-import { AuthFrame } from "../auth-frame";
+import { CliLoginScreen } from "@/screens/auth/cli-login/cli-screen";
+import { AuthFrame } from "@/auth-frame";
 import { useSearchParams } from "@/lib/navigation";
-import { useTitle } from "../title";
-import { usePage } from "../use-page";
+import { useTitle } from "@/title";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const search = useSearchParams();

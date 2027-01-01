@@ -1,8 +1,402 @@
-@import "../../src/app/globals.css";
-/* The components are outside web/, where Tailwind looks by itself. */
-@source "../../src";
+@import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * shadcn/ui tokens (neutral). Files added with `shadcn add` use them directly.
+ * --tint is the chroma and hue of every grey: none here, a little in some colour themes (lib/palettes.ts).
+ * An organization's brand colour replaces --primary and --ring (lib/branding.ts).
+ */
 :root {
   --font-body: "Geist Variable";
   --font-code: "Geist Mono Variable";
+  --tint: 0 0;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 var(--tint));
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 var(--tint));
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 var(--tint));
+  --primary: oklch(0.205 var(--tint));
+  --primary-foreground: oklch(0.985 var(--tint));
+  --secondary: oklch(0.97 var(--tint));
+  --secondary-foreground: oklch(0.205 var(--tint));
+  --muted: oklch(0.97 var(--tint));
+  --muted-foreground: oklch(0.556 var(--tint));
+  --accent: oklch(0.97 var(--tint));
+  --accent-foreground: oklch(0.205 var(--tint));
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 var(--tint));
+  --input: oklch(0.922 var(--tint));
+  --ring: oklch(0.708 var(--tint));
+  --sidebar: oklch(0.985 var(--tint));
+
+  /* Serve's additions: states, logs, and the primary's hover and tint. */
+  --primary-strong: oklch(0.32 var(--tint));
+  --primary-soft: oklch(0 0 0 / 6%);
+  --ok: oklch(0.55 0.14 150);
+  --ok-soft: oklch(0.55 0.14 150 / 10%);
+  --info: oklch(0.55 0.19 258);
+  --info-soft: oklch(0.55 0.19 258 / 10%);
+  --warn: oklch(0.6 0.14 65);
+  --warn-soft: oklch(0.6 0.14 65 / 11%);
+  --bad: var(--destructive);
+  --bad-soft: oklch(0.577 0.245 27.325 / 9%);
+  --idle: oklch(0.72 var(--tint));
+  --faint: oklch(0.63 var(--tint));
+  --surface-2: oklch(0.985 var(--tint));
+  --sunken: oklch(0.97 var(--tint));
+  --backdrop: oklch(0 0 0 / 30%);
+  --log-bg: oklch(0.17 0 0);
+  --log-fg: oklch(0.92 0 0);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background: oklch(0.145 var(--tint));
+  --foreground: oklch(0.985 var(--tint));
+  --card: oklch(0.205 var(--tint));
+  --card-foreground: oklch(0.985 var(--tint));
+  --popover: oklch(0.205 var(--tint));
+  --popover-foreground: oklch(0.985 var(--tint));
+  --primary: oklch(0.922 var(--tint));
+  --primary-foreground: oklch(0.205 var(--tint));
+  --secondary: oklch(0.269 var(--tint));
+  --secondary-foreground: oklch(0.985 var(--tint));
+  --muted: oklch(0.269 var(--tint));
+  --muted-foreground: oklch(0.708 var(--tint));
+  --accent: oklch(0.269 var(--tint));
+  --accent-foreground: oklch(0.985 var(--tint));
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 var(--tint));
+  --sidebar: oklch(0.175 var(--tint));
+
+  --primary-strong: oklch(0.985 var(--tint));
+  --primary-soft: oklch(1 0 0 / 9%);
+  --ok: oklch(0.76 0.16 152);
+  --ok-soft: oklch(0.76 0.16 152 / 13%);
+  --info: oklch(0.72 0.13 255);
+  --info-soft: oklch(0.72 0.13 255 / 14%);
+  --warn: oklch(0.8 0.14 75);
+  --warn-soft: oklch(0.8 0.14 75 / 13%);
+  --bad-soft: oklch(0.704 0.191 22.216 / 13%);
+  --idle: oklch(0.55 var(--tint));
+  --faint: oklch(0.6 var(--tint));
+  --surface-2: oklch(0.235 var(--tint));
+  --sunken: oklch(0.165 var(--tint));
+  --backdrop: oklch(0 0 0 / 55%);
+  --log-bg: oklch(0.125 0 0);
+  --log-fg: oklch(0.87 0 0);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+
+  /* Serve's shorter names for the same colours, used across the pages. */
+  --color-bg: var(--background);
+  --color-sunken: var(--sunken);
+  --color-surface: var(--card);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--accent);
+  --color-line: var(--border);
+  --color-line-strong: var(--input);
+  --color-fg: var(--foreground);
+  --color-fg-2: color-mix(in oklab, var(--foreground) 82%, transparent);
+  --color-faint: var(--faint);
+  --color-glass: color-mix(in oklab, var(--background) 85%, transparent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-idle: var(--idle);
+  --color-log-bg: var(--log-bg);
+  --color-log-fg: var(--log-fg);
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-body), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.2);
+  --radius-2xl: calc(var(--radius) * 1.4);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-led: led 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.35s var(--ease-out-quint) both;
+  --animate-rise: rise 0.4s var(--ease-out-quint) both;
+  /* The sidebar going a level deeper (right to left) or back up. */
+  --animate-nav-enter-right: nav-from-right 0.36s var(--ease-out-quint) both;
+  --animate-nav-leave-left: nav-to-left 0.36s var(--ease-out-quint) both;
+  --animate-nav-enter-left: nav-from-left 0.36s var(--ease-out-quint) both;
+  --animate-nav-leave-right: nav-to-right 0.36s var(--ease-out-quint) both;
+  --animate-nav-fade-in: nav-fade 0.2s ease-out both;
+  --animate-nav-fade-out: nav-fade 0.2s ease-out reverse both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes led {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes nav-from-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes nav-to-left {
+    to {
+      transform: translateX(-30%);
+      opacity: 0;
+    }
+  }
+  @keyframes nav-from-left {
+    from {
+      transform: translateX(-30%);
+      opacity: 0;
+    }
+  }
+  @keyframes nav-to-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes nav-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    background: var(--background);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    position: relative;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .root {
+    isolation: isolate;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+  input[type="number"]::-webkit-inner-spin-button {
+    opacity: 0.4;
+  }
+}
+
+@layer components {
+  /* Status dot. */
+  .led {
+    --led: var(--idle);
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--led);
+  }
+  .led[data-pulse] {
+    animation: var(--animate-led);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--muted) 25%, var(--border) 50%, var(--muted) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+    border-radius: var(--radius-sm);
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Base UI toast stack. */
+  .toast-viewport {
+    position: fixed;
+    z-index: 60;
+    right: 16px;
+    bottom: calc(16px + max(var(--deploy-pill, 0px), var(--health-pill, 0px)));
+    width: min(380px, calc(100vw - 32px));
+    transition: bottom 0.2s ease;
+  }
+  .toast {
+    --gap: 10px;
+    --peek: 8px;
+    --scale: calc(max(0, 1 - (var(--toast-index) * 0.06)));
+    --shrink: calc(1 - var(--scale));
+    --height: var(--toast-frontmost-height, var(--toast-height));
+    --offset-y: calc(var(--toast-offset-y) * -1 + (var(--toast-index) * var(--gap) * -1) + var(--toast-swipe-movement-y));
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: calc(1000 - var(--toast-index));
+    transform-origin: bottom center;
+    transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height))))
+      scale(var(--scale));
+    height: var(--height);
+    transition:
+      transform 0.45s var(--ease-out-quint),
+      opacity 0.35s,
+      height 0.15s;
+    user-select: none;
+  }
+  .toast::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: calc(var(--gap) + 1px);
+  }
+  .toast[data-expanded] {
+    transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y));
+    height: var(--toast-height);
+  }
+  .toast[data-starting-style],
+  .toast[data-ending-style]:not([data-limited]):not([data-swipe-direction]) {
+    transform: translateY(150%);
+    opacity: 0;
+  }
+  .toast[data-limited] {
+    opacity: 0;
+  }
+  .toast[data-ending-style][data-swipe-direction="down"] {
+    transform: translateY(calc(var(--toast-swipe-movement-y) + 150%));
+  }
+  .toast[data-ending-style][data-swipe-direction="right"] {
+    transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--offset-y));
+  }
+  .toast[data-ending-style][data-swipe-direction="left"] {
+    transform: translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--offset-y));
+  }
+  .toast[data-ending-style][data-swipe-direction="up"] {
+    transform: translateY(calc(var(--toast-swipe-movement-y) - 150%));
+  }
+  .toast-content {
+    transition: opacity 0.25s var(--ease-out-quint);
+  }
+  .toast-content[data-behind] {
+    opacity: 0;
+  }
+  .toast-content[data-expanded] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Project canvas: server boxes sit behind the cards and lines. */
+.serve-canvas .react-flow__viewport-portal {
+  z-index: -1;
 }

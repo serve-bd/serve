@@ -1,7 +1,7 @@
-import { TasksView } from "@/app/(app)/projects/[projectId]/services/[serviceId]/tasks/tasks-view";
+import { TasksView } from "@/screens/service/tasks/tasks-view";
 import { PageBody } from "@/components/shell/page-header";
-import { tasksProps, useService } from "../service-frame";
-import { useTitle } from "../title";
+import { tasksProps, useService } from "@/service-frame";
+import { useTitle } from "@/title";
 
 export default function Page() {
   useTitle("Scheduled tasks");

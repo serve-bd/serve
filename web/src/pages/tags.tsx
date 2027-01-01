@@ -1,7 +1,7 @@
 import type * as React from "react";
-import { NewTagButton, TagsView } from "@/app/(app)/tags/tags-view";
+import { NewTagButton, TagsView } from "@/screens/tags/tags-view";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Tags() {
   const page = usePage<React.ComponentProps<typeof TagsView>>("/api/app/tags", "Tags");

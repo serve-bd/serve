@@ -1,10 +1,10 @@
 import type * as React from "react";
 import { Plus } from "lucide-react";
-import { ServerList } from "@/app/(app)/servers/server-list";
+import { ServerList } from "@/screens/servers/server-list";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "@/components/link";
-import { usePage } from "../use-page";
+import { usePage } from "@/use-page";
 
 export default function Page() {
   const page = usePage<React.ComponentProps<typeof ServerList>>("/api/app/servers", "Servers");

@@ -15,22 +15,21 @@ What it is asked to be is its first word, or `SERVE_ROLE`:
 | `worker` | Deploys and all that runs on a clock: checks, backups, certificates, cleanup, metrics |
 | `all` | Both in one process, for development |
 | `migrate` | Only the database |
-| `open-backup <file> <to>` | Decrypts a backup of Serve itself; `scripts/restore-instance.sh` uses it |
+| `open-backup <file> <to>` | Decrypts a backup of Serve itself; `deploy/restore-instance.sh` uses it |
 
 ## Run
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md). In short: `pnpm dev:server` and `pnpm dev`. Without an installed
-Rust: `docker build -t serve .` and the stack in `docker/compose.yml`.
+See [CONTRIBUTING.md](../CONTRIBUTING.md). In short: `cargo run` here, and `pnpm dev` for the dashboard. Without an installed
+Rust: `docker build -t serve .` and the stack in `deploy/compose.yml`.
 
 | Variable | Default | |
 | --- | --- | --- |
 | `PORT`, `SERVE_BIND` | `3000`, `0.0.0.0` | Where it listens |
 | `SERVE_WEB_DIR` | | Folder of the built dashboard. Without it there is only the API |
-| `SERVE_MIGRATIONS_DIR` | `drizzle` | The SQL files of the database |
-| `SERVE_AGENT_DIR` | `dist/agent` | The metrics agent for other servers (`pnpm build:agent`) |
+| `SERVE_AGENT_DIR` | `agent/dist` | The metrics agent for other servers (`agent/build.sh`) |
 | `DATABASE_POOL_SIZE` | `10` | Database connections |
 
-A debug build also reads `.env` in the folder it starts in.
+A debug build (`cargo run`) is `all` on port 3001, and reads `.env` of the repository.
 
 ## What is where
 
@@ -43,7 +42,7 @@ A debug build also reads `.env` in the folder it starts in.
 | `deploy/`, `databases/`, `stacks/`, `backups/`, `proxy/`, `mesh/` | The engines |
 | `worker/` | The queue, the clock and what starts again after a restart |
 
-Data that is not code sits in `data/`.
+Data that is not code sits in `data/`, and the tables of the database in `migrations/`.
 
 ## Test
 

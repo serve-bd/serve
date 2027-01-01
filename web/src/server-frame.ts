@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
 import { statusText } from "@/components/ui/status";
-import type { ServerFrameData } from "@/app/(app)/servers/[serverId]/server-frame";
+import type { ServerFrameData } from "@/screens/server/server-frame";
 
 /** GET /api/app/servers/{id}/frame */
 export type ServerFrameAnswer = Omit<ServerFrameData, "issues" | "warn"> & {

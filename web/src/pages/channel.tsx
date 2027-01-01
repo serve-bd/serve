@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useParams } from "react-router";
-import { ChannelEditor } from "@/app/(app)/integrations/notifications/editor";
-import { usePage } from "../use-page";
+import { ChannelEditor } from "@/screens/integrations/notifications/editor";
+import { usePage } from "@/use-page";
 
 /** Changes a notification channel, or makes one for a provider. */
 export default function Page() {

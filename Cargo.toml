@@ -14,9 +14,14 @@ too_many_arguments = "allow"
 large_enum_variant = "allow"
 
 [profile.release]
-lto = true
-codegen-units = 1
+# The strongest settings ("fat", one unit) took 13 minutes on one core for each release.
+lto = "thin"
+codegen-units = 16
 strip = true
+
+# It waits for the database and Docker nearly all of its time. Built for size it answers as fast, with the same memory.
+[profile.release.package.serve-server]
+opt-level = "s"
 
 # Small matters more than fast on a server that only looks at itself.
 [profile.release.package.serve-agent]

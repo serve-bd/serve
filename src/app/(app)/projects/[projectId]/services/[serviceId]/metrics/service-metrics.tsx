@@ -1,5 +1,3 @@
-"use client";
-
 import { counterRate } from "@/lib/counter-rate";
 import * as React from "react";
 import useSWR from "swr";

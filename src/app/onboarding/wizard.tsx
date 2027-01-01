@@ -1,16 +1,14 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { ArrowLeft, ArrowRight, Check, Globe, HardDrive, Rocket, Server } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/misc";
 import { Led } from "@/components/ui/status";
-import { saveServerSettings, finishOnboarding, detectIp } from "@/server/actions/server";
-import { createProject } from "@/server/actions/projects";
+import { saveServerSettings, finishOnboarding, detectIp } from "@/actions/server";
+import { createProject } from "@/actions/projects";
 import { AddServer } from "@/app/(app)/servers/new/add-server";
 import { cn, formatBytes } from "@/lib/utils";
 

@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
-import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/hooks/use-router";
+import { useSearchParams } from "@/lib/navigation";
+import { useRouter } from "@/lib/navigation";
 import { AlertTriangle, ArrowUpRight, ChevronDown, ChevronRight, FolderGit2, KeyRound, Plus, Settings2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardBody, CardHeader, CopyField, TimeAgo } from "@/components/ui/misc";
@@ -14,8 +12,8 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
 import { useAction, showError } from "@/hooks/use-action";
-import { addGitToken, createDeployKey, deleteGitCredential, githubAppInstallUrl, startGithubApp } from "@/server/actions/integrations";
-import type { GitProviderType } from "@/server/db/schema";
+import { addGitToken, createDeployKey, deleteGitCredential, githubAppInstallUrl, startGithubApp } from "@/actions/integrations";
+import type { GitProviderType } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { postManifest } from "@/lib/github";
 import { GithubMark } from "@/components/github-mark";

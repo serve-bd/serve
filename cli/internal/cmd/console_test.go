@@ -15,8 +15,7 @@ import (
 	"github.com/serve-bd/serve/cli/internal/api"
 )
 
-// gapsFake mimics the routes of approve, exec, ssh, tailscale, tunnels, networks and log drains
-// (src/server/api/routes/projects.ts, console.ts, networking.ts, log-drains.ts).
+// gapsFake mimics the routes of approve, exec, ssh, tailscale, tunnels, networks and log drains.
 type gapsFake struct {
 	mu        sync.Mutex
 	calls     []string

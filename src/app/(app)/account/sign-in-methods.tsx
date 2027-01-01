@@ -1,5 +1,3 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
 import { KeyRound, Link2, Unlink } from "lucide-react";

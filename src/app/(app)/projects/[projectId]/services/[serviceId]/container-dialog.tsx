@@ -1,7 +1,5 @@
-"use client";
-
 import type * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import useSWR from "swr";
 import { RotateCw, ScrollText, SquareTerminal } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,8 +9,8 @@ import { StatusDot } from "@/components/ui/status";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
 import { cn, formatBytes } from "@/lib/utils";
-import { restartContainer } from "@/server/actions/services";
-import type { ContainerDetails } from "@/server/services/container-info";
+import { restartContainer } from "@/actions/services";
+import type { ContainerDetails } from "@/lib/api-types";
 
 const fetcher = async (url: string) => {
   const res = await fetch(url);

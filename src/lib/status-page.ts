@@ -6,9 +6,6 @@
 
 export type StatusLevel = "operational" | "maintenance" | "degraded" | "partial" | "major" | "unknown";
 
-/** Worse levels win. Unknown (no checks yet) never hides a real state. */
-const RANK: Record<StatusLevel, number> = { unknown: -1, operational: 0, maintenance: 1, degraded: 2, partial: 3, major: 4 };
-
 export const LEVEL_TEXT: Record<StatusLevel, string> = {
   operational: "Operational",
   maintenance: "Under maintenance",
@@ -19,7 +16,7 @@ export const LEVEL_TEXT: Record<StatusLevel, string> = {
 };
 
 /** The banner over the page. */
-export const OVERALL_TEXT: Record<StatusLevel, string> = {
+const OVERALL_TEXT: Record<StatusLevel, string> = {
   operational: "All systems operational",
   maintenance: "Maintenance in progress",
   degraded: "Some systems are slow",
@@ -27,12 +24,6 @@ export const OVERALL_TEXT: Record<StatusLevel, string> = {
   major: "Major outage",
   unknown: "Waiting for the first checks",
 };
-
-export function worst(levels: StatusLevel[]): StatusLevel {
-  let out: StatusLevel = "unknown";
-  for (const l of levels) if (RANK[l] > RANK[out]) out = l;
-  return out;
-}
 
 export type IncidentImpact = "minor" | "major" | "critical";
 export type IncidentState = "investigating" | "identified" | "monitoring" | "resolved";
@@ -49,9 +40,8 @@ export const STATE_TEXT: Record<IncidentState | "scheduled" | "in-progress" | "c
   completed: "Completed",
 };
 export const IMPACT_TEXT: Record<IncidentImpact, string> = { minor: "Slow or partly broken", major: "Partly down", critical: "Fully down" };
-export const IMPACT_LEVEL: Record<IncidentImpact, StatusLevel> = { minor: "degraded", major: "partial", critical: "major" };
 
-export type MaintenancePhase = "scheduled" | "in-progress" | "completed";
+type MaintenancePhase = "scheduled" | "in-progress" | "completed";
 
 /** Where a maintenance window is now: by its times, unless it was completed early. */
 export function maintenancePhase(n: { startsAt: string | null; endsAt: string | null; resolvedAt: string | null }, now = Date.now()): MaintenancePhase {
@@ -59,40 +49,6 @@ export function maintenancePhase(n: { startsAt: string | null; endsAt: string | 
   if (n.startsAt && Date.parse(n.startsAt) > now) return "scheduled";
   if (n.endsAt && Date.parse(n.endsAt) <= now) return "completed";
   return "in-progress";
-}
-
-/** A notice as the page's rules see it. */
-export type NoticeFacts = {
-  kind: NoticeKind;
-  impact: IncidentImpact;
-  componentIds: string[];
-  startsAt: string | null;
-  endsAt: string | null;
-  resolvedAt: string | null;
-};
-
-export function noticeActive(n: NoticeFacts, now = Date.now()) {
-  return n.kind === "maintenance" ? maintenancePhase(n, now) === "in-progress" : !n.resolvedAt;
-}
-
-/**
- * The level of one component now. Maintenance wins over a failing check: the owner said it would
- * be down. A posted incident sets at least its impact; a failing check means a major outage.
- */
-export function componentLevel(input: { componentId: string; check: "up" | "down" | "pending" | "paused" | null; notices: NoticeFacts[]; now?: number }): StatusLevel {
-  const active = input.notices.filter((n) => n.componentIds.includes(input.componentId) && noticeActive(n, input.now));
-  if (active.some((n) => n.kind === "maintenance")) return "maintenance";
-  const fromNotices = active.filter((n) => n.kind === "incident").map((n) => IMPACT_LEVEL[n.impact]);
-  const fromCheck: StatusLevel = input.check === "down" ? "major" : input.check === "up" ? "operational" : "unknown";
-  const level = worst([fromCheck, ...fromNotices]);
-  // A component without a check and nothing posted is fine as far as anyone said.
-  return level === "unknown" && input.check === null ? "operational" : level;
-}
-
-/** Bar color of one day: the monitor's uptime, made worse by incidents posted for that day. */
-export function dayLevel(uptime: number | null, posted: IncidentImpact[]): StatusLevel {
-  const fromUptime: StatusLevel = uptime === null ? "unknown" : uptime >= 99.9 ? "operational" : uptime >= 95 ? "degraded" : "major";
-  return worst([fromUptime, ...posted.map((i) => IMPACT_LEVEL[i])]);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -105,7 +61,7 @@ export type StatusCorners = "round" | "square";
 export type StatusDensity = "comfortable" | "compact";
 export const BAR_DAYS = [30, 60, 90] as const;
 
-export type StatusImage = { hash: string; mime: string };
+type StatusImage = { hash: string; mime: string };
 
 /** A saved incident message: filled into the form in one click. */
 export type StatusTemplate = { id: string; name: string; title: string; impact: IncidentImpact; body: string };
@@ -222,44 +178,13 @@ export type StatusDesign = {
   locale: string | null;
 };
 
-export const defaultDesign: StatusDesign = {
-  theme: "auto",
-  accent: null,
-  description: null,
-  logo: null,
-  logoDark: null,
-  website: null,
-  showName: true,
-  days: 90,
-  showBars: true,
-  showUptime: true,
-  showLatency: false,
-  historyDays: 14,
-  autoIncidents: true,
-  announcement: null,
-  links: [],
-  footer: null,
-  hideBadge: false,
-  font: "sans",
-  corners: "round",
-  density: "comfortable",
-  css: null,
-  noindex: false,
-  labels: {},
-  locale: null,
-};
-
-export function designOf(saved: Partial<StatusDesign> | null | undefined): StatusDesign {
-  return { ...defaultDesign, ...(saved ?? {}) };
-}
-
 export type StatusVisibility = "public" | "password" | "draft";
 
 /* -------------------------------------------------------------------------- */
 /*                                Subscriptions                               */
 /* -------------------------------------------------------------------------- */
 
-export const SUBSCRIBER_KINDS = ["email", "slack", "discord", "webhook"] as const;
+const SUBSCRIBER_KINDS = ["email", "slack", "discord", "webhook"] as const;
 export type SubscriberKind = (typeof SUBSCRIBER_KINDS)[number];
 
 /** Which ways to subscribe a page offers, and what subscribers hear about. */
@@ -275,42 +200,6 @@ export type SubscribeConfig = {
   outages: boolean;
 };
 
-export const defaultSubscribe: SubscribeConfig = { email: false, slack: false, discord: false, webhook: false, rss: true, components: true, outages: false };
-
-export function subscribeOf(saved: Partial<SubscribeConfig> | null | undefined): SubscribeConfig {
-  return { ...defaultSubscribe, ...(saved ?? {}) };
-}
-
-/** Where a chat webhook must point: a visitor's URL never reaches anything else. */
-export function chatWebhookProblem(kind: "slack" | "discord", raw: string): string | null {
-  let url: URL;
-  try {
-    url = new URL(raw.trim());
-  } catch {
-    return "That is not a valid URL.";
-  }
-  if (url.protocol !== "https:" || url.username || url.password) return "Use the https:// webhook URL.";
-  if (kind === "slack")
-    return url.hostname === "hooks.slack.com" && url.pathname.startsWith("/services/") ? null : "A Slack webhook URL starts with https://hooks.slack.com/services/.";
-  const host = url.hostname.replace(/^(ptb|canary)\./, "");
-  return (host === "discord.com" || host === "discordapp.com") && url.pathname.startsWith("/api/webhooks/")
-    ? null
-    : "A Discord webhook URL starts with https://discord.com/api/webhooks/.";
-}
-
-/** How a subscriber's address shows in the dashboard: webhook URLs carry secrets, so only their host. */
-export function maskTarget(kind: SubscriberKind, target: string) {
-  if (kind === "email") return target;
-  try {
-    const u = new URL(target);
-    return `${u.host}/…`;
-  } catch {
-    return "…";
-  }
-}
-
-export const RESERVED_SLUGS = ["new", "api", "admin", "login", "status"];
-
 /** A slug from a name: "Acme Cloud" → "acme-cloud". */
 export function slugify(name: string) {
   return name
@@ -322,25 +211,10 @@ export function slugify(name: string) {
     .slice(0, 48);
 }
 
-export const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
-
 /** Custom CSS goes inside a <style> element: it must not be able to close it. */
 export function cleanCss(css: string | null | undefined) {
   const out = (css ?? "").replace(/<\/?\s*style/gi, "").trim();
   return out || null;
-}
-
-/** Only web links: no javascript: or data: URLs on a public page. */
-export function cleanUrl(url: string | null | undefined): string | null {
-  const v = (url ?? "").trim();
-  if (!v) return null;
-  try {
-    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
-    if (u.protocol !== "https:" && u.protocol !== "http:" && u.protocol !== "mailto:") return null;
-    return u.toString();
-  } catch {
-    return null;
-  }
 }
 
 export function formatPercent(value: number | null) {

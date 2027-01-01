@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { CAPABILITIES, DROP_CAPABILITIES } from "@/server/deploy/options";
+import type { CAPABILITIES, DROP_CAPABILITIES } from "@/lib/deploy-options";
 
 type Capability = Exclude<(typeof CAPABILITIES)[number] | (typeof DROP_CAPABILITIES)[number], "ALL">;
 

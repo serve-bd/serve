@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
 import type { AiChatView, AiMessageView } from "@/lib/ai";
-import type { AgentEvent } from "@/server/agent/hub";
+import type { AgentEvent } from "@/lib/api-types";
 
 type Live = { kind: "text" | "note"; text: string }[];
 type State = { chat: AiChatView | null; live: Live; missing: boolean };
@@ -10,7 +8,7 @@ type Event = AgentEvent | { type: "chat"; chat: AiChatView } | { type: "missing"
 
 const upsert = (list: AiMessageView[], m: AiMessageView) => (list.some((x) => x.id === m.id) ? list.map((x) => (x.id === m.id ? m : x)) : [...list, m]);
 
-export function reduce(s: State, e: Event): State {
+function reduce(s: State, e: Event): State {
   switch (e.type) {
     case "chat":
       return { chat: e.chat, live: [], missing: false };

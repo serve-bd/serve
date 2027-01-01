@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { ChevronRight, FileCode2, Lock, Pencil, Plus, RefreshCw, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardBody, CardFooter, CardHeader, EmptyState, TimeAgo, Copyable } from "@/components/ui/misc";
@@ -15,9 +13,9 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@
 import { useConfirm } from "@/components/ui/confirm";
 import { CodeView } from "@/components/code-view";
 import { useAction } from "@/hooks/use-action";
-import { getSiteFile, reloadProxyNow } from "@/server/actions/server-proxy";
-import { deleteProxyFile, saveProxyContainer, saveProxyDefaults, saveProxyFile } from "@/server/actions/proxy-kind";
-import type { ProxyDefaults, ProxyFile, RunningKind } from "@/server/proxy/config";
+import { getSiteFile, reloadProxyNow } from "@/actions/server-proxy";
+import { deleteProxyFile, saveProxyContainer, saveProxyDefaults, saveProxyFile } from "@/actions/proxy-kind";
+import type { ProxyDefaults, ProxyFile, RunningKind } from "@/lib/proxy-config";
 import { cn, formatBytes } from "@/lib/utils";
 import { MAX_REDIRECT_URL, redirectUrlError } from "@/lib/unknown-redirect";
 

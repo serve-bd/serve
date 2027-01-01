@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
 import useSWR from "swr";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "@/lib/navigation";
 import {
   ArrowUp,
   ChevronRight,

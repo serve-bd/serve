@@ -1,0 +1,3871 @@
+[
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: true\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: false\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: \"false\"\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: \"\"\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: 0\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: 0.0\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: yes\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: ~\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged:\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: null\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged: 'null'\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    \"privileged\": true\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ? privileged\n    : true\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    privileged : true\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    \"\\x70rivileged\": true\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    cap_add: []\n",
+  "issues": [
+   "web: \"cap_add\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    cap_add: {}\n",
+  "issues": [
+   "web: \"cap_add\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    cap_add: [SYS_ADMIN]\n",
+  "issues": [
+   "web: \"cap_add\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    devices: [\"/dev/sda:/dev/sda\"]\n",
+  "issues": [
+   "web: \"devices\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    security_opt: [\"seccomp:unconfined\"]\n",
+  "issues": [
+   "web: \"security_opt\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    sysctls: { net.core.somaxconn: 1 }\n",
+  "issues": [
+   "web: \"sysctls\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    userns_mode: host\n",
+  "issues": [
+   "web: \"userns_mode\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    cgroup_parent: x\n",
+  "issues": [
+   "web: \"cgroup_parent\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    device_cgroup_rules: [\"c 1:3 mr\"]\n",
+  "issues": [
+   "web: \"device_cgroup_rules\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: \"host\"\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: 'host'\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: Host\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: \"ho\\x73t\"\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: \"ho\\u0073t\"\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !!str host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !!int host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !!null host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !!bool host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !<tag:yaml.org,2002:str> host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !!binary aG9zdA==\n",
+  "issues": [
+   "the YAML tag \"!!binary\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !<tag:yaml.org,2002:binary> aG9zdA==\n",
+  "issues": [
+   "the YAML tag \"!!binary\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: ! host\n",
+  "issues": [
+   "the YAML tag \"!\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !custom host\n",
+  "issues": [
+   "the YAML tag \"!custom\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: !e!x host\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: host # comment\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: container:serve-db\n",
+  "issues": [
+   "web: \"pid: container:serve-db\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: ${PID}\n",
+  "issues": [
+   "web: \"pid: ${PID}\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: $PID\n",
+  "issues": [
+   "web: \"pid: $PID\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: $$PID\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: $$$PID\n",
+  "issues": [
+   "web: \"pid: $$$PID\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    pid: service:web\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ipc: host\n",
+  "issues": [
+   "web: \"ipc: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ipc: shareable\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    uts: host\n",
+  "issues": [
+   "web: \"uts: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    network_mode: host\n",
+  "issues": [
+   "web: \"network_mode: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    network_mode: bridge\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    network_mode: none\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    network_mode: \"container:x\"\n",
+  "issues": [
+   "web: \"network_mode: container:x\" is not allowed",
+   "web: \"network_mode: container:x\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    network_mode: \"${MODE:-host}\"\n",
+  "issues": [
+   "web: \"network_mode: ${MODE:-host}\" is not allowed",
+   "web: \"network_mode: ${MODE:-host}\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    network_mode: [\"host\"]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    extends: { file: other.yml, service: x }\n",
+  "issues": [
+   "web: \"extends\" from another file is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    extends: { service: x }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    extends: other\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes_from: [db]\n",
+  "issues": [
+   "web: \"volumes_from\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes_from: []\n",
+  "issues": [
+   "web: \"volumes_from\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ports: []\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ports: [\"80:80\"]\n",
+  "issues": [
+   "web: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ports: 80\n",
+  "issues": [
+   "web: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ports: \"80:80\"\n",
+  "issues": [
+   "web: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ports: {}\n",
+  "issues": [
+   "web: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    ports: [{ target: 80, published: 80 }]\n",
+  "issues": [
+   "web: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    expose: [\"80\"]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    cgroup: host\n",
+  "issues": [
+   "web: \"cgroup: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    cgroup: private\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    cgroup: ${X}\n",
+  "issues": [
+   "web: \"cgroup: ${X}\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: .\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: ./app\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: ..\n",
+  "issues": [
+   "web: build context \"..\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: ../x\n",
+  "issues": [
+   "web: build context \"../x\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: a/../b\n",
+  "issues": [
+   "web: build context \"a/../b\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: a..b\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: /etc\n",
+  "issues": [
+   "web: build context \"/etc\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: ~/x\n",
+  "issues": [
+   "web: build context \"~/x\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: ${CTX}\n",
+  "issues": [
+   "web: build context \"${CTX}\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: https://github.com/a/b.git\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: HTTPS://github.com/../b.git\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: git@github.com:a/b.git\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: 'c:\\..\\x'\n",
+  "issues": [
+   "web: build context \"c:\\..\\x\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: . }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: /etc }\n",
+  "issues": [
+   "web: build context \"/etc\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { dockerfile: ../Dockerfile }\n",
+  "issues": [
+   "web: dockerfile \"../Dockerfile\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { dockerfile: Dockerfile }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { dockerfile: /etc/passwd }\n",
+  "issues": [
+   "web: dockerfile \"/etc/passwd\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { dockerfile: $DF }\n",
+  "issues": [
+   "web: dockerfile \"$DF\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { dockerfile_inline: \"FROM x\" }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., network: host }\n",
+  "issues": [
+   "web: \"build.network: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., network: none }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., network: default }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., network: }\n",
+  "issues": [
+   "web: \"build.network: null\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., network: ~ }\n",
+  "issues": [
+   "web: \"build.network: null\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., network: [host] }\n",
+  "issues": [
+   "web: \"build.network: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., privileged: true }\n",
+  "issues": [
+   "web: \"build.privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., entitlements: [security.insecure] }\n",
+  "issues": [
+   "web: \"build.entitlements\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., ssh: [default] }\n",
+  "issues": [
+   "web: \"build.ssh\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., ssh: }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., secrets: [x] }\n",
+  "issues": [
+   "web: \"build.secrets\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., additional_contexts: { a: /etc, b: ../x, c: ./ok, d: docker-image://alpine, e: \"service:web\", f: \"${Y}\" } }\n",
+  "issues": [
+   "web: build context \"/etc\" is not allowed",
+   "web: build context \"../x\" is not allowed",
+   "web: build context \"${Y}\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., additional_contexts: [\"a=/etc\", \"b=./ok\", \"c\", \"d=https://x/..\", \"e=x=../y\"] }\n",
+  "issues": [
+   "web: build context \"/etc\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    build: { context: ., additional_contexts: [] }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: .env\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: ../.env\n",
+  "issues": [
+   "web: env_file \"../.env\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: /etc/passwd\n",
+  "issues": [
+   "web: env_file \"/etc/passwd\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: ~/.env\n",
+  "issues": [
+   "web: env_file \"~/.env\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: ${F}\n",
+  "issues": [
+   "web: env_file \"${F}\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: [a.env, ../b.env, { path: /c.env }, { path: ok.env, required: false }, { path: \"$X\" }]\n",
+  "issues": [
+   "web: env_file \"../b.env\" is not allowed",
+   "web: env_file \"/c.env\" is not allowed",
+   "web: env_file \"$X\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: []\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    env_file: \"\"\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [\"/:/host\"]\n",
+  "issues": [
+   "web: bind mount \"/\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [\"data:/data\", \"./x:/x\", \"../y:/y\", \"~/z:/z\"]\n",
+  "issues": [
+   "web: bind mount \"../y\" is not allowed",
+   "web: bind mount \"~/z\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [\"/var/run/docker.sock:/var/run/docker.sock\"]\n",
+  "issues": [
+   "web: bind mount \"/var/run/docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [\"./docker.sock:/x\"]\n",
+  "issues": [
+   "web: bind mount \"./docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [\"${ROOT}:/x\", \"$$x:/y\"]\n",
+  "issues": [
+   "web: volume source \"${ROOT}\" cannot use variables"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [\"data..x:/data\"]\n",
+  "issues": [
+   "web: bind mount \"data..x\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [{ type: bind, source: /etc, target: /x }]\n",
+  "issues": [
+   "web: bind mount \"/etc\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [{ type: bind, source: ./etc, target: /x }]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [{ type: bind, source: \"$X\", target: /x }]\n",
+  "issues": [
+   "web: volume source \"$X\" cannot use variables"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [{ type: bind, target: /x }]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [{ type: volume, source: /etc, target: /x }]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [\"/anonymous\"]\n",
+  "issues": [
+   "web: bind mount \"/anonymous\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: {}\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    volumes: [1, null, true]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: serve\n",
+  "issues": [
+   "web: container_name \"serve\" is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: Serve-DB\n",
+  "issues": [
+   "web: container_name \"Serve-DB\" is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: \" serve \"\n",
+  "issues": [
+   "web: container_name \" serve \" is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: server\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: serve.x\n",
+  "issues": [
+   "web: container_name \"serve.x\" is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: serve_x\n",
+  "issues": [
+   "web: container_name \"serve_x\" is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: my-serve\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: ${N}\n",
+  "issues": [
+   "web: container_name cannot use variables"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    container_name: 5\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    hostname: serve-db\n",
+  "issues": [
+   "web: hostname \"serve-db\" is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    hostname: $H\n",
+  "issues": [
+   "web: hostname cannot use variables"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    networks: [default]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    networks: { default: { aliases: [web, serve, \"serve-db\", \"${A}\", 5] } }\n",
+  "issues": [
+   "web: alias \"serve\" on default is not allowed",
+   "web: alias \"serve-db\" on default is not allowed",
+   "web: alias \"${A}\" on default is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    networks: { default: }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    networks: { default: { aliases: serve } }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    tmpfs: /run\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    environment: { A: \"${B}\", C: 1e3, D: 0x1F, E: 0o17, F: 1_000, G: .5, H: .inf, I: 2001-01-01 }\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    command: [\"sh\", \"-c\", \"echo $$HOME\"]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    command: |\n      privileged: true\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    command: >-\n      pid: host\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    image: x\n    labels: { \"a.b\": yes }\n",
+  "issues": []
+ },
+ {
+  "file": "",
+  "issues": []
+ },
+ {
+  "file": " ",
+  "issues": []
+ },
+ {
+  "file": "# nothing\n",
+  "issues": []
+ },
+ {
+  "file": "---\n",
+  "issues": []
+ },
+ {
+  "file": "null\n",
+  "issues": []
+ },
+ {
+  "file": "[]\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "[a]\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "text\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "5\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n",
+  "issues": []
+ },
+ {
+  "file": "services: {}\n",
+  "issues": []
+ },
+ {
+  "file": "services: []\n",
+  "issues": []
+ },
+ {
+  "file": "services: [\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services: text\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web: text\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  serve: { image: x }\n",
+  "issues": [
+   "service serve: the name is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  serve-db:\n",
+  "issues": [
+   "service serve-db: the name is reserved"
+  ]
+ },
+ {
+  "file": "services:\n  - image: x\n    privileged: true\n",
+  "issues": [
+   "0: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "include: [other.yml]\n",
+  "issues": [
+   "\"include\" is not allowed"
+  ]
+ },
+ {
+  "file": "include: []\n",
+  "issues": [
+   "\"include\" is not allowed"
+  ]
+ },
+ {
+  "file": "include:\n",
+  "issues": []
+ },
+ {
+  "file": "include: other.yml\n",
+  "issues": [
+   "\"include\" is not allowed"
+  ]
+ },
+ {
+  "file": "secrets:\n  a: { file: ./x }\n  b: { file: ../x }\n  c: { file: /etc/shadow }\n  d: { file: ~/x }\n  e: { file: $X }\n  f: { external: true }\n  g:\n  h: { environment: X }\n",
+  "issues": [
+   "secrets b: file \"../x\" is not allowed",
+   "secrets c: file \"/etc/shadow\" is not allowed",
+   "secrets d: file \"~/x\" is not allowed",
+   "secrets e: file \"$X\" is not allowed"
+  ]
+ },
+ {
+  "file": "configs:\n  a: { file: 'x\\..\\y' }\n  b: { file: 5 }\n  c: { content: '../x' }\n",
+  "issues": [
+   "configs a: file \"x\\..\\y\" is not allowed"
+  ]
+ },
+ {
+  "file": "networks:\n  a: { external: true }\n  b: { driver: host }\n  c: { driver: bridge }\n  d: { driver: }\n  e: { driver_opts: { parent: eth0 } }\n  f: { name: serve }\n  g: { name: '${X}' }\n  h: { name: mine }\n  i:\n  j: { external: false }\n  k: { external: { name: x } }\n  l: { driver_opts: }\n  m: { driver: 5 }\n",
+  "issues": [
+   "network a: outside networks are not allowed",
+   "network b: the driver \"host\" is not allowed",
+   "network d: the driver \"null\" is not allowed",
+   "network e: driver_opts are not allowed",
+   "network f: the name \"serve\" is not allowed",
+   "network g: the name \"${X}\" is not allowed",
+   "network k: outside networks are not allowed",
+   "network m: the driver \"5\" is not allowed"
+  ]
+ },
+ {
+  "file": "volumes:\n  a:\n  b: { external: true }\n  c: { name: x }\n  d: { name: }\n  e: { driver_opts: { type: none, o: bind, device: /etc } }\n  f: { driver_opts: { device: / } }\n  g: { driver_opts: { type: nfs } }\n  h: { driver: local }\n  i: { external: false }\n",
+  "issues": [
+   "volume b: outside volumes are not allowed",
+   "volume c: a custom volume name is not allowed",
+   "volume d: a custom volume name is not allowed",
+   "volume e: driver_opts with host devices are not allowed",
+   "volume f: driver_opts with host devices are not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { privileged: true }\nservices:\n  web:\n    <<: *a\n",
+  "issues": [
+   "web: \"privileged\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { privileged: true }\nservices:\n  web:\n    <<: *a\n    privileged: false\n",
+  "issues": []
+ },
+ {
+  "file": "x-a: &a { privileged: true }\nservices:\n  web:\n    privileged: false\n    <<: *a\n",
+  "issues": []
+ },
+ {
+  "file": "x-a: &a { privileged: false }\nx-b: &b { privileged: true, pid: host }\nservices:\n  web:\n    <<: [*a, *b]\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { privileged: false }\nx-b: &b { privileged: true, pid: host }\nservices:\n  web:\n    <<: [*b, *a]\n",
+  "issues": [
+   "web: \"privileged\" is not allowed",
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { pid: host }\nservices:\n  web:\n    '<<': *a\n",
+  "issues": []
+ },
+ {
+  "file": "x-a: &a { pid: host }\nservices:\n  web:\n    \"<<\": *a\n",
+  "issues": []
+ },
+ {
+  "file": "x-a: &a { pid: host }\nservices:\n  web:\n    !!merge <<: *a\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { pid: host }\nservices:\n  web:\n    !!str <<: *a\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { pid: host }\nservices:\n  web:\n    !<tag:yaml.org,2002:merge> <<: *a\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { pid: host }\nservices:\n  web:\n    ? <<\n    : *a\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { pid: host }\nservices:\n  web:\n    &m <<: *a\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-m: &m <<\nx-a: &a { pid: host }\nservices:\n  web:\n    *m : *a\n",
+  "issues": []
+ },
+ {
+  "file": "x-a: &a { pid: host }\nx-b: &b { ipc: host }\nservices:\n  web:\n    <<: *a\n    <<: *b\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed",
+   "web: \"ipc: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-a: &a { pid: host }\nx-b: &b\n  <<: *a\n  ipc: host\nservices:\n  web:\n    <<: *b\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed",
+   "web: \"ipc: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    <<: { pid: host }\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    <<: [{ pid: host }]\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    <<: text\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    <<: [text]\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    <<:\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    environment: [<<]\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    pid: <<\n",
+  "issues": []
+ },
+ {
+  "file": "x-h: &h host\nservices:\n  web:\n    pid: *h\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-k: &k pid\nservices:\n  web:\n    *k : host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-s: &s { web: { pid: host } }\nservices: *s\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "x-s: &s { web: { pid: host } }\nservices:\n  <<: *s\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    pid: *missing\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "x-a: &a one\nx-b: &a host\nservices:\n  web:\n    pid: *a\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    pid: host\n    pid: private\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    pid: private\n    'pid': host\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web: { pid: host }\nservices:\n  web: { image: x }\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  1: { pid: host }\n",
+  "issues": [
+   "1: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  true: { pid: host }\n",
+  "issues": [
+   "true: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web: { image: x }\n---\nservices:\n  web: { pid: host }\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "---\nservices:\n  web: { pid: host }\n...\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "%YAML 1.2\n---\nservices:\n  web: { pid: host }\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "%YAML 1.1\n---\nservices:\n  web: { privileged: yes, pid: host }\n",
+  "issues": [
+   "web: \"privileged\" is not allowed",
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "%TAG !e! tag:yaml.org,2002:\n---\nservices:\n  web: { pid: !e!binary aG9zdA== }\n",
+  "issues": [
+   "the YAML tag \"!!binary\" is not allowed"
+  ]
+ },
+ {
+  "file": "%TAG !e! tag:yaml.org,2002:\n---\nservices:\n  web: { pid: !e!str host }\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n\tweb:\n\t\tpid: host\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n  pid: host\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    pid: host\n   ipc: host\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\r\n  web:\r\n    pid: host\r\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "﻿services:\n  web:\n    pid: host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    pid: |\n      host\n",
+  "issues": []
+ },
+ {
+  "file": "services:\n  web:\n    pid: |-\n      host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    pid: >-\n      host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    pid:\n      host\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    pid: ho\n      st\n",
+  "issues": []
+ },
+ {
+  "file": "services: { \"web\": { \"pid\": \"host\", }, }\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "{\"services\": {\"web\": {\"pid\": \"host\"}}}\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "{\"services\":{\"web\":{\"pid\":\"host\"}}}\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services: { web: { pid: host }\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    x: !!set { a, b }\n",
+  "issues": [
+   "the YAML tag \"!!set\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    x: !!timestamp 2001-01-01\n",
+  "issues": [
+   "the YAML tag \"!!timestamp\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web: !!map { pid: host }\n",
+  "issues": [
+   "web: \"pid: host\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    volumes: !!seq ['/:/x']\n",
+  "issues": [
+   "web: bind mount \"/\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    volumes: !reset []\n",
+  "issues": [
+   "the YAML tag \"!reset\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web: !override\n    pid: host\n",
+  "issues": [
+   "the YAML tag \"!override\" is not allowed"
+  ]
+ },
+ {
+  "file": "!custom\nservices: {}\n",
+  "issues": [
+   "the YAML tag \"!custom\" is not allowed"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: 'unclosed\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: a: b\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: @x\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: `x`\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    command: - a\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "services:\n  web:\n    image: \"a\\qb\"\n",
+  "issues": [
+   "the compose file is not valid YAML"
+  ]
+ },
+ {
+  "file": "2fauth/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "9router/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "activepieces/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "actual/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "adguard-home/compose.yml",
+  "template": true,
+  "issues": [
+   "adguardhome: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "adminer/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "affine/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "akaunting/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "alexandrie/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ampache/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "answer/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "anythingllm/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "appflowy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "apprise/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "appsmith/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "arangodb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "argilla/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "audiobookshelf/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "authelia/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "authentik/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "autobase/compose.yml",
+  "template": true,
+  "issues": [
+   "autobase-console-api: bind mount \"/var/run/docker.sock\" is not allowed",
+   "autobase-console-api: bind mount \"/tmp/ansible\" is not allowed"
+  ]
+ },
+ {
+  "file": "automatisch/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "azimutt/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "babybuddy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "baikal/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "baserow/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "bazarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "bento-pdf/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "beszel/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "big-agi/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "blinko/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "bluesky-pds/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "booklore/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "bookstack/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "browserless/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "budge/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "budibase/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "bugsink/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "bulwark/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "buzz/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cadvisor/compose.yml",
+  "template": true,
+  "issues": [
+   "cadvisor: \"privileged\" is not allowed",
+   "cadvisor: \"devices\" is not allowed",
+   "cadvisor: bind mount \"/\" is not allowed",
+   "cadvisor: bind mount \"/var/run\" is not allowed",
+   "cadvisor: bind mount \"/sys\" is not allowed",
+   "cadvisor: bind mount \"/var/lib/docker/\" is not allowed",
+   "cadvisor: bind mount \"/dev/disk/\" is not allowed"
+  ]
+ },
+ {
+  "file": "cal-com/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "calibre/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "calibre-web/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cap/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cap-captcha/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "castopod/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "changedetection/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "chatwoot/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "checkmate/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "checkmk/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "chibisafe/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "chromadb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "classicpress/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "classicpress-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "classicpress-standalone/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "clickhouse/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cloudbeaver/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cloudreve/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cockpit/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "code-server/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "coder/compose.yml",
+  "template": true,
+  "issues": [
+   "coder: bind mount \"/var/run/docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "codimd/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "collabora/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "continuwuity/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "convertx/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "convex/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "copyparty/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "couchdb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cronicle/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cryptgeon/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cryptpad/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "cyberchef/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "dashy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "databasus/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "dbgate/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "deno-kv/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "directus/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "directus-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "directus-sqlite/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "docker-registry/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "dockge/compose.yml",
+  "template": true,
+  "issues": [
+   "dockge: bind mount \"/var/run/docker.sock\" is not allowed",
+   "dockge: bind mount \"/opt/stacks\" is not allowed"
+  ]
+ },
+ {
+  "file": "docling/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "docmost/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "documenso/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "docuseal/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "dokuwiki/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "dolibarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "donetick/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "dozzle/compose.yml",
+  "template": true,
+  "issues": [
+   "dozzle: bind mount \"/var/run/docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "drawio/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "drizzle-gateway/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "drupal/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "drupal-mariadb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "drupal-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "drupal-sqlite/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "duplicati/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "easy-appointments/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "elasticsearch/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "element-web/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "emby/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "emqx/compose.yml",
+  "template": true,
+  "issues": [
+   "emqx: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "engram/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ente-photos/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "erpnext/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "esphome/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "espocrm/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "etherpad/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "evolution-api/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "excalidraw/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "executor/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ezbookkeeping/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "faraday/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "fider/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "filebrowser/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "fileflows/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "filestash/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "firefly-iii/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "firefox/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "fittrackee/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "fizzy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "flaresolverr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "flarum/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "flipt/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "flowise/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "forgejo/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "forgejo-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "forgejo-postgres/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "formbricks/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "foundryvtt/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "freescout/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "freshrss/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "garage/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gatus/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ghost/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ghostfolio/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gitea/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gitea-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gitea-postgres/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gitlab/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gitness/compose.yml",
+  "template": true,
+  "issues": [
+   "harness: bind mount \"/var/run/docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "glance/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "glances/compose.yml",
+  "template": true,
+  "issues": [
+   "glances: \"pid: host\" is not allowed",
+   "glances: bind mount \"/var/run/docker.sock\" is not allowed",
+   "glances: bind mount \"/etc/os-release\" is not allowed"
+  ]
+ },
+ {
+  "file": "glitchtip/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "glpi/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "go2rtc/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "goatcounter/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gotenberg/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gotify/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gowa/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "grafana/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "gramps-web/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "grav/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "graylog/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "grimmory/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "grocy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "guacamole/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "handbrake/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "hatchet/compose.yml",
+  "template": true,
+  "issues": [
+   "hatchet: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "headscale/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "healthchecks/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "hedgedoc/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "heimdall/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "hermes-agent/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "heyform/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "homarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "home-assistant/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "homebox/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "homepage/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "homer/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "hoppscotch/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "hortusfox/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "httpbin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "huginn/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "imgcompress/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "immich/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "infisical/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "influxdb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "inngest/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "invidious/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "invoice-ninja/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "invoiceplane/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "invoiceshelf/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "it-tools/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "jackett/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "jaeger/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "jdownloader2/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "jellyfin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "jenkins/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "jitsi/compose.yml",
+  "template": true,
+  "issues": [
+   "jvb: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "joomla/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "joomla-mariadb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "joplin-server/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "jupyter/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kafka/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kanboard/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kapowarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "karakeep/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kavita/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kestra/compose.yml",
+  "template": true,
+  "issues": [
+   "kestra: bind mount \"/var/run/docker.sock\" is not allowed",
+   "kestra: bind mount \"/tmp/kestra-wd\" is not allowed"
+  ]
+ },
+ {
+  "file": "keycloak/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "keycloak-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "khoj/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kibana/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kimai/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kitchenowl/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kiwix-serve/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "koel/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "komga/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "komodo/compose.yml",
+  "template": true,
+  "issues": [
+   "periphery: bind mount \"/var/run/docker.sock\" is not allowed",
+   "periphery: bind mount \"/proc\" is not allowed",
+   "periphery: bind mount \"/etc/komodo\" is not allowed"
+  ]
+ },
+ {
+  "file": "kopia/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "krayin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kroki/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kutt/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "kuzzle/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "labelstudio/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "langflow/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "langfuse/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lavalink/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "leantime/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lemmy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "librechat/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "librenms/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "libreoffice/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "librespeed/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "libretranslate/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lidarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "limesurvey/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "linkace/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "linkding/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "linkstack/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "linkwarden/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "listmonk/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "litellm/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lldap/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lobe-chat/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "localai/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "logto/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "loki/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lowcoder/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lubelogger/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "lychee/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mage-ai/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mailpit/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "maintainerr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "marimo/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "martin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mastodon/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "matomo/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "matomo-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mattermost/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mautic/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mealie/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mediawiki/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "meilisearch/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "memos/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "metabase/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "metabase-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "metamcp/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "metube/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "microbin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mindsdb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "miniflux/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "minio/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "misskey/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mixpost/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mongo-express/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "monica/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "moodle/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "mosquitto/compose.yml",
+  "template": true,
+  "issues": [
+   "mosquitto: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "n8n/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "n8n-queue/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "n8n-sqlite/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nats/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "navidrome/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "neo4j/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "neon-ws-proxy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "netdata/compose.yml",
+  "template": true,
+  "issues": [
+   "netdata: \"cap_add\" is not allowed",
+   "netdata: \"security_opt\" is not allowed",
+   "netdata: \"pid: host\" is not allowed",
+   "netdata: bind mount \"/etc/passwd\" is not allowed",
+   "netdata: bind mount \"/etc/group\" is not allowed",
+   "netdata: bind mount \"/etc/localtime\" is not allowed",
+   "netdata: bind mount \"/proc\" is not allowed",
+   "netdata: bind mount \"/sys\" is not allowed",
+   "netdata: bind mount \"/etc/os-release\" is not allowed",
+   "netdata: bind mount \"/var/log\" is not allowed",
+   "netdata: bind mount \"/var/run/docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "new-api/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nextchat/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nextcloud/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nextcloud-mariadb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nextcloud-sqlite/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nexus/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nitropage/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nitropage-sqlite/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nocobase/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nocodb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nocodb-sqlite/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "node-red/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "nodebb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ntfy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "observium/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "obsidian/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ocis/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "odoo/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ollama/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "omni-tools/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "once-campfire/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "onedev/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "onetimesecret/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "onlyoffice/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "open-archiver/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "open-webui/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "openbao/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "opengist/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "openobserve/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "openpanel/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "openproject/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "opensearch/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "opensign/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "openwa/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "openwa-postgres/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "opnform/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "orangehrm/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "organizr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "outline/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "owncast/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "owncloud/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pairdrop/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "palworld/compose.yml",
+  "template": true,
+  "issues": [
+   "palworld: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "paperless-ngx/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "passbolt/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "paymenter/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "peertube/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "penpot/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "peppermint/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pgadmin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pgbackweb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pgweb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "photoprism/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "photoview/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "phpmyadmin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pi-hole/compose.yml",
+  "template": true,
+  "issues": [
+   "pihole: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "picoshare/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pigallery2/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "piik/compose.yml",
+  "template": true,
+  "issues": [
+   "piik: \"security_opt\" is not allowed",
+   "piik: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "pinchflat/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pingvinshare/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pingvinshare-with-clamav/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "piwigo/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pixelfed/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "plane/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "planka/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "plausible/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "plex/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "plunk/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pocket-id/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pocketbase/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "portabase/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "portainer/compose.yml",
+  "template": true,
+  "issues": [
+   "portainer: bind mount \"/var/run/docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "postiz/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "prefect/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "privatebin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "prometheus/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "prowlarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "proxyscotch/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "psitransfer/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pterodactyl-panel/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "pydio-cells/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "qbittorrent/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "qdrant/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "questdb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rabbitmq/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "radarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "radicale/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rallly/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "reactive-resume/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "readeck/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "redash/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "redis-commander/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "redisinsight/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "redlib/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "redmine/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "redpanda/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "registry-browser/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rivet-engine/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rocketchat/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "romm/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "roundcube/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rspamd/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rundeck/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rustfs/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "rybbit/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "ryot/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sabnzbd/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "satisfactory/compose.yml",
+  "template": true,
+  "issues": [
+   "satisfactory: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "seafile/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "searxng/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "seaweedfs/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "seerr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "semaphore/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "send/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sequin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sessy/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sftpgo/compose.yml",
+  "template": true,
+  "issues": [
+   "sftpgo: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "shaarli/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "shiori/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "shlink/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "shlink-web-client/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "silverbullet/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sitewatcher/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "siyuan/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "slash/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "slskd/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "smokeping/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "snipe-it/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "soju/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "soketi/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sonarqube/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sonarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sparkyfitness/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "speedtest-tracker/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "spliit/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sqlpad/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "stalwart/compose.yml",
+  "template": true,
+  "issues": [
+   "stalwart: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "stash/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "statusnook/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "stirling-pdf/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "strapi/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "superset/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "supertokens/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "supertokens-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "sure/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "surrealdb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "suwayomi/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "swagger-ui/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "swetrix/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "synapse/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "synapse-postgres/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "syncthing/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tandoor/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tautulli/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tdarr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "teable/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tinyauth/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tolgee/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tooljet/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "traccar/compose.yml",
+  "template": true,
+  "issues": [
+   "traccar: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "trailbase/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "transmission/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "triliumnext/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tubearchivist/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "tududi/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "twenty/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "typebot/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "typesense/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "umami/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "unleash/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "unstructured/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "uptime-kuma/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "uptrace/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "usesend/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vault/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vaultwarden/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vaultwarden-postgres/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "verdaccio/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vert/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "victoriametrics/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vikunja/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vvveb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vvveb-mariadb/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "vvveb-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wakapi/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wallabag/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wallos/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "weaviate/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "web-check/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "weblate/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wekan/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wg-easy/compose.yml",
+  "template": true,
+  "issues": [
+   "wg-easy: \"cap_add\" is not allowed",
+   "wg-easy: \"sysctls\" is not allowed",
+   "wg-easy: publishing host ports (\"ports\") is not allowed; use Domains & ports"
+  ]
+ },
+ {
+  "file": "wger/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "whisper-asr/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "whoami/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wikijs/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "windmill/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "windows/compose.yml",
+  "template": true,
+  "issues": [
+   "windows: \"cap_add\" is not allowed",
+   "windows: \"devices\" is not allowed"
+  ]
+ },
+ {
+  "file": "wordpress/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wordpress-mysql/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wordpress-redis/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wordpress-standalone/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "writefreely/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "wud/compose.yml",
+  "template": true,
+  "issues": [
+   "wud: bind mount \"/var/run/docker.sock\" is not allowed"
+  ]
+ },
+ {
+  "file": "xwiki/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "yamtrack/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "yamtrack-postgres/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "yopass/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "yourls/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "zabbix/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "zero/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "zipkin/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "zipline/compose.yml",
+  "template": true,
+  "issues": []
+ },
+ {
+  "file": "zitadel/compose.yml",
+  "template": true,
+  "issues": []
+ }
+]

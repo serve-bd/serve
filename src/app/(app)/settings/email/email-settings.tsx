@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Mail, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +7,7 @@ import { Select } from "@/components/ui/select";
 import { Badge, Card, CardBody, CardFooter, CardHeader } from "@/components/ui/misc";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { removeEmailSettings, saveEmailSettings, sendTestEmail } from "@/server/actions/email";
+import { removeEmailSettings, saveEmailSettings, sendTestEmail } from "@/actions/email";
 import { useProductName } from "@/components/brand";
 
 type Provider = "smtp" | "resend" | "postmark";
@@ -144,18 +142,16 @@ export function EmailSettingsForm({ initial }: { initial: Initial }) {
               </div>
             </>
           ) : (
-            <>
-              <Field label="API key" description={v.hasApiKey && initial?.provider === v.provider ? "Saved. Leave empty to keep it." : undefined}>
-                <Input
-                  type="password"
-                  value={v.apiKey}
-                  onChange={(e) => set("apiKey")(e.target.value)}
-                  autoComplete="new-password"
-                  placeholder={v.hasApiKey && initial?.provider === v.provider ? "••••••••" : v.provider === "resend" ? "re_…" : "Server API token"}
-                  className="font-mono text-sm"
-                />
-              </Field>
-            </>
+            <Field label="API key" description={v.hasApiKey && initial?.provider === v.provider ? "Saved. Leave empty to keep it." : undefined}>
+              <Input
+                type="password"
+                value={v.apiKey}
+                onChange={(e) => set("apiKey")(e.target.value)}
+                autoComplete="new-password"
+                placeholder={v.hasApiKey && initial?.provider === v.provider ? "••••••••" : v.provider === "resend" ? "re_…" : "Server API token"}
+                className="font-mono text-sm"
+              />
+            </Field>
           )}
         </CardBody>
         <CardFooter className="justify-between gap-3">

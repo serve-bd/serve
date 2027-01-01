@@ -1,5 +1,3 @@
-"use client";
-
 import { SectionPicker } from "@/components/shell/section-picker";
 import { useSidebarView } from "@/components/shell/sidebar-view";
 

@@ -22,7 +22,7 @@ const palette: Record<number, string> = {
   97: "#ffffff",
 };
 
-export type AnsiPart = { text: string; color?: string; bold?: boolean; dim?: boolean };
+type AnsiPart = { text: string; color?: string; bold?: boolean; dim?: boolean };
 
 export function hasAnsi(text: string) {
   return text.includes("\x1b");

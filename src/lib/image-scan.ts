@@ -15,57 +15,8 @@ export type Finding = {
   url: string | null;
 };
 
-const severityOf = (v: unknown): ScanSeverity => {
-  const s = String(v).toLowerCase();
-  // Grype's "negligible" is what distributions call a hole not worth fixing.
-  return s === "negligible" ? "low" : (SEVERITIES as readonly string[]).includes(s) ? (s as ScanSeverity) : "unknown";
-};
-
-/** Critical or high, with a version out that fixes it: the ones worth a message. */
-export const isSerious = (f: Finding) => f.fixedIn.length > 0 && (f.severity === "critical" || f.severity === "high");
-
-/** Reads the scanner's lines (one JSON object each): worst first, fixable first, each hole of a package once. */
-export function parseFindings(output: string): Finding[] {
-  const found = new Map<string, Finding>();
-  for (const line of output.split("\n")) {
-    if (!line.trim()) continue;
-    const m = JSON.parse(line) as Record<string, unknown>;
-    const url = String(m.url ?? "");
-    const f: Finding = {
-      id: String(m.id),
-      severity: severityOf(m.sev),
-      package: String(m.pkg),
-      version: String(m.ver),
-      type: String(m.type),
-      fixedIn: m.state === "fixed" && Array.isArray(m.fix) ? m.fix.map(String).filter(Boolean) : [],
-      // The address comes from a downloaded list: only web links become links.
-      url: /^https?:\/\//.test(url) ? url : null,
-    };
-    found.set(`${f.id}|${f.package}|${f.version}`, f);
-  }
-  const rank = (f: Finding) => SEVERITIES.indexOf(f.severity) * 2 + (f.fixedIn.length ? 0 : 1);
-  return [...found.values()].sort((a, b) => rank(a) - rank(b) || a.package.localeCompare(b.package) || a.id.localeCompare(b.id));
-}
-
 /** `fixable`: any severity; `urgent`: critical ones. Both only with a version out that fixes them. */
 export type ScanCounts = Record<ScanSeverity, number> & { fixable: number; urgent: number };
-
-export function countFindings(findings: Finding[]): ScanCounts {
-  const counts = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0, fixable: 0, urgent: 0 };
-  for (const f of findings) {
-    counts[f.severity]++;
-    if (!f.fixedIn.length) continue;
-    counts.fixable++;
-    if (f.severity === "critical") counts.urgent++;
-  }
-  return counts;
-}
-
-/** Serious holes that were not there at the previous look (all of them the first time), by hole and package. */
-export function newSerious(before: Finding[] | null, now: Finding[]) {
-  const known = new Set((before ?? []).filter(isSerious).map((f) => `${f.id}|${f.package}`));
-  return now.filter((f) => isSerious(f) && !known.has(`${f.id}|${f.package}`));
-}
 
 export type PackageFindings = Pick<Finding, "package" | "version" | "type" | "severity"> & {
   /** The version that fixes the most holes: the highest one named. Null when none is out. */

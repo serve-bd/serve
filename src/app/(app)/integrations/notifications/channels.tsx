@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Bell, History, MoreHorizontal, Moon, Pencil, Plus, RotateCw, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
@@ -13,7 +11,7 @@ import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
 import { eventInfo, providerCategories, providerInfo, providers } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
-import { deleteNotificationChannel, retryNotificationDelivery, testNotificationChannel, toggleNotificationChannel } from "@/server/actions/notifications";
+import { deleteNotificationChannel, retryNotificationDelivery, testNotificationChannel, toggleNotificationChannel } from "@/actions/notifications";
 import { ProviderIcon } from "./provider-icon";
 
 export type ChannelCard = {

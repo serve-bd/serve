@@ -1,9 +1,7 @@
-"use client";
-
 import { AreaChart } from "@/components/charts/area-chart";
 import { useNow } from "@/hooks/use-client";
 import { cn, formatBytes } from "@/lib/utils";
-import type { DeployBucket } from "@/server/dashboard";
+import type { DeployBucket } from "@/lib/api-types";
 
 function partOfDay(hour: number) {
   if (hour < 5) return "Good night";

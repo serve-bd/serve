@@ -16,11 +16,11 @@ export const WIDGET_GROUPS = [
   { title: "Yours", types: ["greeting", "feed", "shortcuts", "note"] },
 ] as const;
 export type WidgetType = (typeof WIDGET_GROUPS)[number]["types"][number];
-export const WIDGET_TYPES = WIDGET_GROUPS.flatMap((g): readonly WidgetType[] => g.types);
+const WIDGET_TYPES = WIDGET_GROUPS.flatMap((g): readonly WidgetType[] => g.types);
 
-export type ShortcutLink = { label: string; href: string };
+type ShortcutLink = { label: string; href: string };
 
-export type WidgetOptions = {
+type WidgetOptions = {
   projectId?: string;
   /** Projects: only these; all of them when unset. */
   projectIds?: string[];
@@ -221,29 +221,3 @@ export const widgetSchema = z.object({
     })
     .strip(),
 });
-
-const columnOf = <T extends z.ZodTypeAny>(item: T) => z.object({ id: idSchema, width: z.number().int().min(1).max(MAX_WIDTH), items: z.array(item).max(16) });
-const titleSchema = z.string().trim().max(60).optional();
-const innerRowSchema = z.object({ kind: z.literal("row"), id: idSchema, title: titleSchema, columns: z.array(columnOf(widgetSchema)).min(1).max(MAX_COLS) });
-
-export const layoutSchema = z.object({
-  version: z.literal(2),
-  rows: z
-    .array(
-      z.object({
-        id: idSchema,
-        title: titleSchema,
-        columns: z
-          .array(columnOf(z.discriminatedUnion("kind", [widgetSchema, innerRowSchema])))
-          .min(1)
-          .max(MAX_COLS),
-      }),
-    )
-    .max(20),
-});
-
-/** A saved layout made safe to render: anything unknown or older than this shape gives the default. */
-export function normalizeLayout(value: unknown): DashboardLayout {
-  const parsed = layoutSchema.safeParse(value);
-  return parsed.success ? (parsed.data as DashboardLayout) : defaultLayout();
-}

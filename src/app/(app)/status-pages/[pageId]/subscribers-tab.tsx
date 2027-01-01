@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Bell, Mail, Rss, Trash2, Webhook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,8 +9,8 @@ import { Badge, Card, CardHeader, EmptyState } from "@/components/ui/misc";
 import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { listStatusSubscribers, removeStatusSubscriber, saveStatusSubscriptions } from "@/server/actions/status-pages";
-import type { EditorData } from "@/server/status-pages/admin";
+import { listStatusSubscribers, removeStatusSubscriber, saveStatusSubscriptions } from "@/actions/status-pages";
+import type { EditorData } from "@/lib/api-types";
 import type { SubscribeConfig, SubscriberKind } from "@/lib/status-page";
 
 const KIND_LABEL: Record<SubscriberKind, string> = { email: "Email", slack: "Slack", discord: "Discord", webhook: "Webhook" };

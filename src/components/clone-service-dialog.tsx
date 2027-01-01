@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import useSWR from "swr";
 import { Copy, Info, Loader2 } from "lucide-react";
@@ -10,8 +8,8 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import { cloneServiceAction, cloneTargets } from "@/server/actions/services";
+import { useRouter } from "@/lib/navigation";
+import { cloneServiceAction, cloneTargets } from "@/actions/services";
 
 /** Copy one service into any environment and onto any server, then open the copy. */
 export function CloneServiceDialog({

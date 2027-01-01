@@ -1,10 +1,5 @@
 allowBuilds:
-  sharp: false
-  unrs-resolver: false
   esbuild: true
-  cpu-features: false
-  protobufjs: false
-  ssh2: false
 
 overrides:
   source-map-js: ^1.2.2

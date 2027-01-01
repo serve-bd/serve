@@ -1,28 +1,3 @@
-/**
- * Confirming it is you before a sensitive account change. better-auth refuses some changes (adding
- * a passkey, unlinking a sign-in method, listing devices) once the sign-in is older than a day,
- * with the code SESSION_NOT_FRESH. The Account page then asks for the password, or a provider
- * sign-in for accounts without one, and tries again.
- */
-
-export type ReauthMethods = {
-  /** The account has a password it can confirm with. */
-  password: boolean;
-  /** Linked sign-in providers that are still on, to sign in with again. */
-  providers: { id: string; label: string }[];
-};
-
-/**
- * How the user can confirm it is them. The password, when the account has one; with password
- * sign-in turned off, a linked provider instead (the password stays the fallback when none is
- * linked, as the session itself already proved who this is).
- */
-export function reauthMethods(input: { linked: string[]; passwordSignIn: boolean; activeProviders: { id: string; label: string }[] }): ReauthMethods {
-  const hasPassword = input.linked.includes("credential");
-  const providers = input.activeProviders.filter((p) => input.linked.includes(p.id));
-  return { password: hasPassword && (input.passwordSignIn || providers.length === 0), providers: hasPassword && input.passwordSignIn ? [] : providers };
-}
-
 type AuthError = { code?: string | null; message?: string | null; status?: number } | null | undefined;
 
 /** better-auth's error for a change that needs a recent sign-in. */

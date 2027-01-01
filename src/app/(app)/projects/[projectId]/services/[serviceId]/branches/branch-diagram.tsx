@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { Box, Database, GitBranch } from "lucide-react";
 import { cn, formatBytes } from "@/lib/utils";
 

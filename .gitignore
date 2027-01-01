@@ -13,11 +13,6 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/.next-*/
-/out/
-
 # production
 /build
 
@@ -43,11 +38,11 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
-/.data-e2e
 
 /dist
 /.data-prod
 
 # Agent worktrees and local tool state
 /.claude/
+/server/target
+/web/dist

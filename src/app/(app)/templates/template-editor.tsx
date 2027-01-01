@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import YAML from "yaml";
 import { Download, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +10,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/misc";
 import { CodeEditor } from "@/components/code-editor";
 import { TemplateLogo } from "@/components/template-logo";
 import { useAction } from "@/hooks/use-action";
-import { fetchComposeFromUrl, saveCustomTemplate } from "@/server/actions/templates";
+import { fetchComposeFromUrl, saveCustomTemplate } from "@/actions/templates";
 import { composeVariables, guessVarKind } from "@/lib/compose-vars";
 import { cn } from "@/lib/utils";
 

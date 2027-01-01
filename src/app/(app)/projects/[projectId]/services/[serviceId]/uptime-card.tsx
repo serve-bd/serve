@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { useCan } from "@/components/permissions";
 import { duration } from "@/lib/duration";
 import { Activity, ChevronRight, CircleAlert, CircleCheck } from "lucide-react";
@@ -9,7 +7,7 @@ import { Card, CardHeader, TimeAgo } from "@/components/ui/misc";
 import { AreaChart } from "@/components/charts/area-chart";
 import { formatUptime, UptimeBars } from "@/components/uptime-bars";
 import { cn } from "@/lib/utils";
-import type { MonitorSummary } from "@/server/monitoring/queries";
+import type { MonitorSummary } from "@/lib/api-types";
 
 const statusText = { up: "Up", down: "Down", pending: "Checking…", paused: "Paused" } as const;
 

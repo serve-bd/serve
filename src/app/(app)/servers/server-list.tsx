@@ -1,11 +1,9 @@
-"use client";
-
 import { Tooltip } from "@/components/ui/tooltip";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, Plus, Server } from "lucide-react";
 import { Badge, Card, EmptyState } from "@/components/ui/misc";
 import { StatusLabel } from "@/components/ui/status";
-import type { ServerInfo, ServerStatus } from "@/server/db/schema";
+import type { ServerInfo, ServerStatus } from "@/lib/api-types";
 import { cn, formatBytes } from "@/lib/utils";
 import { serverReachable, serverServicesText } from "@/lib/server-services";
 

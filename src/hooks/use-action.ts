@@ -1,9 +1,7 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { toast } from "@/components/ui/toast";
-import type { ActionResult } from "@/server/action";
+import type { ActionResult } from "@/lib/call-action";
 import { useLatest } from "./use-client";
 
 type Options<T> = {
@@ -40,7 +38,7 @@ export function onActionsChange(listener: () => void) {
  * Open dialogs show the errors of the actions run from them, next to their buttons, instead
  * of a toast. The newest dialog (a confirm over a form) gets them.
  */
-export type ErrorSink = { show: (message: string) => void; clear: () => void };
+type ErrorSink = { show: (message: string) => void; clear: () => void };
 const sinks: ErrorSink[] = [];
 export function addErrorSink(sink: ErrorSink) {
   sinks.push(sink);

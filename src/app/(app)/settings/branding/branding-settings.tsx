@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ImageUp, RotateCcw, Trash2 } from "lucide-react";
 import { Logo } from "@/components/brand";
@@ -13,8 +11,8 @@ import { useAction } from "@/hooks/use-action";
 import { useTheme } from "@/hooks/use-client";
 import { acceptedTypes, accentTokens, type BrandAssetKind, DEFAULT_PRODUCT_NAME, normalizeHex } from "@/lib/branding";
 import { cn } from "@/lib/utils";
-import { removeBrandImage, resetBranding, saveBranding, uploadBrandImage } from "@/server/actions/branding";
-import type { Brand } from "@/server/branding";
+import { removeBrandImage, resetBranding, saveBranding, uploadBrandImage } from "@/actions/branding";
+import type { Brand } from "@/lib/branding";
 
 type Values = { name: string; showName: boolean; accent: string };
 

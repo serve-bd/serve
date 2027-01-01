@@ -1,10 +1,8 @@
-"use client";
-
 import * as React from "react";
 import { useDeleteGuard } from "@/app/(app)/account/confirm-identity";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { Fingerprint, PlugZap, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, Copyable, TimeAgo } from "@/components/ui/misc";
@@ -17,8 +15,8 @@ import { SwitchRow } from "@/components/ui/switch";
 import { StatusLabel } from "@/components/ui/status";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { deleteServer, resetHostKey, updateServer, validateServer } from "@/server/actions/servers";
-import type { ServerStatus } from "@/server/db/schema";
+import { deleteServer, resetHostKey, updateServer, validateServer } from "@/actions/servers";
+import type { ServerStatus } from "@/lib/api-types";
 import { SettingsCard } from "@/app/(app)/settings/_components/settings-card";
 import { ServerSetupProgress } from "../new/add-server";
 

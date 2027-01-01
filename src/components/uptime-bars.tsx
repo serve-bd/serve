@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export type UptimeBar = { day: string; uptime: number | null };
+type UptimeBar = { day: string; uptime: number | null };
 
 /** Color of a day: green when fully up, amber for partial outages, red for bad days, gray without data. */
 function tone(uptime: number | null) {

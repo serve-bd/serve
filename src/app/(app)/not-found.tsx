@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { SearchX } from "lucide-react";
 import { PageBody } from "@/components/shell/page-header";
 import { buttonVariants } from "@/components/ui/button";

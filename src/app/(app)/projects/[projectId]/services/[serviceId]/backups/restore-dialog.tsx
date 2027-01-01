@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 import type { Preparing } from "./import-card";
@@ -9,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogError, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { restoreChoices, restoreFromBackup } from "@/server/actions/services";
+import { restoreChoices, restoreFromBackup } from "@/actions/services";
 
 type Choices = Extract<Awaited<ReturnType<typeof restoreChoices>>, { ok: true }>["data"];
 

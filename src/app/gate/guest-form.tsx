@@ -1,13 +1,11 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { AuthError } from "../(auth)/_components/auth-card";
 import { PasswordInput } from "../(auth)/_components/password-input";
-import { guestSignIn } from "./actions";
+import { guestSignIn } from "@/actions/gate";
 
 export function GuestForm({ s, h, p, teamHref }: { s: string; h: string; p: string /** The team gets in too: sign in with Serve instead. */; teamHref: string | null }) {
   const [pending, setPending] = React.useState(false);

@@ -1,12 +1,10 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, Check, ChevronsUpDown } from "lucide-react";
 import { Menu, MenuContent, MenuLabel, MenuLinkItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 
-export type SectionPickerItem = { href: string; label: string; active: boolean; warn?: boolean; danger?: boolean };
-export type SectionPickerGroup = { title?: string; items: SectionPickerItem[] };
+type SectionPickerItem = { href: string; label: string; active: boolean; warn?: boolean; danger?: boolean };
+type SectionPickerGroup = { title?: string; items: SectionPickerItem[] };
 
 /** Section navigation on small screens: one button with the current section that opens the full list. */
 /** Marks a section that needs a look: a shape and a name, not a colored dot alone. */

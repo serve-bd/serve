@@ -1,4 +1,4 @@
-/** The file manager's requests (see src/server/files/http.ts) and path helpers. */
+/** The file manager's requests (see server/src/files/http.rs) and path helpers. */
 
 export type Entry = {
   name: string;

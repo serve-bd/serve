@@ -12,7 +12,7 @@ import (
 )
 
 // dbFake is the database part of the Serve API: a project with a PostgreSQL (pg), a Redis
-// (cache) and a MongoDB (mongo) database, with routes shaped like src/server/api/routes.
+// (cache) and a MongoDB (mongo) database, with routes shaped like the API's.
 type dbFake struct {
 	mu       sync.Mutex
 	calls    []string

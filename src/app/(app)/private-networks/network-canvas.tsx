@@ -1,5 +1,3 @@
-"use client";
-
 import "@xyflow/react/dist/base.css";
 import * as React from "react";
 import {
@@ -24,14 +22,14 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { LayoutGrid, Maximize2, Minimize2, Minus, Network, Plus, Scan, Server as ServerIcon, X } from "lucide-react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import { useMeshConfirm } from "@/components/mesh-confirm";
 import { useAction, showError } from "@/hooks/use-action";
-import { joinIntoNetwork, resetNetworkCanvas, saveNetworkCanvas, setNetworkMember } from "@/server/actions/mesh";
-import type { MeshNetworkView } from "@/server/mesh";
+import { joinIntoNetwork, resetNetworkCanvas, saveNetworkCanvas, setNetworkMember } from "@/actions/mesh";
+import type { MeshNetworkView } from "@/lib/api-types";
 import { type NetworkLayoutInput, networkLayout, NET_H, NET_W, SERVER_H, SERVER_W } from "@/lib/canvas-layout";
 import { cn } from "@/lib/utils";
 import { CANVAS_FIT, useCanvasFullscreen } from "@/hooks/use-canvas-fullscreen";

@@ -1,13 +1,11 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { Globe, Waypoints } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { SwitchRow } from "@/components/ui/switch";
 import { DnsCheck } from "@/components/dns-check";
-import { certificateCovers } from "@/server/ssl/match";
+import { certificateCovers } from "@/lib/certificate-match";
 import { cn } from "@/lib/utils";
 import { SettingsCard } from "../_components/settings-card";
 import { ConnectionCheck } from "./connection-check";

@@ -1,5 +1,3 @@
-"use client";
-
 import { CopyButton } from "@/components/ui/misc";
 
 /** A public key plus the one-line command that authorizes it on a server. */

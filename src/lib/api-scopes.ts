@@ -12,7 +12,7 @@ import { PERMISSIONS, type Permission } from "./permissions";
 export type TokenGrant = Permission | "admin";
 /** The AI agent is for people in the dashboard: no API operation needs it. */
 const TOKEN_PERMISSIONS = PERMISSIONS.filter((p) => p !== "agent.use");
-export const TOKEN_GRANTS: readonly TokenGrant[] = [...TOKEN_PERMISSIONS, "admin"];
+const TOKEN_GRANTS: readonly TokenGrant[] = [...TOKEN_PERMISSIONS, "admin"];
 
 export const ADMIN_GRANT_INFO = {
   label: "Admin",
@@ -22,7 +22,7 @@ export const ADMIN_GRANT_INFO = {
 const READ: Permission[] = ["projects.view", "logs.view"];
 
 /** The old coarse scopes, as permissions. */
-export const LEGACY_SCOPES: Record<string, TokenGrant[]> = {
+const LEGACY_SCOPES: Record<string, TokenGrant[]> = {
   read: READ,
   "read:sensitive": [...READ, "variables.view-secrets"],
   deploy: [...READ, "services.deploy"],
@@ -44,13 +44,6 @@ export function tokenGrants(stored: readonly string[]): { permissions: Set<Permi
   }
   if (admin) for (const p of TOKEN_PERMISSIONS) permissions.add(p);
   return { permissions, admin };
-}
-
-/** What someone with these permissions may put on a token. */
-export function allowedGrants(permissions: ReadonlySet<Permission>, isAdmin: boolean): Set<TokenGrant> {
-  const out = new Set<TokenGrant>([...permissions].filter(isTokenGrant));
-  if (isAdmin) out.add("admin");
-  return out;
 }
 
 /** Valid grants in canonical order; "admin" alone stands for everything. */

@@ -1,8 +1,6 @@
-"use client";
-
 import { TimeInput } from "@/components/ui/time-input";
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CronExpressionParser } from "cron-parser";
 import { CalendarClock, Check, Cloud, HardDrive } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,8 +11,8 @@ import { Select } from "@/components/ui/select";
 import { Switch, SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-client";
-import { updateService } from "@/server/actions/services";
-import { saveComposeBackup } from "@/server/actions/compose-backups";
+import { updateService } from "@/actions/services";
+import { saveComposeBackup } from "@/actions/compose-backups";
 import { cn } from "@/lib/utils";
 import { type DatabaseChoices, DatabasePicker, defaultDatabases, savedChoice } from "./database-picker";
 

@@ -1,17 +1,10 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Serve
 
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- `server/` is the server and the worker, in Rust. `web/` and `src/` are the dashboard: React, built by Vite to static files.
+  There is no Next.js and no Node server.
+- A dashboard page reads its data from `/api/app/…` (`web/src/pages`, `server/src/dashboard`) and changes things with
+  actions: a function in `src/actions/` calls its twin of the same name in `server/src/actions/`.
+- The database's tables are the SQL files in `drizzle/`. Add the next file and its line in `drizzle/meta/_journal.json`;
+  never change a released one.
+- Before you call something done: `pnpm lint && pnpm typecheck && pnpm test`, and in `server/`
+  `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test`.

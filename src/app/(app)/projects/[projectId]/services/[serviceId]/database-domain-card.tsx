@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
 import { Check, Globe2, Lock, RefreshCw, TriangleAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { HelpTip } from "@/components/ui/help-tip";
@@ -11,8 +9,8 @@ import { Card, CardBody, CardHeader, CopyField } from "@/components/ui/misc";
 import { SecretField } from "@/components/ui/secret-field";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
-import { retryDatabaseCertificate, saveDatabaseDomain } from "@/server/actions/database-domains";
-import type { ActionResult } from "@/server/action";
+import { retryDatabaseCertificate, saveDatabaseDomain } from "@/actions/database-domains";
+import type { ActionResult } from "@/lib/call-action";
 
 export type DatabaseDomainInfo = {
   supported: boolean;

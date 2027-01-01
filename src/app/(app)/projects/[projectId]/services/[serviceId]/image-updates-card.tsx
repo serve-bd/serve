@@ -1,13 +1,11 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCan, useCannot } from "@/components/permissions";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import type { ImageCheck } from "@/server/db/schema";
-import { checkImageUpdatesNow, updateServiceImages } from "@/server/actions/services";
+import { useRouter } from "@/lib/navigation";
+import type { ImageCheck } from "@/lib/api-types";
+import { checkImageUpdatesNow, updateServiceImages } from "@/actions/services";
 import { buildNote } from "@/lib/image-versions";
 import { cn } from "@/lib/utils";
 

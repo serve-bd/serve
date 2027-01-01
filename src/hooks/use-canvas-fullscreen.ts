@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import type { ReactFlowInstance } from "@xyflow/react";
 import { NavContext, SIDEBAR_W } from "@/components/shell/nav-context";

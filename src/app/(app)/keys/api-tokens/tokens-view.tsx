@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { BookOpen, KeyRound, MoreHorizontal, Pause, Play, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -13,7 +11,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-client";
-import { createApiToken, revokeApiToken, rotateApiToken, setApiTokenPaused } from "@/server/actions/org";
+import { createApiToken, revokeApiToken, rotateApiToken, setApiTokenPaused } from "@/actions/org";
 import { ADMIN_GRANT_INFO, EXPIRY_OPTIONS, normalizeGrants, tokenGrants, type TokenGrant } from "@/lib/api-scopes";
 import { PERMISSION_INFO, PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";

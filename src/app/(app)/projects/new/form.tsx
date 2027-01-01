@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { DialogBody, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
@@ -9,7 +7,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Card, CardBody, CardFooter } from "@/components/ui/misc";
 import { ColorPicker } from "@/components/color-picker";
 import { useAction } from "@/hooks/use-action";
-import { createProject } from "@/server/actions/projects";
+import { createProject } from "@/actions/projects";
 
 /**
  * The new project form: in the dialog every New project button opens, or on the /projects/new

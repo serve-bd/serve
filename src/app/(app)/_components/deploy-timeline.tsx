@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { Led, StatusDot } from "@/components/ui/status";
 import { useNow } from "@/hooks/use-client";
 import { formatDuration } from "@/lib/utils";

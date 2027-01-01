@@ -8,16 +8,16 @@
   "files": {
     "includes": [
       "**",
-      "!**/.next",
-      "!**/.next-*",
       "!**/dist",
       "!**/.data*",
-      "!**/drizzle/meta",
+      "!drizzle/meta",
       "!templates/index.json",
       "!public/schema/serve.json",
+      "!server/data",
+      "!server/src",
+      "!server/tests",
+      "!server/target",
       "!templates/*/logo.svg",
-      "!**/next-env.d.ts",
-      "!**/tsconfig.tsbuildinfo",
       "!**/pnpm-lock.yaml",
       "!.claude"
     ]
@@ -62,7 +62,6 @@
   "linter": {
     "enabled": true,
     "domains": {
-      "next": "recommended",
       "react": "recommended"
     },
     "rules": {

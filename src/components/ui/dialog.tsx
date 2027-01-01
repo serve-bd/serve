@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { CircleAlert, X } from "lucide-react";
@@ -38,7 +36,6 @@ function PopupContents({ children }: { children: React.ReactNode }) {
 }
 
 export const Dialog = BaseDialog.Root;
-export const DialogTrigger = BaseDialog.Trigger;
 export const DialogClose = BaseDialog.Close;
 
 export function DialogContent({

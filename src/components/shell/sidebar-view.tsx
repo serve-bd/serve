@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/link";
+import { usePathname } from "@/lib/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
@@ -13,7 +11,7 @@ import { NeedsAttention } from "./section-picker";
  * page area describes its menu with `useSidebarView`; the shell shows the deepest one that
  * covers the current path and slides between them.
  */
-export type SidebarItem = {
+type SidebarItem = {
   href: string;
   label: string;
   icon?: React.ReactNode;
@@ -27,7 +25,7 @@ export type SidebarItem = {
   sub?: { href: string; label: string; active: boolean }[];
 };
 
-export type SidebarView = {
+type SidebarView = {
   /** Changes when the menu becomes another one: that is when it slides. */
   id: string;
   /** How deep it is: a larger number slides in from the right, a smaller one from the left. */

@@ -1,5 +1,3 @@
-"use client";
-
 import { toast } from "@/components/ui/toast";
 import * as React from "react";
 import { CircleCheck, CircleX, Eye, Globe, Lock, Trash2, TriangleAlert, Waypoints } from "lucide-react";
@@ -10,11 +8,11 @@ import { Input, InputGroup } from "@/components/ui/input";
 import { Card, CardHeader, CopyField } from "@/components/ui/misc";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import { checkStatusDomain, createStatusRecord, deleteStatusPage, saveStatusPage, setStatusDomain, setStatusVisibility } from "@/server/actions/status-pages";
-import type { EditorData } from "@/server/status-pages/admin";
+import { useRouter } from "@/lib/navigation";
+import { checkStatusDomain, createStatusRecord, deleteStatusPage, saveStatusPage, setStatusDomain, setStatusVisibility } from "@/actions/status-pages";
+import type { EditorData } from "@/lib/api-types";
 import type { StatusVisibility } from "@/lib/status-page";
-import { bestCertificate, certificateCovers } from "@/server/ssl/match";
+import { bestCertificate, certificateCovers } from "@/lib/certificate-match";
 import { cn } from "@/lib/utils";
 
 export function SettingsTab({ data, canManage }: { data: EditorData; canManage: boolean }) {

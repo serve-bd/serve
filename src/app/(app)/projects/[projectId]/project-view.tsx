@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import useSWR from "swr";
 import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Copy, Layers3, Play, Plus, Square } from "lucide-react";
 import { ServersChip } from "./servers-chip";
@@ -16,11 +14,11 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ServiceIcon } from "@/components/service-icon";
 import { useAction } from "@/hooks/use-action";
-import { controlEnvironment, createEnvironment } from "@/server/actions/projects";
+import { controlEnvironment, createEnvironment } from "@/actions/projects";
 import { controlGroups } from "@/lib/service-control";
 import { useConfirm } from "@/components/ui/confirm";
-import type { ServiceCardData } from "@/server/project-data";
-import type { KeptData } from "@/server/services/kept-data";
+import type { ServiceCardData } from "@/lib/api-types";
+import type { KeptData } from "@/lib/api-types";
 import { CloneEnvironmentDialog } from "./clone-environment";
 import { ProjectCanvas } from "./project-canvas";
 import { KeptList, useKeptActions } from "./kept-data";

@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 

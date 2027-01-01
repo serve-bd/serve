@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ChevronDown, Eye, EyeOff, Lock, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +6,7 @@ import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/component
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { useAction } from "@/hooks/use-action";
-import { savePreviewVars, saveReplicaVars } from "@/server/actions/services";
+import { savePreviewVars, saveReplicaVars } from "@/actions/services";
 import { cn } from "@/lib/utils";
 
 /** `hidden`: the role cannot see secrets; the stored value is kept unless replaced. */

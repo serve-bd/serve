@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Download, FileWarning, Save } from "lucide-react";
 import { CodeEditor } from "@/components/code-editor";

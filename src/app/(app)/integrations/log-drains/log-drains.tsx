@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ChevronDown, MoreHorizontal, Pencil, Plus, ScrollText, Trash2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +14,7 @@ import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
 import { cloudwatchRegion } from "@/lib/cloudwatch";
 import { cn } from "@/lib/utils";
-import { addLogDrain, deleteLogDrain, setLogDrainEnabled, testLogDrain, updateLogDrain } from "@/server/actions/log-drains";
+import { addLogDrain, deleteLogDrain, setLogDrainEnabled, testLogDrain, updateLogDrain } from "@/actions/log-drains";
 
 export type DrainItem = {
   id: string;

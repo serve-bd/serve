@@ -13,7 +13,7 @@ import (
 	"github.com/serve-bd/serve/cli/internal/ui"
 )
 
-// adminFake mimics the admin routes of the API (src/server/api/routes/infra.ts).
+// adminFake mimics the admin routes of the API.
 type adminFake struct {
 	mu          sync.Mutex
 	server      map[string]any // GET /servers/srv2 "server"

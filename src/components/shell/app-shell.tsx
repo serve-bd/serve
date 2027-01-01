@@ -1,14 +1,12 @@
-"use client";
-
 import { DeploymentsIndicator } from "./deployments-indicator";
 import { HealthIndicator } from "./health-indicator";
 import { NavContext } from "./nav-context";
 import { LiveUpdates } from "./live-updates";
 import { integrationNav, mainNav, type NavItem, orgNav } from "./nav-items";
 import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { usePathname } from "@/lib/navigation";
+import { useRouter } from "@/lib/navigation";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { BookOpen, Building2, FolderOpen, LogOut, Moon, Server, Settings, SquareTerminal, Sun, User, Waypoints } from "lucide-react";
 import { Logo, useBrand } from "@/components/brand";

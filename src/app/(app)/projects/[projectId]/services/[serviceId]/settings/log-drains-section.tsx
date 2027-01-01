@@ -1,13 +1,11 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Plus, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/misc";
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { setServiceLogDrain } from "@/server/actions/log-drains";
+import { setServiceLogDrain } from "@/actions/log-drains";
 import { DrainDialog, type DrainItem, type DrainProject } from "@/app/(app)/integrations/log-drains/log-drains";
 
 /** A service's settings: which of the organization's log drains get its logs. */

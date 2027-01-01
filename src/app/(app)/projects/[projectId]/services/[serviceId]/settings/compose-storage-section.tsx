@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Box, Download, FileText, Folder, HardDrive, Lock, MoreHorizontal, Plus, Rocket, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,9 +10,10 @@ import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
 import { type ComposeMount, readComposeMounts } from "@/lib/compose-mounts";
-import { type ComposeVolumeUsage, composeVolumeUsage, saveComposeMounts } from "@/server/actions/compose-storage";
-import { deleteVolumeData } from "@/server/actions/databases";
-import { deployService } from "@/server/actions/services";
+import { composeVolumeUsage, saveComposeMounts } from "@/actions/compose-storage";
+import type { ComposeVolumeUsage } from "@/lib/api-types";
+import { deleteVolumeData } from "@/actions/databases";
+import { deployService } from "@/actions/services";
 import { cn, formatBytes } from "@/lib/utils";
 
 const KIND = {

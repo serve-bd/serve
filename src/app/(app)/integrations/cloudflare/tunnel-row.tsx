@@ -1,14 +1,12 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpCircle, ArrowUpRight, ChevronDown, RefreshCw, RotateCw, Server as ServerIcon, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import { disableTunnel, restartTunnelConnector, tunnelDetails, tunnelImpact, updateTunnelConnector } from "@/server/actions/integrations";
-import type { TunnelDetails } from "@/server/cloudflare/tunnels";
+import { useRouter } from "@/lib/navigation";
+import { disableTunnel, restartTunnelConnector, tunnelDetails, tunnelImpact, updateTunnelConnector } from "@/actions/integrations";
+import type { TunnelDetails } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 export type TunnelDomain = { hostname: string; service: { name: string; href: string } | null };

@@ -16,7 +16,7 @@ import (
 	"testing"
 )
 
-// filesFake mimics the files routes (src/server/api/routes/files.ts) of server srv1 and service s1.
+// filesFake mimics the files routes of server srv1 and service s1.
 type filesFake struct {
 	mu       sync.Mutex
 	folders  map[string]bool   // remote folders

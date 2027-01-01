@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ChevronRight, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,8 +6,8 @@ import { Card, CardHeader, TimeAgo } from "@/components/ui/misc";
 import { useAction } from "@/hooks/use-action";
 import type { DiffLine } from "@/lib/line-diff";
 import { cn } from "@/lib/utils";
-import type { ProxyChange } from "@/server/proxy/history";
-import { restoreProxySettings } from "@/server/actions/proxy-kind";
+import type { ProxyChange } from "@/lib/api-types";
+import { restoreProxySettings } from "@/actions/proxy-kind";
 
 function Diff({ lines }: { lines: DiffLine[] }) {
   return (

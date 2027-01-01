@@ -1,16 +1,14 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Brush, History, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { useConfirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import { useAction, showError } from "@/hooks/use-action";
-import { runCleanup } from "@/server/actions/server";
-import type { CleanupRun } from "@/server/settings";
-import type { DockerUsage } from "@/server/system";
+import { runCleanup } from "@/actions/server";
+import type { CleanupRun } from "@/lib/api-types";
+import type { DockerUsage } from "@/lib/api-types";
 import { cn, formatBytes } from "@/lib/utils";
 
 type AutoSettings = {

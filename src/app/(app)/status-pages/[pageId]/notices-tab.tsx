@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { CalendarClock, FileText, Megaphone, MessageSquarePlus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,8 +10,8 @@ import { Badge, Card, CardHeader, EmptyState } from "@/components/ui/misc";
 import { Select } from "@/components/ui/select";
 import { TimeInput } from "@/components/ui/time-input";
 import { useAction } from "@/hooks/use-action";
-import { addStatusUpdate, createStatusNotice, deleteStatusNotice, deleteStatusTemplate, editStatusNotice, saveStatusTemplate } from "@/server/actions/status-pages";
-import type { EditorData } from "@/server/status-pages/admin";
+import { addStatusUpdate, createStatusNotice, deleteStatusNotice, deleteStatusTemplate, editStatusNotice, saveStatusTemplate } from "@/actions/status-pages";
+import type { EditorData } from "@/lib/api-types";
 import { IMPACT_TEXT, INCIDENT_STATES, type IncidentImpact, maintenancePhase, STATE_TEXT } from "@/lib/status-page";
 
 type Notice = EditorData["notices"][number];

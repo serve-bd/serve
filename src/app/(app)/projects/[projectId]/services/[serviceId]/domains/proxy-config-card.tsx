@@ -1,14 +1,12 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader, EmptyState, Copyable } from "@/components/ui/misc";
 import { Textarea } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm";
 import { CodeView } from "@/components/code-view";
-import { saveServiceProxyCustom } from "@/server/actions/service-proxy";
+import { saveServiceProxyCustom } from "@/actions/service-proxy";
 import { cn } from "@/lib/utils";
 
 type RunningKind = "nginx" | "caddy" | "traefik";

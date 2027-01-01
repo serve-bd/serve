@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import useSWR from "swr";
 import { SsoMark } from "@/components/sso-mark";
@@ -11,9 +9,9 @@ import { clearError, showError } from "@/hooks/use-action";
 import { useLatest } from "@/hooks/use-client";
 import { authClient } from "@/lib/auth-client";
 import { DELETE_REAUTH, needsFreshSession, REAUTH_ERROR_RETURN, REAUTH_RETURN } from "@/lib/reauth";
-import type { ActionResult } from "@/server/action";
+import type { ActionResult } from "@/lib/call-action";
 import { ssoErrorMessage } from "@/lib/sso-errors";
-import { confirmPassword, identityMethods } from "@/server/actions/reauth";
+import { confirmPassword, identityMethods } from "@/actions/reauth";
 
 /*
  * A provider confirmation leaves the page. What was being done is kept here for the way back,

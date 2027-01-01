@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Blocks } from "lucide-react";
 import { PageBody, PageHeader } from "@/components/shell/page-header";

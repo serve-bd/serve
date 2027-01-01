@@ -1,5 +1,3 @@
-"use client";
-
 import { Lock } from "lucide-react";
 import { CopyField } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";

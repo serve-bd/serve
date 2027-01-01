@@ -1,8 +1,6 @@
-"use client";
-
 import { type DnsProvider, dnsProviders } from "@/lib/dns-providers";
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader, Copyable } from "@/components/ui/misc";
@@ -11,8 +9,8 @@ import { CodeEditor } from "@/components/code-editor";
 import { Input, InputGroup } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
-import { saveProxySettings } from "@/server/actions/proxy-kind";
-import type { CaddySettings, NginxSettings, ProxyKind, TraefikSettings } from "@/server/proxy/config";
+import { saveProxySettings } from "@/actions/proxy-kind";
+import type { CaddySettings, NginxSettings, ProxyKind, TraefikSettings } from "@/lib/proxy-config";
 
 export type TraefikSettingsView = Omit<TraefikSettings, "dashboard"> & { dashboard: { enabled: boolean; hostname: string; username: string; hasPassword: boolean } | null };
 

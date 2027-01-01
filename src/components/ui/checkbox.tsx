@@ -1,5 +1,3 @@
-"use client";
-
 import type * as React from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Check, Minus } from "lucide-react";

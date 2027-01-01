@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { MoreHorizontal, Network, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -12,8 +10,8 @@ import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHea
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { useMeshConfirm } from "@/components/mesh-confirm";
 import { useAction } from "@/hooks/use-action";
-import { createNetwork, deleteNetwork, renameNetwork, setNetworkMember } from "@/server/actions/mesh";
-import type { MeshNetworkView } from "@/server/mesh";
+import { createNetwork, deleteNetwork, renameNetwork, setNetworkMember } from "@/actions/mesh";
+import type { MeshNetworkView } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 /** Name a new private network, or rename one. */

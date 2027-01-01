@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Database, GitBranch, Eye, FileJson, KeyRound, Pencil, Play, RotateCw, Search, ShieldAlert, Table2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,12 +11,8 @@ import { Combobox } from "@/components/ui/combobox";
 import { Switch } from "@/components/ui/switch";
 import { Tab, Tabs, TabsList } from "@/components/ui/tabs";
 import { cn, formatBytes } from "@/lib/utils";
-import type { ActionResult } from "@/server/action";
+import type { ActionResult } from "@/lib/call-action";
 import {
-  type Cell,
-  type DocumentsPage,
-  type ExplorerOverview,
-  type ExplorerQueryResult,
   explorerSaveChanges,
   explorerEditDocument,
   explorerKey,
@@ -27,11 +21,8 @@ import {
   explorerQuery,
   explorerRows,
   explorerStructure,
-  type KeyInfo,
-  type KeyValue,
-  type RowsPage,
-  type Structure,
-} from "@/server/actions/database-explorer";
+} from "@/actions/database-explorer";
+import type { Cell, DocumentsPage, ExplorerOverview, ExplorerQueryResult, KeyInfo, KeyValue, RowsPage, Structure } from "@/lib/api-types";
 import { EditableGrid, type GridChanges } from "./editable-grid";
 
 type Family = ExplorerOverview["family"];

@@ -1,0 +1,2084 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "maxLength": 500
+  },
+  "build": {
+   "type": "object",
+   "properties": {
+    "builder": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "dockerfile",
+      "nixpacks",
+      "railpack",
+      "buildpacks",
+      "static"
+     ]
+    },
+    "dockerfile": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500,
+     "x-trim": true,
+     "x-custom": [
+      "Use a path inside the repository, like docker/Dockerfile"
+     ]
+    },
+    "target": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "x-trim": true
+    },
+    "buildpacksBuilder": {
+     "type": "string",
+     "maxLength": 300,
+     "pattern": "^[a-z0-9][a-z0-9._/:@-]*$",
+     "x-trim": true,
+     "x-message": "Use an image name like heroku/builder:24"
+    },
+    "installCommand": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000,
+     "x-trim": true,
+     "x-message": "Enter a command"
+    },
+    "buildCommand": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000,
+     "x-trim": true,
+     "x-message": "Enter a command"
+    },
+    "startCommand": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000,
+     "x-trim": true,
+     "x-message": "Enter a command"
+    },
+    "publishDir": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500,
+     "x-trim": true,
+     "x-custom": [
+      "Use a path inside the repository, like docker/Dockerfile"
+     ]
+    },
+    "args": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "x-trim": true
+     },
+     "additionalProperties": {
+      "type": "string",
+      "maxLength": 4000
+     },
+     "x-custom": [
+      "Use at most 100 build arguments"
+     ]
+    },
+    "noCache": {
+     "type": "boolean"
+    },
+    "timeoutMinutes": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 240
+    },
+    "submodules": {
+     "type": "boolean"
+    },
+    "watchPaths": {
+     "maxItems": 50,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "x-trim": true
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "deploy": {
+   "type": "object",
+   "properties": {
+    "startCommand": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000,
+     "x-trim": true,
+     "x-message": "Enter a command"
+    },
+    "entrypoint": {
+     "minItems": 1,
+     "maxItems": 100,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    },
+    "workingDir": {
+     "type": "string",
+     "maxLength": 500,
+     "pattern": "^\\/[^:]*$",
+     "x-trim": true,
+     "x-message": "Use an absolute path, like /data"
+    },
+    "user": {
+     "type": "string",
+     "pattern": "^[a-zA-Z0-9_.-]+(:[a-zA-Z0-9_.-]+)?$",
+     "x-message": "Use a user like node or 1000:1000"
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 65535
+    },
+    "replicas": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "strategy": {
+     "type": "string",
+     "enum": [
+      "rolling",
+      "recreate"
+     ]
+    },
+    "drainSeconds": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 600
+    },
+    "preDeployCommand": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000,
+     "x-trim": true,
+     "x-message": "Enter a command"
+    },
+    "postDeployCommand": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000,
+     "x-trim": true,
+     "x-message": "Enter a command"
+    },
+    "restartPolicy": {
+     "type": "string",
+     "enum": [
+      "always",
+      "unless-stopped",
+      "on-failure",
+      "no"
+     ]
+    },
+    "crashLimit": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "stopSignal": {
+     "type": "string",
+     "enum": [
+      "SIGTERM",
+      "SIGINT",
+      "SIGQUIT",
+      "SIGHUP",
+      "SIGUSR1",
+      "SIGUSR2"
+     ]
+    },
+    "stopTimeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 3600
+    },
+    "init": {
+     "type": "boolean"
+    },
+    "restartSchedule": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "x-trim": true,
+     "x-custom": [
+      "Use a cron expression like 0 3 * * * (every day at 03:00)"
+     ]
+    },
+    "backupBefore": {
+     "maxItems": 20,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "x-trim": true
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "healthcheck": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "maxLength": 300,
+     "pattern": "^\\/[A-Za-z0-9._~%/?=&+,:@!*()-]*$",
+     "x-trim": true,
+     "x-message": "Use a path like /health"
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 65535
+    },
+    "timeout": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 1800
+    },
+    "interval": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 300
+    },
+    "startPeriod": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1800
+    },
+    "status": {
+     "type": "string",
+     "pattern": "^\\s*\\d{3}(\\s*-\\s*\\d{3})?(\\s*,\\s*\\d{3}(\\s*-\\s*\\d{3})?)*\\s*$",
+     "x-message": "Use a status or range like 200-399"
+    },
+    "successes": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    }
+   },
+   "additionalProperties": false
+  },
+  "resources": {
+   "type": "object",
+   "properties": {
+    "cpu": {
+     "type": "number",
+     "minimum": 0.05,
+     "maximum": 256
+    },
+    "memory": {
+     "type": "integer",
+     "minimum": 16,
+     "maximum": 1048576
+    },
+    "memoryReservation": {
+     "type": "integer",
+     "minimum": 16,
+     "maximum": 1048576
+    },
+    "shm": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 65536
+    },
+    "logMaxSizeMb": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1024
+    },
+    "logMaxFiles": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 50
+    }
+   },
+   "additionalProperties": false
+  },
+  "tasks": {
+   "maxItems": 50,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "x-trim": true
+     },
+     "schedule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "x-trim": true,
+      "x-custom": [
+       "Use a cron expression like 0 3 * * * (every day at 03:00)"
+      ]
+     },
+     "command": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "x-trim": true,
+      "x-message": "Enter a command"
+     },
+     "timeout": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 86400
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "service": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "x-trim": true
+     }
+    },
+    "required": [
+     "name",
+     "schedule",
+     "command"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "volumes": {
+   "maxItems": 50,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[a-zA-Z0-9][\\w.-]*$",
+      "x-trim": true,
+      "x-message": "Volume names use letters, numbers, dots and dashes"
+     },
+     "path": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^\\/[^:]*$",
+      "x-trim": true,
+      "x-message": "Use an absolute path, like /data"
+     },
+     "readOnly": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "path"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "files": {
+   "maxItems": 20,
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^\\/[^:]*$",
+      "x-trim": true,
+      "x-message": "Use an absolute path, like /data"
+     },
+     "content": {
+      "type": "string",
+      "maxLength": 256000,
+      "x-message": "Files are limited to 250 KB"
+     }
+    },
+    "required": [
+     "path",
+     "content"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "variables": {
+   "type": "object",
+   "properties": {
+    "required": {
+     "maxItems": 200,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "x-trim": true,
+      "x-message": "Use variable names like DATABASE_URL"
+     }
+    },
+    "values": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "x-trim": true,
+      "x-message": "Use variable names like DATABASE_URL"
+     },
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 32000,
+        "x-custom": [
+         "References like ${{postgres.DATABASE_URL}} are set in the dashboard, not in serve.json"
+        ]
+       },
+       {
+        "type": "object",
+        "properties": {
+         "value": {
+          "type": "string",
+          "maxLength": 32000,
+          "x-custom": [
+           "References like ${{postgres.DATABASE_URL}} are set in the dashboard, not in serve.json"
+          ]
+         },
+         "build": {
+          "type": "boolean"
+         },
+         "runtime": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    },
+    "generate": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "x-trim": true,
+      "x-message": "Use variable names like DATABASE_URL"
+     },
+     "additionalProperties": {
+      "type": "string",
+      "enum": [
+       "password",
+       "strongPassword",
+       "secret",
+       "hex32",
+       "hex16",
+       "base64key"
+      ]
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "http": {
+   "type": "object",
+   "properties": {
+    "maxBodySize": {
+     "type": "string",
+     "pattern": "^\\d{1,6}[kmg]?$",
+     "x-trim": true,
+     "x-message": "Use a size like 10m or 1g"
+    },
+    "connectTimeout": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 3600
+    },
+    "readTimeout": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 86400
+    },
+    "websockets": {
+     "type": "boolean"
+    },
+    "buffering": {
+     "type": "boolean"
+    },
+    "headers": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,64}$",
+      "x-trim": true,
+      "x-message": "Header names may use letters, digits and dashes",
+      "x-custom": [
+       "This header is managed by the proxy"
+      ]
+     },
+     "additionalProperties": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^[\\x20-\\x7e]*$",
+      "x-message": "Header values must be plain text on one line",
+      "x-custom": [
+       "Header values cannot contain \", \\, $, braces or backticks"
+      ]
+     },
+     "x-custom": [
+      "Use at most 30 headers"
+     ]
+    },
+    "securityHeaders": {
+     "type": "boolean"
+    },
+    "cors": {
+     "maxItems": 30,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "x-trim": true,
+      "x-custom": [
+       "Use * or an origin like https://app.example.com"
+      ]
+     }
+    },
+    "wwwRedirect": {
+     "type": "string",
+     "enum": [
+      "none",
+      "to-apex",
+      "to-www"
+     ]
+    },
+    "gzip": {
+     "type": "boolean"
+    },
+    "cacheStatic": {
+     "type": "boolean"
+    },
+    "redirects": {
+     "maxItems": 100,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "from": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^\\/[A-Za-z0-9._~%/-]*$",
+        "x-trim": true,
+        "x-message": "Use a path like /old-page (letters, digits and . _ ~ % - /)"
+       },
+       "to": {
+        "type": "string",
+        "maxLength": 500,
+        "pattern": "^(\\/[A-Za-z0-9._~%/-]*|https?:\\/\\/[A-Za-z0-9.-]+(:\\d{1,5})?(\\/[A-Za-z0-9._~%/-]*)?)$",
+        "x-trim": true,
+        "x-message": "Use a path like /new-page or an address like https://example.com/page"
+       },
+       "permanent": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "from",
+       "to"
+      ]
+     },
+     "x-custom": [
+      "Each path can have one redirect."
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "monitor": {
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "type": "boolean"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "http",
+      "container"
+     ]
+    },
+    "path": {
+     "type": "string",
+     "maxLength": 500,
+     "pattern": "^\\/[^\\s]*$",
+     "x-trim": true,
+     "x-message": "Start the path with /"
+    },
+    "expectedStatus": {
+     "type": "string",
+     "pattern": "^\\s*([1-5]xx|\\d{3}(\\s*-\\s*\\d{3})?)(\\s*,\\s*([1-5]xx|\\d{3}(\\s*-\\s*\\d{3})?))*\\s*$",
+     "x-trim": true,
+     "x-message": "Use codes and ranges like 200-399, 200,204 or 2xx"
+    },
+    "keyword": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "x-trim": true
+    },
+    "interval": {
+     "anyOf": [
+      {
+       "type": "number",
+       "const": 30
+      },
+      {
+       "type": "number",
+       "const": 60
+      },
+      {
+       "type": "number",
+       "const": 120
+      },
+      {
+       "type": "number",
+       "const": 300
+      },
+      {
+       "type": "number",
+       "const": 600
+      }
+     ]
+    },
+    "timeout": {
+     "type": "integer",
+     "minimum": 1000,
+     "maximum": 30000
+    },
+    "failures": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10
+    }
+   },
+   "additionalProperties": false
+  },
+  "environments": {
+   "type": "object",
+   "propertyNames": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 64,
+    "x-trim": true
+   },
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "build": {
+      "type": "object",
+      "properties": {
+       "builder": {
+        "type": "string",
+        "enum": [
+         "auto",
+         "dockerfile",
+         "nixpacks",
+         "railpack",
+         "buildpacks",
+         "static"
+        ]
+       },
+       "dockerfile": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "x-trim": true,
+        "x-custom": [
+         "Use a path inside the repository, like docker/Dockerfile"
+        ]
+       },
+       "target": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "x-trim": true
+       },
+       "buildpacksBuilder": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^[a-z0-9][a-z0-9._/:@-]*$",
+        "x-trim": true,
+        "x-message": "Use an image name like heroku/builder:24"
+       },
+       "installCommand": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "x-trim": true,
+        "x-message": "Enter a command"
+       },
+       "buildCommand": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "x-trim": true,
+        "x-message": "Enter a command"
+       },
+       "startCommand": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "x-trim": true,
+        "x-message": "Enter a command"
+       },
+       "publishDir": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "x-trim": true,
+        "x-custom": [
+         "Use a path inside the repository, like docker/Dockerfile"
+        ]
+       },
+       "args": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 200,
+         "x-trim": true
+        },
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 4000
+        },
+        "x-custom": [
+         "Use at most 100 build arguments"
+        ]
+       },
+       "noCache": {
+        "type": "boolean"
+       },
+       "timeoutMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 240
+       },
+       "submodules": {
+        "type": "boolean"
+       },
+       "watchPaths": {
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 300,
+         "x-trim": true
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "deploy": {
+      "type": "object",
+      "properties": {
+       "startCommand": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "x-trim": true,
+        "x-message": "Enter a command"
+       },
+       "entrypoint": {
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 4000
+        }
+       },
+       "workingDir": {
+        "type": "string",
+        "maxLength": 500,
+        "pattern": "^\\/[^:]*$",
+        "x-trim": true,
+        "x-message": "Use an absolute path, like /data"
+       },
+       "user": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_.-]+(:[a-zA-Z0-9_.-]+)?$",
+        "x-message": "Use a user like node or 1000:1000"
+       },
+       "port": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535
+       },
+       "replicas": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       },
+       "strategy": {
+        "type": "string",
+        "enum": [
+         "rolling",
+         "recreate"
+        ]
+       },
+       "drainSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 600
+       },
+       "preDeployCommand": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "x-trim": true,
+        "x-message": "Enter a command"
+       },
+       "postDeployCommand": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "x-trim": true,
+        "x-message": "Enter a command"
+       },
+       "restartPolicy": {
+        "type": "string",
+        "enum": [
+         "always",
+         "unless-stopped",
+         "on-failure",
+         "no"
+        ]
+       },
+       "crashLimit": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "stopSignal": {
+        "type": "string",
+        "enum": [
+         "SIGTERM",
+         "SIGINT",
+         "SIGQUIT",
+         "SIGHUP",
+         "SIGUSR1",
+         "SIGUSR2"
+        ]
+       },
+       "stopTimeout": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600
+       },
+       "init": {
+        "type": "boolean"
+       },
+       "restartSchedule": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "x-trim": true,
+        "x-custom": [
+         "Use a cron expression like 0 3 * * * (every day at 03:00)"
+        ]
+       },
+       "backupBefore": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 100,
+         "x-trim": true
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "healthcheck": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^\\/[A-Za-z0-9._~%/?=&+,:@!*()-]*$",
+        "x-trim": true,
+        "x-message": "Use a path like /health"
+       },
+       "port": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535
+       },
+       "timeout": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 1800
+       },
+       "interval": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 300
+       },
+       "startPeriod": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1800
+       },
+       "status": {
+        "type": "string",
+        "pattern": "^\\s*\\d{3}(\\s*-\\s*\\d{3})?(\\s*,\\s*\\d{3}(\\s*-\\s*\\d{3})?)*\\s*$",
+        "x-message": "Use a status or range like 200-399"
+       },
+       "successes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+       }
+      },
+      "additionalProperties": false
+     },
+     "resources": {
+      "type": "object",
+      "properties": {
+       "cpu": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 256
+       },
+       "memory": {
+        "type": "integer",
+        "minimum": 16,
+        "maximum": 1048576
+       },
+       "memoryReservation": {
+        "type": "integer",
+        "minimum": 16,
+        "maximum": 1048576
+       },
+       "shm": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65536
+       },
+       "logMaxSizeMb": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1024
+       },
+       "logMaxFiles": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       }
+      },
+      "additionalProperties": false
+     },
+     "tasks": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 100,
+         "x-trim": true
+        },
+        "schedule": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 100,
+         "x-trim": true,
+         "x-custom": [
+          "Use a cron expression like 0 3 * * * (every day at 03:00)"
+         ]
+        },
+        "command": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 4000,
+         "x-trim": true,
+         "x-message": "Enter a command"
+        },
+        "timeout": {
+         "type": "integer",
+         "minimum": 10,
+         "maximum": 86400
+        },
+        "enabled": {
+         "type": "boolean"
+        },
+        "service": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 100,
+         "x-trim": true
+        }
+       },
+       "required": [
+        "name",
+        "schedule",
+        "command"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "volumes": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 200,
+         "pattern": "^[a-zA-Z0-9][\\w.-]*$",
+         "x-trim": true,
+         "x-message": "Volume names use letters, numbers, dots and dashes"
+        },
+        "path": {
+         "type": "string",
+         "maxLength": 500,
+         "pattern": "^\\/[^:]*$",
+         "x-trim": true,
+         "x-message": "Use an absolute path, like /data"
+        },
+        "readOnly": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "name",
+        "path"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "files": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string",
+         "maxLength": 500,
+         "pattern": "^\\/[^:]*$",
+         "x-trim": true,
+         "x-message": "Use an absolute path, like /data"
+        },
+        "content": {
+         "type": "string",
+         "maxLength": 256000,
+         "x-message": "Files are limited to 250 KB"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "variables": {
+      "type": "object",
+      "properties": {
+       "required": {
+        "maxItems": 200,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+         "x-trim": true,
+         "x-message": "Use variable names like DATABASE_URL"
+        }
+       },
+       "values": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string",
+         "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+         "x-trim": true,
+         "x-message": "Use variable names like DATABASE_URL"
+        },
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 32000,
+           "x-custom": [
+            "References like ${{postgres.DATABASE_URL}} are set in the dashboard, not in serve.json"
+           ]
+          },
+          {
+           "type": "object",
+           "properties": {
+            "value": {
+             "type": "string",
+             "maxLength": 32000,
+             "x-custom": [
+              "References like ${{postgres.DATABASE_URL}} are set in the dashboard, not in serve.json"
+             ]
+            },
+            "build": {
+             "type": "boolean"
+            },
+            "runtime": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "value"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        }
+       },
+       "generate": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string",
+         "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+         "x-trim": true,
+         "x-message": "Use variable names like DATABASE_URL"
+        },
+        "additionalProperties": {
+         "type": "string",
+         "enum": [
+          "password",
+          "strongPassword",
+          "secret",
+          "hex32",
+          "hex16",
+          "base64key"
+         ]
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "http": {
+      "type": "object",
+      "properties": {
+       "maxBodySize": {
+        "type": "string",
+        "pattern": "^\\d{1,6}[kmg]?$",
+        "x-trim": true,
+        "x-message": "Use a size like 10m or 1g"
+       },
+       "connectTimeout": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+       },
+       "readTimeout": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400
+       },
+       "websockets": {
+        "type": "boolean"
+       },
+       "buffering": {
+        "type": "boolean"
+       },
+       "headers": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9-]{1,64}$",
+         "x-trim": true,
+         "x-message": "Header names may use letters, digits and dashes",
+         "x-custom": [
+          "This header is managed by the proxy"
+         ]
+        },
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 512,
+         "pattern": "^[\\x20-\\x7e]*$",
+         "x-message": "Header values must be plain text on one line",
+         "x-custom": [
+          "Header values cannot contain \", \\, $, braces or backticks"
+         ]
+        },
+        "x-custom": [
+         "Use at most 30 headers"
+        ]
+       },
+       "securityHeaders": {
+        "type": "boolean"
+       },
+       "cors": {
+        "maxItems": 30,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "x-trim": true,
+         "x-custom": [
+          "Use * or an origin like https://app.example.com"
+         ]
+        }
+       },
+       "wwwRedirect": {
+        "type": "string",
+        "enum": [
+         "none",
+         "to-apex",
+         "to-www"
+        ]
+       },
+       "gzip": {
+        "type": "boolean"
+       },
+       "cacheStatic": {
+        "type": "boolean"
+       },
+       "redirects": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "from": {
+           "type": "string",
+           "maxLength": 300,
+           "pattern": "^\\/[A-Za-z0-9._~%/-]*$",
+           "x-trim": true,
+           "x-message": "Use a path like /old-page (letters, digits and . _ ~ % - /)"
+          },
+          "to": {
+           "type": "string",
+           "maxLength": 500,
+           "pattern": "^(\\/[A-Za-z0-9._~%/-]*|https?:\\/\\/[A-Za-z0-9.-]+(:\\d{1,5})?(\\/[A-Za-z0-9._~%/-]*)?)$",
+           "x-trim": true,
+           "x-message": "Use a path like /new-page or an address like https://example.com/page"
+          },
+          "permanent": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "from",
+          "to"
+         ]
+        },
+        "x-custom": [
+         "Each path can have one redirect."
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "monitor": {
+      "type": "object",
+      "properties": {
+       "enabled": {
+        "type": "boolean"
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "http",
+         "container"
+        ]
+       },
+       "path": {
+        "type": "string",
+        "maxLength": 500,
+        "pattern": "^\\/[^\\s]*$",
+        "x-trim": true,
+        "x-message": "Start the path with /"
+       },
+       "expectedStatus": {
+        "type": "string",
+        "pattern": "^\\s*([1-5]xx|\\d{3}(\\s*-\\s*\\d{3})?)(\\s*,\\s*([1-5]xx|\\d{3}(\\s*-\\s*\\d{3})?))*\\s*$",
+        "x-trim": true,
+        "x-message": "Use codes and ranges like 200-399, 200,204 or 2xx"
+       },
+       "keyword": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "x-trim": true
+       },
+       "interval": {
+        "anyOf": [
+         {
+          "type": "number",
+          "const": 30
+         },
+         {
+          "type": "number",
+          "const": 60
+         },
+         {
+          "type": "number",
+          "const": 120
+         },
+         {
+          "type": "number",
+          "const": 300
+         },
+         {
+          "type": "number",
+          "const": 600
+         }
+        ]
+       },
+       "timeout": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 30000
+       },
+       "failures": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "additionalProperties": false
+   },
+   "x-custom": [
+    "Use at most 20 environments"
+   ]
+  },
+  "previews": {
+   "type": "object",
+   "properties": {
+    "build": {
+     "type": "object",
+     "properties": {
+      "builder": {
+       "type": "string",
+       "enum": [
+        "auto",
+        "dockerfile",
+        "nixpacks",
+        "railpack",
+        "buildpacks",
+        "static"
+       ]
+      },
+      "dockerfile": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 500,
+       "x-trim": true,
+       "x-custom": [
+        "Use a path inside the repository, like docker/Dockerfile"
+       ]
+      },
+      "target": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "x-trim": true
+      },
+      "buildpacksBuilder": {
+       "type": "string",
+       "maxLength": 300,
+       "pattern": "^[a-z0-9][a-z0-9._/:@-]*$",
+       "x-trim": true,
+       "x-message": "Use an image name like heroku/builder:24"
+      },
+      "installCommand": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000,
+       "x-trim": true,
+       "x-message": "Enter a command"
+      },
+      "buildCommand": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000,
+       "x-trim": true,
+       "x-message": "Enter a command"
+      },
+      "startCommand": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000,
+       "x-trim": true,
+       "x-message": "Enter a command"
+      },
+      "publishDir": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 500,
+       "x-trim": true,
+       "x-custom": [
+        "Use a path inside the repository, like docker/Dockerfile"
+       ]
+      },
+      "args": {
+       "type": "object",
+       "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "x-trim": true
+       },
+       "additionalProperties": {
+        "type": "string",
+        "maxLength": 4000
+       },
+       "x-custom": [
+        "Use at most 100 build arguments"
+       ]
+      },
+      "noCache": {
+       "type": "boolean"
+      },
+      "timeoutMinutes": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 240
+      },
+      "submodules": {
+       "type": "boolean"
+      },
+      "watchPaths": {
+       "maxItems": 50,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "x-trim": true
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "deploy": {
+     "type": "object",
+     "properties": {
+      "startCommand": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000,
+       "x-trim": true,
+       "x-message": "Enter a command"
+      },
+      "entrypoint": {
+       "minItems": 1,
+       "maxItems": 100,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 4000
+       }
+      },
+      "workingDir": {
+       "type": "string",
+       "maxLength": 500,
+       "pattern": "^\\/[^:]*$",
+       "x-trim": true,
+       "x-message": "Use an absolute path, like /data"
+      },
+      "user": {
+       "type": "string",
+       "pattern": "^[a-zA-Z0-9_.-]+(:[a-zA-Z0-9_.-]+)?$",
+       "x-message": "Use a user like node or 1000:1000"
+      },
+      "port": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 65535
+      },
+      "replicas": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991
+      },
+      "strategy": {
+       "type": "string",
+       "enum": [
+        "rolling",
+        "recreate"
+       ]
+      },
+      "drainSeconds": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 600
+      },
+      "preDeployCommand": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000,
+       "x-trim": true,
+       "x-message": "Enter a command"
+      },
+      "postDeployCommand": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000,
+       "x-trim": true,
+       "x-message": "Enter a command"
+      },
+      "restartPolicy": {
+       "type": "string",
+       "enum": [
+        "always",
+        "unless-stopped",
+        "on-failure",
+        "no"
+       ]
+      },
+      "crashLimit": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 1000
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "stopSignal": {
+       "type": "string",
+       "enum": [
+        "SIGTERM",
+        "SIGINT",
+        "SIGQUIT",
+        "SIGHUP",
+        "SIGUSR1",
+        "SIGUSR2"
+       ]
+      },
+      "stopTimeout": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3600
+      },
+      "init": {
+       "type": "boolean"
+      },
+      "restartSchedule": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 100,
+       "x-trim": true,
+       "x-custom": [
+        "Use a cron expression like 0 3 * * * (every day at 03:00)"
+       ]
+      },
+      "backupBefore": {
+       "maxItems": 20,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "x-trim": true
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "healthcheck": {
+     "type": "object",
+     "properties": {
+      "path": {
+       "type": "string",
+       "maxLength": 300,
+       "pattern": "^\\/[A-Za-z0-9._~%/?=&+,:@!*()-]*$",
+       "x-trim": true,
+       "x-message": "Use a path like /health"
+      },
+      "port": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 65535
+      },
+      "timeout": {
+       "type": "integer",
+       "minimum": 10,
+       "maximum": 1800
+      },
+      "interval": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 300
+      },
+      "startPeriod": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1800
+      },
+      "status": {
+       "type": "string",
+       "pattern": "^\\s*\\d{3}(\\s*-\\s*\\d{3})?(\\s*,\\s*\\d{3}(\\s*-\\s*\\d{3})?)*\\s*$",
+       "x-message": "Use a status or range like 200-399"
+      },
+      "successes": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 20
+      }
+     },
+     "additionalProperties": false
+    },
+    "resources": {
+     "type": "object",
+     "properties": {
+      "cpu": {
+       "type": "number",
+       "minimum": 0.05,
+       "maximum": 256
+      },
+      "memory": {
+       "type": "integer",
+       "minimum": 16,
+       "maximum": 1048576
+      },
+      "memoryReservation": {
+       "type": "integer",
+       "minimum": 16,
+       "maximum": 1048576
+      },
+      "shm": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 65536
+      },
+      "logMaxSizeMb": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1024
+      },
+      "logMaxFiles": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 50
+      }
+     },
+     "additionalProperties": false
+    },
+    "tasks": {
+     "maxItems": 50,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "x-trim": true
+       },
+       "schedule": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "x-trim": true,
+        "x-custom": [
+         "Use a cron expression like 0 3 * * * (every day at 03:00)"
+        ]
+       },
+       "command": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "x-trim": true,
+        "x-message": "Enter a command"
+       },
+       "timeout": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 86400
+       },
+       "enabled": {
+        "type": "boolean"
+       },
+       "service": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "x-trim": true
+       }
+      },
+      "required": [
+       "name",
+       "schedule",
+       "command"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "volumes": {
+     "maxItems": 50,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9][\\w.-]*$",
+        "x-trim": true,
+        "x-message": "Volume names use letters, numbers, dots and dashes"
+       },
+       "path": {
+        "type": "string",
+        "maxLength": 500,
+        "pattern": "^\\/[^:]*$",
+        "x-trim": true,
+        "x-message": "Use an absolute path, like /data"
+       },
+       "readOnly": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "name",
+       "path"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "files": {
+     "maxItems": 20,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string",
+        "maxLength": 500,
+        "pattern": "^\\/[^:]*$",
+        "x-trim": true,
+        "x-message": "Use an absolute path, like /data"
+       },
+       "content": {
+        "type": "string",
+        "maxLength": 256000,
+        "x-message": "Files are limited to 250 KB"
+       }
+      },
+      "required": [
+       "path",
+       "content"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "variables": {
+     "type": "object",
+     "properties": {
+      "required": {
+       "maxItems": 200,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "x-trim": true,
+        "x-message": "Use variable names like DATABASE_URL"
+       }
+      },
+      "values": {
+       "type": "object",
+       "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "x-trim": true,
+        "x-message": "Use variable names like DATABASE_URL"
+       },
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 32000,
+          "x-custom": [
+           "References like ${{postgres.DATABASE_URL}} are set in the dashboard, not in serve.json"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "value": {
+            "type": "string",
+            "maxLength": 32000,
+            "x-custom": [
+             "References like ${{postgres.DATABASE_URL}} are set in the dashboard, not in serve.json"
+            ]
+           },
+           "build": {
+            "type": "boolean"
+           },
+           "runtime": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "value"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "generate": {
+       "type": "object",
+       "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "x-trim": true,
+        "x-message": "Use variable names like DATABASE_URL"
+       },
+       "additionalProperties": {
+        "type": "string",
+        "enum": [
+         "password",
+         "strongPassword",
+         "secret",
+         "hex32",
+         "hex16",
+         "base64key"
+        ]
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "http": {
+     "type": "object",
+     "properties": {
+      "maxBodySize": {
+       "type": "string",
+       "pattern": "^\\d{1,6}[kmg]?$",
+       "x-trim": true,
+       "x-message": "Use a size like 10m or 1g"
+      },
+      "connectTimeout": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 3600
+      },
+      "readTimeout": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 86400
+      },
+      "websockets": {
+       "type": "boolean"
+      },
+      "buffering": {
+       "type": "boolean"
+      },
+      "headers": {
+       "type": "object",
+       "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,64}$",
+        "x-trim": true,
+        "x-message": "Header names may use letters, digits and dashes",
+        "x-custom": [
+         "This header is managed by the proxy"
+        ]
+       },
+       "additionalProperties": {
+        "type": "string",
+        "maxLength": 512,
+        "pattern": "^[\\x20-\\x7e]*$",
+        "x-message": "Header values must be plain text on one line",
+        "x-custom": [
+         "Header values cannot contain \", \\, $, braces or backticks"
+        ]
+       },
+       "x-custom": [
+        "Use at most 30 headers"
+       ]
+      },
+      "securityHeaders": {
+       "type": "boolean"
+      },
+      "cors": {
+       "maxItems": 30,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-trim": true,
+        "x-custom": [
+         "Use * or an origin like https://app.example.com"
+        ]
+       }
+      },
+      "wwwRedirect": {
+       "type": "string",
+       "enum": [
+        "none",
+        "to-apex",
+        "to-www"
+       ]
+      },
+      "gzip": {
+       "type": "boolean"
+      },
+      "cacheStatic": {
+       "type": "boolean"
+      },
+      "redirects": {
+       "maxItems": 100,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "from": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^\\/[A-Za-z0-9._~%/-]*$",
+          "x-trim": true,
+          "x-message": "Use a path like /old-page (letters, digits and . _ ~ % - /)"
+         },
+         "to": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(\\/[A-Za-z0-9._~%/-]*|https?:\\/\\/[A-Za-z0-9.-]+(:\\d{1,5})?(\\/[A-Za-z0-9._~%/-]*)?)$",
+          "x-trim": true,
+          "x-message": "Use a path like /new-page or an address like https://example.com/page"
+         },
+         "permanent": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "from",
+         "to"
+        ]
+       },
+       "x-custom": [
+        "Each path can have one redirect."
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "monitor": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "type": "boolean"
+      },
+      "kind": {
+       "type": "string",
+       "enum": [
+        "http",
+        "container"
+       ]
+      },
+      "path": {
+       "type": "string",
+       "maxLength": 500,
+       "pattern": "^\\/[^\\s]*$",
+       "x-trim": true,
+       "x-message": "Start the path with /"
+      },
+      "expectedStatus": {
+       "type": "string",
+       "pattern": "^\\s*([1-5]xx|\\d{3}(\\s*-\\s*\\d{3})?)(\\s*,\\s*([1-5]xx|\\d{3}(\\s*-\\s*\\d{3})?))*\\s*$",
+       "x-trim": true,
+       "x-message": "Use codes and ranges like 200-399, 200,204 or 2xx"
+      },
+      "keyword": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "x-trim": true
+      },
+      "interval": {
+       "anyOf": [
+        {
+         "type": "number",
+         "const": 30
+        },
+        {
+         "type": "number",
+         "const": 60
+        },
+        {
+         "type": "number",
+         "const": 120
+        },
+        {
+         "type": "number",
+         "const": 300
+        },
+        {
+         "type": "number",
+         "const": 600
+        }
+       ]
+      },
+      "timeout": {
+       "type": "integer",
+       "minimum": 1000,
+       "maximum": 30000
+      },
+      "failures": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false,
+ "x-custom": [
+  "?"
+ ]
+}

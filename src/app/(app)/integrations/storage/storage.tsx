@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Database, HardDriveUpload, MoreHorizontal, Pencil, Plus, Trash2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, EmptyState, TimeAgo } from "@/components/ui/misc";
@@ -16,7 +14,7 @@ import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
 import { STORAGE_KINDS, type StorageKind } from "@/lib/storage-kinds";
 import { formatBytes } from "@/lib/utils";
-import { addS3Destination, deleteS3Destination, testS3Destination, updateS3Destination } from "@/server/actions/integrations";
+import { addS3Destination, deleteS3Destination, testS3Destination, updateS3Destination } from "@/actions/integrations";
 
 export type Dest = {
   id: string;

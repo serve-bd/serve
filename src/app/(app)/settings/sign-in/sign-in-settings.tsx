@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { AlertTriangle, ArrowUpRight, Mail, Plus, Trash2 } from "lucide-react";
 import { SsoMark } from "@/components/sso-mark";
@@ -15,8 +13,8 @@ import { Switch, SwitchRow } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/components/ui/toast";
 import { useAction } from "@/hooks/use-action";
-import { removeSsoProvider, saveSsoProvider, setPasswordLogin, setSsoProviderEnabled, testOidcIssuer } from "@/server/actions/sign-in";
-import { displayName, MICROSOFT_SHARED_TENANTS, OIDC_PRESETS, type ProviderView, providerNames, type SsoProviderId } from "@/server/sso/config";
+import { removeSsoProvider, saveSsoProvider, setPasswordLogin, setSsoProviderEnabled, testOidcIssuer } from "@/actions/sign-in";
+import { displayName, MICROSOFT_SHARED_TENANTS, OIDC_PRESETS, type ProviderView, providerNames, type SsoProviderId } from "@/lib/sso";
 
 type Org = { id: string; name: string; roles: { id: string; name: string }[] };
 

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Plus, Snowflake, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +11,7 @@ import { TimeInput } from "@/components/ui/time-input";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
 import { type DeployRules, type FreezeWindow, freezeState, freezeUntil, WEEKDAYS } from "@/lib/deploy-rules";
-import { saveDeployRules } from "@/server/actions/deploy-rules";
+import { saveDeployRules } from "@/actions/deploy-rules";
 import { Section } from "../../services/[serviceId]/settings/section";
 
 type Env = { id: string; name: string };

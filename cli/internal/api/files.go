@@ -10,7 +10,7 @@ import (
 )
 
 // Files on a server (/servers/{id}) or in a service's container (/services/{id}), see
-// src/server/api/routes/files.ts. Base is that path; Query carries ?container= and ?replica=.
+// server/src/files/http.rs. Base is that path; Query carries ?container= and ?replica=.
 
 // FileEntry is one entry of a folder.
 type FileEntry struct {

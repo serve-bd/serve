@@ -1,9 +1,7 @@
-"use client";
-
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SwitchRow } from "@/components/ui/switch";
-import { updateServer } from "@/server/actions/servers";
+import { updateServer } from "@/actions/servers";
 import { SettingsCard } from "@/app/(app)/settings/_components/settings-card";
 
 const port = (value: string) => Number(value.replace(/\D/g, "").slice(0, 5)) || 0;

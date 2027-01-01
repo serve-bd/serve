@@ -1,10 +1,8 @@
-"use client";
-
 import { typedServiceName } from "@/lib/service-name";
 import { composeVarSuffix } from "@/lib/refs";
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -37,18 +35,18 @@ import { ReloadTemplates } from "@/components/reload-templates";
 import { TemplateLogo } from "@/components/template-logo";
 import { CodeEditor } from "@/components/code-editor";
 import { useAction, showError } from "@/hooks/use-action";
-import { createAppService, createComposeService, createDatabaseService } from "@/server/actions/services";
-import { planStackAction, upStack } from "@/server/actions/stacks";
-import type { StackPlan } from "@/server/stacks/plan";
+import { createAppService, createComposeService, createDatabaseService } from "@/actions/services";
+import { planStackAction, upStack } from "@/actions/stacks";
+import type { StackPlan } from "@/lib/api-types";
 import { parseEnvFile } from "@/lib/env-file";
-import { fetchBranches, fetchRepositories } from "@/server/actions/integrations";
-import { templateVersions } from "@/server/actions/registries";
+import { fetchBranches, fetchRepositories } from "@/actions/integrations";
+import { templateVersions } from "@/actions/registries";
 import { cn } from "@/lib/utils";
 import { parseEnv } from "@/lib/env";
 import { GithubMark } from "@/components/github-mark";
 import { PageBody, PageHeader, type Crumb } from "@/components/shell/page-header";
 import useSWR from "swr";
-import type { DbEngine } from "@/server/services/types";
+import type { DbEngine } from "@/lib/service-types";
 import { NixpacksHint } from "@/components/nixpacks-hint";
 import { toVolumes, type VolumeRow, volumeName, volumeRowsIssue } from "./volume-rows";
 

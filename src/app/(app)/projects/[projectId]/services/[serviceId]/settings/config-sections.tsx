@@ -1,5 +1,3 @@
-"use client";
-
 import { Checkbox } from "@/components/ui/checkbox";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,11 +7,12 @@ import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction, showError } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { useConfirm } from "@/components/ui/confirm";
-import { deployWithoutCache, type updateService } from "@/server/actions/services";
-import { type BuildConfig, DEFAULT_CRASH_LIMIT, type KeyValue, type RuntimeConfig } from "@/server/services/types";
-import { CAPABILITIES, DROP_CAPABILITIES, joinArgs, PLATFORMS, splitArgs } from "@/server/deploy/options";
+import { deployWithoutCache } from "@/actions/services";
+import type { updateService } from "@/actions/services";
+import { type BuildConfig, DEFAULT_CRASH_LIMIT, type KeyValue, type RuntimeConfig } from "@/lib/service-types";
+import { CAPABILITIES, DROP_CAPABILITIES, joinArgs, PLATFORMS, splitArgs } from "@/lib/deploy-options";
 import { CapabilityPicker } from "./capability-picker";
 import { digits, KeyValueEditor, linesOf, num, Section } from "./section";
 import { NixpacksHint } from "@/components/nixpacks-hint";

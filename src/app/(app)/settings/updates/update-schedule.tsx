@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { CronExpressionParser } from "cron-parser";
 import { Button } from "@/components/ui/button";
@@ -8,7 +6,7 @@ import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-client";
-import { saveUpdateSettings } from "@/server/actions/instance";
+import { saveUpdateSettings } from "@/actions/instance";
 
 export type UpdateScheduleSettings = { checkEnabled: boolean; checkSchedule: string; autoUpdate: boolean; autoSchedule: string; timezone: string; channel: "stable" | "beta" };
 

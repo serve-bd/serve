@@ -1,11 +1,9 @@
-"use client";
-
 import type * as React from "react";
 import { Toast } from "@base-ui/react/toast";
 import { AlertTriangle, CheckCircle2, Info, Loader2, X, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const toastManager = Toast.createToastManager();
+const toastManager = Toast.createToastManager();
 
 type Kind = "success" | "error" | "info" | "warning" | "loading";
 

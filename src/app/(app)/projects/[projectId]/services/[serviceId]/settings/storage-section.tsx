@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ArrowRight, Download, FileText, Folder, HardDrive, Lock, Pencil, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -12,8 +10,8 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
-import { deleteVolumeData } from "@/server/actions/databases";
-import type { VolumeMount } from "@/server/services/types";
+import { deleteVolumeData } from "@/actions/databases";
+import type { VolumeMount } from "@/lib/service-types";
 
 type MountType = "volume" | "file" | "directory" | "serverFile";
 

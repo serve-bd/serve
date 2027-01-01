@@ -1,5 +1,3 @@
-"use client";
-
 import { useTemplateBrand } from "@/components/template-brands";
 import { cn } from "@/lib/utils";
 

@@ -1,13 +1,11 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, CircleCheck, Info, Plus, TriangleAlert } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/misc";
 import { Field } from "@/components/ui/field";
 import { Input, InputGroup, Textarea } from "@/components/ui/input";
 import { SwitchRow } from "@/components/ui/switch";
-import type { SecurityCheck } from "@/server/security-checks";
+import type { SecurityCheck } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { SettingsCard } from "../_components/settings-card";
 

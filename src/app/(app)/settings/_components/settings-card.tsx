@@ -1,10 +1,8 @@
-"use client";
-
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/misc";
 import { useAction } from "@/hooks/use-action";
-import { saveServerSettings } from "@/server/actions/server";
+import { saveServerSettings } from "@/actions/server";
 
 type Values = Parameters<typeof saveServerSettings>[0];
 

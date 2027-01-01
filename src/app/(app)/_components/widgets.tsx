@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, ArrowUpRight, Blocks, Rocket } from "lucide-react";
 import { NewProjectButton as OpenNewProject } from "@/components/new-project-dialog";
 import { EmptyState } from "@/components/ui/misc";
@@ -6,8 +6,8 @@ import { StatusDot, statusText } from "@/components/ui/status";
 import { serverReachable } from "@/lib/server-services";
 import { cn } from "@/lib/utils";
 import { type Widget, widgetLimit } from "@/lib/dashboard";
-import type { DeployBucket } from "@/server/dashboard";
-import type { WidgetData } from "@/server/dashboard-widgets";
+import type { DeployBucket } from "@/lib/api-types";
+import type { WidgetData } from "@/lib/api-types";
 import { DeployTimeline, type DeploymentTableRow } from "./deploy-timeline";
 import type { ProjectSummary } from "./project-card";
 import { navIconFor } from "@/components/shell/nav-items";

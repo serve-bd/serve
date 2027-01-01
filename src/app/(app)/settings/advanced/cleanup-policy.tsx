@@ -1,11 +1,9 @@
-"use client";
-
 import { TimeAgo } from "@/components/ui/misc";
 import { Field } from "@/components/ui/field";
 import { Input, InputGroup } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
-import type { CleanupRun } from "@/server/settings";
+import type { CleanupRun } from "@/lib/api-types";
 import { SettingsCard } from "../_components/settings-card";
 
 type AutoSettings = {

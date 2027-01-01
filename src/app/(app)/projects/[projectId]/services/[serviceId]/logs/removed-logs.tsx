@@ -1,11 +1,9 @@
-"use client";
-
 import * as React from "react";
 import useSWR from "swr";
 import { LogViewer, type LogLine } from "@/components/log-viewer";
 import { Select } from "@/components/ui/select";
 import { timeAgo } from "@/lib/utils";
-import type { RemovedContainerRow } from "@/server/services/removed-containers";
+import type { RemovedContainerRow } from "@/lib/api-types";
 
 type Row = Omit<RemovedContainerRow, "startedAt" | "removedAt"> & { startedAt: string; removedAt: string };
 

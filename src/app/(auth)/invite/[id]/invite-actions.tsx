@@ -1,14 +1,12 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { AuthError } from "../../_components/auth-card";
 import { PasswordInput } from "../../_components/password-input";
-import { acceptInvite, acceptInviteWithSignup } from "@/server/actions/auth";
+import { acceptInvite, acceptInviteWithSignup } from "@/actions/auth";
 import { authClient } from "@/lib/auth-client";
 
 export function InviteActions({ invitationId, email, signedInAs, hasAccount }: { invitationId: string; email: string; signedInAs: string | null; hasAccount: boolean }) {

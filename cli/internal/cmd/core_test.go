@@ -14,7 +14,7 @@ import (
 )
 
 // coreFake answers the routes of projects, environments, services, templates and containers
-// with the shapes of src/server/api/routes, and records what was sent.
+// with the shapes of the API, and records what was sent.
 type coreFake struct {
 	mu    sync.Mutex
 	calls []string                  // "METHOD /path"

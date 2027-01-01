@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Copy, LayoutTemplate, Pencil, Plus, Search, ShieldAlert, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +8,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { ReloadTemplates } from "@/components/reload-templates";
 import { TemplateLogo } from "@/components/template-logo";
 import { useAction } from "@/hooks/use-action";
-import { deleteCustomTemplate } from "@/server/actions/templates";
+import { deleteCustomTemplate } from "@/actions/templates";
 import { cn } from "@/lib/utils";
 
 type Custom = { id: string; name: string; description: string; category: string; iconUrl: string | null; services: number; updatedAt: string; author: string | null };

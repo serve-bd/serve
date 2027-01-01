@@ -1,8 +1,6 @@
-"use client";
-
 import { SettingsCard } from "@/app/(app)/settings/_components/settings-card";
 import { SwitchRow } from "@/components/ui/switch";
-import { updateServer } from "@/server/actions/servers";
+import { updateServer } from "@/actions/servers";
 
 /** Turns image scans on or off for a server; says what it costs, since the list of holes is big. */
 export function ImageScanCard({ serverId, enabled }: { serverId: string; enabled: boolean }) {

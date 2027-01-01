@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Cloud, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +7,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
 import { DomainProof } from "@/components/domain-proof";
-import { checkDomainOwnership, removeVerifiedDomain } from "@/server/actions/verified-domains";
+import { checkDomainOwnership, removeVerifiedDomain } from "@/actions/verified-domains";
 
 type Row = { id: string; name: string; method: string; createdAt: string };
 

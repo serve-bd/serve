@@ -1,0 +1,8 @@
+@import "../../src/app/globals.css";
+/* The components are outside web/, where Tailwind looks by itself. */
+@source "../../src";
+
+:root {
+  --font-body: "Geist Variable";
+  --font-code: "Geist Mono Variable";
+}

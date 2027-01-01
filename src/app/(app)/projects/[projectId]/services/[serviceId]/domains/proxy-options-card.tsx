@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@/lib/utils";
 import { ReadOnlyFooter } from "@/components/read-only";
 import * as React from "react";
@@ -11,8 +9,8 @@ import { Input, InputGroup, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch, SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { updateServiceProxy } from "@/server/actions/service-proxy";
-import type { ServiceProxyConfig } from "@/server/services/proxy-config";
+import { updateServiceProxy } from "@/actions/service-proxy";
+import type { ServiceProxyConfig } from "@/lib/api-types";
 import { type Balancing, balancingOf } from "@/lib/balancing";
 
 type Initial = Omit<ServiceProxyConfig, "basicAuth" | "guests"> & { basicAuthUser: string | null; basicAuthHasBcrypt?: boolean; guests?: { id: string; email: string }[] };

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Box, Database, Layers } from "lucide-react";
 import { StatusDot } from "@/components/ui/status";

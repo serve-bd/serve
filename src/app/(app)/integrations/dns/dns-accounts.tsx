@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ExternalLink, Globe, MoreHorizontal, Pencil, Plus, Trash2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +11,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
 import { dnsProviders, plainDnsProviders, type PlainDnsProvider } from "@/lib/dns-providers";
-import { addDnsAccount, deleteDnsAccount, testDnsAccount, updateDnsAccount } from "@/server/actions/dns-accounts";
+import { addDnsAccount, deleteDnsAccount, testDnsAccount, updateDnsAccount } from "@/actions/dns-accounts";
 
 export type DnsAccountItem = {
   id: string;

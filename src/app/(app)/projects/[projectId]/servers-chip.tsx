@@ -1,5 +1,5 @@
 import { Server } from "lucide-react";
-import type { ServiceCardData } from "@/server/project-data";
+import type { ServiceCardData } from "@/lib/api-types";
 
 /** An app that runs on more than one server: "+ hetzner", or "+2 servers", naming them all on hover. */
 export function ServersChip({ s }: { s: Pick<ServiceCardData, "serverName" | "alsoOn"> }) {

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Button } from "./button";
@@ -9,7 +7,7 @@ import { actionsRunning, addErrorSink, onActionsChange } from "@/hooks/use-actio
 import { DialogError } from "./dialog";
 import { copyText } from "./clipboard";
 import useSWR from "swr";
-import { identityMethods } from "@/server/actions/reauth";
+import { identityMethods } from "@/actions/reauth";
 
 /** The text to type, as a chip that copies itself when clicked. */
 function CopyChip({ text }: { text: string }) {

@@ -1,7 +1,5 @@
 @import "tailwindcss";
-@source not "../../.next-e2e";
 @source not "../../.data";
-@source not "../../scripts";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 

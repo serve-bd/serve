@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Download, FileCode2, RotateCcw } from "lucide-react";
 import { Badge, Card, CardBody, CardHeader, TimeAgo } from "@/components/ui/misc";
@@ -7,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { exportServeConfig, resetToServeConfig, restoreServeConfigValue } from "@/server/actions/serve-config";
-import type { ServiceConfigFile } from "@/server/db/schema";
-import type { BuildConfig, RuntimeConfig } from "@/server/services/types";
+import { exportServeConfig, resetToServeConfig, restoreServeConfigValue } from "@/actions/serve-config";
+import type { ServiceConfigFile } from "@/lib/api-types";
+import type { BuildConfig, RuntimeConfig } from "@/lib/service-types";
 
 type Ctx = { file: ServiceConfigFile | null; build: BuildConfig | null; runtime: RuntimeConfig };
 const ConfigFileContext = React.createContext<Ctx | null>(null);

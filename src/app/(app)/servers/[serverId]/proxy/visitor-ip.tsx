@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/misc";
@@ -10,9 +8,9 @@ import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
-import { saveTrustedProxies } from "@/server/actions/server-proxy";
+import { saveTrustedProxies } from "@/actions/server-proxy";
 import { CLIENT_IP_HEADERS, clientIpHeaderNames, normalizeTrustedRanges, type ClientIpHeader, type TrustedProxies } from "@/lib/trusted-proxies";
-import type { RunningKind } from "@/server/proxy/config";
+import type { RunningKind } from "@/lib/proxy-config";
 import { ErrorBox } from "./dynamic-configs";
 
 const headerHints: Record<ClientIpHeader, string> = {

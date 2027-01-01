@@ -1,8 +1,6 @@
-"use client";
-
 import type { DnsProvider } from "@/lib/dns-providers";
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Check, Info, Loader2, Play, Power, RefreshCw, RotateCw, Square, TriangleAlert, Unplug, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader, EmptyState, TimeAgo, Copyable } from "@/components/ui/misc";
@@ -11,14 +9,14 @@ import { CodeEditor } from "@/components/code-editor";
 import { useConfirm } from "@/components/ui/confirm";
 import { LogViewer, type LogLine } from "@/components/log-viewer";
 import { useAction } from "@/hooks/use-action";
-import { getProxyLogs, rebuildProxyNow, reloadProxyNow, restartProxyNow, saveProxyCustomConfig, startProxyNow, stopProxyNow } from "@/server/actions/server-proxy";
-import { proxyLabels, type CaddySettings, type NginxSettings, type ProxyDefaults, type ProxyFile, type ProxyKind, type ProxySwitchState } from "@/server/proxy/config";
+import { getProxyLogs, rebuildProxyNow, reloadProxyNow, restartProxyNow, saveProxyCustomConfig, startProxyNow, stopProxyNow } from "@/actions/server-proxy";
+import { proxyLabels, type CaddySettings, type NginxSettings, type ProxyDefaults, type ProxyFile, type ProxyKind, type ProxySwitchState } from "@/lib/proxy-config";
 import { ProxyPicker } from "./proxy-picker";
 import { CaddySettingsCard, NginxSettingsCard, TraefikSettingsCard, type TraefikSettingsView } from "./proxy-settings";
 import { BuiltInDefaultsCard, DynamicConfigsCard, ProxyContainerCard, type ContainerView, type ManagedFile } from "./dynamic-configs";
 import { cn } from "@/lib/utils";
 import type { TrustedProxies } from "@/lib/trusted-proxies";
-import type { ProxyChange } from "@/server/proxy/history";
+import type { ProxyChange } from "@/lib/api-types";
 import { ProxyHistoryCard } from "./proxy-history";
 import { VisitorIpCard } from "./visitor-ip";
 

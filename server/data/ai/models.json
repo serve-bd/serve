@@ -1,0 +1,351 @@
+{
+ "anthropic": {
+  "claude-opus-5-6": {
+   "label": "Claude Opus 5.6",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cached": 0.2,
+    "cacheWrite": 5
+   }
+  },
+  "claude-sonnet-5-6": {
+   "label": "Claude Sonnet 5.6",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cached": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  "claude-haiku-5-5": {
+   "label": "Claude Haiku 5.5",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cached": 0.01,
+    "cacheWrite": 0.125,
+    "long": {
+     "over": 100000,
+     "input": 0.5,
+     "output": 2.5,
+     "cached": 0.05,
+     "cacheWrite": 0.625
+    }
+   }
+  },
+  "claude-fable-5-2": {
+   "label": "Claude Fable 5.2",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cached": 0.2,
+    "cacheWrite": 10
+   }
+  },
+  "claude-fable-5-1": {
+   "label": "Claude Fable 5.1",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cached": 0.25,
+    "cacheWrite": 12.5
+   }
+  },
+  "claude-fable-5": {
+   "label": "Claude Fable 5",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cached": 1,
+    "cacheWrite": 12.5
+   }
+  },
+  "claude-opus-5-5": {
+   "label": "Claude Opus 5.5",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cached": 0.2,
+    "cacheWrite": 5
+   }
+  },
+  "claude-opus-5": {
+   "label": "Claude Opus 5",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 5,
+    "output": 25,
+    "cached": 0.5,
+    "cacheWrite": 6.25
+   }
+  },
+  "claude-opus-4-8": {
+   "label": "Claude Opus 4.8",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 5,
+    "output": 25,
+    "cached": 0.5,
+    "cacheWrite": 6.25
+   }
+  },
+  "claude-opus-4-7": {
+   "label": "Claude Opus 4.7",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 5,
+    "output": 25,
+    "cached": 0.5,
+    "cacheWrite": 6.25
+   }
+  },
+  "claude-opus-4-6": {
+   "label": "Claude Opus 4.6",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 5,
+    "output": 25,
+    "cached": 0.5,
+    "cacheWrite": 6.25
+   }
+  },
+  "claude-sonnet-5-5": {
+   "label": "Claude Sonnet 5.5",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cached": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  "claude-sonnet-5": {
+   "label": "Claude Sonnet 5",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cached": 0.2,
+    "cacheWrite": 2.5
+   }
+  },
+  "claude-sonnet-4-6": {
+   "label": "Claude Sonnet 4.6",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 3,
+    "output": 15,
+    "cached": 0.3,
+    "cacheWrite": 3.75
+   }
+  },
+  "claude-haiku-4-5": {
+   "label": "Claude Haiku 4.5",
+   "context": 200000,
+   "maxOutput": 64000,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cached": 0.1,
+    "cacheWrite": 1.25
+   }
+  }
+ },
+ "openai": {
+  "gpt-6.2-sol": {
+   "label": "GPT-6.2 Sol",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cached": 0.1,
+    "cacheWrite": 2.5,
+    "long": {
+     "input": 4,
+     "output": 15,
+     "cached": 0.2,
+     "cacheWrite": 5,
+     "over": 272000
+    }
+   }
+  },
+  "gpt-6.3-astra": {
+   "label": "GPT-6.3 Astra",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cached": 0.4,
+    "cacheWrite": 10,
+    "long": {
+     "input": 16,
+     "output": 60,
+     "cached": 0.8,
+     "cacheWrite": 20,
+     "over": 272000
+    }
+   }
+  },
+  "gpt-6.1-terra": {
+   "label": "GPT-6.1 Terra",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cached": 0.05,
+    "cacheWrite": 1.25,
+    "long": {
+     "input": 2,
+     "output": 7.5,
+     "cached": 0.1,
+     "cacheWrite": 2.5,
+     "over": 272000
+    }
+   }
+  },
+  "gpt-6-luna": {
+   "label": "GPT-6 Luna",
+   "context": 1000000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cached": 0.01,
+    "cacheWrite": 0.125,
+    "long": {
+     "input": 0.2,
+     "output": 0.75,
+     "cached": 0.02,
+     "cacheWrite": 0.25,
+     "over": 272000
+    }
+   }
+  },
+  "gpt-6.2-astra": {
+   "label": "GPT-6.2 Astra",
+   "context": 400000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cached": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  "gpt-6-astra": {
+   "label": "GPT-6 Astra",
+   "context": 400000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cached": 1,
+    "cacheWrite": 12.5
+   }
+  },
+  "gpt-6.1-sol": {
+   "label": "GPT-6.1 Sol",
+   "context": 400000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cached": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  "gpt-6-sol": {
+   "label": "GPT-6 Sol",
+   "context": 400000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cached": 0.2,
+    "cacheWrite": 2.5
+   }
+  },
+  "gpt-5.6-sol": {
+   "label": "GPT-5.6 Sol",
+   "context": 400000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 5,
+    "output": 30,
+    "cached": 0.5,
+    "cacheWrite": 6.25
+   }
+  },
+  "gpt-5.6-terra": {
+   "label": "GPT-5.6 Terra",
+   "context": 400000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 2,
+    "output": 12,
+    "cached": 0.2,
+    "cacheWrite": 2.5
+   }
+  },
+  "gpt-5.6-luna": {
+   "label": "GPT-5.6 Luna",
+   "context": 400000,
+   "maxOutput": 128000,
+   "price": {
+    "input": 0.2,
+    "output": 1.2,
+    "cached": 0.02,
+    "cacheWrite": 0.25
+   }
+  }
+ },
+ "deepseek": {
+  "deepseek-v4-pro": {
+   "label": "DeepSeek V4 Pro",
+   "context": 1000000,
+   "maxOutput": 384000,
+   "price": {
+    "input": 1.32,
+    "output": 3.96,
+    "cached": 0.044,
+    "cacheWrite": 1.32
+   }
+  },
+  "deepseek-flash": {
+   "label": "DeepSeek Flash",
+   "context": 1000000,
+   "maxOutput": 384000,
+   "price": {
+    "input": 0.3,
+    "output": 1.2,
+    "cached": 0.006,
+    "cacheWrite": 0.3
+   }
+  }
+ }
+}

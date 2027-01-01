@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Check, Copy, EyeOff, GitBranch, Layers, Loader2, MoreHorizontal, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
@@ -17,10 +15,10 @@ import { Select } from "@/components/ui/select";
 import { CodeEditor } from "@/components/code-editor";
 import { ViewToggle } from "@/components/view-toggle";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { branchReference } from "@/lib/database-branches";
 import { cn, formatBytes } from "@/lib/utils";
-import { createDatabaseBranch, deleteDatabaseBranch, resetDatabaseBranch, saveBranchCleanupSql } from "@/server/actions/database-branches";
+import { createDatabaseBranch, deleteDatabaseBranch, resetDatabaseBranch, saveBranchCleanupSql } from "@/actions/database-branches";
 import { BranchDiagram, type DiagramBranch } from "./branch-diagram";
 
 type Branch = {

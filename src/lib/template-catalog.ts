@@ -34,8 +34,6 @@ const varSchema = z
   // A field this version does not know is a feature it cannot fill: the template is left out.
   .strict();
 
-export type TemplateVar = z.infer<typeof varSchema>;
-
 /** Logos show as images only, but a remote file is still kept free of scripts and links. */
 function safeSvg(svg: string) {
   return /^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(svg) && !/<script|<foreignObject|\bon[a-z]+\s*=|javascript:|<use[^>]+href\s*=\s*["']?(?!#)/i.test(svg);
@@ -81,46 +79,9 @@ export const templateSchema = z.object({
   logo: z.string().max(50_000).refine(safeSvg, "not a plain SVG").nullable(),
 });
 
-export type CatalogTemplate = z.infer<typeof templateSchema>;
+type CatalogTemplate = z.infer<typeof templateSchema>;
 
 export type Catalog = { schema: number; templates: CatalogTemplate[] };
 
 /** A template folder's template.json: everything but the id, compose file and logo. */
 export const templateMetaSchema = templateSchema.omit({ id: true, compose: true, logo: true }).strict();
-
-function newer(a: string, b: string) {
-  // Pre-release and build tags ("0.2.0-rc.1") do not count: the part before them is compared.
-  const pa = a.split(/[-+]/)[0].split(".").map(Number);
-  const pb = b.split(/[-+]/)[0].split(".").map(Number);
-  for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
-  return false;
-}
-
-/**
- * Reads a catalog file. Null when the file itself is unusable (not JSON, newer schema);
- * otherwise each template stands alone: a broken one or one for a newer Serve is left out.
- */
-export function parseCatalog(text: string, version: string): { templates: CatalogTemplate[]; skipped: string[] } | null {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  const doc = z.object({ schema: z.number().int(), templates: z.array(z.unknown()) }).safeParse(raw);
-  if (!doc.success || doc.data.schema > CATALOG_SCHEMA) return null;
-  const templates: CatalogTemplate[] = [];
-  const skipped: string[] = [];
-  const seen = new Set<string>();
-  for (const item of doc.data.templates) {
-    const t = templateSchema.safeParse(item);
-    const id = t.success ? t.data.id : String((item as { id?: unknown })?.id ?? "?");
-    if (!t.success || seen.has(t.data.id) || (t.data.minVersion && /^\d+\.\d+\.\d+/.test(version) && newer(t.data.minVersion, version))) {
-      skipped.push(id);
-      continue;
-    }
-    seen.add(t.data.id);
-    templates.push(t.data);
-  }
-  return { templates, skipped };
-}

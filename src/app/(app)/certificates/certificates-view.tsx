@@ -1,8 +1,6 @@
-"use client";
-
 import { type DnsProvider, dnsProviders } from "@/lib/dns-providers";
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, ChevronRight, Eye, FileCode2, MoreHorizontal, Plus, RefreshCw, ScrollText, ShieldCheck, Server as ServerIcon, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Copyable, CopyField, EmptyState } from "@/components/ui/misc";
@@ -27,7 +25,7 @@ import {
   replaceCertificate,
   setCertificateAutoRenew,
   uploadCertificate,
-} from "@/server/actions/certificates";
+} from "@/actions/certificates";
 import { cn } from "@/lib/utils";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 

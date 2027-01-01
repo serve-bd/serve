@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import useSWR from "swr";
 import { Activity, Clock, Cpu, Gauge, HardDrive, Info, MemoryStick } from "lucide-react";
 import { AreaChart, Meter } from "@/components/charts/area-chart";

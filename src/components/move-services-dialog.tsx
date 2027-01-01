@@ -1,5 +1,3 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
 import useSWR from "swr";
@@ -10,8 +8,8 @@ import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHea
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { useRouter } from "@/hooks/use-router";
-import { moveServicesTo, moveTargets, planServiceMove } from "@/server/actions/move";
+import { useRouter } from "@/lib/navigation";
+import { moveServicesTo, moveTargets, planServiceMove } from "@/actions/move";
 
 type Plan = Extract<Awaited<ReturnType<typeof planServiceMove>>, { ok: true }>["data"];
 

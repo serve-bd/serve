@@ -1,10 +1,8 @@
-"use client";
-
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type ComboboxOption = { value: string; label: string; description?: string };
+type ComboboxOption = { value: string; label: string; description?: string };
 
 /** Searchable single select for long lists (timezones, regions…). */
 export function Combobox({

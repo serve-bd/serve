@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Check, Eye, Lock, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { deleteRole, saveBuiltinPermissions, saveRole } from "@/server/actions/org";
+import { deleteRole, saveBuiltinPermissions, saveRole } from "@/actions/org";
 import { BUILTIN_ROLE_INFO, isBuiltinRole, PERMISSION_GROUPS, PERMISSION_INFO, type Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 

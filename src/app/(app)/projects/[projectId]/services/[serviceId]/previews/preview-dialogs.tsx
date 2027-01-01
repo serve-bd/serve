@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ExternalLink, GitBranch, GitFork, GitPullRequest, Loader2, Plus, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,9 +6,9 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { TimeAgo } from "@/components/ui/misc";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { imageWithTag } from "@/lib/preview-image";
-import { deployImagePreview, deployPullRequestPreview, listOpenPullRequests } from "@/server/actions/services";
+import { deployImagePreview, deployPullRequestPreview, listOpenPullRequests } from "@/actions/services";
 
 type OpenPr = {
   number: number;

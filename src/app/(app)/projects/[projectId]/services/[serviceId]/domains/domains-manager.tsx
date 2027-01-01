@@ -1,8 +1,6 @@
-"use client";
-
 import { type DnsProvider, dnsProviders } from "@/lib/dns-providers";
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight, Cloud, Globe, Lock, LockOpen, MoreHorizontal, Pencil, Plus, RefreshCw, Star, Trash2, CornerDownRight, TriangleAlert, Users, Waypoints } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, CardHeader, CopyButton, EmptyState } from "@/components/ui/misc";
@@ -30,9 +28,9 @@ import {
   setDomainRoute,
   setPrimaryDomain,
   updateDomain,
-} from "@/server/actions/services";
-import { findCloudflareZone, refreshTunnels } from "@/server/actions/integrations";
-import { checkDomainOwnership } from "@/server/actions/verified-domains";
+} from "@/actions/services";
+import { findCloudflareZone, refreshTunnels } from "@/actions/integrations";
+import { checkDomainOwnership } from "@/actions/verified-domains";
 import { DomainProof } from "@/components/domain-proof";
 import useSWR from "swr";
 import { relativeRecordName } from "@/lib/dns-name";
@@ -40,8 +38,8 @@ import { cn } from "@/lib/utils";
 import { useCan } from "@/components/permissions";
 import { cannotMessage } from "@/lib/permissions";
 import { useDebounced } from "@/hooks/use-client";
-import { setMainServer } from "@/server/actions/main-server";
-import { type EntryDomain, type EntryServer, entryPlan, entryProblem } from "@/server/services/entry-plan";
+import { setMainServer } from "@/actions/main-server";
+import { type EntryDomain, type EntryServer, entryPlan, entryProblem } from "@/lib/entry-plan";
 import { ApartNotice, EntryPlanNotice, EntryServerOption, entryWays, MainServerDialog, reportMainServer } from "../main-server";
 
 type DomainRow = {

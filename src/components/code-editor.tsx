@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import CodeMirror, { type Extension } from "@uiw/react-codemirror";
 import { EditorView } from "@codemirror/view";

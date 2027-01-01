@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import * as React from "react";
 import useSWRInfinite from "swr/infinite";

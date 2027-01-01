@@ -1,9 +1,7 @@
-"use client";
-
 import { MessageSquare } from "lucide-react";
 import { useCan } from "@/components/permissions";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { askAgent } from "./handoff";
 
 /** Opens a new chat with this question about the page it is on. */

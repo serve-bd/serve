@@ -1,10 +1,8 @@
-"use client";
-
 import { toast } from "@/components/ui/toast";
 import * as React from "react";
 import { useDeleteGuard } from "@/app/(app)/account/confirm-identity";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/misc";
@@ -15,7 +13,7 @@ import { SwitchRow } from "@/components/ui/switch";
 import { ColorPicker } from "@/components/color-picker";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { deleteEnvironment, deleteProject, redeployEnvironment, saveSharedVars, updateProject } from "@/server/actions/projects";
+import { deleteEnvironment, deleteProject, redeployEnvironment, saveSharedVars, updateProject } from "@/actions/projects";
 import { parseEnv } from "@/lib/env";
 
 export type ProjectSettingsSection = "general" | "variables" | "environments";

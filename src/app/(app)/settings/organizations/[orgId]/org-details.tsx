@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Building2, ChevronLeft, Info, MoreHorizontal, Pencil, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
@@ -14,7 +12,7 @@ import { Select } from "@/components/ui/select";
 import { UsageBars } from "@/components/usage-bars";
 import { useAction } from "@/hooks/use-action";
 import { hasAnyLimit, limitCatalog } from "@/lib/limits";
-import { addUserToOrganization, removeOrganizationMember, setOrganizationMemberRole } from "@/server/actions/instance-members";
+import { addUserToOrganization, removeOrganizationMember, setOrganizationMemberRole } from "@/actions/instance-members";
 import { LimitsDialog, LimitSummary, type Org, type Server } from "../org-limits";
 
 type Role = { id: string; name: string; description: string | null };

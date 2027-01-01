@@ -1,5 +1,3 @@
-"use client";
-
 import "@xyflow/react/dist/base.css";
 import * as React from "react";
 import {
@@ -25,22 +23,22 @@ import {
   ViewportPortal,
 } from "@xyflow/react";
 import { AlertTriangle, ArrowUpRight, Captions, CaptionsOff, Folder, HardDrive, LayoutGrid, Maximize2, Minimize2, Minus, Plus, Scan, Server as ServerIcon } from "lucide-react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { engineColors, ServiceIcon } from "@/components/service-icon";
 import { StatusLabel } from "@/components/ui/status";
 import { WaitingMark } from "./waiting-mark";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { resetCanvasLayout, saveCanvasPositions } from "@/server/actions/projects";
-import type { ServiceCardData } from "@/server/project-data";
-import type { KeptData } from "@/server/services/kept-data";
+import { resetCanvasLayout, saveCanvasPositions } from "@/actions/projects";
+import type { ServiceCardData } from "@/lib/api-types";
+import type { KeptData } from "@/lib/api-types";
 import { cn, formatBytes } from "@/lib/utils";
 import { CANVAS_FIT, useCanvasFullscreen } from "@/hooks/use-canvas-fullscreen";
 import { autoLayout, CARD_H, CARD_W, cardHeight, FRAME_PAD, FRAME_TOP, keptLayout, type Pos, VOLUME_LINE_H, VOLUME_LINES } from "@/lib/canvas-layout";
 import { TimeAgo } from "@/components/ui/misc";
 import { KeptIcon, KeptMenu, keptLabel, useKeptActions } from "./kept-data";
-import type { CardCopy } from "@/server/services/card-spread";
+import type { CardCopy } from "@/lib/api-types";
 import { useCollapsed } from "./services/[serviceId]/variables/replica-vars";
 
 /** A service's card, or (copy) the same app on another of its servers. */

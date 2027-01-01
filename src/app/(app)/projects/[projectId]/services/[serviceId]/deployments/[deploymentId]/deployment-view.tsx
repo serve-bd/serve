@@ -1,19 +1,17 @@
-"use client";
-
 import { toast } from "@/components/ui/toast";
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { AlertTriangle, ArrowLeft, Ban, Check, Clock, Hourglass, Container, GitBranch, GitCommitHorizontal, Play, RefreshCw, RotateCcw, Server, Upload, User } from "lucide-react";
-import type { DeploymentTarget } from "@/server/services/types";
+import type { DeploymentTarget } from "@/lib/service-types";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, TimeAgo, Copyable } from "@/components/ui/misc";
 import { StatusLabel } from "@/components/ui/status";
 import { LogViewer, type LogLine } from "@/components/log-viewer";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { cancelDeployment, forceStartDeployment, redeployDeployment, rollbackTo } from "@/server/actions/services";
-import { approveDeployment, rejectDeployment } from "@/server/actions/deploy-rules";
+import { cancelDeployment, forceStartDeployment, redeployDeployment, rollbackTo } from "@/actions/services";
+import { approveDeployment, rejectDeployment } from "@/actions/deploy-rules";
 import { commitUrl } from "@/lib/repo-url";
 import { formatBytes, formatDuration } from "@/lib/utils";
 import { triggerText } from "@/lib/labels";

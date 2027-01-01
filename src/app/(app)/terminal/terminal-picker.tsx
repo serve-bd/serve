@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Check, ChevronRight, ChevronsUpDown, Search, Server, SquareTerminal } from "lucide-react";
 import { Menu, MenuContent, MenuLabel, MenuLinkItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { ServiceIcon } from "@/components/service-icon";

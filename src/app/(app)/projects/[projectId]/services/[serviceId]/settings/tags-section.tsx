@@ -1,11 +1,9 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/hooks/use-action";
-import { saveServiceTags } from "@/server/actions/tags";
+import { saveServiceTags } from "@/actions/tags";
 import { TAG_NAME_RE, tagColorClass } from "@/lib/tags";
 import { cn } from "@/lib/utils";
 import { Section } from "./section";

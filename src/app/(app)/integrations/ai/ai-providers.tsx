@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BrainCircuit, ListChecks, MessageSquare, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import useSWR from "swr";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
@@ -17,7 +15,8 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
 import { AI_KINDS, type AiKind, type AiModel, aiKindLabel, formatCost, formatTokens, ownAddress } from "@/lib/ai";
-import { addAiProvider, type aiSettingsProps, availableAiModels, deleteAiProvider, saveAiSettings, setAiModels, setAiProviderEnabled, updateAiProvider } from "@/server/actions/ai";
+import { addAiProvider, availableAiModels, deleteAiProvider, saveAiSettings, setAiModels, setAiProviderEnabled, updateAiProvider } from "@/actions/ai";
+import type { aiSettingsProps } from "@/lib/api-types";
 
 type Props = Awaited<ReturnType<typeof aiSettingsProps>>;
 type Provider = Props["providers"][number];

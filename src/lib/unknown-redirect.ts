@@ -23,6 +23,3 @@ export function redirectUrlError(value: string): string | null {
   if (url.username || url.password) return "Remove the user name and password from the URL";
   return null;
 }
-
-/** The URL when it is safe to write into proxy config, else null. */
-export const safeRedirectUrl = (value?: string | null) => (value && !redirectUrlError(value) ? value : null);

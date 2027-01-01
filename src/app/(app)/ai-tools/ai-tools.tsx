@@ -1,14 +1,12 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, BookOpen, Bot, Unplug } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, CardHeader, CopyButton, CopyField, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
-import { revokeApiToken } from "@/server/actions/org";
+import { revokeApiToken } from "@/actions/org";
 import { TOKEN_PRESETS } from "@/lib/api-scopes";
 import { cn } from "@/lib/utils";
 

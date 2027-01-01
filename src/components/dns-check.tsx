@@ -1,9 +1,7 @@
-"use client";
-
 import * as React from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { checkDns } from "@/server/actions/server";
+import { checkDns } from "@/actions/server";
 
 /** Resolves a hostname and says whether it points to the given server IP. */
 export function DnsCheck({ host, serverIp }: { host: string; serverIp: string | null }) {

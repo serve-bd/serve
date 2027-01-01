@@ -1,5 +1,3 @@
-"use client";
-
 import { AlertTriangle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ADMIN_GRANT_INFO, isTokenGrant, TOKEN_PRESETS, type TokenGrant } from "@/lib/api-scopes";

@@ -1,0 +1,12 @@
+SET SESSION sql_mode = '';
+SELECT CONCAT('database ', SCHEMA_NAME) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema');
+SELECT CONCAT(LOWER(TABLE_TYPE), ' ', TABLE_SCHEMA, '.', TABLE_NAME) FROM information_schema.TABLES WHERE TABLE_SCHEMA NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema');
+SELECT CONCAT(LOWER(ROUTINE_TYPE), ' ', ROUTINE_SCHEMA, '.', ROUTINE_NAME) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema');
+SELECT CONCAT('trigger ', TRIGGER_SCHEMA, '.', TRIGGER_NAME) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema');
+SELECT CONCAT('event ', EVENT_SCHEMA, '.', EVENT_NAME) FROM information_schema.EVENTS WHERE EVENT_SCHEMA NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema');
+SELECT CONCAT('user ', User, '@', Host, ' ', plugin, ' ', LEFT(SHA2(COALESCE(authentication_string, ''), 256), 8)) FROM mysql.user WHERE User NOT IN ('mysql.sys', 'mysql.session', 'mysql.infoschema', 'mariadb.sys', 'PUBLIC');
+SELECT DISTINCT CONCAT('sign-in plugin ', plugin) FROM mysql.user WHERE User NOT IN ('mysql.sys', 'mysql.session', 'mysql.infoschema', 'mariadb.sys', 'PUBLIC') AND CONVERT(plugin USING utf8mb4) COLLATE utf8mb4_bin IN (SELECT CONVERT(PLUGIN_NAME USING utf8mb4) COLLATE utf8mb4_bin FROM information_schema.PLUGINS WHERE PLUGIN_STATUS = 'ACTIVE');
+SELECT CONCAT('database rights ', COUNT(*)) FROM mysql.db WHERE User NOT IN ('mysql.sys', 'mysql.session', 'mysql.infoschema', 'mariadb.sys', 'PUBLIC');
+SELECT CONCAT('table rights ', COUNT(*)) FROM mysql.tables_priv WHERE User NOT IN ('mysql.sys', 'mysql.session', 'mysql.infoschema', 'mariadb.sys', 'PUBLIC');
+SELECT CONCAT('column rights ', COUNT(*)) FROM mysql.columns_priv WHERE User NOT IN ('mysql.sys', 'mysql.session', 'mysql.infoschema', 'mariadb.sys', 'PUBLIC');
+SELECT CONCAT('routine rights ', COUNT(*)) FROM mysql.procs_priv WHERE User NOT IN ('mysql.sys', 'mysql.session', 'mysql.infoschema', 'mariadb.sys', 'PUBLIC');

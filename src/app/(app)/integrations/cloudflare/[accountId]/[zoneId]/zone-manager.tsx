@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Cloud, CloudOff, Pencil, Plus, Search, Trash2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +10,7 @@ import { Switch, SwitchRow } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { deleteDnsRecord, purgeZoneCache, setZoneAlwaysHttps, setZoneSsl, upsertDnsRecord } from "@/server/actions/integrations";
+import { deleteDnsRecord, purgeZoneCache, setZoneAlwaysHttps, setZoneSsl, upsertDnsRecord } from "@/actions/integrations";
 import { cn } from "@/lib/utils";
 
 type Rec = { id: string; type: string; name: string; content: string; proxied: boolean; proxiable: boolean; ttl: number; comment: string | null; priority: number | null };

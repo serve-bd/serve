@@ -1,0 +1,442 @@
+[
+ {
+  "name": "list_projects",
+  "title": "List projects",
+  "description": "Projects the token may reach, with their ids.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {}
+  },
+  "annotations": {
+   "title": "List projects",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "list_services",
+  "title": "List services",
+  "description": "Services with their id, type, status, project and environment. Filter by project, environment or type (app, database, compose).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "projectId": {
+     "type": "string"
+    },
+    "environmentId": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "app",
+      "database",
+      "compose"
+     ]
+    }
+   }
+  },
+  "annotations": {
+   "title": "List services",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "get_service",
+  "title": "Get a service",
+  "description": "One service: its source, status, domains, resources and current deployment.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    }
+   },
+   "required": [
+    "serviceId"
+   ]
+  },
+  "annotations": {
+   "title": "Get a service",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "deploy_service",
+  "title": "Deploy a service",
+  "description": "Deploys the latest commit or image. Answers with the deploymentId: follow it with deployment_logs.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    },
+    "noCache": {
+     "description": "Build without the build cache",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "serviceId"
+   ]
+  },
+  "annotations": {
+   "title": "Deploy a service",
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "list_deployments",
+  "title": "List deployments",
+  "description": "Deployments of a service, newest first, with status, commit and error.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    }
+   },
+   "required": [
+    "serviceId"
+   ]
+  },
+  "annotations": {
+   "title": "List deployments",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "deployment_logs",
+  "title": "Deployment logs",
+  "description": "The build and deploy log of a deployment, with its status. To follow one still running, call again with the offset from the previous answer: only newer text comes back.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "deploymentId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The deployment's id"
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "deploymentId"
+   ]
+  },
+  "annotations": {
+   "title": "Deployment logs",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "service_logs",
+  "title": "App logs",
+  "description": "The last lines each running container of a service wrote (tail 10 to 5000, default 200). since (RFC 3339 or Unix seconds) gives only newer lines.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    },
+    "tail": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 5000
+    },
+    "since": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "serviceId"
+   ]
+  },
+  "annotations": {
+   "title": "App logs",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "removed_container_logs",
+  "title": "Logs of removed containers",
+  "description": "The last lines of containers a deploy replaced, or that failed to start and were removed. Lists them newest first with their exit code, and gives the lines of one: container (an id from the list), or the newest.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    },
+    "container": {
+     "type": "string"
+    },
+    "tail": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 2000
+    }
+   },
+   "required": [
+    "serviceId"
+   ]
+  },
+  "annotations": {
+   "title": "Logs of removed containers",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "image_scan",
+  "title": "Security holes in the images",
+  "description": "Known security holes in the images a service runs, worst first, with the package versions that fix them.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    }
+   },
+   "required": [
+    "serviceId"
+   ]
+  },
+  "annotations": {
+   "title": "Security holes in the images",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "run_command",
+  "title": "Run a command in a service",
+  "description": "Runs a shell command (sh -c) in a running container of a service, waits for it and gives its exit code and the end of its output. For migrations, one-off scripts and looking around. It can change or delete data. Nobody can answer a prompt: pass flags like --yes. The command is stopped at the timeout. target picks one compose service or container; without it the first one runs it.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    },
+    "command": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000,
+     "description": "Like: npx prisma migrate deploy"
+    },
+    "target": {
+     "description": "A compose service or container name",
+     "type": "string"
+    },
+    "timeoutSeconds": {
+     "description": "50 when left out. Your own tool may give up after 60 seconds",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 900
+    }
+   },
+   "required": [
+    "serviceId",
+    "command"
+   ]
+  },
+  "annotations": {
+   "title": "Run a command in a service",
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "control_service",
+  "title": "Start, stop or restart a service",
+  "description": "Stop takes the service offline until it is started again. Its data stays.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "serviceId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The service's id"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "start",
+      "stop",
+      "restart"
+     ]
+    }
+   },
+   "required": [
+    "serviceId",
+    "action"
+   ]
+  },
+  "annotations": {
+   "title": "Start, stop or restart a service",
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "search_api",
+  "title": "Search the Serve API",
+  "description": "Finds Serve API operations by words (like 'domain', 'backup restore', 'variables'): method, path, what it does, the permissions it needs and its query and body schemas. Use it for anything the other tools do not cover, then run the operation with call_api. Without words, lists the groups.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "query": {
+     "description": "Words to look for",
+     "type": "string"
+    }
+   }
+  },
+  "annotations": {
+   "title": "Search the Serve API",
+   "readOnlyHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "call_api",
+  "title": "Call the Serve API",
+  "description": "Runs one Serve API operation, as search_api lists it. path is the operation's path with its {placeholders} filled in, like /services/abc123/domains. It may change or delete things: check with search_api what it does first. Operations that send or return files (uploads, downloads) need file_link instead. A live stream (an open shell's output) is read for a few seconds.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "method": {
+     "type": "string",
+     "enum": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+     ]
+    },
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Like /services/abc123/domains"
+    },
+    "query": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {
+      "type": [
+       "string",
+       "number",
+       "boolean"
+      ]
+     }
+    },
+    "body": {
+     "description": "The JSON body, for operations that take one"
+    },
+    "offset": {
+     "description": "A GET answer that was cut: where to go on reading, as the cut answer says",
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "method",
+    "path"
+   ]
+  },
+  "annotations": {
+   "title": "Call the Serve API",
+   "destructiveHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "file_link",
+  "title": "Link to send or get a file",
+  "description": "For API operations that take or give a file, which MCP cannot carry: deploying a folder (POST /services/{serviceId}/deploy/upload with a .tar.gz), uploading or downloading files of a service or server, importing or downloading a backup. Answers with a one-time link for that one request, valid 10 minutes, and a curl command to run it: the link carries the permission, so curl needs no token.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "method": {
+     "type": "string",
+     "enum": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+     ]
+    },
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The operation's path, placeholders filled in"
+    },
+    "query": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {
+      "type": [
+       "string",
+       "number",
+       "boolean"
+      ]
+     }
+    }
+   },
+   "required": [
+    "method",
+    "path"
+   ]
+  },
+  "annotations": {
+   "title": "Link to send or get a file",
+   "destructiveHint": true,
+   "openWorldHint": false
+  }
+ }
+]

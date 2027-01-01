@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { FileCode, GitBranch, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +11,7 @@ import { TokenAccess } from "@/components/token-access";
 import { useAction } from "@/hooks/use-action";
 import { normalizeGrants, type TokenGrant } from "@/lib/api-scopes";
 import { CI_PROVIDERS, type CiProvider, ciRepository, ciWorkflow } from "@/lib/ci-login";
-import { createCiTrust, deleteCiTrust } from "@/server/actions/org";
+import { createCiTrust, deleteCiTrust } from "@/actions/org";
 import { GrantBadges, type Project } from "./tokens-view";
 
 export type CiTrustRow = {

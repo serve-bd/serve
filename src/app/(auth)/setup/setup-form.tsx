@@ -1,13 +1,11 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { AuthCard, AuthError } from "../_components/auth-card";
 import { PasswordInput } from "../_components/password-input";
-import { setupInstance } from "@/server/actions/auth";
+import { setupInstance } from "@/actions/auth";
 
 export function SetupForm() {
   const router = useRouter();

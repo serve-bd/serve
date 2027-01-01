@@ -1,14 +1,12 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CheckCircle2 } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { PermissionList, ProjectPicker } from "@/components/token-access";
 import { EXPIRY_OPTIONS, TOKEN_PRESETS, type TokenGrant } from "@/lib/api-scopes";
-import { approveOAuth, denyOAuth } from "@/server/actions/oauth";
+import { approveOAuth, denyOAuth } from "@/actions/oauth";
 import { cn } from "@/lib/utils";
 
 type Organization = { id: string; name: string; allowed: TokenGrant[]; limitedToProjects: boolean; projects: { id: string; name: string }[] };

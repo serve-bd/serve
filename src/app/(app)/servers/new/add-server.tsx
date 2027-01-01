@@ -1,9 +1,7 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { ArrowLeft, ArrowRight, Cable, Check, CheckCircle2, Download, Globe, KeyRound, Loader2, Network, Plus, RotateCw, Server, TriangleAlert, XCircle } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/misc";
@@ -13,15 +11,15 @@ import { MaskedInput } from "@/components/ui/masked-input";
 import { LogViewer } from "@/components/log-viewer";
 import { type KeyKind, KeyKindField } from "@/components/ssh-key-kind";
 import { SshPublicKey } from "@/components/ssh-public-key";
-import { createPrivateKey, createServer, updateServer, validateServer } from "@/server/actions/servers";
-import { createTunnelServer, newJoinCommand } from "@/server/actions/tunnel";
+import { createPrivateKey, createServer, updateServer, validateServer } from "@/actions/servers";
+import { createTunnelServer, newJoinCommand } from "@/actions/tunnel";
 import { useNow } from "@/hooks/use-client";
 import { JoinCommand } from "@/components/tunnel-join";
 import { TailscaleJoinCommand } from "@/components/tailscale-join";
 import { Select } from "@/components/ui/select";
-import { createTailscaleServer, tailscaleJoinCommand } from "@/server/actions/tailscale";
-import { getServerProgress } from "@/server/actions/servers-ui";
-import type { ServerStatus } from "@/server/db/schema";
+import { createTailscaleServer, tailscaleJoinCommand } from "@/actions/tailscale";
+import { getServerProgress } from "@/actions/servers-ui";
+import type { ServerStatus } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 type Key = { id: string; name: string; publicKey: string; fingerprint: string };

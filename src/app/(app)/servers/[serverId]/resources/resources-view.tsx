@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import useSWR from "swr";
 import { Box, Boxes, Copy as CopyIcon, FolderInput, HardDrive, Layers, MoreHorizontal, Network, Play, RotateCw, Search, Square } from "lucide-react";
 import { Badge, Card, EmptyState, TimeAgo } from "@/components/ui/misc";
@@ -10,9 +8,9 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { MoveContainerDialog } from "./move-container-dialog";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { controlUnmanagedContainer } from "@/server/actions/server-resources";
+import { controlUnmanagedContainer } from "@/actions/server-resources";
 import { cn, formatBytes } from "@/lib/utils";
-import type { ContainerKind, ContainerRow } from "@/server/servers/resources";
+import type { ContainerKind, ContainerRow } from "@/lib/api-types";
 
 type Filter = "all" | "serve" | "unmanaged";
 type Stats = Record<string, { cpu: number; memory: number; memoryLimit: number | null }>;

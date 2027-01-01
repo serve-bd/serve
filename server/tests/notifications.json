@@ -1,0 +1,6076 @@
+[
+  {
+    "kind": "slack",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "text": "⚠️ web <failed> & stopped",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "⚠️ *web &lt;failed&gt; &amp; stopped*\nIt did not start.\nLook at the logs."
+                }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Project*\nShop"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Environment*\nproduction"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Service*\nweb"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Server*\nmain"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Commit*\n0123456 Fix it"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Branch*\nmain"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Trigger*\nGit push"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Ran for*\n1m 15s"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Running*\nThe previous version keeps running"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Size*\n1.5 KB"
+                  }
+                ]
+              },
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "```first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end```"
+                }
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Open in My Cloud"
+                    },
+                    "url": "https://serve.test/projects/p?a=1&b=2"
+                  }
+                ]
+              },
+              {
+                "type": "context",
+                "elements": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "Deployment failed · Shop / production / web · <https://serve.test/projects/p?a=1&b=2|Open in My Cloud>"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "slack",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "text": "✅ web is back",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "✅ *web is back*\nIt did not start.\nLook at the logs."
+                }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Project*\nShop"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Environment*\nproduction"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Service*\nweb"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Server*\nmain"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Down for*\n1h 1m"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Domains*\na.test, b.test"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Expires*\nFri, 01 Jan 2027"
+                  }
+                ]
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Open in My Cloud"
+                    },
+                    "url": "https://serve.test/projects/p?a=1&b=2"
+                  }
+                ]
+              },
+              {
+                "type": "context",
+                "elements": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "Deployment failed · Shop / production / web · <https://serve.test/projects/p?a=1&b=2|Open in My Cloud>"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "slack",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "text": "✅ Done",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "✅ *Done*"
+                }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Server*\nmain"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Image*\nnginx"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Offsite copy*\nuploaded"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Disk used*\n91%, 40% after cleanup"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Freed*\n4.7 GB"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Usage*\n1 of 2 projects"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Version*\n1 → 2"
+                  }
+                ]
+              },
+              {
+                "type": "context",
+                "elements": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "Deployment failed · main"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "slack",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "text": "🚨 web <failed> & stopped",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "🚨 *web &lt;failed&gt; &amp; stopped*\nIt did not start.\nLook at the logs."
+                }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Project*\nShop"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Environment*\nproduction"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Service*\nweb"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Running*\nNothing: the service is down"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*File*\na.dump"
+                  }
+                ]
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Open in My Cloud"
+                    },
+                    "url": "https://serve.test/projects/p?a=1&b=2"
+                  }
+                ]
+              },
+              {
+                "type": "context",
+                "elements": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "Deployment failed · Shop / production / web · <https://serve.test/projects/p?a=1&b=2|Open in My Cloud>"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "discord",
+    "config": {
+      "webhookUrl": "https://hooks.test/x",
+      "username": "bot"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "username": "bot",
+            "allowed_mentions": {
+              "parse": []
+            },
+            "embeds": [
+              {
+                "author": {
+                  "name": "My Cloud · Deployment failed"
+                },
+                "title": "⚠️ web <failed> & stopped",
+                "description": "It did not start.\nLook at the logs.\n\n[Open in My Cloud](https://serve.test/projects/p?a=1&b=2)",
+                "url": "https://serve.test/projects/p?a=1&b=2",
+                "color": 16096779,
+                "fields": [
+                  {
+                    "name": "Project",
+                    "value": "Shop",
+                    "inline": true
+                  },
+                  {
+                    "name": "Environment",
+                    "value": "production",
+                    "inline": true
+                  },
+                  {
+                    "name": "Service",
+                    "value": "web",
+                    "inline": true
+                  },
+                  {
+                    "name": "Server",
+                    "value": "main",
+                    "inline": true
+                  },
+                  {
+                    "name": "Commit",
+                    "value": "0123456 Fix it",
+                    "inline": true
+                  },
+                  {
+                    "name": "Branch",
+                    "value": "main",
+                    "inline": true
+                  },
+                  {
+                    "name": "Trigger",
+                    "value": "Git push",
+                    "inline": true
+                  },
+                  {
+                    "name": "Ran for",
+                    "value": "1m 15s",
+                    "inline": true
+                  },
+                  {
+                    "name": "Running",
+                    "value": "The previous version keeps running",
+                    "inline": true
+                  },
+                  {
+                    "name": "Size",
+                    "value": "1.5 KB",
+                    "inline": true
+                  },
+                  {
+                    "name": "Exit code",
+                    "value": "0",
+                    "inline": true
+                  },
+                  {
+                    "name": "Error",
+                    "value": "```\n…xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ˋˋˋend\n```",
+                    "inline": false
+                  }
+                ],
+                "timestamp": "2026-12-31T10:00:00.000Z",
+                "footer": {
+                  "text": "Shop / production / web"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "discord",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "allowed_mentions": {
+              "parse": []
+            },
+            "embeds": [
+              {
+                "author": {
+                  "name": "My Cloud · Deployment failed"
+                },
+                "title": "✅ web is back",
+                "description": "It did not start.\nLook at the logs.\n\n[Open in My Cloud](https://serve.test/projects/p?a=1&b=2)",
+                "url": "https://serve.test/projects/p?a=1&b=2",
+                "color": 2278750,
+                "fields": [
+                  {
+                    "name": "Project",
+                    "value": "Shop",
+                    "inline": true
+                  },
+                  {
+                    "name": "Environment",
+                    "value": "production",
+                    "inline": true
+                  },
+                  {
+                    "name": "Service",
+                    "value": "web",
+                    "inline": true
+                  },
+                  {
+                    "name": "Server",
+                    "value": "main",
+                    "inline": true
+                  },
+                  {
+                    "name": "Down for",
+                    "value": "1h 1m",
+                    "inline": true
+                  },
+                  {
+                    "name": "Domains",
+                    "value": "a.test, b.test",
+                    "inline": true
+                  },
+                  {
+                    "name": "Expires",
+                    "value": "Fri, 01 Jan 2027",
+                    "inline": true
+                  }
+                ],
+                "timestamp": "2026-12-31T10:00:00.000Z",
+                "footer": {
+                  "text": "Shop / production / web"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "discord",
+    "config": {
+      "webhookUrl": "https://hooks.test/x",
+      "username": "bot"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "username": "bot",
+            "allowed_mentions": {
+              "parse": []
+            },
+            "embeds": [
+              {
+                "author": {
+                  "name": "My Cloud · Deployment failed"
+                },
+                "title": "✅ Done",
+                "color": 2278750,
+                "fields": [
+                  {
+                    "name": "Server",
+                    "value": "main",
+                    "inline": true
+                  },
+                  {
+                    "name": "Image",
+                    "value": "nginx",
+                    "inline": true
+                  },
+                  {
+                    "name": "Offsite copy",
+                    "value": "uploaded",
+                    "inline": true
+                  },
+                  {
+                    "name": "Disk used",
+                    "value": "91%, 40% after cleanup",
+                    "inline": true
+                  },
+                  {
+                    "name": "Freed",
+                    "value": "4.7 GB",
+                    "inline": true
+                  },
+                  {
+                    "name": "Usage",
+                    "value": "1 of 2 projects",
+                    "inline": true
+                  },
+                  {
+                    "name": "Version",
+                    "value": "1 → 2",
+                    "inline": true
+                  }
+                ],
+                "timestamp": "2026-12-31T10:00:00.000Z",
+                "footer": {
+                  "text": "main"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "discord",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "allowed_mentions": {
+              "parse": []
+            },
+            "embeds": [
+              {
+                "author": {
+                  "name": "My Cloud · Deployment failed"
+                },
+                "title": "🚨 web <failed> & stopped",
+                "description": "It did not start.\nLook at the logs.\n\n[Open in My Cloud](https://serve.test/projects/p?a=1&b=2)",
+                "url": "https://serve.test/projects/p?a=1&b=2",
+                "color": 15680580,
+                "fields": [
+                  {
+                    "name": "Project",
+                    "value": "Shop",
+                    "inline": true
+                  },
+                  {
+                    "name": "Environment",
+                    "value": "production",
+                    "inline": true
+                  },
+                  {
+                    "name": "Service",
+                    "value": "web",
+                    "inline": true
+                  },
+                  {
+                    "name": "Running",
+                    "value": "Nothing: the service is down",
+                    "inline": true
+                  },
+                  {
+                    "name": "File",
+                    "value": "a.dump",
+                    "inline": true
+                  }
+                ],
+                "timestamp": "2026-12-31T10:00:00.000Z",
+                "footer": {
+                  "text": "Shop / production / web"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "teams",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "contentUrl": null,
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "size": "Medium",
+                      "weight": "Bolder",
+                      "wrap": true,
+                      "text": "⚠️ web <failed> & stopped",
+                      "color": "Attention"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "text": "It did not start.\nLook at the logs."
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project",
+                          "value": "Shop"
+                        },
+                        {
+                          "title": "Environment",
+                          "value": "production"
+                        },
+                        {
+                          "title": "Service",
+                          "value": "web"
+                        },
+                        {
+                          "title": "Server",
+                          "value": "main"
+                        },
+                        {
+                          "title": "Commit",
+                          "value": "0123456 Fix it"
+                        },
+                        {
+                          "title": "Branch",
+                          "value": "main"
+                        },
+                        {
+                          "title": "Trigger",
+                          "value": "Git push"
+                        },
+                        {
+                          "title": "Ran for",
+                          "value": "1m 15s"
+                        },
+                        {
+                          "title": "Running",
+                          "value": "The previous version keeps running"
+                        },
+                        {
+                          "title": "Size",
+                          "value": "1.5 KB"
+                        },
+                        {
+                          "title": "Exit code",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "fontType": "Monospace",
+                      "size": "Small",
+                      "text": "…xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "isSubtle": true,
+                      "spacing": "Small",
+                      "text": "Deployment failed · Shop / production / web"
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "Open in My Cloud",
+                      "url": "https://serve.test/projects/p?a=1&b=2"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "teams",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "contentUrl": null,
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "size": "Medium",
+                      "weight": "Bolder",
+                      "wrap": true,
+                      "text": "✅ web is back",
+                      "color": "Good"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "text": "It did not start.\nLook at the logs."
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project",
+                          "value": "Shop"
+                        },
+                        {
+                          "title": "Environment",
+                          "value": "production"
+                        },
+                        {
+                          "title": "Service",
+                          "value": "web"
+                        },
+                        {
+                          "title": "Server",
+                          "value": "main"
+                        },
+                        {
+                          "title": "Down for",
+                          "value": "1h 1m"
+                        },
+                        {
+                          "title": "Domains",
+                          "value": "a.test, b.test"
+                        },
+                        {
+                          "title": "Expires",
+                          "value": "Fri, 01 Jan 2027"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "isSubtle": true,
+                      "spacing": "Small",
+                      "text": "Deployment failed · Shop / production / web"
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "Open in My Cloud",
+                      "url": "https://serve.test/projects/p?a=1&b=2"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "teams",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "contentUrl": null,
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "size": "Medium",
+                      "weight": "Bolder",
+                      "wrap": true,
+                      "text": "✅ Done",
+                      "color": "Good"
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Server",
+                          "value": "main"
+                        },
+                        {
+                          "title": "Image",
+                          "value": "nginx"
+                        },
+                        {
+                          "title": "Offsite copy",
+                          "value": "uploaded"
+                        },
+                        {
+                          "title": "Disk used",
+                          "value": "91%, 40% after cleanup"
+                        },
+                        {
+                          "title": "Freed",
+                          "value": "4.7 GB"
+                        },
+                        {
+                          "title": "Usage",
+                          "value": "1 of 2 projects"
+                        },
+                        {
+                          "title": "Version",
+                          "value": "1 → 2"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "isSubtle": true,
+                      "spacing": "Small",
+                      "text": "Deployment failed · main"
+                    }
+                  ],
+                  "actions": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "teams",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "contentUrl": null,
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "size": "Medium",
+                      "weight": "Bolder",
+                      "wrap": true,
+                      "text": "🚨 web <failed> & stopped",
+                      "color": "Attention"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "text": "It did not start.\nLook at the logs."
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project",
+                          "value": "Shop"
+                        },
+                        {
+                          "title": "Environment",
+                          "value": "production"
+                        },
+                        {
+                          "title": "Service",
+                          "value": "web"
+                        },
+                        {
+                          "title": "Running",
+                          "value": "Nothing: the service is down"
+                        },
+                        {
+                          "title": "File",
+                          "value": "a.dump"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TextBlock",
+                      "wrap": true,
+                      "isSubtle": true,
+                      "spacing": "Small",
+                      "text": "Deployment failed · Shop / production / web"
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "Open in My Cloud",
+                      "url": "https://serve.test/projects/p?a=1&b=2"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "googlechat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json; charset=UTF-8"
+          },
+          "trusted": false,
+          "body": {
+            "text": "⚠️ *web <failed> & stopped*\nIt did not start.\nLook at the logs.\n*Project:* Shop\n*Environment:* production\n*Service:* web\n*Server:* main\n*Commit:* 0123456 Fix it\n*Branch:* main\n*Trigger:* Git push\n*Ran for:* 1m 15s\n*Running:* The previous version keeps running\n*Size:* 1.5 KB\n*Exit code:* 0\n```…xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end```\n_Deployment failed · Shop / production / web_\n<https://serve.test/projects/p?a=1&b=2|Open in My Cloud>"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "googlechat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json; charset=UTF-8"
+          },
+          "trusted": false,
+          "body": {
+            "text": "✅ *web is back*\nIt did not start.\nLook at the logs.\n*Project:* Shop\n*Environment:* production\n*Service:* web\n*Server:* main\n*Down for:* 1h 1m\n*Domains:* a.test, b.test\n*Expires:* Fri, 01 Jan 2027\n_Deployment failed · Shop / production / web_\n<https://serve.test/projects/p?a=1&b=2|Open in My Cloud>"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "googlechat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json; charset=UTF-8"
+          },
+          "trusted": false,
+          "body": {
+            "text": "✅ *Done*\n*Server:* main\n*Image:* nginx\n*Offsite copy:* uploaded\n*Disk used:* 91%, 40% after cleanup\n*Freed:* 4.7 GB\n*Usage:* 1 of 2 projects\n*Version:* 1 → 2\n_Deployment failed · main_"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "googlechat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json; charset=UTF-8"
+          },
+          "trusted": false,
+          "body": {
+            "text": "🚨 *web <failed> & stopped*\nIt did not start.\nLook at the logs.\n*Project:* Shop\n*Environment:* production\n*Service:* web\n*Running:* Nothing: the service is down\n*File:* a.dump\n_Deployment failed · Shop / production / web_\n<https://serve.test/projects/p?a=1&b=2|Open in My Cloud>"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "mattermost",
+    "config": {
+      "webhookUrl": "https://hooks.test/x",
+      "channel": "#ops",
+      "username": "bot"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "username": "bot",
+            "channel": "#ops",
+            "text": "⚠️ **web <failed> & stopped**",
+            "attachments": [
+              {
+                "fallback": "web <failed> & stopped",
+                "color": "#f59e0b",
+                "title": "Deployment failed",
+                "title_link": "https://serve.test/projects/p?a=1&b=2",
+                "text": "It did not start.\nLook at the logs.\n```\n…xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end\n```\nShop / production / web",
+                "fields": [
+                  {
+                    "title": "Project",
+                    "value": "Shop",
+                    "short": true
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "production",
+                    "short": true
+                  },
+                  {
+                    "title": "Service",
+                    "value": "web",
+                    "short": true
+                  },
+                  {
+                    "title": "Server",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Commit",
+                    "value": "0123456 Fix it",
+                    "short": true
+                  },
+                  {
+                    "title": "Branch",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Trigger",
+                    "value": "Git push",
+                    "short": true
+                  },
+                  {
+                    "title": "Ran for",
+                    "value": "1m 15s",
+                    "short": true
+                  },
+                  {
+                    "title": "Running",
+                    "value": "The previous version keeps running",
+                    "short": true
+                  },
+                  {
+                    "title": "Size",
+                    "value": "1.5 KB",
+                    "short": true
+                  },
+                  {
+                    "title": "Exit code",
+                    "value": "0",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "mattermost",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "text": "✅ **web is back**",
+            "attachments": [
+              {
+                "fallback": "web is back",
+                "color": "#22c55e",
+                "title": "Deployment failed",
+                "title_link": "https://serve.test/projects/p?a=1&b=2",
+                "text": "It did not start.\nLook at the logs.\nShop / production / web",
+                "fields": [
+                  {
+                    "title": "Project",
+                    "value": "Shop",
+                    "short": true
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "production",
+                    "short": true
+                  },
+                  {
+                    "title": "Service",
+                    "value": "web",
+                    "short": true
+                  },
+                  {
+                    "title": "Server",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Down for",
+                    "value": "1h 1m",
+                    "short": true
+                  },
+                  {
+                    "title": "Domains",
+                    "value": "a.test, b.test",
+                    "short": true
+                  },
+                  {
+                    "title": "Expires",
+                    "value": "Fri, 01 Jan 2027",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "mattermost",
+    "config": {
+      "webhookUrl": "https://hooks.test/x",
+      "channel": "#ops",
+      "username": "bot"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "username": "bot",
+            "channel": "#ops",
+            "text": "✅ **Done**",
+            "attachments": [
+              {
+                "fallback": "Done",
+                "color": "#22c55e",
+                "title": "Deployment failed",
+                "text": "main",
+                "fields": [
+                  {
+                    "title": "Server",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Image",
+                    "value": "nginx",
+                    "short": true
+                  },
+                  {
+                    "title": "Offsite copy",
+                    "value": "uploaded",
+                    "short": true
+                  },
+                  {
+                    "title": "Disk used",
+                    "value": "91%, 40% after cleanup",
+                    "short": true
+                  },
+                  {
+                    "title": "Freed",
+                    "value": "4.7 GB",
+                    "short": true
+                  },
+                  {
+                    "title": "Usage",
+                    "value": "1 of 2 projects",
+                    "short": true
+                  },
+                  {
+                    "title": "Version",
+                    "value": "1 → 2",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "mattermost",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "text": "🚨 **web <failed> & stopped**",
+            "attachments": [
+              {
+                "fallback": "web <failed> & stopped",
+                "color": "#ef4444",
+                "title": "Deployment failed",
+                "title_link": "https://serve.test/projects/p?a=1&b=2",
+                "text": "It did not start.\nLook at the logs.\nShop / production / web",
+                "fields": [
+                  {
+                    "title": "Project",
+                    "value": "Shop",
+                    "short": true
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "production",
+                    "short": true
+                  },
+                  {
+                    "title": "Service",
+                    "value": "web",
+                    "short": true
+                  },
+                  {
+                    "title": "Running",
+                    "value": "Nothing: the service is down",
+                    "short": true
+                  },
+                  {
+                    "title": "File",
+                    "value": "a.dump",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "rocketchat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x",
+      "channel": "#ops"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "alias": "My Cloud",
+            "channel": "#ops",
+            "text": "⚠️ **web <failed> & stopped**",
+            "attachments": [
+              {
+                "fallback": "web <failed> & stopped",
+                "color": "#f59e0b",
+                "title": "Deployment failed",
+                "title_link": "https://serve.test/projects/p?a=1&b=2",
+                "text": "It did not start.\nLook at the logs.\n```\n…xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end\n```\nShop / production / web",
+                "fields": [
+                  {
+                    "title": "Project",
+                    "value": "Shop",
+                    "short": true
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "production",
+                    "short": true
+                  },
+                  {
+                    "title": "Service",
+                    "value": "web",
+                    "short": true
+                  },
+                  {
+                    "title": "Server",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Commit",
+                    "value": "0123456 Fix it",
+                    "short": true
+                  },
+                  {
+                    "title": "Branch",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Trigger",
+                    "value": "Git push",
+                    "short": true
+                  },
+                  {
+                    "title": "Ran for",
+                    "value": "1m 15s",
+                    "short": true
+                  },
+                  {
+                    "title": "Running",
+                    "value": "The previous version keeps running",
+                    "short": true
+                  },
+                  {
+                    "title": "Size",
+                    "value": "1.5 KB",
+                    "short": true
+                  },
+                  {
+                    "title": "Exit code",
+                    "value": "0",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "rocketchat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "alias": "My Cloud",
+            "text": "✅ **web is back**",
+            "attachments": [
+              {
+                "fallback": "web is back",
+                "color": "#22c55e",
+                "title": "Deployment failed",
+                "title_link": "https://serve.test/projects/p?a=1&b=2",
+                "text": "It did not start.\nLook at the logs.\nShop / production / web",
+                "fields": [
+                  {
+                    "title": "Project",
+                    "value": "Shop",
+                    "short": true
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "production",
+                    "short": true
+                  },
+                  {
+                    "title": "Service",
+                    "value": "web",
+                    "short": true
+                  },
+                  {
+                    "title": "Server",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Down for",
+                    "value": "1h 1m",
+                    "short": true
+                  },
+                  {
+                    "title": "Domains",
+                    "value": "a.test, b.test",
+                    "short": true
+                  },
+                  {
+                    "title": "Expires",
+                    "value": "Fri, 01 Jan 2027",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "rocketchat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x",
+      "channel": "#ops"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "alias": "My Cloud",
+            "channel": "#ops",
+            "text": "✅ **Done**",
+            "attachments": [
+              {
+                "fallback": "Done",
+                "color": "#22c55e",
+                "title": "Deployment failed",
+                "text": "main",
+                "fields": [
+                  {
+                    "title": "Server",
+                    "value": "main",
+                    "short": true
+                  },
+                  {
+                    "title": "Image",
+                    "value": "nginx",
+                    "short": true
+                  },
+                  {
+                    "title": "Offsite copy",
+                    "value": "uploaded",
+                    "short": true
+                  },
+                  {
+                    "title": "Disk used",
+                    "value": "91%, 40% after cleanup",
+                    "short": true
+                  },
+                  {
+                    "title": "Freed",
+                    "value": "4.7 GB",
+                    "short": true
+                  },
+                  {
+                    "title": "Usage",
+                    "value": "1 of 2 projects",
+                    "short": true
+                  },
+                  {
+                    "title": "Version",
+                    "value": "1 → 2",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "rocketchat",
+    "config": {
+      "webhookUrl": "https://hooks.test/x"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://hooks.test/x",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": false,
+          "body": {
+            "alias": "My Cloud",
+            "text": "🚨 **web <failed> & stopped**",
+            "attachments": [
+              {
+                "fallback": "web <failed> & stopped",
+                "color": "#ef4444",
+                "title": "Deployment failed",
+                "title_link": "https://serve.test/projects/p?a=1&b=2",
+                "text": "It did not start.\nLook at the logs.\nShop / production / web",
+                "fields": [
+                  {
+                    "title": "Project",
+                    "value": "Shop",
+                    "short": true
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "production",
+                    "short": true
+                  },
+                  {
+                    "title": "Service",
+                    "value": "web",
+                    "short": true
+                  },
+                  {
+                    "title": "Running",
+                    "value": "Nothing: the service is down",
+                    "short": true
+                  },
+                  {
+                    "title": "File",
+                    "value": "a.dump",
+                    "short": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "telegram",
+    "config": {
+      "botToken": "1:abc",
+      "chatId": "-5",
+      "threadId": "7",
+      "threadMap": "deploy=12, deploy.failed=15"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.telegram.org/bot1:abc/sendMessage",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "chat_id": "-5",
+            "message_thread_id": 15,
+            "text": "⚠️ <b>web &lt;failed&gt; &amp; stopped</b>\nIt did not start.\nLook at the logs.\n<b>Project:</b> Shop\n<b>Environment:</b> production\n<b>Service:</b> web\n<b>Server:</b> main\n<b>Commit:</b> 0123456 Fix it\n<b>Branch:</b> main\n<b>Trigger:</b> Git push\n<b>Ran for:</b> 1m 15s\n<b>Running:</b> The previous version keeps running\n<b>Size:</b> 1.5 KB\n<b>Exit code:</b> 0\n<pre>first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end</pre>\n<i>Deployment failed · Shop / production / web</i>\n<a href=\"https://serve.test/projects/p?a=1&amp;b=2\">Open in My Cloud</a>",
+            "parse_mode": "HTML",
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "telegram",
+    "config": {
+      "botToken": "1:abc",
+      "chatId": "-5"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.telegram.org/bot1:abc/sendMessage",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "chat_id": "-5",
+            "text": "✅ <b>web is back</b>\nIt did not start.\nLook at the logs.\n<b>Project:</b> Shop\n<b>Environment:</b> production\n<b>Service:</b> web\n<b>Server:</b> main\n<b>Down for:</b> 1h 1m\n<b>Domains:</b> a.test, b.test\n<b>Expires:</b> Fri, 01 Jan 2027\n<i>Deployment failed · Shop / production / web</i>\n<a href=\"https://serve.test/projects/p?a=1&amp;b=2\">Open in My Cloud</a>",
+            "parse_mode": "HTML",
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "telegram",
+    "config": {
+      "botToken": "1:abc",
+      "chatId": "-5",
+      "threadId": "7",
+      "threadMap": "deploy=12, deploy.failed=15"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.telegram.org/bot1:abc/sendMessage",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "chat_id": "-5",
+            "message_thread_id": 15,
+            "text": "✅ <b>Done</b>\n<b>Server:</b> main\n<b>Image:</b> nginx\n<b>Offsite copy:</b> uploaded\n<b>Disk used:</b> 91%, 40% after cleanup\n<b>Freed:</b> 4.7 GB\n<b>Usage:</b> 1 of 2 projects\n<b>Version:</b> 1 → 2\n<i>Deployment failed · main</i>",
+            "parse_mode": "HTML",
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "telegram",
+    "config": {
+      "botToken": "1:abc",
+      "chatId": "-5"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.telegram.org/bot1:abc/sendMessage",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "chat_id": "-5",
+            "text": "🚨 <b>web &lt;failed&gt; &amp; stopped</b>\nIt did not start.\nLook at the logs.\n<b>Project:</b> Shop\n<b>Environment:</b> production\n<b>Service:</b> web\n<b>Running:</b> Nothing: the service is down\n<b>File:</b> a.dump\n<i>Deployment failed · Shop / production / web</i>\n<a href=\"https://serve.test/projects/p?a=1&amp;b=2\">Open in My Cloud</a>",
+            "parse_mode": "HTML",
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "matrix",
+    "config": {
+      "homeserver": "https://m.test/",
+      "accessToken": "t",
+      "roomId": "!a:m.test"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://m.test/_matrix/client/v3/rooms/!a%3Am.test/send",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer t"
+          },
+          "trusted": false,
+          "body": {
+            "msgtype": "m.text",
+            "body": "⚠️ web <failed> & stopped\nIt did not start.\nLook at the logs.\nProject: Shop\nEnvironment: production\nService: web\nServer: main\nCommit: 0123456 Fix it\nBranch: main\nTrigger: Git push\nRan for: 1m 15s\nRunning: The previous version keeps running\nSize: 1.5 KB\nExit code: 0\nhttps://serve.test/projects/p?a=1&b=2",
+            "format": "org.matrix.custom.html",
+            "formatted_body": "⚠️ <b>web &lt;failed&gt; &amp; stopped</b><br>It did not start.<br>Look at the logs.<br><b>Project:</b> Shop<br><b>Environment:</b> production<br><b>Service:</b> web<br><b>Server:</b> main<br><b>Commit:</b> 0123456 Fix it<br><b>Branch:</b> main<br><b>Trigger:</b> Git push<br><b>Ran for:</b> 1m 15s<br><b>Running:</b> The previous version keeps running<br><b>Size:</b> 1.5 KB<br><b>Exit code:</b> 0<br><pre>…xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end</pre><br><a href=\"https://serve.test/projects/p?a=1&amp;b=2\">Open in My Cloud</a>"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "matrix",
+    "config": {
+      "homeserver": "https://m.test/",
+      "accessToken": "t",
+      "roomId": "!a:m.test"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://m.test/_matrix/client/v3/rooms/!a%3Am.test/send",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer t"
+          },
+          "trusted": false,
+          "body": {
+            "msgtype": "m.notice",
+            "body": "✅ web is back\nIt did not start.\nLook at the logs.\nProject: Shop\nEnvironment: production\nService: web\nServer: main\nDown for: 1h 1m\nDomains: a.test, b.test\nExpires: Fri, 01 Jan 2027\nhttps://serve.test/projects/p?a=1&b=2",
+            "format": "org.matrix.custom.html",
+            "formatted_body": "✅ <b>web is back</b><br>It did not start.<br>Look at the logs.<br><b>Project:</b> Shop<br><b>Environment:</b> production<br><b>Service:</b> web<br><b>Server:</b> main<br><b>Down for:</b> 1h 1m<br><b>Domains:</b> a.test, b.test<br><b>Expires:</b> Fri, 01 Jan 2027<br><a href=\"https://serve.test/projects/p?a=1&amp;b=2\">Open in My Cloud</a>"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "matrix",
+    "config": {
+      "homeserver": "https://m.test/",
+      "accessToken": "t",
+      "roomId": "!a:m.test"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://m.test/_matrix/client/v3/rooms/!a%3Am.test/send",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer t"
+          },
+          "trusted": false,
+          "body": {
+            "msgtype": "m.notice",
+            "body": "✅ Done\nServer: main\nImage: nginx\nOffsite copy: uploaded\nDisk used: 91%, 40% after cleanup\nFreed: 4.7 GB\nUsage: 1 of 2 projects\nVersion: 1 → 2",
+            "format": "org.matrix.custom.html",
+            "formatted_body": "✅ <b>Done</b><br><b>Server:</b> main<br><b>Image:</b> nginx<br><b>Offsite copy:</b> uploaded<br><b>Disk used:</b> 91%, 40% after cleanup<br><b>Freed:</b> 4.7 GB<br><b>Usage:</b> 1 of 2 projects<br><b>Version:</b> 1 → 2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "matrix",
+    "config": {
+      "homeserver": "https://m.test/",
+      "accessToken": "t",
+      "roomId": "!a:m.test"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://m.test/_matrix/client/v3/rooms/!a%3Am.test/send",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer t"
+          },
+          "trusted": false,
+          "body": {
+            "msgtype": "m.text",
+            "body": "🚨 web <failed> & stopped\nIt did not start.\nLook at the logs.\nProject: Shop\nEnvironment: production\nService: web\nRunning: Nothing: the service is down\nFile: a.dump\nhttps://serve.test/projects/p?a=1&b=2",
+            "format": "org.matrix.custom.html",
+            "formatted_body": "🚨 <b>web &lt;failed&gt; &amp; stopped</b><br>It did not start.<br>Look at the logs.<br><b>Project:</b> Shop<br><b>Environment:</b> production<br><b>Service:</b> web<br><b>Running:</b> Nothing: the service is down<br><b>File:</b> a.dump<br><a href=\"https://serve.test/projects/p?a=1&amp;b=2\">Open in My Cloud</a>"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "ntfy",
+    "config": {
+      "server": "https://n.test/",
+      "topic": "alerts",
+      "token": "tok"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://n.test",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer tok"
+          },
+          "trusted": false,
+          "body": {
+            "topic": "alerts",
+            "title": "web <failed> & stopped",
+            "message": "It did not start.\nLook at the logs.",
+            "priority": 4,
+            "tags": ["warning"],
+            "click": "https://serve.test/projects/p?a=1&b=2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "ntfy",
+    "config": {
+      "topic": "alerts"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://ntfy.sh",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "topic": "alerts",
+            "title": "web is back",
+            "message": "It did not start.\nLook at the logs.",
+            "priority": 3,
+            "tags": ["white_check_mark"],
+            "click": "https://serve.test/projects/p?a=1&b=2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "ntfy",
+    "config": {
+      "server": "https://n.test/",
+      "topic": "alerts",
+      "token": "tok"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://n.test",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer tok"
+          },
+          "trusted": false,
+          "body": {
+            "topic": "alerts",
+            "title": "Done",
+            "message": "Deployment failed",
+            "priority": 3,
+            "tags": ["white_check_mark"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "ntfy",
+    "config": {
+      "topic": "alerts"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://ntfy.sh",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "topic": "alerts",
+            "title": "web <failed> & stopped",
+            "message": "It did not start.\nLook at the logs.",
+            "priority": 5,
+            "tags": ["rotating_light"],
+            "click": "https://serve.test/projects/p?a=1&b=2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "gotify",
+    "config": {
+      "server": "https://n.test/",
+      "token": "tok"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://n.test/message",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "x-gotify-key": "tok"
+          },
+          "trusted": false,
+          "body": {
+            "title": "web <failed> & stopped",
+            "message": "It did not start.\nLook at the logs.\n\nhttps://serve.test/projects/p?a=1&b=2",
+            "priority": 7,
+            "extras": {
+              "client::notification": {
+                "click": {
+                  "url": "https://serve.test/projects/p?a=1&b=2"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "gotify",
+    "config": {
+      "server": "https://n.test/",
+      "token": "tok"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://n.test/message",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "x-gotify-key": "tok"
+          },
+          "trusted": false,
+          "body": {
+            "title": "web is back",
+            "message": "It did not start.\nLook at the logs.\n\nhttps://serve.test/projects/p?a=1&b=2",
+            "priority": 4,
+            "extras": {
+              "client::notification": {
+                "click": {
+                  "url": "https://serve.test/projects/p?a=1&b=2"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "gotify",
+    "config": {
+      "server": "https://n.test/",
+      "token": "tok"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://n.test/message",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "x-gotify-key": "tok"
+          },
+          "trusted": false,
+          "body": {
+            "title": "Done",
+            "message": "Deployment failed",
+            "priority": 4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "gotify",
+    "config": {
+      "server": "https://n.test/",
+      "token": "tok"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://n.test/message",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "x-gotify-key": "tok"
+          },
+          "trusted": false,
+          "body": {
+            "title": "web <failed> & stopped",
+            "message": "It did not start.\nLook at the logs.\n\nhttps://serve.test/projects/p?a=1&b=2",
+            "priority": 9,
+            "extras": {
+              "client::notification": {
+                "click": {
+                  "url": "https://serve.test/projects/p?a=1&b=2"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushover",
+    "config": {
+      "token": "tok",
+      "user": "u",
+      "device": "phone"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushover.net/1/messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "token": "tok",
+            "user": "u",
+            "device": "phone",
+            "title": "web <failed> & stopped",
+            "message": "It did not start.\nLook at the logs.",
+            "url": "https://serve.test/projects/p?a=1&b=2",
+            "url_title": "Open in My Cloud",
+            "priority": 1,
+            "timestamp": 1798711200
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushover",
+    "config": {
+      "token": "tok",
+      "user": "u"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushover.net/1/messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "token": "tok",
+            "user": "u",
+            "title": "web is back",
+            "message": "It did not start.\nLook at the logs.",
+            "url": "https://serve.test/projects/p?a=1&b=2",
+            "url_title": "Open in My Cloud",
+            "priority": 0,
+            "timestamp": 1798711200
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushover",
+    "config": {
+      "token": "tok",
+      "user": "u",
+      "device": "phone"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushover.net/1/messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "token": "tok",
+            "user": "u",
+            "device": "phone",
+            "title": "Done",
+            "message": "Deployment failed",
+            "priority": 0,
+            "timestamp": 1798711200
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushover",
+    "config": {
+      "token": "tok",
+      "user": "u"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushover.net/1/messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "token": "tok",
+            "user": "u",
+            "title": "web <failed> & stopped",
+            "message": "It did not start.\nLook at the logs.",
+            "url": "https://serve.test/projects/p?a=1&b=2",
+            "url_title": "Open in My Cloud",
+            "priority": 1,
+            "timestamp": 1798711200
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushbullet",
+    "config": {
+      "accessToken": "t",
+      "channelTag": "tag"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushbullet.com/v2/pushes",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "access-token": "t"
+          },
+          "trusted": true,
+          "body": {
+            "type": "link",
+            "title": "web <failed> & stopped",
+            "body": "It did not start.\nLook at the logs.",
+            "url": "https://serve.test/projects/p?a=1&b=2",
+            "channel_tag": "tag"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushbullet",
+    "config": {
+      "accessToken": "t"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushbullet.com/v2/pushes",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "access-token": "t"
+          },
+          "trusted": true,
+          "body": {
+            "type": "link",
+            "title": "web is back",
+            "body": "It did not start.\nLook at the logs.",
+            "url": "https://serve.test/projects/p?a=1&b=2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushbullet",
+    "config": {
+      "accessToken": "t",
+      "channelTag": "tag"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushbullet.com/v2/pushes",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "access-token": "t"
+          },
+          "trusted": true,
+          "body": {
+            "type": "note",
+            "title": "Done",
+            "body": "Deployment failed",
+            "channel_tag": "tag"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pushbullet",
+    "config": {
+      "accessToken": "t"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.pushbullet.com/v2/pushes",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "access-token": "t"
+          },
+          "trusted": true,
+          "body": {
+            "type": "link",
+            "title": "web <failed> & stopped",
+            "body": "It did not start.\nLook at the logs.",
+            "url": "https://serve.test/projects/p?a=1&b=2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pagerduty",
+    "config": {
+      "routingKey": "r"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://events.pagerduty.com/v2/enqueue",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "routing_key": "r",
+            "event_action": "trigger",
+            "dedup_key": "deploy.failed:s",
+            "payload": {
+              "summary": "web <failed> & stopped",
+              "source": "main",
+              "severity": "warning",
+              "timestamp": "2026-12-31T10:00:00.000Z",
+              "component": "web",
+              "group": "Shop",
+              "class": "deploy.failed",
+              "custom_details": {
+                "body": "It did not start.\nLook at the logs.",
+                "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+                "environment": "production",
+                "organization": "Root"
+              }
+            },
+            "client": "My Cloud",
+            "client_url": "https://serve.test/projects/p?a=1&b=2",
+            "links": [
+              {
+                "href": "https://serve.test/projects/p?a=1&b=2",
+                "text": "Open in My Cloud"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pagerduty",
+    "config": {
+      "routingKey": "r"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://events.pagerduty.com/v2/enqueue",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "routing_key": "r",
+            "event_action": "resolve",
+            "dedup_key": "down:s"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "pagerduty",
+    "config": {
+      "routingKey": "r"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "skip",
+      "reason": "On-call channels only receive problems and their recoveries."
+    }
+  },
+  {
+    "kind": "pagerduty",
+    "config": {
+      "routingKey": "r"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://events.pagerduty.com/v2/enqueue",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "trusted": true,
+          "body": {
+            "routing_key": "r",
+            "event_action": "trigger",
+            "dedup_key": "x/y",
+            "payload": {
+              "summary": "web <failed> & stopped",
+              "source": "web",
+              "severity": "critical",
+              "timestamp": "2026-12-31T10:00:00.000Z",
+              "component": "web",
+              "group": "Shop",
+              "class": "deploy.failed",
+              "custom_details": {
+                "body": "It did not start.\nLook at the logs.",
+                "error": "It did not start.\nLook at the logs.",
+                "environment": "production",
+                "organization": "Root"
+              }
+            },
+            "client": "My Cloud",
+            "client_url": "https://serve.test/projects/p?a=1&b=2",
+            "links": [
+              {
+                "href": "https://serve.test/projects/p?a=1&b=2",
+                "text": "Open in My Cloud"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "opsgenie",
+    "config": {
+      "apiKey": "k",
+      "region": "eu",
+      "responders": "Team"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.eu.opsgenie.com/v2/alerts",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "GenieKey k"
+          },
+          "trusted": true,
+          "body": {
+            "message": "web <failed> & stopped",
+            "alias": "deploy.failed:s",
+            "description": "It did not start.\nLook at the logs.\n\nhttps://serve.test/projects/p?a=1&b=2",
+            "priority": "P3",
+            "source": "My Cloud",
+            "entity": "web",
+            "tags": ["deploy.failed", "production"],
+            "responders": [
+              {
+                "name": "Team",
+                "type": "team"
+              }
+            ],
+            "details": {
+              "project": "Shop",
+              "environment": "production",
+              "service": "web",
+              "server": "main"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "opsgenie",
+    "config": {
+      "apiKey": "k",
+      "region": "eu"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.eu.opsgenie.com/v2/alerts/down%3As/close?identifierType=alias",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "GenieKey k"
+          },
+          "trusted": true,
+          "body": {
+            "source": "My Cloud",
+            "note": "web is back"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "opsgenie",
+    "config": {
+      "apiKey": "k",
+      "region": "eu",
+      "responders": "Team"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "skip",
+      "reason": "On-call channels only receive problems and their recoveries."
+    }
+  },
+  {
+    "kind": "opsgenie",
+    "config": {
+      "apiKey": "k",
+      "region": "eu"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.eu.opsgenie.com/v2/alerts",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "GenieKey k"
+          },
+          "trusted": true,
+          "body": {
+            "message": "web <failed> & stopped",
+            "alias": "x/y",
+            "description": "It did not start.\nLook at the logs.\n\nhttps://serve.test/projects/p?a=1&b=2",
+            "priority": "P1",
+            "source": "My Cloud",
+            "entity": "web",
+            "tags": ["deploy.failed", "production"],
+            "details": {
+              "project": "Shop",
+              "environment": "production",
+              "service": "web",
+              "server": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "email",
+    "config": {
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "email",
+      "to": ["+15558675310", "+15558675311"]
+    }
+  },
+  {
+    "kind": "email",
+    "config": {
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "email",
+      "to": ["+15558675310", "+15558675311"]
+    }
+  },
+  {
+    "kind": "email",
+    "config": {
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "email",
+      "to": ["+15558675310", "+15558675311"]
+    }
+  },
+  {
+    "kind": "email",
+    "config": {
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "email",
+      "to": ["+15558675310", "+15558675311"]
+    }
+  },
+  {
+    "kind": "twilio",
+    "config": {
+      "accountSid": "AC1",
+      "authToken": "a",
+      "from": "MG1",
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675310&Body=WARNING%3A+web+%3Cfailed%3E+%26+stopped%0AIt+did+not+start.%0ALook+at+the+logs.%0Ahttps%3A%2F%2Fserve.test%2Fprojects%2Fp%3Fa%3D1%26b%3D2&MessagingServiceSid=MG1"
+        },
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675311&Body=WARNING%3A+web+%3Cfailed%3E+%26+stopped%0AIt+did+not+start.%0ALook+at+the+logs.%0Ahttps%3A%2F%2Fserve.test%2Fprojects%2Fp%3Fa%3D1%26b%3D2&MessagingServiceSid=MG1"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "twilio",
+    "config": {
+      "accountSid": "AC1",
+      "authToken": "a",
+      "from": "MG1",
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675310&Body=OK%3A+web+is+back%0AIt+did+not+start.%0ALook+at+the+logs.%0Ahttps%3A%2F%2Fserve.test%2Fprojects%2Fp%3Fa%3D1%26b%3D2&MessagingServiceSid=MG1"
+        },
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675311&Body=OK%3A+web+is+back%0AIt+did+not+start.%0ALook+at+the+logs.%0Ahttps%3A%2F%2Fserve.test%2Fprojects%2Fp%3Fa%3D1%26b%3D2&MessagingServiceSid=MG1"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "twilio",
+    "config": {
+      "accountSid": "AC1",
+      "authToken": "a",
+      "from": "MG1",
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675310&Body=OK%3A+Done&MessagingServiceSid=MG1"
+        },
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675311&Body=OK%3A+Done&MessagingServiceSid=MG1"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "twilio",
+    "config": {
+      "accountSid": "AC1",
+      "authToken": "a",
+      "from": "MG1",
+      "to": "+15558675310, +15558675311"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675310&Body=CRITICAL%3A+web+%3Cfailed%3E+%26+stopped%0AIt+did+not+start.%0ALook+at+the+logs.%0Ahttps%3A%2F%2Fserve.test%2Fprojects%2Fp%3Fa%3D1%26b%3D2&MessagingServiceSid=MG1"
+        },
+        {
+          "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded",
+            "authorization": "Basic QUMxOmE="
+          },
+          "trusted": true,
+          "body": "To=%2B15558675311&Body=CRITICAL%3A+web+%3Cfailed%3E+%26+stopped%0AIt+did+not+start.%0ALook+at+the+logs.%0Ahttps%3A%2F%2Fserve.test%2Fprojects%2Fp%3Fa%3D1%26b%3D2&MessagingServiceSid=MG1"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "webhook",
+    "config": {
+      "url": "https://w.test/h",
+      "method": "PUT",
+      "headers": "X-A: 1\nUser-Agent: me",
+      "secret": "s"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "warning",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "commit": "0123456789",
+        "commitMessage": "Fix it\n\nmore",
+        "branch": "main",
+        "trigger": "webhook",
+        "durationSeconds": 75.4,
+        "keptPreviousVersion": true,
+        "size": 1536,
+        "exitCode": 0
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://w.test/h",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "user-agent": "me",
+            "x-serve-event": "deploy.failed",
+            "x-serve-delivery": "m1",
+            "x-a": "1",
+            "x-serve-timestamp": "1700000000",
+            "x-serve-signature": "sha256=851849de9719ee896cece8aa49765dbd4581a1c315c343d104b3306124d7e48c"
+          },
+          "body": {
+            "version": 1,
+            "id": "m1",
+            "event": "deploy.failed",
+            "occurredAt": "2026-12-31T10:00:00.000Z",
+            "severity": "warning",
+            "ok": false,
+            "status": "failed",
+            "title": "web <failed> & stopped",
+            "body": "It did not start.\nLook at the logs.",
+            "error": "first line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ```end",
+            "url": "https://serve.test/projects/p?a=1&b=2",
+            "organization": {
+              "id": "o",
+              "name": "Root"
+            },
+            "project": {
+              "id": "p",
+              "name": "Shop"
+            },
+            "environment": {
+              "id": "e",
+              "name": "production"
+            },
+            "service": {
+              "id": "s",
+              "name": "web",
+              "type": "app"
+            },
+            "server": {
+              "id": "local",
+              "name": "main"
+            },
+            "deployment": {
+              "id": "d"
+            },
+            "data": {
+              "commit": "0123456789",
+              "commitMessage": "Fix it\n\nmore",
+              "branch": "main",
+              "trigger": "webhook",
+              "durationSeconds": 75.4,
+              "keptPreviousVersion": true,
+              "size": 1536,
+              "exitCode": 0
+            }
+          },
+          "trusted": false
+        }
+      ]
+    }
+  },
+  {
+    "kind": "webhook",
+    "config": {
+      "url": "https://w.test/h",
+      "method": "PUT"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "recovered",
+      "title": "web is back",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": null,
+      "dedupKey": "down:s",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "downMinutes": 61,
+        "domains": ["a.test", "b.test"],
+        "expiresAt": "2027-01-01T00:00:00Z"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://w.test/h",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "user-agent": "Serve-Webhook/1",
+            "x-serve-event": "deploy.failed",
+            "x-serve-delivery": "m1"
+          },
+          "body": {
+            "version": 1,
+            "id": "m1",
+            "event": "deploy.failed",
+            "occurredAt": "2026-12-31T10:00:00.000Z",
+            "severity": "info",
+            "ok": true,
+            "status": "recovered",
+            "title": "web is back",
+            "body": "It did not start.\nLook at the logs.",
+            "error": null,
+            "url": "https://serve.test/projects/p?a=1&b=2",
+            "organization": {
+              "id": "o",
+              "name": "Root"
+            },
+            "project": {
+              "id": "p",
+              "name": "Shop"
+            },
+            "environment": {
+              "id": "e",
+              "name": "production"
+            },
+            "service": {
+              "id": "s",
+              "name": "web",
+              "type": "app"
+            },
+            "server": {
+              "id": "local",
+              "name": "main"
+            },
+            "deployment": {
+              "id": "d"
+            },
+            "data": {
+              "downMinutes": 61,
+              "domains": ["a.test", "b.test"],
+              "expiresAt": "2027-01-01T00:00:00Z"
+            }
+          },
+          "trusted": false
+        }
+      ]
+    }
+  },
+  {
+    "kind": "webhook",
+    "config": {
+      "url": "https://w.test/h",
+      "method": "PUT",
+      "headers": "X-A: 1\nUser-Agent: me",
+      "secret": "s"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "info",
+      "ok": true,
+      "status": "failed",
+      "title": "Done",
+      "body": "",
+      "url": null,
+      "error": null,
+      "dedupKey": null,
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": null,
+      "environment": null,
+      "service": null,
+      "server": {
+        "id": "local",
+        "name": "main"
+      },
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "from": "1",
+        "to": "2",
+        "percent": 91,
+        "nowPercent": 40,
+        "reclaimedBytes": 5000000000,
+        "limit": "projects",
+        "used": 1,
+        "max": 2,
+        "image": "nginx",
+        "s3": "uploaded"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://w.test/h",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "user-agent": "me",
+            "x-serve-event": "deploy.failed",
+            "x-serve-delivery": "m1",
+            "x-a": "1",
+            "x-serve-timestamp": "1700000000",
+            "x-serve-signature": "sha256=d1c8c449cb425c7e992afde3e534d411bfd10b35ceb50323619451559027bacc"
+          },
+          "body": {
+            "version": 1,
+            "id": "m1",
+            "event": "deploy.failed",
+            "occurredAt": "2026-12-31T10:00:00.000Z",
+            "severity": "info",
+            "ok": true,
+            "status": "failed",
+            "title": "Done",
+            "body": "",
+            "error": null,
+            "url": null,
+            "organization": {
+              "id": "o",
+              "name": "Root"
+            },
+            "project": null,
+            "environment": null,
+            "service": null,
+            "server": {
+              "id": "local",
+              "name": "main"
+            },
+            "deployment": {
+              "id": "d"
+            },
+            "data": {
+              "from": "1",
+              "to": "2",
+              "percent": 91,
+              "nowPercent": 40,
+              "reclaimedBytes": 5000000000,
+              "limit": "projects",
+              "used": 1,
+              "max": 2,
+              "image": "nginx",
+              "s3": "uploaded"
+            }
+          },
+          "trusted": false
+        }
+      ]
+    }
+  },
+  {
+    "kind": "webhook",
+    "config": {
+      "url": "https://w.test/h",
+      "method": "PUT"
+    },
+    "message": {
+      "id": "m1",
+      "event": "deploy.failed",
+      "eventLabel": "Deployment failed",
+      "severity": "critical",
+      "ok": false,
+      "status": "failed",
+      "title": "web <failed> & stopped",
+      "body": "It did not start.\nLook at the logs.",
+      "url": "https://serve.test/projects/p?a=1&b=2",
+      "error": "It did not start.\nLook at the logs.",
+      "dedupKey": "x/y",
+      "occurredAt": "2026-12-31T10:00:00.000Z",
+      "organization": {
+        "id": "o",
+        "name": "Root"
+      },
+      "project": {
+        "id": "p",
+        "name": "Shop"
+      },
+      "environment": {
+        "id": "e",
+        "name": "production"
+      },
+      "service": {
+        "id": "s",
+        "name": "web",
+        "type": "app"
+      },
+      "server": null,
+      "deployment": {
+        "id": "d"
+      },
+      "data": {
+        "image": "serve/x",
+        "keptPreviousVersion": false,
+        "filename": "a.dump"
+      },
+      "brand": "My Cloud"
+    },
+    "plan": {
+      "kind": "http",
+      "requests": [
+        {
+          "url": "https://w.test/h",
+          "method": "PUT",
+          "headers": {
+            "content-type": "application/json",
+            "user-agent": "Serve-Webhook/1",
+            "x-serve-event": "deploy.failed",
+            "x-serve-delivery": "m1"
+          },
+          "body": {
+            "version": 1,
+            "id": "m1",
+            "event": "deploy.failed",
+            "occurredAt": "2026-12-31T10:00:00.000Z",
+            "severity": "critical",
+            "ok": false,
+            "status": "failed",
+            "title": "web <failed> & stopped",
+            "body": "It did not start.\nLook at the logs.",
+            "error": "It did not start.\nLook at the logs.",
+            "url": "https://serve.test/projects/p?a=1&b=2",
+            "organization": {
+              "id": "o",
+              "name": "Root"
+            },
+            "project": {
+              "id": "p",
+              "name": "Shop"
+            },
+            "environment": {
+              "id": "e",
+              "name": "production"
+            },
+            "service": {
+              "id": "s",
+              "name": "web",
+              "type": "app"
+            },
+            "server": null,
+            "deployment": {
+              "id": "d"
+            },
+            "data": {
+              "image": "serve/x",
+              "keptPreviousVersion": false,
+              "filename": "a.dump"
+            }
+          },
+          "trusted": false
+        }
+      ]
+    }
+  }
+]

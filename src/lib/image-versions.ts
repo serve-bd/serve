@@ -43,7 +43,7 @@ const SECOND_NUMBER_IS_BIG =
  * Whether going from one version tag to another stays on the same line: the same first number, and
  * for 0.x versions and the images above the same second number too. Anything else can need work.
  */
-export function sameLine(image: string, from: string, to: string): boolean {
+function sameLine(image: string, from: string, to: string): boolean {
   const a = VERSION.exec(from)?.[2].split(".");
   const b = VERSION.exec(to)?.[2].split(".");
   if (!a || !b || a[0] !== b[0]) return false;
@@ -51,7 +51,7 @@ export function sameLine(image: string, from: string, to: string): boolean {
 }
 
 /** The highest tag above `current` on the same line, or null. */
-export function smallUpdateTag(image: string, current: string, tags: string[]): string | null {
+function smallUpdateTag(image: string, current: string, tags: string[]): string | null {
   return newerVersionTag(
     current,
     tags.filter((t) => sameLine(image, current, t)),
@@ -124,37 +124,7 @@ export function replaceImage(compose: string, from: string, to: string) {
   return compose.replace(new RegExp(`^(\\s+image:\\s*["']?)${escaped}(?=["'\\s#]|$)`, "gm"), (_, head: string) => head + to);
 }
 
-/** The versions to choose from, high to low: tags of the kind the template uses (32-apache for apache), and that tag itself first. */
-export function versionChoices(current: string, tags: string[]): string[] {
-  const now = VERSION.exec(current);
-  const byDate = Number(now?.[2].split(".")[0] ?? 0) >= 1000;
-  const of = (suffix: string) =>
-    tags.filter((t) => {
-      const m = VERSION.exec(t);
-      return m && t !== current && (m[3] ?? "") === suffix && (!now || m[1] === now[1]) && (byDate || Number(m[2].split(".")[0]) < 1000 || !now);
-    });
-  const same = now || !isMovingTag(current) ? of(now?.[3] ?? "") : of(`-${current}`);
-  const versions = same.length ? same : of("");
-  const number = (t: string) => VERSION.exec(t)?.[2] ?? "";
-  versions.sort((a, b) => compareVersions(number(b), number(a)) || a.length - b.length);
-  return [current, ...(current !== "latest" && !now?.[3] && tags.includes("latest") ? ["latest"] : []), ...versions];
-}
-
 const tagOf = (ref: string) => (ref.lastIndexOf(":") > ref.lastIndexOf("/") ? ref.slice(ref.lastIndexOf(":") + 1) : "latest");
-
-/** The newest version tags of an image, to find out which version a moving tag is. */
-export function newestVersions(moving: string, tags: string[], count: number): string[] {
-  return versionChoices(moving, tags)
-    .filter((t) => VERSION.test(t) && Number(VERSION.exec(t)?.[2].split(".")[0]) <= 9999)
-    .slice(0, count);
-}
-
-/** The version with this digest, as exact as the tags say it (4.0.1 before 4), or null. */
-export function versionWith(digests: Record<string, string | null>, wanted: (digest: string) => boolean): string | null {
-  const parts = (t: string) => (VERSION.exec(t)?.[2] ?? "").split(".").length;
-  const same = Object.keys(digests).filter((t) => digests[t] !== null && wanted(digests[t] as string));
-  return same.sort((a, b) => parts(b) - parts(a) || a.length - b.length)[0] ?? null;
-}
 
 /**
  * What a newer build of a tag means. 8-alpine stays version 8; latest follows every new version,

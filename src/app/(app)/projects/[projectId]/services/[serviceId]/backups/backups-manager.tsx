@@ -1,8 +1,6 @@
-"use client";
-
 import { ALL_DATABASES, readChoice } from "@/lib/backup-databases";
 import * as React from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/lib/navigation";
 import useSWR from "swr";
 import { ArchiveRestore, ChevronDown, Cloud, CloudOff, Download, HardDrive, MoreHorizontal, Play, Trash2, TriangleAlert, Lock, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,12 +11,12 @@ import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuSeparator, MenuTrigger }
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { toast } from "@/components/ui/toast";
-import { createBackup, deleteBackup, restoreFromBackup, testBackup } from "@/server/actions/services";
+import { createBackup, deleteBackup, restoreFromBackup, testBackup } from "@/actions/services";
 import { cn, formatBytes } from "@/lib/utils";
 import { type Places, ScheduleCard, StoragePlaces } from "./schedule-card";
 import { Field } from "@/components/ui/field";
 import { SwitchRow } from "@/components/ui/switch";
-import type { BackupChoice } from "@/server/queue";
+import type { BackupChoice } from "@/lib/api-types";
 import { RestoreDialog } from "./restore-dialog";
 import { ImportCard, type Preparing } from "./import-card";
 import { type DatabaseChoices, DatabasePicker, defaultDatabases } from "./database-picker";

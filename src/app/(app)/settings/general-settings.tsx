@@ -1,5 +1,3 @@
-"use client";
-
 import { Field } from "@/components/ui/field";
 import { Combobox } from "@/components/ui/combobox";
 import { SettingsCard } from "./_components/settings-card";

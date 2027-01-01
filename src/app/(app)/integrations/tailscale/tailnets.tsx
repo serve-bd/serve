@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, ChevronRight, MoreHorizontal, Network, Pencil, Plus, Server, Trash2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, TimeAgo } from "@/components/ui/misc";
@@ -13,7 +11,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { TailscaleSetupSteps } from "@/components/tailscale-setup";
 import { useAction } from "@/hooks/use-action";
-import { connectTailnet, connectThroughTailscale, removeTailnet, testTailnet, updateTailnet } from "@/server/actions/tailscale";
+import { connectTailnet, connectThroughTailscale, removeTailnet, testTailnet, updateTailnet } from "@/actions/tailscale";
 import { cn } from "@/lib/utils";
 
 export type TailnetItem = {

@@ -1,9 +1,7 @@
-"use client";
-
 import * as React from "react";
 import { toast } from "@/components/ui/toast";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { useRouter, useSearchParams } from "@/lib/navigation";
+import Link from "@/components/link";
 import { ChevronRight, Cloud, KeyRound, Plus, RefreshCw, Server as ServerIcon, Trash2, Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, EmptyState } from "@/components/ui/misc";
@@ -12,7 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm";
 import { showError, useAction } from "@/hooks/use-action";
-import { cloudflareDisconnectImpact, connectCloudflare, disconnectCloudflare, enableTunnel, refreshTunnels, startCloudflareOauth } from "@/server/actions/integrations";
+import { cloudflareDisconnectImpact, connectCloudflare, disconnectCloudflare, enableTunnel, refreshTunnels, startCloudflareOauth } from "@/actions/integrations";
 import { TunnelRow, type TunnelInfo } from "./tunnel-row";
 import { MethodOption } from "../git/oauth-apps";
 import { PageBody, PageHeader } from "@/components/shell/page-header";

@@ -1,11 +1,9 @@
-"use client";
-
-import { hasDataTools } from "@/server/services/types";
+import { hasDataTools } from "@/lib/service-types";
 import { tagColorClass } from "@/lib/tags";
 import * as React from "react";
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { usePathname, useSearchParams } from "@/lib/navigation";
+import { useRouter } from "@/lib/navigation";
 import useSWR from "swr";
 import {
   Activity,
@@ -50,11 +48,11 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { ServiceIcon } from "@/components/service-icon";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { deployService, serviceControl } from "@/server/actions/services";
-import { setMaintenance } from "@/server/actions/maintenance";
+import { deployService, serviceControl } from "@/actions/services";
+import { setMaintenance } from "@/actions/maintenance";
 import { TimeAgo } from "@/components/ui/misc";
-import type { ServiceLive } from "@/server/service-data";
-import type { ServiceIssue } from "@/server/services/issues";
+import type { ServiceLive } from "@/lib/api-types";
+import type { ServiceIssue } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { useCan, useCannot } from "@/components/permissions";
 

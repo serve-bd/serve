@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader, TimeAgo } from "@/components/ui/misc";
@@ -9,8 +7,8 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { saveServerAlerts } from "@/server/actions/monitoring";
-import type { ServerAlertConfig } from "@/server/db/schema";
+import { saveServerAlerts } from "@/actions/monitoring";
+import type { ServerAlertConfig } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 type Incident = { id: string; title: string; detail: string | null; severity: "warning" | "critical"; startedAt: string; resolvedAt: string | null };

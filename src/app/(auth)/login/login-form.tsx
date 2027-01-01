@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { useProductName } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";

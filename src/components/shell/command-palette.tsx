@@ -1,8 +1,6 @@
-"use client";
-
 import { openNewProject } from "@/components/new-project-dialog";
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Command } from "cmdk";
 import useSWR from "swr";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";

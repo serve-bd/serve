@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Cloud, Link2, TriangleAlert, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/misc";
@@ -13,7 +11,7 @@ import { Tab, Tabs, TabsList } from "@/components/ui/tabs";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction, showError } from "@/hooks/use-action";
 import { toast } from "@/components/ui/toast";
-import { importBackupFromRemote } from "@/server/actions/databases";
+import { importBackupFromRemote } from "@/actions/databases";
 import { cn, formatBytes } from "@/lib/utils";
 
 type Source = "upload" | "url" | "s3";

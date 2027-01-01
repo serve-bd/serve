@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { Globe, Lock, Plus, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, CopyField } from "@/components/ui/misc";
@@ -11,11 +9,11 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { SecretField } from "@/components/ui/secret-field";
 import { useAction } from "@/hooks/use-action";
-import { applyDatabaseChanges, updateService } from "@/server/actions/services";
-import { setAddonAccess } from "@/server/actions/database-access";
-import { retryDatabaseCertificate, saveDatabaseDomain } from "@/server/actions/database-domains";
+import { applyDatabaseChanges, updateService } from "@/actions/services";
+import { setAddonAccess } from "@/actions/database-access";
+import { retryDatabaseCertificate, saveDatabaseDomain } from "@/actions/database-domains";
 import { inRanges, normalizeTrustedRanges } from "@/lib/trusted-proxies";
-import type { DatabaseAccessView } from "@/server/databases/access-view";
+import type { DatabaseAccessView } from "@/lib/api-types";
 import { DatabaseDomainCard } from "../database-domain-card";
 
 /** A newline or comma separated list of addresses, as typed and as the server will store it. */

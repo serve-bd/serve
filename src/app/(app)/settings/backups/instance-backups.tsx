@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Download, Eye, HardDriveDownload, KeyRound, Play, Trash2, TriangleAlert } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,8 +9,8 @@ import { SwitchRow } from "@/components/ui/switch";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { formatBytes } from "@/lib/utils";
-import { removeInstanceBackup, revealEncryptionKey, saveInstanceBackupSettings, startInstanceBackup } from "@/server/actions/instance";
-import type { InstanceBackup } from "@/server/settings";
+import { removeInstanceBackup, revealEncryptionKey, saveInstanceBackupSettings, startInstanceBackup } from "@/actions/instance";
+import type { InstanceBackup } from "@/lib/api-types";
 import { SettingsCard } from "../_components/settings-card";
 
 type Settings = { schedule: string | null; retention: number; s3DestinationId: string | null };

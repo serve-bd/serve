@@ -1,6 +1,4 @@
-"use client";
-
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/navigation";
 import {
   Activity,
   BellRing,
@@ -60,7 +58,7 @@ const icons = {
   Waypoints,
 };
 
-export type SectionNavItem = {
+type SectionNavItem = {
   href: string;
   label: string;
   icon: keyof typeof icons;
@@ -70,7 +68,7 @@ export type SectionNavItem = {
   danger?: boolean;
 };
 /** `title` is left out when a section has only one group. */
-export type SectionNavGroup = { title?: string; items: SectionNavItem[] };
+type SectionNavGroup = { title?: string; items: SectionNavItem[] };
 
 type SectionNavProps = {
   groups: SectionNavGroup[];

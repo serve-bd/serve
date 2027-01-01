@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Database, ExternalLink, GitBranch, GitCommitHorizontal, GitPullRequest, MoreHorizontal, RefreshCw, ScrollText, Settings, Trash2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
@@ -9,10 +7,10 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { StatusDot, statusText } from "@/components/ui/status";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import { deployService, removePreviewService } from "@/server/actions/services";
+import { useRouter } from "@/lib/navigation";
+import { deployService, removePreviewService } from "@/actions/services";
 import { cn } from "@/lib/utils";
-import type { PreviewRow } from "./data";
+import type { PreviewRow } from "@/lib/api-types";
 import { NewImagePreviewDialog, OpenPullRequestsDialog } from "./preview-dialogs";
 
 type Preview = PreviewRow;

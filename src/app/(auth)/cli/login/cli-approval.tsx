@@ -1,14 +1,12 @@
-"use client";
-
 import * as React from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { AuthError } from "../../_components/auth-card";
-import { approveCliSignIn, denyCliSignIn } from "@/server/actions/cli-login";
+import { approveCliSignIn, denyCliSignIn } from "@/actions/cli-login";
 
 export function CliApproval({
   code,

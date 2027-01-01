@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { Download, KeyRound, Play, Plus, RefreshCw, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, CopyField } from "@/components/ui/misc";
@@ -24,9 +22,9 @@ import {
   startDatabaseReplica,
   setDatabaseReplicas,
   updateDatabaseSettings,
-} from "@/server/actions/databases";
-import { updateService } from "@/server/actions/services";
-import type { RestartPolicy } from "@/server/services/types";
+} from "@/actions/databases";
+import { updateService } from "@/actions/services";
+import type { RestartPolicy } from "@/lib/service-types";
 import { Section, digits, num } from "./section";
 import { cn } from "@/lib/utils";
 

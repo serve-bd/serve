@@ -1,16 +1,14 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { Ban, Check, GitCommitHorizontal, MoreHorizontal, RefreshCw, RotateCcw, Rocket, User } from "lucide-react";
 import { Card, EmptyState, TimeAgo, Badge } from "@/components/ui/misc";
 import { StatusDot, statusText } from "@/components/ui/status";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { cancelDeployment, redeployDeployment, rollbackTo } from "@/server/actions/services";
-import { approveDeployment, rejectDeployment } from "@/server/actions/deploy-rules";
+import { cancelDeployment, redeployDeployment, rollbackTo } from "@/actions/services";
+import { approveDeployment, rejectDeployment } from "@/actions/deploy-rules";
 import { Button } from "@/components/ui/button";
 import { cn, formatDuration } from "@/lib/utils";
 import { useCan } from "@/components/permissions";

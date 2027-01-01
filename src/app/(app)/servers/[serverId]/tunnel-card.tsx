@@ -1,5 +1,3 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
 import { AlertTriangle, Cable, KeyRound } from "lucide-react";
@@ -8,9 +6,9 @@ import { Card, CardBody, CardHeader, TimeAgo } from "@/components/ui/misc";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { JoinCommand } from "@/components/tunnel-join";
-import { newJoinCommand } from "@/server/actions/tunnel";
+import { newJoinCommand } from "@/actions/tunnel";
 import { cn } from "@/lib/utils";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 
 export type TunnelView = {
   connectedAt: string | null;

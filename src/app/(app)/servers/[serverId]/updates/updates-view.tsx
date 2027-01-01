@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { CircleAlert, CircleCheck, Download, Loader2, RefreshCw, RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,8 +5,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useConfirm } from "@/components/ui/confirm";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { useAction } from "@/hooks/use-action";
-import { checkOsUpdatesAction, installOsUpdatesAction } from "@/server/actions/servers";
-import type { OsUpdates } from "@/server/db/schema";
+import { checkOsUpdatesAction, installOsUpdatesAction } from "@/actions/servers";
+import type { OsUpdates } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 const MANAGER: Record<string, string> = {

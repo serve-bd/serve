@@ -1,5 +1,3 @@
-"use client";
-
 import { toast } from "@/components/ui/toast";
 import { TagsSection } from "./tags-section";
 import { useDeleteGuard } from "@/app/(app)/account/confirm-identity";
@@ -8,8 +6,8 @@ import { typedServiceName } from "@/lib/service-name";
 import { BranchField } from "@/components/branch-field";
 import * as React from "react";
 import { CodeEditor } from "@/components/code-editor";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { ArrowRightLeft, Check, LayoutTemplate, RefreshCw, Server as ServerIcon, Trash2, TriangleAlert } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader, CopyField, TimeAgo } from "@/components/ui/misc";
@@ -22,10 +20,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
-import { applyDatabaseChanges, deleteService, moveService, regenerateWebhookSecret, updateService } from "@/server/actions/services";
+import { applyDatabaseChanges, deleteService, moveService, regenerateWebhookSecret, updateService } from "@/actions/services";
 import { cn } from "@/lib/utils";
-import type { BuildConfig, RepoWebhook, RuntimeConfig, VolumeMount } from "@/server/services/types";
-import { registerServiceWebhook, removeServiceWebhook } from "@/server/actions/integrations";
+import type { BuildConfig, RepoWebhook, RuntimeConfig, VolumeMount } from "@/lib/service-types";
+import { registerServiceWebhook, removeServiceWebhook } from "@/actions/integrations";
 import { Section } from "./section";
 import { normalizePreviewTemplate } from "@/lib/preview-url";
 import { AdvancedSection, BuildSection, DeploySection, HealthSection, ResourcesSection, RuntimeSection } from "./config-sections";
@@ -34,7 +32,7 @@ import { DeployedCompose } from "./deployed-compose";
 import { addPendingApply, clearPendingApply, usePendingApply } from "./pending-apply";
 import { StorageSection } from "./storage-section";
 import { ConfigFileProvider, ServeConfigCard } from "./serve-config";
-import type { ServiceConfigFile } from "@/server/db/schema";
+import type { ServiceConfigFile } from "@/lib/api-types";
 import { ComposeStorageSection } from "./compose-storage-section";
 import { MonitoringSection, RequestLogSection } from "./monitoring-section";
 import { LogDrainsSection } from "./log-drains-section";
@@ -42,10 +40,10 @@ import { ApprovalSection } from "./approval-section";
 import type { DrainItem, DrainProject } from "@/app/(app)/integrations/log-drains/log-drains";
 import { MaintenanceSection } from "./maintenance-section";
 import { PreviewDatabaseSection } from "./preview-database-section";
-import type { MaintenanceConfig, PreviewDatabaseConfig, RequestLogConfig } from "@/server/services/types";
+import type { MaintenanceConfig, PreviewDatabaseConfig, RequestLogConfig } from "@/lib/service-types";
 import { DistributionSection } from "./distribution-section";
-import type { MonitorSummary } from "@/server/monitoring/queries";
-import { updateDatabaseSettings } from "@/server/actions/databases";
+import type { MonitorSummary } from "@/lib/api-types";
+import { updateDatabaseSettings } from "@/actions/databases";
 
 type Source =
   | { type: "git"; repository: string; branch: string; credentialId?: string | null; webhook?: RepoWebhook | null; commitStatuses?: boolean; githubDeployments?: boolean }

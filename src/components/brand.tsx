@@ -1,9 +1,7 @@
-"use client";
-
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_PRODUCT_NAME } from "@/lib/branding";
-import type { Brand } from "@/server/branding";
+import type { Brand } from "@/lib/branding";
 
 const fallback: Brand = { name: DEFAULT_PRODUCT_NAME, showName: true, logoUrl: null, logoDarkUrl: null, faviconUrl: null, accentCss: null };
 const BrandContext = React.createContext<Brand>(fallback);

@@ -1,12 +1,10 @@
-"use client";
-
 import * as React from "react";
 import { Bell, ExternalLink, Eye, Megaphone, Palette, Rows3, Settings2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tab, Tabs, TabsList, TabsPanel } from "@/components/ui/tabs";
 import { useAction } from "@/hooks/use-action";
-import { setStatusVisibility } from "@/server/actions/status-pages";
-import type { EditorData } from "@/server/status-pages/admin";
+import { setStatusVisibility } from "@/actions/status-pages";
+import type { EditorData } from "@/lib/api-types";
 import { ComponentsTab } from "./components-tab";
 import { NoticesTab } from "./notices-tab";
 import { DesignTab } from "./design-tab";

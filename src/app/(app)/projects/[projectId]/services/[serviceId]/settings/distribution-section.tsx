@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Info, Rocket, Server, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardBody, CardFooter, CardHeader } from "@/components/ui/misc";
@@ -11,18 +9,18 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import { saveDistribution } from "@/server/actions/registries";
-import { disableClosestServer, enableClosestServer } from "@/server/actions/closest-server";
+import { useRouter } from "@/lib/navigation";
+import { saveDistribution } from "@/actions/registries";
+import { disableClosestServer, enableClosestServer } from "@/actions/closest-server";
 import { useConfirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
-import { DEFAULT_TAG, defaultRepository, renderTag } from "@/server/registries/refs";
-import type { Distribution } from "@/server/deploy/distribution";
-import type { DeploymentTarget } from "@/server/services/types";
-import type { CopyProblem } from "@/server/services/balance-rules";
+import { DEFAULT_TAG, defaultRepository, renderTag } from "@/lib/registry-refs";
+import type { Distribution } from "@/lib/api-types";
+import type { DeploymentTarget } from "@/lib/service-types";
+import type { CopyProblem } from "@/lib/api-types";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type { EntryDomain, EntryServer } from "@/server/services/entry-plan";
+import type { EntryDomain, EntryServer } from "@/lib/entry-plan";
 import { MainServerDialog } from "../main-server";
 
 type ServerOption = { id: string; name: string; status: string; isLocal: boolean };

@@ -1,5 +1,3 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import { hasAnsi, parseAnsi, stripAnsi } from "@/lib/ansi";
 import * as React from "react";

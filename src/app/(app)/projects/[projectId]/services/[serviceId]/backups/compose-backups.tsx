@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Check, ChevronDown, Database, Folder, HardDrive, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,10 +5,11 @@ import { Card, CardHeader } from "@/components/ui/misc";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { addComposeBackup, type BackupOption, removeComposeBackup } from "@/server/actions/compose-backups";
-import type { ComposeBackupConfig } from "@/server/services/types";
+import { addComposeBackup, removeComposeBackup } from "@/actions/compose-backups";
+import type { BackupOption } from "@/lib/api-types";
+import type { ComposeBackupConfig } from "@/lib/service-types";
 import { BackupsManager } from "./backups-manager";
 
 const kindIcon = { db: Database, volume: HardDrive, dir: Folder } as const;

@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/link";
+import { usePathname } from "@/lib/navigation";
 import { MessageSquare, MoreHorizontal, Pencil, Plus, Settings, Trash2 } from "lucide-react";
 import useSWR from "swr";
 import { TopBar } from "@/components/shell/page-header";
@@ -15,9 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { EmptyState, Skeleton } from "@/components/ui/misc";
 import { showError, useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { type AiChoice, formatCost, formatTokens } from "@/lib/ai";
-import { deleteAiChat, myAiChats, renameAiChat } from "@/server/actions/ai";
+import { deleteAiChat, myAiChats, renameAiChat } from "@/actions/ai";
 import { Composer, type Picked } from "./composer";
 import { lastPage, takeQuestion } from "./handoff";
 import { Markdown } from "./markdown";
@@ -162,7 +160,7 @@ function Chat({
     if (sending) follow.current = true;
     const el = scroller.current;
     if (el && follow.current) el.scrollTop = el.scrollHeight;
-  }, [blocks, live, sending, chat?.status, chat?.error]);
+  }, [sending]);
 
   const empty = !chatId && !pending;
   const spoken =

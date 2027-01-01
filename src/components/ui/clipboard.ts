@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Copy text to the clipboard. `navigator.clipboard` only exists on secure origins (HTTPS or
  * localhost), so over plain HTTP this falls back to selecting a hidden textarea and

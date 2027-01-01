@@ -1,11 +1,10 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm";
-import { meshChangeImpact, type MeshImpact } from "@/server/actions/mesh";
+import { meshChangeImpact } from "@/actions/mesh";
+import type { MeshImpact } from "@/lib/api-types";
 
 type Change = Parameters<typeof meshChangeImpact>[0];
 

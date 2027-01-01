@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ALL_DATABASES, readChoice, SKIP_PREFIX } from "@/lib/backup-databases";

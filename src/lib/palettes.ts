@@ -1,4 +1,4 @@
-import { type AccentTokens, accentTokens } from "@/lib/branding";
+import { type AccentTokens, accentTokens } from "./branding";
 
 /** Colour themes a person picks for their own browser. `tint` colours the greys, `accent` the buttons and links. */
 export const PALETTES = [

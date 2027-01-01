@@ -1,10 +1,8 @@
-"use client";
-
 import useSWR from "swr";
 import { RefreshCw } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import { fetchBranches } from "@/server/actions/integrations";
+import { fetchBranches } from "@/actions/integrations";
 import { useDebounced } from "@/hooks/use-client";
 
 /** Branch of a repository: a searchable list of its real branches, or a text field when they cannot be read. */

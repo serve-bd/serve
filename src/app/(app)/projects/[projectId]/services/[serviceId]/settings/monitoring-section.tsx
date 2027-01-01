@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,9 +9,9 @@ import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { useAction, showError } from "@/hooks/use-action";
-import { checkMonitorNow, deleteRequestLog, saveMonitor, saveRequestLog } from "@/server/actions/monitoring";
-import type { MonitorSummary } from "@/server/monitoring/queries";
-import type { RequestLogConfig } from "@/server/services/types";
+import { checkMonitorNow, deleteRequestLog, saveMonitor, saveRequestLog } from "@/actions/monitoring";
+import type { MonitorSummary } from "@/lib/api-types";
+import type { RequestLogConfig } from "@/lib/service-types";
 import { Section } from "./section";
 
 const intervals = [

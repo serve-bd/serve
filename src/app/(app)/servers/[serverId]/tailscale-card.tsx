@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, KeyRound, Network, Unplug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, TimeAgo } from "@/components/ui/misc";
@@ -11,8 +9,8 @@ import { Select } from "@/components/ui/select";
 import { useConfirm } from "@/components/ui/confirm";
 import { TailscaleJoinCommand } from "@/components/tailscale-join";
 import { useAction } from "@/hooks/use-action";
-import { connectThroughTailscale, stopUsingTailscale, tailscaleJoinCommand } from "@/server/actions/tailscale";
-import type { TailscaleView } from "@/server/tailscale/view";
+import { connectThroughTailscale, stopUsingTailscale, tailscaleJoinCommand } from "@/actions/tailscale";
+import type { TailscaleView } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 type Props = {

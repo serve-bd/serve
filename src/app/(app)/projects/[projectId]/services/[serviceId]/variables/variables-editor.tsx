@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Check, ChevronDown, Code2, Lock, Eye, EyeOff, MoreHorizontal, Plus, Trash2, Link2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,7 +9,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
-import { saveEnvVars } from "@/server/actions/services";
+import { saveEnvVars } from "@/actions/services";
 import { formatEnv, parseEnv } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { referenceOf } from "@/lib/refs";

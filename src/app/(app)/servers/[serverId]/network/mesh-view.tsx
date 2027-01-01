@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import useSWR from "swr";
 import { ArrowRight, Cable, EyeOff, KeyRound, LogOut, Pencil, Plus, RefreshCw, Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,9 +10,9 @@ import { Badge, Card, CardBody, CardFooter, CardHeader, CopyButton, EmptyState }
 import { useMeshConfirm } from "@/components/mesh-confirm";
 import { useAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-client";
-import { meshAddressOptions, resyncMesh, saveMesh } from "@/server/actions/mesh";
+import { meshAddressOptions, resyncMesh, saveMesh } from "@/actions/mesh";
 import { handshakeAge, MESH_DEFAULT_PORT, MESH_LINK_TIMEOUT, meshEndpoint, meshEndpointProblem } from "@/lib/mesh";
-import type { MeshOverview, MeshPeerView } from "@/server/mesh";
+import type { MeshOverview, MeshPeerView } from "@/lib/api-types";
 import { cn, formatBytes } from "@/lib/utils";
 import { Networks } from "./networks";
 

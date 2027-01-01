@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Container, MoreHorizontal, Pencil, Plus, Trash2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, TimeAgo } from "@/components/ui/misc";
@@ -13,9 +11,9 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { useConfirm } from "@/components/ui/confirm";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
-import { addRegistry, deleteRegistry, testRegistry, updateRegistry } from "@/server/actions/registries";
-import { registryPresets } from "@/server/registries/refs";
-import type { RegistryKind } from "@/server/db/schema";
+import { addRegistry, deleteRegistry, testRegistry, updateRegistry } from "@/actions/registries";
+import { registryPresets } from "@/lib/registry-refs";
+import type { RegistryKind } from "@/lib/api-types";
 
 export type RegistryItem = {
   id: string;

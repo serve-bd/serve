@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import useSWR from "swr";
 import { ArrowRight, ChevronDown, ShieldCheck } from "lucide-react";
@@ -9,8 +7,8 @@ import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/mi
 import { useAction } from "@/hooks/use-action";
 import { byPackage, type PackageFindings, remedy, type ScanCounts, type ScanSeverity, SEVERITIES } from "@/lib/image-scan";
 import { cn } from "@/lib/utils";
-import { scanImagesNow } from "@/server/actions/services";
-import type { ScanView } from "@/server/images/scan";
+import { scanImagesNow } from "@/actions/services";
+import type { ScanView } from "@/lib/api-types";
 
 const TONES: Record<ScanSeverity, "bad" | "warn" | "neutral"> = { critical: "bad", high: "warn", medium: "neutral", low: "neutral", unknown: "neutral" };
 const PAGE = 50;

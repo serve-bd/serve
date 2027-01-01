@@ -1,13 +1,11 @@
-"use client";
-
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, InputGroup } from "@/components/ui/input";
 import { SwitchRow } from "@/components/ui/switch";
 import { DnsCheck } from "@/components/dns-check";
-import { detectIp } from "@/server/actions/server";
-import { updateServer } from "@/server/actions/servers";
+import { detectIp } from "@/actions/server";
+import { updateServer } from "@/actions/servers";
 import { SettingsCard } from "@/app/(app)/settings/_components/settings-card";
 
 export function DomainSettings({

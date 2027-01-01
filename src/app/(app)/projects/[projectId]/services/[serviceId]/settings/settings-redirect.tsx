@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 
 /** The hash is never sent to the server, so the redirect to a section happens here. */
 export function SettingsRedirect({ base }: { base: string }) {

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Rows3, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardHeader, EmptyState } from "@/components/ui/misc";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { addStatusComponent, removeStatusComponent, reorderStatusComponents, updateStatusComponent } from "@/server/actions/status-pages";
-import type { EditorData, EditorService } from "@/server/status-pages/admin";
+import { addStatusComponent, removeStatusComponent, reorderStatusComponents, updateStatusComponent } from "@/actions/status-pages";
+import type { EditorData, EditorService } from "@/lib/api-types";
 import { LEVEL_TEXT } from "@/lib/status-page";
 import { cn } from "@/lib/utils";
 import { levelDot } from "../badges";

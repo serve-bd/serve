@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ExternalLink, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
@@ -9,8 +7,8 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Badge, Card } from "@/components/ui/misc";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import { createStatusPage } from "@/server/actions/status-pages";
+import { useRouter } from "@/lib/navigation";
+import { createStatusPage } from "@/actions/status-pages";
 import { LEVEL_TEXT, slugify, type StatusLevel, type StatusVisibility } from "@/lib/status-page";
 import { levelDot, visibilityBadge } from "./badges";
 import { cn } from "@/lib/utils";

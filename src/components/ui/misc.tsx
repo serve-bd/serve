@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { cn, timeAgo } from "@/lib/utils";
@@ -163,10 +161,6 @@ export function TimeAgo({ date, className }: { date: Date | string | number | nu
       {mounted ? timeAgo(d) : ""}
     </time>
   );
-}
-
-export function Separator({ className }: { className?: string }) {
-  return <div className={cn("h-px w-full bg-line", className)} />;
 }
 
 export function Avatar({ name, src, className }: { name: string; src?: string | null; className?: string }) {

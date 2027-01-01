@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { KeyRound, MoreHorizontal, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
@@ -15,7 +13,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { isQuantumSafe, type KeyKind, KeyKindField } from "@/components/ssh-key-kind";
 import { SshPublicKey } from "@/components/ssh-public-key";
 import { useAction } from "@/hooks/use-action";
-import { createPrivateKey, deletePrivateKey, rotatePrivateKey } from "@/server/actions/servers";
+import { createPrivateKey, deletePrivateKey, rotatePrivateKey } from "@/actions/servers";
 import { cn } from "@/lib/utils";
 
 type Key = { id: string; name: string; description: string | null; publicKey: string; fingerprint: string; createdAt: string; servers: string[]; rotation: Rotation | null };

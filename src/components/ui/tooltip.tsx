@@ -1,5 +1,3 @@
-"use client";
-
 import type * as React from "react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 

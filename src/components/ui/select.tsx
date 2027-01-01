@@ -1,11 +1,9 @@
-"use client";
-
 import type * as React from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type SelectOption = {
+type SelectOption = {
   value: string;
   label: React.ReactNode;
   description?: React.ReactNode;

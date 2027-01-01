@@ -1,16 +1,14 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { Building2, Code2, Eye, EyeOff, FolderKanban, Layers, Plus, Server, Table2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader, CopyButton, EmptyState } from "@/components/ui/misc";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { redeployEnvironment, saveSharedVars } from "@/server/actions/projects";
-import { redeployReferencing, saveOrgSharedVars, saveProjectSharedVars, saveServerVars } from "@/server/actions/shared-vars";
+import { redeployEnvironment, saveSharedVars } from "@/actions/projects";
+import { redeployReferencing, saveOrgSharedVars, saveProjectSharedVars, saveServerVars } from "@/actions/shared-vars";
 import { formatEnv, parseEnv } from "@/lib/env";
 import { cn } from "@/lib/utils";
 

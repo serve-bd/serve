@@ -1,5 +1,3 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -56,7 +54,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import {
   ACTIVITY_WEEKS,
   type Column,
@@ -80,7 +78,7 @@ import {
   widgetTitle,
 } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
-import { resetDashboard, saveDashboard } from "@/server/actions/dashboard";
+import { resetDashboard, saveDashboard } from "@/actions/dashboard";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   Sun,
@@ -1013,7 +1011,6 @@ function Segmented<T extends string | number>({ value, options, onChange, label 
 /** One setting: its name on the left, its control on the right. */
 function SettingRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the control is the child
     <label className="flex min-h-12 items-center justify-between gap-4 text-sm font-medium text-fg">
       {label}
       {children}

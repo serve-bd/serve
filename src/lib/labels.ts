@@ -1,5 +1,5 @@
 /** Short human labels for deployment triggers. */
-export const triggerShort: Record<string, string> = {
+const triggerShort: Record<string, string> = {
   create: "Initial deploy",
   manual: "Manual",
   redeploy: "Redeploy",

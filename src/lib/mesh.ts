@@ -1,20 +1,4 @@
-/**
- * Private network between servers (WireGuard).
- * - 10.240.0.0/16: one address per exposed service, handed out once and kept for good, so it
- *   stays the same when the service moves to another server (only the route changes).
- * - 10.241.N.0/24: server slot N. 10.241.N.1 is the server itself, the rest are the source
- *   addresses of the environments whose containers reach other servers.
- * Serve's other ranges (10.192-10.219 for Docker networks) never overlap them.
- */
-export const MESH_ROUTES = ["10.240.0.0/15"];
 export const MESH_DEFAULT_PORT = 51820;
-export const MESH_MAX_SERVERS = 254;
-export const MESH_MTU = 1420;
-/** WireGuard inside Tailscale (MTU 1280, minus 60 bytes of WireGuard over IPv4, with room to spare). */
-export const MESH_TAILNET_MTU = 1200;
-
-export const meshServerAddress = (index: number) => `10.241.${index}.1`;
-export const meshServerRange = (index: number) => `10.241.${index}.0/24`;
 
 /** "host:port" for WireGuard, with brackets around IPv6 addresses. */
 export function meshEndpoint(host: string, port: number) {

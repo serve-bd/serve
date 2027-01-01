@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CircleAlert, ChevronDown, CircleCheck, Clock, Loader2, SkipForward } from "lucide-react";
 import { Badge, Card, CardHeader, EmptyState, TimeAgo } from "@/components/ui/misc";
 import { everyLabel, JOB_LABELS, SCHEDULER_LABELS } from "@/lib/jobs";

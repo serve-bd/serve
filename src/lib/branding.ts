@@ -1,12 +1,10 @@
 /** White-label branding: product name, logos, favicon and accent colour. Pure helpers, shared by server and tests. */
 
 export const DEFAULT_PRODUCT_NAME = "Serve";
-export const MAX_BRAND_IMAGE_BYTES = 512 * 1024;
 
 export type BrandAssetKind = "logo" | "logoDark" | "favicon";
-export const brandAssetKinds: BrandAssetKind[] = ["logo", "logoDark", "favicon"];
 
-export type BrandImageMime = "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml" | "image/x-icon";
+type BrandImageMime = "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml" | "image/x-icon";
 
 /** Stored with the settings: which images exist, by content hash (the bytes live in their own rows). */
 export type BrandingConfig = {
@@ -19,7 +17,7 @@ export type BrandingConfig = {
   favicon: { hash: string; mime: BrandImageMime } | null;
 };
 
-export const defaultBranding: BrandingConfig = { showName: true, accent: null, logo: null, logoDark: null, favicon: null };
+const defaultBranding: BrandingConfig = { showName: true, accent: null, logo: null, logoDark: null, favicon: null };
 
 /** Types each asset accepts. The favicon also takes .ico; logos do not. */
 export const acceptedTypes: Record<BrandAssetKind, BrandImageMime[]> = {
@@ -27,55 +25,6 @@ export const acceptedTypes: Record<BrandAssetKind, BrandImageMime[]> = {
   logoDark: ["image/png", "image/jpeg", "image/webp", "image/svg+xml"],
   favicon: ["image/png", "image/svg+xml", "image/x-icon"],
 };
-
-const startsWith = (buf: Uint8Array, bytes: number[], offset = 0) => bytes.every((b, i) => buf[offset + i] === b);
-
-/** The real type of an image from its first bytes; the file name and the browser's claim are ignored. */
-export function detectImageType(buf: Uint8Array): BrandImageMime | null {
-  if (startsWith(buf, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return "image/png";
-  if (startsWith(buf, [0xff, 0xd8, 0xff])) return "image/jpeg";
-  if (startsWith(buf, [0x52, 0x49, 0x46, 0x46]) && startsWith(buf, [0x57, 0x45, 0x42, 0x50], 8)) return "image/webp";
-  if (startsWith(buf, [0x00, 0x00, 0x01, 0x00]) && buf.length > 6) return "image/x-icon";
-  const head = new TextDecoder("utf-8", { fatal: false }).decode(buf.subarray(0, 1024)).replace(/^﻿/, "").trimStart();
-  // Optional XML declaration and comments before the root element.
-  const rest = head.replace(/^<\?xml[^>]*\?>\s*/i, "").replace(/^(<!--[\s\S]*?-->\s*)+/, "");
-  if (/^<svg[\s>]/i.test(rest)) return "image/svg+xml";
-  return null;
-}
-
-/**
- * Why an SVG is refused, or null when it is safe to serve. Logos are only ever shown
- * through <img> and served with a strict CSP, so scripts cannot run anyway; this keeps
- * active content out of storage in the first place.
- */
-export function unsafeSvgReason(svg: string): string | null {
-  const s = svg.toLowerCase();
-  if (/<!doctype|<!entity/.test(s)) return "SVG files with a DOCTYPE or entities are not allowed.";
-  if (/<script\b/.test(s)) return "SVG files with scripts are not allowed.";
-  if (/<foreignobject\b/.test(s)) return "SVG files with embedded HTML are not allowed.";
-  if (/\son[a-z]+\s*=/.test(s)) return "SVG files with event handlers are not allowed.";
-  if (/javascript:/.test(s)) return "SVG files with javascript: links are not allowed.";
-  // External references (images, fonts, stylesheets) would load from other sites.
-  if (/(?:href|src)\s*=\s*["']\s*(?:https?:)?\/\//.test(s) || /url\(\s*["']?\s*(?:https?:)?\/\//.test(s) || /@import/.test(s)) {
-    return "SVG files that load other files are not allowed.";
-  }
-  return null;
-}
-
-/** Why an upload is refused, or null. Also returns the detected type. */
-export function checkBrandImage(kind: BrandAssetKind, buf: Uint8Array): { mime: BrandImageMime; error: null } | { mime: null; error: string } {
-  if (!buf.length) return { mime: null, error: "The file is empty." };
-  if (buf.length > MAX_BRAND_IMAGE_BYTES) return { mime: null, error: `The file is ${Math.ceil(buf.length / 1024)} KB. The limit is 512 KB.` };
-  const mime = detectImageType(buf);
-  if (!mime || !acceptedTypes[kind].includes(mime)) {
-    return { mime: null, error: kind === "favicon" ? "Use a PNG, SVG or ICO file." : "Use a PNG, JPEG, WebP or SVG file." };
-  }
-  if (mime === "image/svg+xml") {
-    const reason = unsafeSvgReason(new TextDecoder().decode(buf));
-    if (reason) return { mime: null, error: reason };
-  }
-  return { mime, error: null };
-}
 
 export function normalizeHex(value: string): string | null {
   const v = value.trim().toLowerCase();
@@ -107,7 +56,7 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
 }
 
 /** WCAG relative luminance. */
-export function luminance(hex: string) {
+function luminance(hex: string) {
   const [r, g, b] = toRgb(hex).map((c) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -157,17 +106,36 @@ export function accentTokens(hex: string): { light: AccentTokens; dark: AccentTo
 }
 
 /** CSS that overrides the accent variables in both themes. Only built from validated hex values. */
-export function accentCss(hex: string | null): string | null {
+function accentCss(hex: string | null): string | null {
   const tokens = hex ? accentTokens(hex) : null;
   if (!tokens) return null;
   const block = (t: AccentTokens) => `--primary:${t.accent};--primary-strong:${t.strong};--primary-foreground:${t.fg};--primary-soft:${t.soft};--ring:${t.ring};`;
   return `:root:root{${block(tokens.light)}}:root:root[data-theme="dark"]{${block(tokens.dark)}}`;
 }
 
-export function cleanProductName(name: string) {
-  return name
-    .replace(/[\r\n\t<>]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 40);
+/** What pages need to draw the brand. Image URLs carry the content hash, so a new upload shows at once. */
+export type Brand = {
+  name: string;
+  showName: boolean;
+  logoUrl: string | null;
+  logoDarkUrl: string | null;
+  faviconUrl: string | null;
+  accentCss: string | null;
+};
+
+const assetPath = { logo: "logo", logoDark: "logo-dark", favicon: "favicon" } as const;
+
+export function brandFromConfig(name: string | null | undefined, config: BrandingConfig | null): Brand {
+  const c = config ?? defaultBranding;
+  const url = (kind: BrandAssetKind, hash: string) => `/api/branding/${assetPath[kind]}?v=${hash}`;
+  // Without its own favicon the logo stands in; without either, the default icon.
+  const icon = c.favicon ?? c.logo;
+  return {
+    name: name?.trim() || DEFAULT_PRODUCT_NAME,
+    showName: c.logo ? c.showName : true,
+    logoUrl: c.logo ? url("logo", c.logo.hash) : null,
+    logoDarkUrl: c.logoDark ? url("logoDark", c.logoDark.hash) : null,
+    faviconUrl: icon ? url("favicon", icon.hash) : null,
+    accentCss: accentCss(c.accent),
+  };
 }

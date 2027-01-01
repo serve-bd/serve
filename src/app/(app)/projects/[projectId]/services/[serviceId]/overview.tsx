@@ -1,9 +1,7 @@
-"use client";
-
 import { counterRate } from "@/lib/counter-rate";
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import useSWR from "swr";
 import {
   ArrowUpRight,
@@ -31,10 +29,10 @@ import { StatusLabel } from "@/components/ui/status";
 import { Tooltip } from "@/components/ui/tooltip";
 import { AreaChart } from "@/components/charts/area-chart";
 import { useAction } from "@/hooks/use-action";
-import { deployService } from "@/server/actions/services";
+import { deployService } from "@/actions/services";
 import { cn, formatBytes } from "@/lib/utils";
 import { useCan, useCannot } from "@/components/permissions";
-import type { OverviewData } from "./overview-data";
+import type { OverviewData } from "@/lib/api-types";
 import { UptimeCard } from "./uptime-card";
 import { ImageUpdatesCard } from "./image-updates-card";
 import { ContainerDialog } from "./container-dialog";

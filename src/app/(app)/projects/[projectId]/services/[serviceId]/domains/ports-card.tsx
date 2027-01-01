@@ -1,5 +1,3 @@
-"use client";
-
 import { useCan } from "@/components/permissions";
 import { ReadOnlyFooter } from "@/components/read-only";
 import * as React from "react";
@@ -10,12 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
-import { deployService, updateService } from "@/server/actions/services";
-import type { PortMapping } from "@/server/services/types";
+import { deployService, updateService } from "@/actions/services";
+import type { PortMapping } from "@/lib/service-types";
 
 /** A port row; `service` names the compose service for compose stacks. */
 type Row = PortMapping & { service?: string };
-import type { ListeningPort, PublishedPort } from "@/server/services/ports";
+import type { ListeningPort, PublishedPort } from "@/lib/api-types";
 
 const digits = (value: string) => Number(value.replace(/\D/g, "")) || 0;
 

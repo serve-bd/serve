@@ -67,8 +67,8 @@ export const PERMISSION_INFO: Record<Permission, { label: string; description: s
   },
 };
 
-export type BuiltinRole = "owner" | "admin" | "developer" | "viewer";
-export const BUILTIN_ROLES: BuiltinRole[] = ["owner", "admin", "developer", "viewer"];
+type BuiltinRole = "owner" | "admin" | "developer" | "viewer";
+const BUILTIN_ROLES: BuiltinRole[] = ["owner", "admin", "developer", "viewer"];
 
 export const BUILTIN_ROLE_INFO: Record<BuiltinRole, { name: string; description: string; editable: boolean }> = {
   owner: { name: "Owner", description: "Everything, including deleting the organization and managing owners.", editable: false },
@@ -77,50 +77,8 @@ export const BUILTIN_ROLE_INFO: Record<BuiltinRole, { name: string; description:
   viewer: { name: "Viewer", description: "Read-only by default: projects, services, deployments and logs.", editable: true },
 };
 
-/** Default permissions of each built-in role. Developer and Viewer can be adjusted per organization. */
-export const BUILTIN_PERMISSIONS: Record<BuiltinRole, readonly Permission[]> = {
-  owner: PERMISSIONS,
-  admin: PERMISSIONS,
-  developer: [
-    "projects.view",
-    "services.deploy",
-    "services.manage",
-    "domains.manage",
-    "variables.edit",
-    "databases.backups",
-    "logs.view",
-    "console.access",
-    "status-pages.manage",
-    "agent.use",
-  ],
-  viewer: ["projects.view", "logs.view"],
-};
-
 export function isBuiltinRole(value: string | null | undefined): value is BuiltinRole {
   return !!value && (BUILTIN_ROLES as string[]).includes(value);
-}
-
-export function isPermission(value: string): value is Permission {
-  return (PERMISSIONS as readonly string[]).includes(value);
-}
-
-/** Valid permissions only, in canonical order; "view projects" is always included. */
-export function normalizePermissions(values: readonly string[]): Permission[] {
-  const set = new Set(values.filter(isPermission));
-  set.add("projects.view");
-  return PERMISSIONS.filter((p) => set.has(p));
-}
-
-/** The better-auth role a member row keeps for a role (it only knows owner, admin and member). */
-export function memberRoleFor(roleId: string): "owner" | "admin" | "member" {
-  return roleId === "owner" ? "owner" : roleId === "admin" ? "admin" : "member";
-}
-
-/** A member's role id: the stored one, else derived from the better-auth role. */
-export function effectiveRoleId(memberRole: string, roleId: string | null | undefined): string {
-  if (memberRole === "owner") return "owner";
-  if (memberRole === "admin") return "admin";
-  return roleId && roleId !== "owner" && roleId !== "admin" ? roleId : "developer";
 }
 
 /** "Your role cannot …" for tooltips and errors. */

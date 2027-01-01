@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, MoreHorizontal, Network, Pencil, Plus, Server as ServerIcon, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader, EmptyState } from "@/components/ui/misc";
@@ -9,14 +7,14 @@ import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } fr
 import { Tooltip } from "@/components/ui/tooltip";
 import { useMeshConfirm } from "@/components/mesh-confirm";
 import { useAction } from "@/hooks/use-action";
-import { createNetwork, deleteNetwork, renameNetwork, setNetworkMember } from "@/server/actions/mesh";
-import type { MeshNetworkView } from "@/server/mesh";
+import { createNetwork, deleteNetwork, renameNetwork, setNetworkMember } from "@/actions/mesh";
+import type { MeshNetworkView } from "@/lib/api-types";
 import { NetworkNameDialog } from "../servers/[serverId]/network/networks";
 import { NetworkCanvas } from "./network-canvas";
 import { ViewToggle } from "@/components/view-toggle";
 import { FloatingTopBar, PageBody, PageHeader } from "@/components/shell/page-header";
 import { HelpTip } from "@/components/ui/help-tip";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 type View = "list" | "canvas";

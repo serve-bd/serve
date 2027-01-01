@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Cloud, Infinity as InfinityIcon, KeySquare, MoreHorizontal, Pencil, Plus, SlidersHorizontal, Trash2, Vault, Zap } from "lucide-react";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
@@ -25,7 +23,7 @@ import {
   type SecretProviderKind,
   secretReference,
 } from "@/lib/secret-providers";
-import { createSecretProvider, deleteSecretProvider, testSecretProvider, updateSecretProvider } from "@/server/actions/secret-providers";
+import { createSecretProvider, deleteSecretProvider, testSecretProvider, updateSecretProvider } from "@/actions/secret-providers";
 
 type Project = { id: string; name: string; environments: { id: string; name: string }[] };
 type Provider = {

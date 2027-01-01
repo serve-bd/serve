@@ -1,5 +1,3 @@
-"use client";
-
 import { Badge, TimeAgo } from "@/components/ui/misc";
 import { SwitchRow } from "@/components/ui/switch";
 import { SettingsCard } from "../_components/settings-card";

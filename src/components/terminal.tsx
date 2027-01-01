@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import type { Terminal as XTerm } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { KeyRound, Link2, Lock, MoreHorizontal, Plus, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,8 +10,9 @@ import { Badge, Card, CardHeader, CopyField, EmptyState } from "@/components/ui/
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
-import { changeDatabaseUserPassword, createDatabaseUser, databaseUserUrls, deleteDatabaseUser, setDatabaseUserAccess, type DatabaseUserRow } from "@/server/actions/database-users";
-import type { DatabaseUserAccess } from "@/server/db/schema";
+import { changeDatabaseUserPassword, createDatabaseUser, databaseUserUrls, deleteDatabaseUser, setDatabaseUserAccess } from "@/actions/database-users";
+import type { DatabaseUserRow } from "@/lib/api-types";
+import type { DatabaseUserAccess } from "@/lib/api-types";
 
 type Credentials = { username: string; password: string; privateUrl: string; publicUrl: string | null };
 

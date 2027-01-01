@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ArrowUpRight, Check, CircleAlert, CircleCheck, Download, Info, Loader2, Package, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,10 +6,10 @@ import { cn } from "@/lib/utils";
 import { useProductName } from "@/components/brand";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
-import { checkUpdatesNow, startSelfUpdate, updateStatus } from "@/server/actions/instance";
+import { useRouter } from "@/lib/navigation";
+import { checkUpdatesNow, startSelfUpdate, updateStatus } from "@/actions/instance";
 import { UpdateSchedule, type UpdateScheduleSettings } from "./update-schedule";
-import type { UpdateCheck, UpdateRun } from "@/server/settings";
+import type { UpdateCheck, UpdateRun } from "@/lib/api-types";
 import { noteBlocks, noteSpans } from "@/lib/release-notes";
 
 const runLabel: Record<UpdateRun["state"], { label: string; tone: "info" | "ok" | "bad" }> = {

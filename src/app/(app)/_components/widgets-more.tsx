@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight } from "lucide-react";
 import { Avatar, TimeAgo } from "@/components/ui/misc";
 import { Led, StatusDot, statusText } from "@/components/ui/status";
@@ -7,8 +7,8 @@ import type { Widget } from "@/lib/dashboard";
 import { duration } from "@/lib/duration";
 import { cannotMessage } from "@/lib/permissions";
 import { cn, formatBytes, formatDuration } from "@/lib/utils";
-import type { WidgetData } from "@/server/dashboard-widgets";
-import { uptimePercent } from "@/server/monitoring/state";
+import type { WidgetData } from "@/lib/api-types";
+import { uptimePercent } from "@/lib/uptime";
 import { ROW_PAD } from "./racks";
 import { Frame, Hint, ViewAll } from "./widget-frame";
 import { ServerUsage, TrafficChart } from "./widgets-client";

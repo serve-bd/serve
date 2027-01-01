@@ -1,11 +1,8 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { Bell, CircleAlert, CircleCheck, CircleDashed, CircleX, Rss, TriangleAlert, Wrench, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cleanCss, fill, formatPercent, type Labels, labelsOf, type StatusDesign, type StatusLevel } from "@/lib/status-page";
-import type { ComponentView, NoticeView, StatusView as View } from "@/server/status-pages/data";
+import type { ComponentView, NoticeView, StatusView as View } from "@/lib/api-types";
 
 /* Theme tokens of the page itself: it never takes the dashboard's colors. */
 const LIGHT = `--sp-bg:#f6f7f9;--sp-surface:#ffffff;--sp-sunken:#eef0f3;--sp-fg:#14161a;--sp-fg2:#3b3f46;--sp-muted:#6b7079;--sp-line:rgb(20 22 26/.09);--sp-ok:#1a9a52;--sp-warn:#c47a00;--sp-orange:#e0601b;--sp-bad:#d9342b;--sp-maint:#2f6fdb;--sp-idle:#cfd3da;color-scheme:light;`;
@@ -90,13 +87,15 @@ function duration(fromIso: string, toIso: string | null) {
   return h < 48 ? `${h.toFixed(h < 10 ? 1 : 0)} h` : `${Math.round(h / 24)} days`;
 }
 
-export type StatusViewProps = {
+type StatusViewProps = {
   view: View;
   design: StatusDesign;
   /** Path the page's own links start with: "" on its own domain, /status/<slug> on the dashboard's. */
   base: string;
   /** Refresh every minute (the public page; not the editor's preview). */
   live?: boolean;
+  /** Loads the data again, each minute on the public page. */
+  refresh?: () => void;
   /** Shown above everything, like "Draft: only members see this page". */
   note?: string | null;
   /** The footer credit: the product's name, and a link only for the default one. */
@@ -105,15 +104,14 @@ export type StatusViewProps = {
   subscribe?: SubscribeOptions | null;
 };
 
-export type SubscribeOptions = { email: boolean; slack: boolean; discord: boolean; webhook: boolean; rss: boolean; components: boolean };
+type SubscribeOptions = { email: boolean; slack: boolean; discord: boolean; webhook: boolean; rss: boolean; components: boolean };
 
-export function StatusView({ view, design, base, live, note, poweredBy, subscribe }: StatusViewProps) {
-  const router = useRouter();
+export function StatusView({ view, design, base, live, refresh, note, poweredBy, subscribe }: StatusViewProps) {
   React.useEffect(() => {
-    if (!live) return;
-    const t = setInterval(() => router.refresh(), 60_000);
+    if (!live || !refresh) return;
+    const t = setInterval(refresh, 60_000);
     return () => clearInterval(t);
-  }, [live, router]);
+  }, [live, refresh]);
 
   const radius = design.corners === "square" ? "0px" : "14px";
   const pad = design.density === "compact" ? "14px" : "20px";

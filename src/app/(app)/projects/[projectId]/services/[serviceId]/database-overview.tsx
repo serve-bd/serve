@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronRight, GitBranch, Globe, Lock } from "lucide-react";
 import { cn, formatBytes } from "@/lib/utils";
 import { Card, CardBody, CardHeader, CopyField } from "@/components/ui/misc";
@@ -12,7 +10,7 @@ import { SecretField } from "@/components/ui/secret-field";
 import { ContainerDialog } from "./container-dialog";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { mainDatabaseChoices, setMainDatabase } from "@/server/actions/databases";
+import { mainDatabaseChoices, setMainDatabase } from "@/actions/databases";
 import type { DatabaseDomainInfo } from "./database-domain-card";
 
 export function DatabaseOverview(props: {

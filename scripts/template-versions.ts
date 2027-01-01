@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
 import { fixedTagFor, isMovingTag, newerVersionTag, ownerOf, replaceImage, safeUpdateTag } from "../src/lib/image-versions";
-import { splitImage } from "../src/server/registries/image-name";
+import { splitImage } from "../src/lib/image-name";
 import { buildCatalog, INDEX_FILE, serializeCatalog, TEMPLATES_DIR } from "./templates";
 
 const DATA = path.resolve(__dirname, "../.data");

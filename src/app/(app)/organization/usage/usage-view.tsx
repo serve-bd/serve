@@ -1,0 +1,68 @@
+import Link from "@/components/link";
+import { AlertTriangle } from "lucide-react";
+import { PageBody, PageHeader } from "@/components/shell/page-header";
+import { Card, CardBody, CardHeader, TimeAgo } from "@/components/ui/misc";
+import { UsageBars } from "@/components/usage-bars";
+import { hasAnyLimit, limitCatalog, type OrgLimits, type Usage, usageLevel } from "@/lib/limits";
+import { cn } from "@/lib/utils";
+
+export type UsageData = { limits: OrgLimits; usage: Required<Usage>; diskMeasuredAt: string | Date | null; canManageLimits: boolean };
+
+export function UsageView({ limits, usage, diskMeasuredAt, canManageLimits }: UsageData) {
+  const levels = limitCatalog.map((l) => ({ ...l, level: usageLevel(usage[l.key], limits[l.key]) }));
+  const full = levels.filter((l) => l.level === "full" && l.key !== "concurrentBuilds");
+  const warn = levels.filter((l) => l.level === "warn");
+  const limited = hasAnyLimit(limits);
+
+  return (
+    <>
+      <PageHeader title="Usage" />
+      <PageBody className="flex flex-col gap-6">
+        {(full.length > 0 || warn.length > 0) && (
+          <div className={cn("flex items-start gap-3 rounded-xl border px-4 py-3 text-sm", full.length ? "border-bad/30 bg-bad-soft" : "border-warn/30 bg-warn-soft")}>
+            <AlertTriangle className={cn("mt-0.5 size-4 flex-none", full.length ? "text-bad" : "text-warn")} />
+            <p className="text-fg-2">
+              {full.length ? (
+                <>
+                  <span className="font-medium text-fg">Limit reached: {full.map((l) => l.label.toLowerCase()).join(", ")}.</span> New ones are refused until something is removed
+                  or an administrator raises the limit.
+                </>
+              ) : (
+                <>
+                  <span className="font-medium text-fg">Close to a limit: {warn.map((l) => l.label.toLowerCase()).join(", ")}.</span> More than 80 % is in use.
+                </>
+              )}
+            </p>
+          </div>
+        )}
+        <Card>
+          <CardHeader
+            title="Limits"
+            description={limited ? "Set by the administrators of this instance." : "This organization has no limits. The numbers show what it uses."}
+            actions={
+              canManageLimits && (
+                <Link href="/settings/organizations" className="text-sm font-medium text-primary hover:underline">
+                  Manage limits
+                </Link>
+              )
+            }
+          />
+          <CardBody className="py-5">
+            <UsageBars usage={usage} limits={limits} />
+          </CardBody>
+        </Card>
+        <p className="text-xs text-faint">
+          Services without their own CPU or memory limit count as {limits.defaultCpu ?? 0.5} cores and {limits.defaultMemory ?? 512} MB when those limits apply.
+          {diskMeasuredAt ? (
+            <>
+              {" "}
+              Volume sizes measured <TimeAgo date={diskMeasuredAt} />.
+            </>
+          ) : (
+            " Volume sizes are measured every few minutes."
+          )}
+        </p>
+      </PageBody>
+    </>
+  );
+}

@@ -1,10 +1,8 @@
-"use client";
-
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import type { ULIMIT_NAMES } from "@/server/deploy/options";
+import type { ULIMIT_NAMES } from "@/lib/deploy-options";
 import { ListField } from "./section";
 
 /** A limit as typed: an empty hard limit means the same as the soft one. */

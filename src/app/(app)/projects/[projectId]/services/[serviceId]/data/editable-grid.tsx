@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ArrowDown, ArrowUp, KeyRound, Maximize2, Plus, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +6,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@
 import { Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
-import type { Cell, Structure } from "@/server/actions/database-explorer";
+import type { Cell, Structure } from "@/lib/api-types";
 
 type Column = Structure["columns"][number];
 type Values = Record<string, Cell>;

@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
 import { CircleCheck, Info, Rocket } from "lucide-react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
@@ -11,8 +9,8 @@ import { SwitchRow } from "@/components/ui/switch";
 import { ServiceIcon } from "@/components/service-icon";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
-import { cloneEnvironmentAction, deployEnvironment } from "@/server/actions/environments";
-import type { CloneSummary } from "@/server/services/environments";
+import { cloneEnvironmentAction, deployEnvironment } from "@/actions/environments";
+import type { CloneSummary } from "@/lib/api-types";
 
 /** Copy an environment into a new one, then show what was copied with a "Deploy all" button. */
 export function CloneEnvironmentDialog({

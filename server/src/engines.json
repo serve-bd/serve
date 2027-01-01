@@ -1,0 +1,206 @@
+[
+  {
+    "engine": "postgres",
+    "label": "PostgreSQL",
+    "versions": [
+      "19-alpine",
+      "18-alpine",
+      "17-alpine",
+      "16-alpine",
+      "15-alpine"
+    ],
+    "defaultVersion": "18-alpine",
+    "hasUser": true,
+    "hasDatabase": true,
+    "defaultUser": "postgres",
+    "defaultDatabase": "app",
+    "imagePattern": "(^|\\/)(postgres|postgis|pgvector|timescaledb[\\w-]*|paradedb|pgvecto-rs|supabase-postgres|postgresql)(:|$)",
+    "port": 5432,
+    "dataPath": "/var/lib/postgresql/data",
+    "initScripts": true,
+    "tls": true,
+    "image": "postgres",
+    "config": {
+      "kind": "pg-args",
+      "placeholder": "max_connections = 200\nshared_buffers = 256MB\nwork_mem = 16MB\nlog_min_duration_statement = 500",
+      "path": null
+    }
+  },
+  {
+    "engine": "mysql",
+    "label": "MySQL",
+    "versions": [
+      "26",
+      "9.7",
+      "8.4",
+      "8.0"
+    ],
+    "defaultVersion": "9.7",
+    "hasUser": true,
+    "hasDatabase": true,
+    "defaultUser": "app",
+    "defaultDatabase": "app",
+    "imagePattern": "(^|\\/)(mysql|mysql-server|percona|percona-server)(:|$)",
+    "port": 3306,
+    "dataPath": "/var/lib/mysql",
+    "initScripts": true,
+    "tls": true,
+    "image": "mysql",
+    "config": {
+      "kind": "file",
+      "placeholder": "[mysqld]\nmax_connections = 300\ninnodb_buffer_pool_size = 512M\nslow_query_log = 1",
+      "path": "/etc/mysql/conf.d/serve.cnf"
+    }
+  },
+  {
+    "engine": "mariadb",
+    "label": "MariaDB",
+    "versions": [
+      "13",
+      "12",
+      "11",
+      "10.11"
+    ],
+    "defaultVersion": "12",
+    "hasUser": true,
+    "hasDatabase": true,
+    "defaultUser": "app",
+    "defaultDatabase": "app",
+    "imagePattern": "(^|\\/)mariadb(:|$)",
+    "port": 3306,
+    "dataPath": "/var/lib/mysql",
+    "initScripts": true,
+    "tls": true,
+    "image": "mariadb",
+    "config": {
+      "kind": "file",
+      "placeholder": "[mariadbd]\nmax_connections = 300\ninnodb_buffer_pool_size = 512M",
+      "path": "/etc/mysql/conf.d/serve.cnf"
+    }
+  },
+  {
+    "engine": "mongodb",
+    "label": "MongoDB",
+    "versions": [
+      "9",
+      "8",
+      "7"
+    ],
+    "defaultVersion": "9",
+    "hasUser": true,
+    "hasDatabase": true,
+    "defaultUser": "root",
+    "defaultDatabase": "app",
+    "imagePattern": "(^|\\/)(mongo|mongodb-community-server|percona-server-mongodb)(:|$)",
+    "port": 27017,
+    "dataPath": "/data/db",
+    "initScripts": true,
+    "tls": true,
+    "image": "mongo",
+    "config": {
+      "kind": "file",
+      "placeholder": "operationProfiling:\n  slowOpThresholdMs: 200\nstorage:\n  wiredTiger:\n    engineConfig:\n      cacheSizeGB: 1",
+      "path": "/etc/serve/mongod.conf"
+    }
+  },
+  {
+    "engine": "redis",
+    "label": "Redis",
+    "versions": [
+      "8-alpine",
+      "7-alpine"
+    ],
+    "defaultVersion": "8-alpine",
+    "hasUser": false,
+    "hasDatabase": false,
+    "defaultUser": "default",
+    "defaultDatabase": "0",
+    "imagePattern": "(^|\\/)(redis|redis-stack-server|keydb)(:|$)",
+    "port": 6379,
+    "dataPath": "/data",
+    "initScripts": false,
+    "tls": true,
+    "image": "redis",
+    "config": {
+      "kind": "file",
+      "placeholder": "maxmemory 256mb\nmaxmemory-policy allkeys-lru\nsave 900 1",
+      "path": "/etc/serve/redis.conf"
+    }
+  },
+  {
+    "engine": "valkey",
+    "label": "Valkey",
+    "versions": [
+      "9-alpine",
+      "8-alpine"
+    ],
+    "defaultVersion": "9-alpine",
+    "hasUser": false,
+    "hasDatabase": false,
+    "defaultUser": "default",
+    "defaultDatabase": "0",
+    "imagePattern": "(^|\\/)valkey(:|$)",
+    "port": 6379,
+    "dataPath": "/data",
+    "initScripts": false,
+    "tls": true,
+    "image": "valkey/valkey",
+    "config": {
+      "kind": "file",
+      "placeholder": "maxmemory 256mb\nmaxmemory-policy allkeys-lru\nsave 900 1",
+      "path": "/etc/serve/valkey.conf"
+    }
+  },
+  {
+    "engine": "influxdb",
+    "label": "InfluxDB",
+    "versions": [
+      "2.10-alpine",
+      "2.9-alpine",
+      "2.8-alpine",
+      "2.7-alpine"
+    ],
+    "defaultVersion": "2.10-alpine",
+    "hasUser": true,
+    "hasDatabase": true,
+    "defaultUser": "admin",
+    "defaultDatabase": "app",
+    "imagePattern": "(^|\\/)influxdb(:|$)",
+    "port": 8086,
+    "dataPath": "/var/lib/influxdb2",
+    "initScripts": true,
+    "tls": true,
+    "image": "influxdb",
+    "config": {
+      "kind": "file",
+      "placeholder": "query-concurrency = 10\nstorage-cache-max-memory-size = 1073741824\nlog-level = \"warn\"",
+      "path": "/etc/influxdb2/config.toml"
+    }
+  },
+  {
+    "engine": "clickhouse",
+    "label": "ClickHouse",
+    "versions": [
+      "26.8-alpine",
+      "26.3-alpine",
+      "25.8-alpine",
+      "latest"
+    ],
+    "defaultVersion": "26.8-alpine",
+    "hasUser": true,
+    "hasDatabase": true,
+    "defaultUser": "default",
+    "defaultDatabase": "default",
+    "imagePattern": "(^|\\/)clickhouse-server(:|$)",
+    "port": 8123,
+    "dataPath": "/var/lib/clickhouse",
+    "initScripts": true,
+    "tls": true,
+    "image": "clickhouse/clickhouse-server",
+    "config": {
+      "kind": "file",
+      "placeholder": "<clickhouse>\n  <max_concurrent_queries>200</max_concurrent_queries>\n</clickhouse>",
+      "path": "/etc/clickhouse-server/config.d/serve.xml"
+    }
+  }
+]

@@ -1,5 +1,3 @@
-"use client";
-
 import { Check } from "lucide-react";
 import { projectColors } from "@/components/shell/project-color";
 import { cn } from "@/lib/utils";

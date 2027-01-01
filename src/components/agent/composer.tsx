@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import useSWR from "swr";
 import { ArrowUp, Check, ChevronDown, ImagePlus, Square, X } from "lucide-react";
@@ -199,7 +197,6 @@ export function Composer({
         <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
           {pictures.map((src, i) => (
             <div key={src.slice(-40) + i} className="relative">
-              {/* biome-ignore lint/performance/noImgElement: a data URL. */}
               <img src={src} alt={`Attachment ${i + 1}`} className="size-14 rounded-lg border object-cover" />
               <button
                 type="button"

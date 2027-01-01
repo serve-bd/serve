@@ -17,7 +17,7 @@ export const aiKindLabel = (kind: string) => AI_KINDS.find((k) => k.value === ki
 
 type AiRates = { input: number; cached: number; cacheWrite: number; output: number };
 /** Dollars per million tokens. `long`: other rates once a request reads more than `over` tokens. */
-export type AiPrice = AiRates & { long?: AiRates & { over: number } };
+type AiPrice = AiRates & { long?: AiRates & { over: number } };
 
 export type AiModel = {
   id: string;
@@ -37,14 +37,12 @@ export type AiModel = {
 export type AiMode = "ask" | "read";
 /** idle: your turn. waiting: a change waits for Allow. interrupted: Serve restarted in the middle. */
 export type AiStatus = "idle" | "running" | "waiting" | "interrupted" | "failed";
-export type AiCallStatus = "pending" | "allowed" | "denied" | "running" | "done" | "failed";
+type AiCallStatus = "pending" | "allowed" | "denied" | "running" | "done" | "failed";
 
-export type AiTool = { name: string; description: string; schema: Record<string, unknown> };
-
-export type AiToolCallPart = { type: "tool_call"; id: string; name: string; input: Record<string, unknown> };
+type AiToolCallPart = { type: "tool_call"; id: string; name: string; input: Record<string, unknown> };
 /** A picture the person added; its data is stored apart. */
-export type AiImagePart = { type: "image"; id: string };
-export type AiPart = AiImagePart | { type: "text"; text: string } | { type: "note"; text: string } | AiToolCallPart;
+type AiImagePart = { type: "image"; id: string };
+type AiPart = AiImagePart | { type: "text"; text: string } | { type: "note"; text: string } | AiToolCallPart;
 
 /** What a step or an approval card shows. Written by Serve from the real call, never by the AI. */
 export type AiPreview = {
@@ -77,15 +75,6 @@ export type AiChatView = {
 
 /** Models a chat can pick, grouped by their provider. */
 export type AiChoice = { providerId: string; providerName: string; models: { id: string; label: string; images: boolean }[] };
-
-export type AiTokens = { input: number; cached: number; cacheWrite: number; output: number };
-
-/** Tokens into dollars; null without a price. `input` counts only tokens not read from or written to the cache. */
-export function aiCost(price: AiPrice | null | undefined, u: AiTokens) {
-  if (!price) return null;
-  const p = price.long && u.input + u.cached + u.cacheWrite > price.long.over ? price.long : price;
-  return (u.input * p.input + u.cached * p.cached + u.cacheWrite * p.cacheWrite + u.output * p.output) / 1_000_000;
-}
 
 export function formatCost(dollars: number) {
   if (dollars > 0 && dollars < 0.01) return "under $0.01";

@@ -1,12 +1,10 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { RefreshCw, Server } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, TimeAgo } from "@/components/ui/misc";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { hostInfo, ServerHealth } from "@/server/system";
+import type { hostInfo, ServerHealth } from "@/lib/api-types";
 import { cn, formatBytes } from "@/lib/utils";
 
 type Host = Awaited<ReturnType<typeof hostInfo>>;

@@ -1,5 +1,3 @@
-"use client";
-
 /** The last page outside the agent, sent along so "this service" means something. */
 let last: string | null = null;
 export const rememberPage = (pathname: string) => {

@@ -1,5 +1,3 @@
-"use client";
-
 import type * as React from "react";
 import { CircleHelp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";

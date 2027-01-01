@@ -1,8 +1,6 @@
-"use client";
-
 import { TimeInput } from "@/components/ui/time-input";
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight, Moon, Send, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardBody, CardFooter, CardHeader, CopyButton } from "@/components/ui/misc";
@@ -14,7 +12,7 @@ import { Switch, SwitchRow } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import {
   type ChannelScope,
   defaultChannelEvents,
@@ -30,7 +28,7 @@ import {
   webhookExample,
 } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
-import { saveNotificationChannel, testNotificationChannel } from "@/server/actions/notifications";
+import { saveNotificationChannel, testNotificationChannel } from "@/actions/notifications";
 import { ProviderIcon } from "./provider-icon";
 
 export type ScopeProject = { id: string; name: string; environments: { id: string; name: string; services: { id: string; name: string }[] }[] };

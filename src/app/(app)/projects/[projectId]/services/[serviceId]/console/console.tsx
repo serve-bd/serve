@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import useSWR from "swr";
 import { Eraser, RotateCw } from "lucide-react";

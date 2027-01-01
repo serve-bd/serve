@@ -32,7 +32,7 @@ const variants = cva(
 /** The classes of a button, for links and menu triggers that look like one. Merged, so a variant wins over the shared base. */
 export const buttonVariants = (props?: Parameters<typeof variants>[0]) => cn(variants(props));
 
-export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof variants> & { loading?: boolean };
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof variants> & { loading?: boolean };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button({ className, variant, size, loading, disabled, children, type = "button", ...props }, ref) {
   return (

@@ -1,13 +1,11 @@
-"use client";
-
 import { CodeEditor } from "@/components/code-editor";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { savePreviewDatabase } from "@/server/actions/environments";
-import type { PreviewDatabaseConfig } from "@/server/services/types";
+import { savePreviewDatabase } from "@/actions/environments";
+import type { PreviewDatabaseConfig } from "@/lib/service-types";
 import { Section } from "./section";
 
 /** Engines whose copies can run clean-up SQL. */

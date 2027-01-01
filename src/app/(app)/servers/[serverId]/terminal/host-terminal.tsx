@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Eraser, RotateCw } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";

@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight, Check, FolderGit2, KeyRound, Link2, RefreshCw, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader, CopyField, TimeAgo } from "@/components/ui/misc";
@@ -11,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
-import { createGitOAuthApp, deleteGitOAuthApp, startGitOAuth } from "@/server/actions/integrations";
+import { createGitOAuthApp, deleteGitOAuthApp, startGitOAuth } from "@/actions/integrations";
 import { ProductName } from "@/components/brand";
 
 export type OAuthProvider = "gitlab" | "gitea" | "bitbucket";

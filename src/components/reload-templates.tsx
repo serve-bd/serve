@@ -1,10 +1,8 @@
-"use client";
-
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
-import { reloadTemplateCatalog } from "@/server/actions/templates";
+import { reloadTemplateCatalog } from "@/actions/templates";
 
 /** Fetches the newest built-in templates from GitHub and shows them. */
 export function ReloadTemplates({ className }: { className?: string }) {

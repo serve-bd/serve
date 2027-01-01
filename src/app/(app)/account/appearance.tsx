@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { useTheme as useNextTheme } from "next-themes";
 import { useBrand } from "@/components/brand";

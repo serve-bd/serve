@@ -4,7 +4,7 @@
 #   sudo bash /data/serve/restore-instance.sh serve-2026-01-01T03-00-00-v0.2.0.tar.gz.enc
 #
 # Backups ending in .enc are encrypted with a key derived from SERVE_ENCRYPTION_KEY; they are
-# decrypted with the Serve image (Node.js), so nothing else needs to be installed.
+# decrypted with the Serve image, so nothing else needs to be installed.
 # It stops Serve, restores the database dump and the instance files into the data
 # directory, and starts Serve again. /data/serve/.env must hold the SAME encryption key
 # (SERVE_ENCRYPTION_KEY) as when the backup was made: backups never contain it.
@@ -33,21 +33,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 if [[ "$BUNDLE" == *.enc ]]; then
   info "Decrypting the backup"
-  # Same format as src/server/instance/bundle-crypto.ts: magic, 12-byte IV, AES-256-GCM data, 16-byte tag.
-  DECRYPT='
-    const crypto = require("node:crypto"), fs = require("node:fs"), { pipeline } = require("node:stream/promises");
-    const magic = Buffer.from("SERVEENC1\n"), src = "/in/bundle", dst = "/out/bundle.tar.gz";
-    const secret = process.env.SERVE_ENCRYPTION_KEY || process.env.BETTER_AUTH_SECRET;
-    const key = crypto.createHash("sha256").update("serve-instance-backup:").update(secret).digest();
-    const size = fs.statSync(src).size, head = magic.length + 12, fd = fs.openSync(src, "r");
-    const start = Buffer.alloc(head), tag = Buffer.alloc(16);
-    fs.readSync(fd, start, 0, head, 0); fs.readSync(fd, tag, 0, 16, size - 16); fs.closeSync(fd);
-    if (!start.subarray(0, magic.length).equals(magic)) { console.error("Not an encrypted Serve backup."); process.exit(1); }
-    const d = crypto.createDecipheriv("aes-256-gcm", key, start.subarray(magic.length)); d.setAuthTag(tag);
-    pipeline(fs.createReadStream(src, { start: head, end: size - 17 }), d, fs.createWriteStream(dst)).catch(() => {
-      console.error("Could not decrypt: the encryption key differs from the one the backup was made with, or the file is damaged."); process.exit(1);
-    });'
-  "${COMPOSE[@]}" run --rm --no-deps -T -v "$(realpath "$BUNDLE"):/in/bundle:ro" -v "$WORK:/out" --entrypoint node serve -e "$DECRYPT" \
+  "${COMPOSE[@]}" run --rm --no-deps -T -v "$(realpath "$BUNDLE"):/in/bundle:ro" -v "$WORK:/out" serve open-backup /in/bundle /out/bundle.tar.gz < /dev/null \
     || fail "Decryption failed."
   BUNDLE="$WORK/bundle.tar.gz"
 fi

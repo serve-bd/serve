@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { LogOut, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardFooter, CardHeader, CopyField } from "@/components/ui/misc";
@@ -10,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/hooks/use-action";
 import { useCan } from "@/components/permissions";
-import { deleteOrg, updateOrg } from "@/server/actions/org";
+import { deleteOrg, updateOrg } from "@/actions/org";
 
 export function OrgSettings({ org, role, isRoot }: { org: { id: string; name: string; slug: string }; role: string; isRoot: boolean }) {
   const router = useRouter();

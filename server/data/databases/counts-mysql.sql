@@ -1,0 +1,2 @@
+SET SESSION sql_mode = '';
+SELECT CONCAT('SELECT CONCAT(', QUOTE(CONCAT('rows ', TABLE_SCHEMA, '.', TABLE_NAME, ' ')), ', COUNT(*)) FROM `', REPLACE(TABLE_SCHEMA, '`', '``'), '`.`', REPLACE(TABLE_NAME, '`', '``'), '`;') FROM information_schema.TABLES WHERE TABLE_SCHEMA NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema') AND TABLE_TYPE IN ('BASE TABLE', 'SYSTEM VERSIONED') AND COALESCE(ENGINE, '') NOT IN ('MEMORY', 'BLACKHOLE', 'FEDERATED', 'CONNECT', 'SPIDER');

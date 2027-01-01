@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
@@ -8,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useDebounced, useLatest } from "@/hooks/use-client";
 import { timeAgo } from "@/lib/utils";
-import { browseImageTags, browseRegistryImages } from "@/server/actions/registries";
+import { browseImageTags, browseRegistryImages } from "@/actions/registries";
 
 export type PickerRegistry = { id: string; name: string; host: string };
 

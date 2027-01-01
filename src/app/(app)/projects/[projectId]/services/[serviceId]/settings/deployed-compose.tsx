@@ -1,12 +1,10 @@
-"use client";
-
 import * as React from "react";
 import { ChevronDown, FileCode2 } from "lucide-react";
 import { CodeEditor } from "@/components/code-editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, CopyButton, Skeleton, TimeAgo } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
-import { deployedCompose } from "@/server/actions/services";
+import { deployedCompose } from "@/actions/services";
 
 type Deployed = { content: string; writtenAt: string } | null;
 

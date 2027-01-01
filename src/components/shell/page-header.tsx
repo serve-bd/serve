@@ -1,5 +1,5 @@
 import type * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MobileNavButton, SidebarToggle } from "./nav-context";

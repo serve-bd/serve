@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { MoreHorizontal, Pencil, Plus, RefreshCw, Rocket, Tag as TagIcon, Trash2, Webhook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
@@ -12,7 +10,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 import { Card, CopyField, EmptyState } from "@/components/ui/misc";
 import { StatusDot, statusText } from "@/components/ui/status";
 import { useAction } from "@/hooks/use-action";
-import { createTag, deleteTag, deployTagAction, rotateTagHook, updateTag } from "@/server/actions/tags";
+import { createTag, deleteTag, deployTagAction, rotateTagHook, updateTag } from "@/actions/tags";
 import { TAG_COLOR_NAMES, tagColorClass, tagDotClass } from "@/lib/tags";
 import { cn } from "@/lib/utils";
 

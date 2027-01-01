@@ -1,5 +1,3 @@
-"use client";
-
 import { useCan } from "@/components/permissions";
 import * as React from "react";
 import useSWR from "swr";
@@ -16,7 +14,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm";
 import { LogViewer } from "@/components/log-viewer";
 import { useAction } from "@/hooks/use-action";
-import { deleteTask, runTaskNow, saveTask, toggleTask } from "@/server/actions/tasks";
+import { deleteTask, runTaskNow, saveTask, toggleTask } from "@/actions/tasks";
 import { cn, formatDuration } from "@/lib/utils";
 
 type Task = {

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Check, ChevronDown, ChevronRight, Loader2, Minus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,7 +62,6 @@ export function UserMessage({ text, pictures }: { text: string; pictures: string
         <div className="flex flex-wrap justify-end gap-2">
           {pictures.map((src, i) => (
             <a key={i} href={src} target="_blank" rel="noreferrer" className="overflow-hidden rounded-xl border bg-muted transition-opacity hover:opacity-85">
-              {/* biome-ignore lint/performance/noImgElement: a private picture, already small. */}
               <img src={src} alt={`Attachment ${i + 1}`} className="h-32 w-44 object-cover object-top" />
             </a>
           ))}
@@ -152,7 +149,7 @@ function StatusIcon({ status }: { status: AiCallView["status"] }) {
 }
 
 /** The same step made again is one line: how often, and its last answer. */
-export function sameCalls(calls: AiCallView[]) {
+function sameCalls(calls: AiCallView[]) {
   const out = new Map<string, { call: AiCallView; times: number }>();
   for (const c of calls) {
     const key = JSON.stringify([c.name, c.preview?.title, c.preview?.target, c.preview?.request, c.preview?.lines, c.status === "failed"]);
@@ -162,7 +159,7 @@ export function sameCalls(calls: AiCallView[]) {
 }
 
 /** The command or query a step ran, on one line. */
-export const commandOf = (c: AiCallView) =>
+const commandOf = (c: AiCallView) =>
   c.preview?.lines
     .find((l) => l.before === undefined && /^(command|sql|query)$/.test(l.key))
     ?.after.replace(/\s+/g, " ")
@@ -205,7 +202,7 @@ type Line = AiPreview["lines"][number];
 
 const CODE = /(^|\.)(command|sql|query|script|content|compose|dockerfile)$/i;
 /** A command, a file or a query: reads as code, not as a value in a sentence. */
-export const isCodeLine = (l: Line) => l.before === undefined && (CODE.test(l.key) || l.after.trim().includes("\n"));
+const isCodeLine = (l: Line) => l.before === undefined && (CODE.test(l.key) || l.after.trim().includes("\n"));
 
 const words = (key: string) => {
   const text = key.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
@@ -248,7 +245,7 @@ function useSettled(value: string | undefined) {
 type Same = ReturnType<typeof sameCalls>[number];
 
 /** Look-ups in a row, and commands in the same place in a row, belong together. */
-export function stepGroups(steps: Same[]) {
+function stepGroups(steps: Same[]) {
   const out: { kind: "look-ups" | "commands" | "step"; target: string | null; steps: Same[] }[] = [];
   for (const s of steps) {
     const target = s.call.preview?.target ?? null;

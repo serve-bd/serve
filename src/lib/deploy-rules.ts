@@ -26,7 +26,7 @@ export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export function validTime(t: string) {
+function validTime(t: string) {
   return TIME.test(t);
 }
 
@@ -58,7 +58,7 @@ function applies(ids: string[] | undefined, environmentId: string) {
   return !ids?.length || ids.includes(environmentId);
 }
 
-export type FreezeState = { frozen: false } | { frozen: true; until: Date | null; reason: string | null; manual: boolean };
+type FreezeState = { frozen: false } | { frozen: true; until: Date | null; reason: string | null; manual: boolean };
 
 /** Whether deploys to an environment are frozen at a moment, and until when. */
 export function freezeState(rules: DeployRules | null | undefined, environmentId: string, at = new Date()): FreezeState {
@@ -79,10 +79,6 @@ export function freezeState(rules: DeployRules | null | undefined, environmentId
   let t = new Date(Math.ceil(at.getTime() / step) * step);
   for (let i = 0; i < (8 * 24 * 60) / 5; i++, t = new Date(t.getTime() + step)) if (!frozenAt(t)) return { frozen: true, until: t, reason: null, manual: false };
   return { frozen: true, until: null, reason: null, manual: false };
-}
-
-export function needsApproval(rules: DeployRules | null | undefined, environmentId: string) {
-  return !!rules?.approval?.enabled && applies(rules.approval.environmentIds, environmentId);
 }
 
 /** "until Mon 06:00" or "until it is turned off", for messages. */

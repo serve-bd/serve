@@ -1,16 +1,14 @@
-"use client";
-
 import * as React from "react";
 import { AlertTriangle, ArrowRightLeft, Box, Clock, Copy, Database, GitBranch, HardDrive, KeyRound, Loader2, Network, Plug } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { adoptionPreview, moveContainerIntoProject } from "@/server/actions/adopt";
+import { adoptionPreview, moveContainerIntoProject } from "@/actions/adopt";
 import { cn } from "@/lib/utils";
 
 type Preview = Extract<Awaited<ReturnType<typeof adoptionPreview>>, { ok: true }>["data"];

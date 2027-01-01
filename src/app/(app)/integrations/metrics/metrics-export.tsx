@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, BookOpen, Download, KeyRound } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader, CopyButton, CopyField } from "@/components/ui/misc";
@@ -12,7 +10,7 @@ import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useAction } from "@/hooks/use-action";
 import { EXPIRY_OPTIONS, type TokenGrant } from "@/lib/api-scopes";
 import { grafanaDashboard, metricsUrl, prometheusScrapeConfig } from "@/lib/metrics-export";
-import { createApiToken } from "@/server/actions/org";
+import { createApiToken } from "@/actions/org";
 
 function download(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));

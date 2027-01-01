@@ -1,0 +1,1348 @@
+{
+  "services": [["s2", "o", "p", "Sh\"op, 1", "production", "web", "app"], ["s1", "o", "p", "Shop", "staging", "db", "database"]],
+  "table": "service_id,organization_id,project_id,project,environment,service,type\ns1,o,p,Shop,staging,db,database\ns2,o,p,\"Sh\"\"op, 1\",production,web,app\n",
+  "cases": [
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "http",
+        "url": "https://logs.test/in",
+        "header": {
+          "name": "X-Key",
+          "value": "v"
+        }
+      },
+      "secrets": {
+        "header": {
+          "name": "X-Key",
+          "value": "v"
+        }
+      },
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10,
+              "headers": {
+                "X-Key": "v"
+              }
+            },
+            "type": "http",
+            "uri": "https://logs.test/in",
+            "method": "post",
+            "encoding": {
+              "codec": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": null,
+        "serviceIds": ["s1", "s2"],
+        "kind": "http",
+        "url": "https://logs.test/in",
+        "insecure": true
+      },
+      "secrets": {},
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"s1\",\"s2\"], .service_id)"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "tls": {
+              "verify_certificate": false,
+              "verify_hostname": false
+            },
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "http",
+            "uri": "https://logs.test/in",
+            "method": "post",
+            "encoding": {
+              "codec": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": ["s1"],
+        "kind": "loki",
+        "url": "https://loki.test/loki/api/v1/push",
+        "username": "u",
+        "password": "p"
+      },
+      "secrets": {
+        "username": "u",
+        "password": "p"
+      },
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && (includes([\"p\"], .project_id) || includes([\"s1\"], .service_id))"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "loki",
+            "endpoint": "https://loki.test",
+            "encoding": {
+              "codec": "json"
+            },
+            "labels": {
+              "project": "{{ project }}",
+              "environment": "{{ environment }}",
+              "service": "{{ service }}",
+              "stream": "{{ stream }}",
+              "server": "{{ server }}"
+            },
+            "out_of_order_action": "accept",
+            "auth": {
+              "strategy": "basic",
+              "user": "u",
+              "password": "p"
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "loki",
+        "url": "https://loki.test/"
+      },
+      "secrets": {},
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "loki",
+            "endpoint": "https://loki.test",
+            "encoding": {
+              "codec": "json"
+            },
+            "labels": {
+              "project": "{{ project }}",
+              "environment": "{{ environment }}",
+              "service": "{{ service }}",
+              "stream": "{{ stream }}",
+              "server": "{{ server }}"
+            },
+            "out_of_order_action": "accept"
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "elasticsearch",
+        "url": "https://es.test/",
+        "username": "u",
+        "password": "p",
+        "index": "mine",
+        "insecure": true
+      },
+      "secrets": {
+        "username": "u",
+        "password": "p"
+      },
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "tls": {
+              "verify_certificate": false,
+              "verify_hostname": false
+            },
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "elasticsearch",
+            "endpoints": ["https://es.test"],
+            "mode": "bulk",
+            "bulk": {
+              "index": "mine-%Y.%m.%d",
+              "action": "create"
+            },
+            "api_version": "auto",
+            "healthcheck": {
+              "enabled": false
+            },
+            "auth": {
+              "strategy": "basic",
+              "user": "u",
+              "password": "p"
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "elasticsearch",
+        "url": "https://es.test"
+      },
+      "secrets": {},
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "elasticsearch",
+            "endpoints": ["https://es.test"],
+            "mode": "bulk",
+            "bulk": {
+              "index": "serve-logs-%Y.%m.%d",
+              "action": "create"
+            },
+            "api_version": "auto",
+            "healthcheck": {
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "splunk",
+        "url": "https://s.test:8088/services/collector/event",
+        "password": "t",
+        "index": "i",
+        "sourcetype": "x"
+      },
+      "secrets": {
+        "password": "t"
+      },
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "splunk_hec_logs",
+            "endpoint": "https://s.test:8088",
+            "default_token": "t",
+            "encoding": {
+              "codec": "json"
+            },
+            "index": "i",
+            "sourcetype": "x",
+            "host_key": "server",
+            "healthcheck": {
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "splunk",
+        "url": "https://s.test:8088/",
+        "password": "t"
+      },
+      "secrets": {
+        "password": "t"
+      },
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "splunk_hec_logs",
+            "endpoint": "https://s.test:8088",
+            "default_token": "t",
+            "encoding": {
+              "codec": "json"
+            },
+            "sourcetype": "serve",
+            "host_key": "server",
+            "healthcheck": {
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "cloudwatch",
+        "url": "https://logs.eu-west-1.amazonaws.com",
+        "username": "k",
+        "password": "s",
+        "index": "g"
+      },
+      "secrets": {
+        "username": "k",
+        "password": "s"
+      },
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          },
+          "drain_d_stream": {
+            "type": "remap",
+            "inputs": ["drain_d"],
+            "source": "%stream = replace(join!([.project, .environment, .service], \"/\"), r'[:*]', \"-\")"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d_stream"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "aws_cloudwatch_logs",
+            "region": "eu-west-1",
+            "group_name": "g",
+            "stream_name": "{{ %stream }}",
+            "create_missing_group": true,
+            "create_missing_stream": true,
+            "auth": {
+              "access_key_id": "k",
+              "secret_access_key": "s"
+            },
+            "encoding": {
+              "codec": "json"
+            },
+            "healthcheck": {
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "cloudwatch",
+        "url": "http://localstack:4566/",
+        "username": "k",
+        "password": "s"
+      },
+      "secrets": {
+        "username": "k",
+        "password": "s"
+      },
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          },
+          "drain_d_stream": {
+            "type": "remap",
+            "inputs": ["drain_d"],
+            "source": "%stream = replace(join!([.project, .environment, .service], \"/\"), r'[:*]', \"-\")"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d_stream"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "batch": {
+              "timeout_secs": 5,
+              "max_events": 1000
+            },
+            "request": {
+              "retry_attempts": 10
+            },
+            "type": "aws_cloudwatch_logs",
+            "region": "us-east-1",
+            "endpoint": "http://localstack:4566",
+            "group_name": "serve",
+            "stream_name": "{{ %stream }}",
+            "create_missing_group": true,
+            "create_missing_stream": true,
+            "auth": {
+              "access_key_id": "k",
+              "secret_access_key": "s"
+            },
+            "encoding": {
+              "codec": "json"
+            },
+            "healthcheck": {
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "syslog",
+        "url": "udp://log.test:514"
+      },
+      "secrets": {},
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          },
+          "drain_d_syslog": {
+            "type": "remap",
+            "inputs": ["drain_d"],
+            "source": "pri = if .stream == \"stderr\" { \"11\" } else { \"14\" }\napp = replace(string(.service) ?? \"serve\", r'[^A-Za-z0-9._-]', \"-\")\nhost = replace(string(.server) ?? \"serve\", r'[^A-Za-z0-9._-]', \"-\")\nts = format_timestamp!(.timestamp, format: \"%+\")\n. = {\"message\": \"<\" + pri + \">1 \" + ts + \" \" + host + \" \" + app + \" - - - \" + (string(.message) ?? \"\")}"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d_syslog"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "type": "socket",
+            "mode": "udp",
+            "address": "log.test:514",
+            "encoding": {
+              "codec": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "syslog",
+        "url": "tls://[::1]:6514",
+        "insecure": true
+      },
+      "secrets": {},
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          },
+          "drain_d_syslog": {
+            "type": "remap",
+            "inputs": ["drain_d"],
+            "source": "pri = if .stream == \"stderr\" { \"11\" } else { \"14\" }\napp = replace(string(.service) ?? \"serve\", r'[^A-Za-z0-9._-]', \"-\")\nhost = replace(string(.server) ?? \"serve\", r'[^A-Za-z0-9._-]', \"-\")\nts = format_timestamp!(.timestamp, format: \"%+\")\n. = {\"message\": \"<\" + pri + \">1 \" + ts + \" \" + host + \" \" + app + \" - - - \" + (string(.message) ?? \"\")}"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d_syslog"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "type": "socket",
+            "mode": "tcp",
+            "address": "[::1]:6514",
+            "encoding": {
+              "codec": "text"
+            },
+            "framing": {
+              "method": "newline_delimited"
+            },
+            "tls": {
+              "enabled": true,
+              "verify_certificate": false,
+              "verify_hostname": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": ["p"],
+        "serviceIds": null,
+        "kind": "syslog",
+        "url": "tls://log.test:6514"
+      },
+      "secrets": {},
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          },
+          "drain_d": {
+            "type": "filter",
+            "inputs": ["serve_enrich"],
+            "condition": ".organization_id == \"o\" && includes([\"p\"], .project_id)"
+          },
+          "drain_d_syslog": {
+            "type": "remap",
+            "inputs": ["drain_d"],
+            "source": "pri = if .stream == \"stderr\" { \"11\" } else { \"14\" }\napp = replace(string(.service) ?? \"serve\", r'[^A-Za-z0-9._-]', \"-\")\nhost = replace(string(.server) ?? \"serve\", r'[^A-Za-z0-9._-]', \"-\")\nts = format_timestamp!(.timestamp, format: \"%+\")\n. = {\"message\": \"<\" + pri + \">1 \" + ts + \" \" + host + \" \" + app + \" - - - \" + (string(.message) ?? \"\")}"
+          }
+        },
+        "sinks": {
+          "drain_d_out": {
+            "inputs": ["drain_d_syslog"],
+            "buffer": {
+              "type": "memory",
+              "max_events": 10000,
+              "when_full": "drop_newest"
+            },
+            "type": "socket",
+            "mode": "tcp",
+            "address": "log.test:6514",
+            "encoding": {
+              "codec": "text"
+            },
+            "framing": {
+              "method": "newline_delimited"
+            },
+            "tls": {
+              "enabled": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "drain": {
+        "id": "d",
+        "organizationId": "o",
+        "projectIds": null,
+        "serviceIds": null,
+        "kind": "http",
+        "url": "https://logs.test/in"
+      },
+      "secrets": {},
+      "config": {
+        "data_dir": "/var/lib/vector",
+        "api": {
+          "enabled": false
+        },
+        "enrichment_tables": {
+          "serve_services": {
+            "type": "file",
+            "file": {
+              "path": "/etc/vector/services.csv",
+              "encoding": {
+                "type": "csv"
+              }
+            },
+            "schema": {
+              "service_id": "string",
+              "organization_id": "string",
+              "project_id": "string",
+              "project": "string",
+              "environment": "string",
+              "service": "string",
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "serve_docker": {
+            "type": "docker_logs",
+            "include_labels": ["serve.managed=true"]
+          }
+        },
+        "transforms": {
+          "serve_dedupe": {
+            "type": "dedupe",
+            "inputs": ["serve_docker"],
+            "fields": {
+              "match": ["container_id", "stream", "timestamp", "message"]
+            },
+            "cache": {
+              "num_events": 10000
+            }
+          },
+          "serve_enrich": {
+            "type": "remap",
+            "inputs": ["serve_dedupe"],
+            "source": "# services 38ebbfd902579449\nsid = string(.label.\"serve.service\") ?? \"\"\nif sid == \"\" { abort }\nrow, err = get_enrichment_table_record(\"serve_services\", {\"service_id\": sid})\nif err != null { abort }\n. = {\n  \"timestamp\": .timestamp,\n  \"message\": .message,\n  \"stream\": .stream,\n  \"organization_id\": row.organization_id,\n  \"project_id\": row.project_id,\n  \"project\": row.project,\n  \"environment\": row.environment,\n  \"service_id\": sid,\n  \"service\": row.service,\n  \"service_type\": row.type,\n  \"deployment\": .label.\"serve.deployment\",\n  \"kind\": .label.\"serve.kind\",\n  \"container\": .container_name,\n  \"server\": \"main \\\"1\\\"\"\n}"
+          }
+        },
+        "sinks": {}
+      }
+    }
+  ]
+}

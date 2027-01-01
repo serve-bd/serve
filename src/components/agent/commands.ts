@@ -1,10 +1,10 @@
 import type { AiChoice, AiMode } from "@/lib/ai";
 
-export type Command = "new" | "compact" | "model" | "deploy" | "logs" | "status";
+type Command = "new" | "compact" | "model" | "deploy" | "logs" | "status";
 type Service = { id: string; name: string; projectName: string };
 
 /** What picking an entry does. `fill` puts text in the box: the next list follows. */
-export type Entry = { key: string; label: string; hint?: string; does: Action };
+type Entry = { key: string; label: string; hint?: string; does: Action };
 export type Action =
   | { type: "fill"; text: string }
   | { type: "new" | "compact" }

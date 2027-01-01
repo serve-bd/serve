@@ -68,49 +68,6 @@ export function formatLimitValue(key: CountedLimit, value: number) {
   return unit ? `${n} ${unit}` : n;
 }
 
-/**
- * The message for going over a limit, or null when `adding` more still fits.
- * Adding nothing (a check of the current state) only fails when already over.
- */
-export function limitError(key: CountedLimit, used: number, adding: number, limit: number | null | undefined): string | null {
-  if (limit === null || limit === undefined) return null;
-  const after = used + adding;
-  if (adding > 0 ? after <= limit + 1e-9 : used <= limit + 1e-9) return null;
-  const label = limitCatalog.find((l) => l.key === key)?.label ?? key;
-  const name = label === label.toUpperCase() ? label : label.toLowerCase();
-  return `This organization has reached its ${name} limit (${formatLimitValue(key, used)} of ${formatLimitValue(key, limit)} used). Ask an administrator to raise it.`;
-}
-
-/** Keeps only valid, non-negative numbers; empty values mean unlimited. */
-export function normalizeLimits(input: OrgLimits): OrgLimits {
-  const out: OrgLimits = {};
-  for (const { key } of limitCatalog) {
-    const v = input[key];
-    if (typeof v === "number" && Number.isFinite(v) && v >= 0) out[key] = key === "cpu" || key === "disk" || key === "backupStorage" ? Math.round(v * 100) / 100 : Math.round(v);
-  }
-  if (typeof input.defaultCpu === "number" && input.defaultCpu > 0) out.defaultCpu = Math.round(input.defaultCpu * 100) / 100;
-  if (typeof input.defaultMemory === "number" && input.defaultMemory > 0) out.defaultMemory = Math.round(input.defaultMemory);
-  if (Array.isArray(input.allowedServers)) out.allowedServers = [...new Set(input.allowedServers.filter((s) => typeof s === "string" && s))];
-  return out;
-}
-
 export function hasAnyLimit(limits: OrgLimits) {
   return limitCatalog.some(({ key }) => typeof limits[key] === "number") || !!limits.allowedServers;
-}
-
-/**
- * The first limit that adding these would break, with its message. New services also
- * need room on disk: a full volume limit refuses them.
- */
-export function firstOverLimit(limits: OrgLimits, usage: Usage, adds: Partial<Record<CountedLimit, number>>): { key: CountedLimit; message: string } | null {
-  for (const [key, add] of Object.entries(adds) as [CountedLimit, number][]) {
-    if (!add) continue;
-    const message = limitError(key, usage[key] ?? 0, add, limits[key]);
-    if (message) return { key, message };
-  }
-  const disk = usage.disk ?? 0;
-  if ((adds.services ?? 0) > 0 && limits.disk != null && disk >= limits.disk) {
-    return { key: "disk", message: limitError("disk", disk, 1, limits.disk) ?? "Volume storage is full." };
-  }
-  return null;
 }

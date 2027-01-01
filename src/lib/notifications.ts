@@ -5,15 +5,7 @@
 
 export type Severity = "info" | "warning" | "critical";
 
-export const severityRank: Record<Severity, number> = { info: 0, warning: 1, critical: 2 };
-
-export const severityOptions: { value: Severity; label: string; description: string }[] = [
-  { value: "info", label: "Everything", description: "Successes and problems." },
-  { value: "warning", label: "Problems only", description: "Warnings and failures." },
-  { value: "critical", label: "Critical only", description: "Outages, crashes and failed backups." },
-];
-
-export type NotifyEventGroup = "Deployments" | "Uptime & incidents" | "Backups" | "Certificates" | "Servers" | "Tasks" | "Organization" | "Instance";
+type NotifyEventGroup = "Deployments" | "Uptime & incidents" | "Backups" | "Certificates" | "Servers" | "Tasks" | "Organization" | "Instance";
 
 export const notifyEventCatalog = [
   { id: "deploy.success", label: "Deployment succeeded", group: "Deployments", severity: "info" },
@@ -45,24 +37,9 @@ export const notifyEventCatalog = [
   { id: "instance.update.failed", label: "Update failed", group: "Instance", severity: "critical" },
 ] as const satisfies readonly { id: string; label: string; group: NotifyEventGroup; severity: Severity }[];
 
-export type NotifyEvent = (typeof notifyEventCatalog)[number]["id"];
+type NotifyEvent = (typeof notifyEventCatalog)[number]["id"];
 
 export const notifyEventGroups: NotifyEventGroup[] = ["Deployments", "Uptime & incidents", "Backups", "Certificates", "Servers", "Tasks", "Organization", "Instance"];
-
-/**
- * The Telegram topic for an event from "deploy=12, backup.failed=15": the longest name that is the
- * event or the start of it wins (deploy.failed before deploy). Null when none matches.
- */
-export function topicFor(map: string | undefined, event: string): number | null {
-  let best: { len: number; topic: number } | null = null;
-  for (const part of (map ?? "").split(/[,\n]/)) {
-    const m = part.trim().match(/^([a-z.]+)\s*=\s*(\d+)$/);
-    if (!m) continue;
-    const key = m[1].replace(/\.$/, "");
-    if ((event === key || event.startsWith(`${key}.`)) && (!best || key.length > best.len)) best = { len: key.length, topic: Number(m[2]) };
-  }
-  return best?.topic ?? null;
-}
 
 export function eventInfo(id: string) {
   return notifyEventCatalog.find((e) => e.id === id);
@@ -86,7 +63,7 @@ export const placeholders = [
   { key: "url", description: "Link to the page in Serve" },
 ] as const;
 
-export type PlaceholderKey = (typeof placeholders)[number]["key"];
+type PlaceholderKey = (typeof placeholders)[number]["key"];
 
 /** Replaces {placeholders}; unknown ones stay as typed so mistakes are visible. */
 export function fillTemplate(template: string, values: Partial<Record<PlaceholderKey, string | null | undefined>>) {
@@ -108,9 +85,9 @@ export type ProviderField = {
   mono?: boolean;
 };
 
-export type ProviderCategory = "Chat" | "Push" | "On-call" | "Other";
+type ProviderCategory = "Chat" | "Push" | "On-call" | "Other";
 
-export type Provider = {
+type Provider = {
   id: string;
   label: string;
   category: ProviderCategory;
@@ -367,19 +344,10 @@ export const providers = [
   },
 ] as const satisfies readonly Provider[];
 
-export type NotificationKind = (typeof providers)[number]["id"];
-
 export const providerCategories: ProviderCategory[] = ["Chat", "Push", "On-call", "Other"];
 
 export function providerInfo(id: string): Provider | undefined {
   return (providers as readonly Provider[]).find((p) => p.id === id);
-}
-
-/** Defaults for select fields, so a new form is valid right away. */
-export function providerDefaults(id: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const f of providerInfo(id)?.fields ?? []) if (f.type === "select" && f.options?.length) out[f.key] = f.options[0].value;
-  return out;
 }
 
 /* ------------------------------- Channel rules ------------------------------ */

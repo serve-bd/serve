@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { ImageUp, Monitor, Moon, Plus, Smartphone, Sun, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,8 +7,8 @@ import { Card, CardHeader } from "@/components/ui/misc";
 import { Select } from "@/components/ui/select";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { removeStatusLogo, saveStatusPage, uploadStatusLogo } from "@/server/actions/status-pages";
-import type { EditorData } from "@/server/status-pages/admin";
+import { removeStatusLogo, saveStatusPage, uploadStatusLogo } from "@/actions/status-pages";
+import type { EditorData } from "@/lib/api-types";
 import { StatusView } from "@/components/status-page/status-view";
 import { acceptedTypes, normalizeHex } from "@/lib/branding";
 import { BAR_DAYS, DEFAULT_LABELS, type LabelKey, type StatusDesign } from "@/lib/status-page";

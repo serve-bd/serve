@@ -1,0 +1,627 @@
+{
+  "events": [
+    {
+      "id": "deploy.success",
+      "label": "Deployment succeeded",
+      "severity": "info"
+    },
+    {
+      "id": "deploy.failed",
+      "label": "Deployment failed",
+      "severity": "warning"
+    },
+    {
+      "id": "deploy.waiting",
+      "label": "Deployment waiting for approval",
+      "severity": "warning"
+    },
+    {
+      "id": "service.down",
+      "label": "Uptime check failing",
+      "severity": "critical"
+    },
+    {
+      "id": "service.recovered",
+      "label": "Uptime check recovered",
+      "severity": "info"
+    },
+    {
+      "id": "service.crashed",
+      "label": "Service crashed",
+      "severity": "critical"
+    },
+    {
+      "id": "container.crashloop",
+      "label": "Container restarting repeatedly",
+      "severity": "critical"
+    },
+    {
+      "id": "backup.success",
+      "label": "Backup succeeded",
+      "severity": "info"
+    },
+    {
+      "id": "backup.failed",
+      "label": "Backup failed",
+      "severity": "critical"
+    },
+    {
+      "id": "backup.test.failed",
+      "label": "Backup test failed",
+      "severity": "critical"
+    },
+    {
+      "id": "backup.test.passed",
+      "label": "Backup test passed",
+      "severity": "info"
+    },
+    {
+      "id": "restore.success",
+      "label": "Restore or import finished",
+      "severity": "info"
+    },
+    {
+      "id": "restore.failed",
+      "label": "Restore or import failed",
+      "severity": "critical"
+    },
+    {
+      "id": "certificate.renewed",
+      "label": "Certificate issued or renewed",
+      "severity": "info"
+    },
+    {
+      "id": "certificate.failed",
+      "label": "Certificate failed",
+      "severity": "warning"
+    },
+    {
+      "id": "server.resource",
+      "label": "Server CPU, memory or disk high",
+      "severity": "warning"
+    },
+    {
+      "id": "server.disk",
+      "label": "Disk full, cleanup ran",
+      "severity": "warning"
+    },
+    {
+      "id": "server.updates",
+      "label": "Operating system updates available",
+      "severity": "info"
+    },
+    {
+      "id": "service.image-update",
+      "label": "Newer image build or version available",
+      "severity": "info"
+    },
+    {
+      "id": "service.vulnerable",
+      "label": "Serious security hole with a fix in an image",
+      "severity": "warning"
+    },
+    {
+      "id": "task.failed",
+      "label": "Scheduled task failed",
+      "severity": "warning"
+    },
+    {
+      "id": "org.limit",
+      "label": "Organization limit reached",
+      "severity": "warning"
+    },
+    {
+      "id": "instance.backup.success",
+      "label": "Instance backup succeeded",
+      "severity": "info"
+    },
+    {
+      "id": "instance.backup.failed",
+      "label": "Instance backup failed",
+      "severity": "critical"
+    },
+    {
+      "id": "instance.update.available",
+      "label": "Update available",
+      "severity": "info"
+    },
+    {
+      "id": "instance.update.success",
+      "label": "Instance updated",
+      "severity": "info"
+    },
+    {
+      "id": "instance.update.failed",
+      "label": "Update failed",
+      "severity": "critical"
+    }
+  ],
+  "providers": [
+    {
+      "id": "slack",
+      "label": "Slack",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "webhookUrl",
+          "label": "Webhook URL",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "webhookUrl",
+          "label": "Webhook URL",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "username",
+          "label": "Bot name",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "teams",
+      "label": "Microsoft Teams",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "webhookUrl",
+          "label": "Workflow webhook URL",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "googlechat",
+      "label": "Google Chat",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "webhookUrl",
+          "label": "Webhook URL",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "mattermost",
+      "label": "Mattermost",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "webhookUrl",
+          "label": "Webhook URL",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "channel",
+          "label": "Channel",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "username",
+          "label": "Bot name",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "rocketchat",
+      "label": "Rocket.Chat",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "webhookUrl",
+          "label": "Webhook URL",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "channel",
+          "label": "Channel",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "telegram",
+      "label": "Telegram",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "botToken",
+          "label": "Bot token",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "chatId",
+          "label": "Chat ID",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "threadId",
+          "label": "Topic ID",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "threadMap",
+          "label": "Topics by event",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "label": "Matrix",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "homeserver",
+          "label": "Homeserver URL",
+          "secret": false,
+          "optional": false,
+          "url": true,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "accessToken",
+          "label": "Access token",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "roomId",
+          "label": "Room ID",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "ntfy",
+      "label": "ntfy",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "server",
+          "label": "Server",
+          "secret": false,
+          "optional": true,
+          "url": true,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "topic",
+          "label": "Topic",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "token",
+          "label": "Access token",
+          "secret": true,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "gotify",
+      "label": "Gotify",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "server",
+          "label": "Server",
+          "secret": false,
+          "optional": false,
+          "url": true,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "token",
+          "label": "Application token",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "pushover",
+      "label": "Pushover",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "token",
+          "label": "Application token",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "user",
+          "label": "User or group key",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "device",
+          "label": "Device",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "pushbullet",
+      "label": "Pushbullet",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "accessToken",
+          "label": "Access token",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "channelTag",
+          "label": "Channel tag",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "pagerduty",
+      "label": "PagerDuty",
+      "alerting": true,
+      "fields": [
+        {
+          "key": "routingKey",
+          "label": "Integration key",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "opsgenie",
+      "label": "Opsgenie",
+      "alerting": true,
+      "fields": [
+        {
+          "key": "apiKey",
+          "label": "API key",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "region",
+          "label": "Region",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [
+            "us",
+            "eu"
+          ],
+          "select": true
+        },
+        {
+          "key": "responders",
+          "label": "Team",
+          "secret": false,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "to",
+          "label": "Send to",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "twilio",
+      "label": "SMS (Twilio)",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "accountSid",
+          "label": "Account SID",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "authToken",
+          "label": "Auth token",
+          "secret": true,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "from",
+          "label": "From",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "label": "Webhook",
+      "alerting": false,
+      "fields": [
+        {
+          "key": "url",
+          "label": "URL",
+          "secret": false,
+          "optional": false,
+          "url": true,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "method",
+          "label": "Method",
+          "secret": false,
+          "optional": false,
+          "url": false,
+          "options": [
+            "POST",
+            "PUT",
+            "PATCH"
+          ],
+          "select": true
+        },
+        {
+          "key": "headers",
+          "label": "Headers",
+          "secret": true,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        },
+        {
+          "key": "secret",
+          "label": "Signing secret",
+          "secret": true,
+          "optional": true,
+          "url": false,
+          "options": [],
+          "select": false
+        }
+      ]
+    }
+  ]
+}

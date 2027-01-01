@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { mutate } from "swr";
 import { Globe, Waypoints } from "lucide-react";
@@ -9,8 +7,9 @@ import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHea
 import { toast } from "@/components/ui/toast";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
-import { type MainServerResult, setMainServer } from "@/server/actions/main-server";
-import { type EntryDomain, type EntryPlan, type EntryServer, entryPlan, entryProblem } from "@/server/services/entry-plan";
+import { setMainServer } from "@/actions/main-server";
+import type { MainServerResult } from "@/lib/api-types";
+import { type EntryDomain, type EntryPlan, type EntryServer, entryPlan, entryProblem } from "@/lib/entry-plan";
 
 /**
  * How visitors can reach a server: its public IP, its tunnels, or nothing. With the app's domains:

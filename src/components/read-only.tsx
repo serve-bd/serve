@@ -1,5 +1,3 @@
-"use client";
-
 import { Lock } from "lucide-react";
 import { CardFooter } from "@/components/ui/misc";
 import { cannotMessage, type Permission } from "@/lib/permissions";

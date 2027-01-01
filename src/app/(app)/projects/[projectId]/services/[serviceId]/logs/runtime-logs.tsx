@@ -1,5 +1,3 @@
-"use client";
-
 import { Select } from "@/components/ui/select";
 import { RequestLog } from "../metrics/request-log";
 import { RemovedLogs } from "./removed-logs";

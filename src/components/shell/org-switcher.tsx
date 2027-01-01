@@ -1,9 +1,7 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Check, Loader2, Plus, Settings } from "lucide-react";
 import { MenuItem, MenuLabel } from "@/components/ui/menu";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogClose } from "@/components/ui/dialog";
@@ -11,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/misc";
-import { createOrg, switchOrganization } from "@/server/actions/org";
+import { createOrg, switchOrganization } from "@/actions/org";
 
 export type OrgItem = { id: string; name: string; logo: string | null; role: string; isRoot: boolean };
 

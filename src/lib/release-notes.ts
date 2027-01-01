@@ -2,9 +2,9 @@
  * The small part of Markdown that release notes use: headings, bullet lists, paragraphs, and
  * inline links, code and bold. Anything else shows as plain text.
  */
-export type NoteBlock = { kind: "heading"; text: string } | { kind: "list"; items: string[] } | { kind: "paragraph"; text: string };
+type NoteBlock = { kind: "heading"; text: string } | { kind: "list"; items: string[] } | { kind: "paragraph"; text: string };
 
-export type NoteSpan = { kind: "text"; text: string } | { kind: "code"; text: string } | { kind: "bold"; text: string } | { kind: "link"; text: string; href: string };
+type NoteSpan = { kind: "text"; text: string } | { kind: "code"; text: string } | { kind: "bold"; text: string } | { kind: "link"; text: string; href: string };
 
 export function noteBlocks(markdown: string): NoteBlock[] {
   const blocks: NoteBlock[] = [];

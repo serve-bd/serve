@@ -1,12 +1,10 @@
-"use client";
-
 import { ExternalLink } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { SwitchRow } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { setMaintenance } from "@/server/actions/maintenance";
-import type { MaintenanceConfig } from "@/server/services/types";
+import { setMaintenance } from "@/actions/maintenance";
+import type { MaintenanceConfig } from "@/lib/service-types";
 import { Section } from "./section";
 
 const DEFAULT_TITLE = "We'll be back soon";

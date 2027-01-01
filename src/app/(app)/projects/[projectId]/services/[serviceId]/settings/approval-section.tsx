@@ -1,11 +1,9 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 import { Card, CardBody, CardHeader } from "@/components/ui/misc";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { setServiceApproval } from "@/server/actions/deploy-rules";
+import { setServiceApproval } from "@/actions/deploy-rules";
 
 type Mode = "project" | "always" | "never";
 

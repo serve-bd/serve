@@ -1,15 +1,13 @@
-"use client";
-
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { ArrowRightLeft, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardHeader } from "@/components/ui/misc";
 import { useConfirm } from "@/components/ui/confirm";
 import { LogViewer } from "@/components/log-viewer";
 import { useAction } from "@/hooks/use-action";
-import { getProxySwitch, setProxyKind } from "@/server/actions/proxy-kind";
-import { proxyLabels, type ProxyKind, type ProxySwitchState } from "@/server/proxy/config";
+import { getProxySwitch, setProxyKind } from "@/actions/proxy-kind";
+import { proxyLabels, type ProxyKind, type ProxySwitchState } from "@/lib/proxy-config";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { kind: ProxyKind; name: string; tagline: string; points: string[] }[] = [

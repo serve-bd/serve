@@ -9,6 +9,7 @@
 ## Checklist
 
 - [ ] `pnpm lint`, `pnpm typecheck` and `pnpm test` pass
-- [ ] A database change comes with its migration (`pnpm db:generate`)
+- [ ] For `server/`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
+- [ ] A database change comes with its migration (the next file in `drizzle/`)
 - [ ] A new or changed template passes `pnpm templates:build`
 - [ ] Screenshots for visible changes, light and dark

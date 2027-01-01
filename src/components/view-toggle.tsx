@@ -1,10 +1,8 @@
-"use client";
-
 import { LayoutGrid, List, Workflow } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip } from "@/components/ui/tooltip";
 
-export type View = "grid" | "list" | "canvas";
+type View = "grid" | "list" | "canvas";
 
 const options = {
   grid: [LayoutGrid, "Grid"],

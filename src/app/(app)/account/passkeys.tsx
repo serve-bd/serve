@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Fingerprint, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +7,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm";
 import { showError } from "@/hooks/use-action";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage, needsFreshSession } from "@/lib/reauth";
 import { ConfirmIdentity, useResumeAfterConfirm } from "./confirm-identity";

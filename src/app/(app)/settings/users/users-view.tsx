@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Building2, KeyRound, MoreHorizontal, Search, ShieldCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
@@ -11,8 +9,8 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Avatar, Badge, Card, CardHeader, CopyField, TimeAgo } from "@/components/ui/misc";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/hooks/use-action";
-import { addUserToOrganization } from "@/server/actions/instance-members";
-import { createPasswordResetLink } from "@/server/actions/email";
+import { addUserToOrganization } from "@/actions/instance-members";
+import { createPasswordResetLink } from "@/actions/email";
 
 type Role = { id: string; name: string; description: string | null };
 type Org = { id: string; name: string; root: boolean };

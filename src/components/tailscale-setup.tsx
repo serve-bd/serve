@@ -1,17 +1,15 @@
-"use client";
-
 import * as React from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { copyText } from "@/components/ui/clipboard";
 import { toast } from "@/components/ui/toast";
 
 /** The policy lines that let Serve tag devices; the owner may be any admin group of the tailnet. */
-export const tagOwnersSnippet = (tag: string) => `"tagOwners": {
+const tagOwnersSnippet = (tag: string) => `"tagOwners": {
   "${tag}": ["autogroup:admin"]
 }`;
 
 /** Only needed when the policy does not allow all traffic: servers (and the dashboard's machine) reach each other. */
-export const grantsSnippet = (tag: string) => `"grants": [
+const grantsSnippet = (tag: string) => `"grants": [
   { "src": ["${tag}"], "dst": ["${tag}"], "ip": ["*"] }
 ]`;
 

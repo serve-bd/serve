@@ -1,5 +1,3 @@
-"use client";
-
 import { Box, Container, Database, FileCode, GitBranch, Layers, Terminal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTemplateBrand } from "@/components/template-brands";

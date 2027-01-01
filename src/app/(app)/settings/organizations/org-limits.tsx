@@ -1,7 +1,5 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Building2, ChevronRight, Pencil, Users } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,7 +12,7 @@ import { UsageBars } from "@/components/usage-bars";
 import { useAction } from "@/hooks/use-action";
 import { DEFAULT_RESERVATION, formatLimitValue, hasAnyLimit, limitCatalog, type OrgLimits, type Usage, usageLevel } from "@/lib/limits";
 import { cn } from "@/lib/utils";
-import { saveDefaultOrgLimits, saveOrgLimits } from "@/server/actions/limits";
+import { saveDefaultOrgLimits, saveOrgLimits } from "@/actions/limits";
 
 export type Org = { id: string; name: string; members: number; root: boolean; custom: boolean; limits: OrgLimits; usage: Usage };
 export type Server = { id: string; name: string };

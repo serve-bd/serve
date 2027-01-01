@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /**
  * Trusted proxies of a server: a CDN or load balancer in front of it whose visitor IP header
  * the proxy believes. Off (null on the server row) trusts only Cloudflare Tunnel traffic.
@@ -15,13 +13,6 @@ export const clientIpHeaderNames: Record<ClientIpHeader, string> = {
   "proxy-protocol": "PROXY protocol",
 };
 
-/**
- * PROXY protocol: the proxy in front opens each connection with the visitor's address (v1 or v2)
- * instead of setting a header. It works for TLS it passes through unchanged, where no header can
- * be added. Only connections from the trusted ranges may send it.
- */
-export const usesProxyProtocol = (v: Pick<VisitorIp, "header">) => v.header === "proxy-protocol";
-
 export type TrustedProxies = {
   /** Normalized CIDR ranges (single addresses as /32 or /128). */
   ranges: string[];
@@ -32,22 +23,7 @@ export type TrustedProxies = {
   machine?: boolean;
 };
 
-/**
- * Who a server's proxy believes about the visitor IP. `tunnel`: the network only cloudflared
- * shares with the proxy (always trusted, for CF-Connecting-IP). `ranges` and `header` are set
- * when trusted proxies are on; header null keeps the tunnel-only behaviour.
- */
-export type VisitorIp = { tunnel: string[]; ranges: string[]; header: ClientIpHeader | null };
-
-export const allTrusted = (v: VisitorIp) => [...new Set([...v.tunnel, ...v.ranges])];
-
-/**
- * Sources whose X-Forwarded-For is believed. With PROXY protocol the trusted ranges vouch for the
- * connection, not for headers: a visitor's own X-Forwarded-For passes through them unchanged.
- */
-export const headerTrusted = (v: VisitorIp) => (usesProxyProtocol(v) ? v.tunnel : allTrusted(v));
-
-export const MAX_TRUSTED_RANGES = 100;
+const MAX_TRUSTED_RANGES = 100;
 /** Shorter prefixes cover so much of the internet that anyone could claim any visitor IP. */
 const MIN_PREFIX = { 4: 8, 6: 16 } as const;
 
@@ -143,7 +119,7 @@ function formatAddress(version: 4 | 6, bits: bigint) {
 const format = (r: Parsed) => `${formatAddress(r.version, r.bits)}/${r.prefix}`;
 
 /** A trusted range in canonical form (network address, explicit prefix), or why it cannot be trusted. */
-export function normalizeTrustedRange(input: string, opts: { anyWidth?: boolean } = {}): { range: string } | { error: string } {
+function normalizeTrustedRange(input: string, opts: { anyWidth?: boolean } = {}): { range: string } | { error: string } {
   const value = input.trim();
   const r = parseRange(value);
   if (!r) return { error: `${value} is not an IP address or CIDR range (like 203.0.113.0/24 or 2001:db8::/32).` };
@@ -165,30 +141,6 @@ export function normalizeTrustedRanges(list: string[], opts: { anyWidth?: boolea
   if (out.length > MAX_TRUSTED_RANGES) return { error: `List at most ${MAX_TRUSTED_RANGES} ranges.` };
   return { ranges: out };
 }
-
-export const trustedProxiesSchema = z
-  .object({
-    ranges: z.array(z.string().max(100)).max(MAX_TRUSTED_RANGES * 2),
-    header: z.enum(CLIENT_IP_HEADERS),
-    cloudflare: z.boolean(),
-    machine: z.boolean().optional(),
-  })
-  .transform((v, ctx): TrustedProxies => {
-    const r = normalizeTrustedRanges(v.ranges);
-    if ("error" in r) {
-      ctx.addIssue({ code: "custom", message: r.error, path: ["ranges"] });
-      return z.NEVER;
-    }
-    if (v.header === "proxy-protocol" && v.cloudflare) {
-      ctx.addIssue({ code: "custom", message: "Cloudflare's proxy does not send PROXY protocol. Choose a header for Cloudflare.", path: ["cloudflare"] });
-      return z.NEVER;
-    }
-    if (!r.ranges.length && !v.cloudflare && !v.machine) {
-      ctx.addIssue({ code: "custom", message: "Add the IP ranges of your proxy, or choose Cloudflare or a proxy on this machine.", path: ["ranges"] });
-      return z.NEVER;
-    }
-    return { ranges: r.ranges, header: v.header, cloudflare: v.cloudflare, ...(v.machine ? { machine: true } : {}) };
-  });
 
 /** An address from a header entry ("192.0.2.1:443", "[2001:db8::1]:443", "::ffff:192.0.2.1"), or null. */
 function entryAddress(entry: string) {
@@ -214,23 +166,4 @@ export function inRanges(address: string, ranges: string[]) {
     const r = parseRange(range.trim());
     return !!r && r.version === ip.version && (ip.bits & mask(r.version, r.prefix)) === r.bits;
   });
-}
-
-/**
- * The visitor's address from X-Forwarded-For: the right-most entry that is not a trusted proxy.
- * The right-most entry was added by Serve's own proxy; each trusted hop vouches for the entry
- * to its left, anything further left is the visitor's own claim.
- */
-export function clientIpFrom(forwarded: string | null | undefined, trusted: string[]) {
-  const entries = (forwarded ?? "")
-    .split(",")
-    .map((e) => e.trim())
-    .filter(Boolean);
-  for (let i = entries.length - 1; i >= 0; i--) {
-    const ip = entryAddress(entries[i]);
-    // Garbage means the hop to its right did not write it: stop at the last good address.
-    if (!ip) return i < entries.length - 1 ? (entryAddress(entries[i + 1])?.text ?? null) : null;
-    if (i === 0 || !inRanges(ip.text, trusted)) return ip.text;
-  }
-  return null;
 }

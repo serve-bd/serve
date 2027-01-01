@@ -1,8 +1,6 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "@/hooks/use-router";
+import Link from "@/components/link";
+import { useRouter } from "@/lib/navigation";
 import { FolderLock, KeyRound, Link2, LogOut, Mail, MoreHorizontal, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, Badge, Card, CardHeader, CopyField, TimeAgo } from "@/components/ui/misc";
@@ -17,8 +15,8 @@ import { useConfirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import { copyText } from "@/components/ui/clipboard";
 import { useAction, showError } from "@/hooks/use-action";
-import { inviteMember, removeMember, revokeInvitation, setMemberProjects, setMemberRole } from "@/server/actions/org";
-import { createPasswordResetLink } from "@/server/actions/email";
+import { inviteMember, removeMember, revokeInvitation, setMemberProjects, setMemberRole } from "@/actions/org";
+import { createPasswordResetLink } from "@/actions/email";
 import { canGrant, type Permission } from "@/lib/permissions";
 
 type Member = {

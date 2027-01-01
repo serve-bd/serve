@@ -3,7 +3,7 @@
  * Grafana dashboard. Pure, so both are tested and built in the browser.
  */
 
-export const METRICS_PATH = "/api/v1/metrics";
+const METRICS_PATH = "/api/v1/metrics";
 
 /** The metrics endpoint of a dashboard address (which may live under a path). */
 export function metricsUrl(baseUrl: string) {

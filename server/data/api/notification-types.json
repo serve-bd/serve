@@ -1,0 +1,845 @@
+{
+ "kinds": [
+  {
+   "id": "slack",
+   "label": "Slack",
+   "category": "Chat",
+   "description": "Post to a channel with an incoming webhook.",
+   "docs": "https://api.slack.com/messaging/webhooks",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "webhookUrl",
+     "label": "Webhook URL",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "https://hooks.slack.com/services/…",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "discord",
+   "label": "Discord",
+   "category": "Chat",
+   "description": "Post to a channel with a server webhook.",
+   "docs": "https://support.discord.com/hc/en-us/articles/228383668",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "webhookUrl",
+     "label": "Webhook URL",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "https://discord.com/api/webhooks/…",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "username",
+     "label": "Bot name",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "Serve",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "teams",
+   "label": "Microsoft Teams",
+   "category": "Chat",
+   "description": "Post an Adaptive Card through a Teams workflow webhook.",
+   "docs": "https://support.microsoft.com/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "webhookUrl",
+     "label": "Workflow webhook URL",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "https://…/workflows/…/triggers/manual/paths/invoke?…",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "googlechat",
+   "label": "Google Chat",
+   "category": "Chat",
+   "description": "Post to a space with an incoming webhook.",
+   "docs": "https://developers.google.com/workspace/chat/quickstart/webhooks",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "webhookUrl",
+     "label": "Webhook URL",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "https://chat.googleapis.com/v1/spaces/…/messages?key=…",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "mattermost",
+   "label": "Mattermost",
+   "category": "Chat",
+   "description": "Post to a channel with an incoming webhook.",
+   "docs": "https://developers.mattermost.com/integrate/webhooks/incoming/",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "webhookUrl",
+     "label": "Webhook URL",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "https://chat.example.com/hooks/…",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "channel",
+     "label": "Channel",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "town-square",
+     "description": "Overrides the webhook's default channel.",
+     "options": null
+    },
+    {
+     "key": "username",
+     "label": "Bot name",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "Serve",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "rocketchat",
+   "label": "Rocket.Chat",
+   "category": "Chat",
+   "description": "Post to a channel with an incoming webhook integration.",
+   "docs": "https://docs.rocket.chat/use-rocket.chat/workspace-administration/integrations",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "webhookUrl",
+     "label": "Webhook URL",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "https://chat.example.com/hooks/…",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "channel",
+     "label": "Channel",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "#alerts",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "telegram",
+   "label": "Telegram",
+   "category": "Chat",
+   "description": "Send with your bot to a chat, group or channel.",
+   "docs": "https://core.telegram.org/bots/api#sendmessage",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "botToken",
+     "label": "Bot token",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "123456:ABC-DEF…",
+     "description": "From @BotFather.",
+     "options": null
+    },
+    {
+     "key": "chatId",
+     "label": "Chat ID",
+     "type": "text",
+     "optional": false,
+     "secret": false,
+     "placeholder": "-1001234567890",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "threadId",
+     "label": "Topic ID",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "42",
+     "description": "For groups with topics.",
+     "options": null
+    },
+    {
+     "key": "threadMap",
+     "label": "Topics by event",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "deploy=12, backup=15, server=20",
+     "description": "Send some events to other topics. deploy covers every deployment event, deploy.failed only that one. Others go to the Topic ID.",
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "matrix",
+   "label": "Matrix",
+   "category": "Chat",
+   "description": "Send to a room as a bot user.",
+   "docs": "https://spec.matrix.org/latest/client-server-api/#put_matrixclientv3roomsroomidsendeventtypetxnid",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "homeserver",
+     "label": "Homeserver URL",
+     "type": "url",
+     "optional": false,
+     "secret": false,
+     "placeholder": "https://matrix.org",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "accessToken",
+     "label": "Access token",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "syt_…",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "roomId",
+     "label": "Room ID",
+     "type": "text",
+     "optional": false,
+     "secret": false,
+     "placeholder": "!abcdef:matrix.org",
+     "description": "The bot must already be in the room.",
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "ntfy",
+   "label": "ntfy",
+   "category": "Push",
+   "description": "Push to phones and desktops through an ntfy topic.",
+   "docs": "https://docs.ntfy.sh/publish/",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "server",
+     "label": "Server",
+     "type": "url",
+     "optional": true,
+     "secret": false,
+     "placeholder": "https://ntfy.sh",
+     "description": "Leave empty for ntfy.sh.",
+     "options": null
+    },
+    {
+     "key": "topic",
+     "label": "Topic",
+     "type": "text",
+     "optional": false,
+     "secret": false,
+     "placeholder": "serve-alerts-8f2k",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "token",
+     "label": "Access token",
+     "type": "text",
+     "optional": true,
+     "secret": true,
+     "placeholder": "tk_…",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "gotify",
+   "label": "Gotify",
+   "category": "Push",
+   "description": "Push through your Gotify server.",
+   "docs": "https://gotify.net/docs/pushmsg",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "server",
+     "label": "Server",
+     "type": "url",
+     "optional": false,
+     "secret": false,
+     "placeholder": "https://gotify.example.com",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "token",
+     "label": "Application token",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "AbCdEf…",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "pushover",
+   "label": "Pushover",
+   "category": "Push",
+   "description": "Push to your devices with Pushover.",
+   "docs": "https://pushover.net/api",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "token",
+     "label": "Application token",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "azGDORePK8gMaC0QOYAMyEEuzJnyUi",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "user",
+     "label": "User or group key",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "uQiRzpo4DXghDmr9QzzfQu27cmVRsG",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "device",
+     "label": "Device",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "iphone",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "pushbullet",
+   "label": "Pushbullet",
+   "category": "Push",
+   "description": "Push to all your devices or a channel.",
+   "docs": "https://docs.pushbullet.com/#create-push",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "accessToken",
+     "label": "Access token",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "o.abc123…",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "channelTag",
+     "label": "Channel tag",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "my-channel",
+     "description": "Push to a channel instead of your devices.",
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "pagerduty",
+   "label": "PagerDuty",
+   "category": "On-call",
+   "description": "Open incidents on problems and resolve them on recovery.",
+   "docs": "https://developer.pagerduty.com/docs/events-api-v2/trigger-events/",
+   "alerting": true,
+   "fields": [
+    {
+     "key": "routingKey",
+     "label": "Integration key",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "32 characters, from an Events API v2 integration",
+     "description": null,
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "opsgenie",
+   "label": "Opsgenie",
+   "category": "On-call",
+   "description": "Create alerts on problems and close them on recovery.",
+   "docs": "https://docs.opsgenie.com/docs/alert-api",
+   "alerting": true,
+   "fields": [
+    {
+     "key": "apiKey",
+     "label": "API key",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "From an API integration",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "region",
+     "label": "Region",
+     "type": "select",
+     "optional": false,
+     "secret": false,
+     "placeholder": null,
+     "description": null,
+     "options": [
+      {
+       "value": "us",
+       "label": "US"
+      },
+      {
+       "value": "eu",
+       "label": "EU"
+      }
+     ]
+    },
+    {
+     "key": "responders",
+     "label": "Team",
+     "type": "text",
+     "optional": true,
+     "secret": false,
+     "placeholder": "Platform",
+     "description": "Team that receives the alert.",
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "email",
+   "label": "Email",
+   "category": "Other",
+   "description": "Send email with the instance's email settings.",
+   "docs": null,
+   "alerting": false,
+   "fields": [
+    {
+     "key": "to",
+     "label": "Send to",
+     "type": "text",
+     "optional": false,
+     "secret": false,
+     "placeholder": "ops@example.com, oncall@example.com",
+     "description": "Up to 20 addresses, separated by commas.",
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "twilio",
+   "label": "SMS (Twilio)",
+   "category": "Other",
+   "description": "Text phone numbers through your Twilio account.",
+   "docs": "https://www.twilio.com/docs/messaging/api/message-resource#create-a-message-resource",
+   "alerting": false,
+   "fields": [
+    {
+     "key": "accountSid",
+     "label": "Account SID",
+     "type": "text",
+     "optional": false,
+     "secret": false,
+     "placeholder": "AC…",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "authToken",
+     "label": "Auth token",
+     "type": "text",
+     "optional": false,
+     "secret": true,
+     "placeholder": "Your auth token",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "from",
+     "label": "From",
+     "type": "text",
+     "optional": false,
+     "secret": false,
+     "placeholder": "+15017122661 or MG…",
+     "description": "A Twilio number or a Messaging Service SID.",
+     "options": null
+    },
+    {
+     "key": "to",
+     "label": "To",
+     "type": "text",
+     "optional": false,
+     "secret": false,
+     "placeholder": "+15558675310, +15558675311",
+     "description": "Up to 10 numbers in E.164 format.",
+     "options": null
+    }
+   ]
+  },
+  {
+   "id": "webhook",
+   "label": "Webhook",
+   "category": "Other",
+   "description": "Send a signed JSON payload to any URL.",
+   "docs": null,
+   "alerting": false,
+   "fields": [
+    {
+     "key": "url",
+     "label": "URL",
+     "type": "url",
+     "optional": false,
+     "secret": false,
+     "placeholder": "https://example.com/hooks/serve",
+     "description": null,
+     "options": null
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "optional": false,
+     "secret": false,
+     "placeholder": null,
+     "description": null,
+     "options": [
+      {
+       "value": "POST",
+       "label": "POST"
+      },
+      {
+       "value": "PUT",
+       "label": "PUT"
+      },
+      {
+       "value": "PATCH",
+       "label": "PATCH"
+      }
+     ]
+    },
+    {
+     "key": "headers",
+     "label": "Headers",
+     "type": "textarea",
+     "optional": true,
+     "secret": true,
+     "placeholder": "Authorization: Bearer …\nX-Team: platform",
+     "description": "One per line, as Name: value.",
+     "options": null
+    },
+    {
+     "key": "secret",
+     "label": "Signing secret",
+     "type": "text",
+     "optional": true,
+     "secret": true,
+     "placeholder": "A long random string",
+     "description": "Signs each request with an X-Serve-Signature header.",
+     "options": null
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "deploy.success",
+   "label": "Deployment succeeded",
+   "group": "Deployments",
+   "severity": "info"
+  },
+  {
+   "id": "deploy.failed",
+   "label": "Deployment failed",
+   "group": "Deployments",
+   "severity": "warning"
+  },
+  {
+   "id": "deploy.waiting",
+   "label": "Deployment waiting for approval",
+   "group": "Deployments",
+   "severity": "warning"
+  },
+  {
+   "id": "service.down",
+   "label": "Uptime check failing",
+   "group": "Uptime & incidents",
+   "severity": "critical"
+  },
+  {
+   "id": "service.recovered",
+   "label": "Uptime check recovered",
+   "group": "Uptime & incidents",
+   "severity": "info"
+  },
+  {
+   "id": "service.crashed",
+   "label": "Service crashed",
+   "group": "Uptime & incidents",
+   "severity": "critical"
+  },
+  {
+   "id": "container.crashloop",
+   "label": "Container restarting repeatedly",
+   "group": "Uptime & incidents",
+   "severity": "critical"
+  },
+  {
+   "id": "backup.success",
+   "label": "Backup succeeded",
+   "group": "Backups",
+   "severity": "info"
+  },
+  {
+   "id": "backup.failed",
+   "label": "Backup failed",
+   "group": "Backups",
+   "severity": "critical"
+  },
+  {
+   "id": "backup.test.failed",
+   "label": "Backup test failed",
+   "group": "Backups",
+   "severity": "critical"
+  },
+  {
+   "id": "backup.test.passed",
+   "label": "Backup test passed",
+   "group": "Backups",
+   "severity": "info"
+  },
+  {
+   "id": "restore.success",
+   "label": "Restore or import finished",
+   "group": "Backups",
+   "severity": "info"
+  },
+  {
+   "id": "restore.failed",
+   "label": "Restore or import failed",
+   "group": "Backups",
+   "severity": "critical"
+  },
+  {
+   "id": "certificate.renewed",
+   "label": "Certificate issued or renewed",
+   "group": "Certificates",
+   "severity": "info"
+  },
+  {
+   "id": "certificate.failed",
+   "label": "Certificate failed",
+   "group": "Certificates",
+   "severity": "warning"
+  },
+  {
+   "id": "server.resource",
+   "label": "Server CPU, memory or disk high",
+   "group": "Servers",
+   "severity": "warning"
+  },
+  {
+   "id": "server.disk",
+   "label": "Disk full, cleanup ran",
+   "group": "Servers",
+   "severity": "warning"
+  },
+  {
+   "id": "server.updates",
+   "label": "Operating system updates available",
+   "group": "Servers",
+   "severity": "info"
+  },
+  {
+   "id": "service.image-update",
+   "label": "Newer image build or version available",
+   "group": "Servers",
+   "severity": "info"
+  },
+  {
+   "id": "service.vulnerable",
+   "label": "Serious security hole with a fix in an image",
+   "group": "Servers",
+   "severity": "warning"
+  },
+  {
+   "id": "task.failed",
+   "label": "Scheduled task failed",
+   "group": "Tasks",
+   "severity": "warning"
+  },
+  {
+   "id": "org.limit",
+   "label": "Organization limit reached",
+   "group": "Organization",
+   "severity": "warning"
+  },
+  {
+   "id": "instance.backup.success",
+   "label": "Instance backup succeeded",
+   "group": "Instance",
+   "severity": "info"
+  },
+  {
+   "id": "instance.backup.failed",
+   "label": "Instance backup failed",
+   "group": "Instance",
+   "severity": "critical"
+  },
+  {
+   "id": "instance.update.available",
+   "label": "Update available",
+   "group": "Instance",
+   "severity": "info"
+  },
+  {
+   "id": "instance.update.success",
+   "label": "Instance updated",
+   "group": "Instance",
+   "severity": "info"
+  },
+  {
+   "id": "instance.update.failed",
+   "label": "Update failed",
+   "group": "Instance",
+   "severity": "critical"
+  }
+ ],
+ "defaultEvents": [
+  "deploy.failed",
+  "deploy.waiting",
+  "service.down",
+  "service.crashed",
+  "container.crashloop",
+  "backup.failed",
+  "backup.test.failed",
+  "restore.failed",
+  "certificate.failed",
+  "server.resource",
+  "server.disk",
+  "service.vulnerable",
+  "task.failed",
+  "org.limit",
+  "instance.backup.failed",
+  "instance.update.failed"
+ ],
+ "severities": [
+  {
+   "value": "info",
+   "label": "Everything",
+   "description": "Successes and problems."
+  },
+  {
+   "value": "warning",
+   "label": "Problems only",
+   "description": "Warnings and failures."
+  },
+  {
+   "value": "critical",
+   "label": "Critical only",
+   "description": "Outages, crashes and failed backups."
+  }
+ ],
+ "placeholders": [
+  {
+   "key": "title",
+   "description": "Short summary, like “api deployed”"
+  },
+  {
+   "key": "body",
+   "description": "Details of the event"
+  },
+  {
+   "key": "event",
+   "description": "Event name, like “Deployment failed”"
+  },
+  {
+   "key": "status",
+   "description": "succeeded, failed, down, up…"
+  },
+  {
+   "key": "severity",
+   "description": "info, warning or critical"
+  },
+  {
+   "key": "service",
+   "description": "Service name"
+  },
+  {
+   "key": "project",
+   "description": "Project name"
+  },
+  {
+   "key": "environment",
+   "description": "Environment name"
+  },
+  {
+   "key": "server",
+   "description": "Server name"
+  },
+  {
+   "key": "organization",
+   "description": "Organization name"
+  },
+  {
+   "key": "error",
+   "description": "Error message, if any"
+  },
+  {
+   "key": "url",
+   "description": "Link to the page in Serve"
+  }
+ ]
+}

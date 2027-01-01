@@ -1,11 +1,9 @@
-"use client";
-
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
-import { useRouter } from "@/hooks/use-router";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createOrg } from "@/server/actions/org";
+import { createOrg } from "@/actions/org";
 import { authClient } from "@/lib/auth-client";
 
 export function NoOrgActions({ canCreate }: { canCreate: boolean }) {

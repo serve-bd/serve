@@ -1,13 +1,12 @@
-"use client";
-
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import useSWR from "swr";
 import { AlertTriangle, ArrowUpRight, CheckCircle2, ChevronDown, CircleDashed, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton, CopyField, TimeAgo } from "@/components/ui/misc";
 import { useAction } from "@/hooks/use-action";
-import { checkDashboardConnection, fixDashboardConnection, type ConnectionStep } from "@/server/actions/dashboard-domain";
+import { checkDashboardConnection, fixDashboardConnection } from "@/actions/dashboard-domain";
+import type { ConnectionStep } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 
 const icons: Record<ConnectionStep["state"], React.ReactNode> = {

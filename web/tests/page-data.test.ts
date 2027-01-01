@@ -3,6 +3,8 @@ import { cache } from "swr/_internal";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { RouteObject } from "react-router";
 import type { Early } from "@/lib/page/early";
+import { routes } from "@/routes";
+import { pageData } from "../scripts/answers";
 import { load, loadEarly, opened, outdate } from "@/lib/page/load";
 
 const PAGE = "/api/app/settings/email";
@@ -90,10 +92,7 @@ test("errors wait until the page opens", async () => {
   expect(await load(PAGE)).toBe("old");
 });
 
-test("the routes know the address of each page's data", async () => {
-  vi.useRealTimers();
-  const { pageData } = await import("../scripts/answers");
-  const { routes } = await import("@/routes");
+test("the routes know the address of each page's data", () => {
   /** In place of what only an address has. */
   const query = { size: 1, get: () => "*", toString: () => "*" } as unknown as URLSearchParams;
   const part = new Proxy({}, { get: () => "*" }) as Record<string, string>;

@@ -19,14 +19,15 @@ use url::form_urlencoded;
 use super::{Query, service};
 use crate::{
     Shared,
+    access::{
+        permissions::Permission,
+        session::{self, Member},
+    },
+    common::{error::Result, sse},
     dashboard::{Service, request_log_config},
-    error::Result,
-    exec::{self, How},
-    permissions::Permission,
+    docker::exec::{self, How},
+    monitoring::request_log::{self, Access, Filter, Keeper, Keepers, Kept},
     proxy::paths,
-    request_log::{self, Access, Filter, Keeper, Keepers, Kept},
-    session::{self, Member},
-    sse,
 };
 
 /* Counts */

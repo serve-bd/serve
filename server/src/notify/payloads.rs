@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 use sha2::Sha256;
 use url::form_urlencoded;
 
-use crate::{email::escaped, net::component};
+use crate::{common::net::component, notify::email::escaped};
 
 pub type Config = Map<String, Value>;
 
@@ -419,7 +419,7 @@ pub fn plan(kind: &str, config: &Config, m: &Message, now: DateTime<Utc>) -> Res
             }),
         )),
         "matrix" => {
-            let transaction = format!("serve-{}-{}", m.id, crate::ids::new_id());
+            let transaction = format!("serve-{}-{}", m.id, crate::common::ids::new_id());
             let room = component(&c("roomId"));
             let mut ask = post(
                 format!("{}/_matrix/client/v3/rooms/{room}/send/m.room.message/{}", c("homeserver").trim_end_matches('/'), component(&transaction)),

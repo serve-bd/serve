@@ -6,12 +6,10 @@ use sqlx::FromRow;
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
-    dns::{Client, Kind, Zone},
-    ids::new_id,
-    jobs::{Job, enqueue},
-    permissions::Permission,
-    session::Member,
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id},
+    domains::dns::{Client, Kind, Zone},
+    worker::queue::{Job, enqueue},
 };
 
 #[derive(Deserialize)]

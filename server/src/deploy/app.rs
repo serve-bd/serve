@@ -20,14 +20,16 @@ use super::{
 };
 use crate::{
     App, backups,
+    common::settings,
     dashboard::{Service, distribution::normalized},
-    docker::{self, label},
-    env::{self, Env},
+    docker::{self, label, networks, registries::Registry, removed},
     machine::Machine,
-    mesh, networks, proxy, refs,
-    registries::Registry,
-    removed, settings,
-    vars::Vars,
+    mesh, proxy,
+    variables::{
+        env::{self, Env},
+        refs,
+        vars::Vars,
+    },
 };
 
 /// One line per server in a deployment's `targets`.
@@ -187,7 +189,7 @@ pub async fn deploy(run: &Run, s: &mut Service, dep: &Deployment, own: &Arc<Mach
         run.cancel.check()?;
     }
     sqlx::query("update deployment set image = $2, status = 'deploying' where id = $1").bind(&dep.id).bind(&prepared.image).execute(&app.db).await?;
-    crate::deploys::report_commit(&app.db, &dep.id).await;
+    crate::deploy::queue::report_commit(&app.db, &dep.id).await;
     super::run::set_status(app, &s.id, "deploying").await?;
     if let Some(port) = prepared.port.filter(|_| s.runtime["port"].as_i64().unwrap_or(0) == 0 && s.runtime["detectPort"] != false) {
         // Saved, so that domains lead there.
@@ -619,7 +621,7 @@ impl On<'_> {
     async fn after(&self, container: &str, command: &str) {
         let log = &self.run.log;
         let ran = self.run.cancel.or(async {
-            let ran = log.lines(|lines| async move { crate::exec::run(&self.m.docker, container, command, Some(lines)).await });
+            let ran = log.lines(|lines| async move { crate::docker::exec::run(&self.m.docker, container, command, Some(lines)).await });
             Ok(timeout(self.command_limit(), ran).await)
         });
         log.line(match ran.await {

@@ -3,7 +3,7 @@
 use anyhow::Context;
 use sqlx::{Connection, PgConnection, PgPool, migrate::Migrator};
 
-use crate::crypto::sha256_hex;
+use crate::common::crypto::sha256_hex;
 
 static MIGRATIONS: Migrator = sqlx::migrate!();
 

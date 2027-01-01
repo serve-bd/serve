@@ -8,7 +8,7 @@ use reqwest::{Method, Response};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{instance::http, net::component};
+use crate::{common::net::component, instance::http};
 
 fn base() -> String {
     std::env::var("SERVE_TAILSCALE_API").unwrap_or_else(|_| "https://api.tailscale.com/api/v2".into())
@@ -87,7 +87,7 @@ async fn refused(res: Response, what: &str) -> Refused {
 }
 
 fn silent(e: &reqwest::Error) -> Refused {
-    Refused { message: format!("Could not reach Tailscale: {}", crate::net::reason(e)), status: 0 }
+    Refused { message: format!("Could not reach Tailscale: {}", crate::common::net::reason(e)), status: 0 }
 }
 
 impl Client {

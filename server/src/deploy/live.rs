@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 
 use super::{Cancel, run};
-use crate::{App, Shared, docker, ids::new_id, machine::Machine, proxy};
+use crate::{App, Shared, common::ids::new_id, docker, machine::Machine, proxy};
 
 pub struct Done {
     pub id: String,

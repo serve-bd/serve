@@ -99,7 +99,7 @@ pub async fn follow_cloudflare(app: &crate::App) -> anyhow::Result<()> {
 
 /// Whether the published addresses are others than the saved ones. Asked once a day.
 async fn fetch_cloudflare(app: &crate::App) -> anyhow::Result<bool> {
-    let saved = crate::settings::get(&app.db, "cloudflareRanges").await?.unwrap_or_default();
+    let saved = crate::common::settings::get(&app.db, "cloudflareRanges").await?.unwrap_or_default();
     let at = saved["checkedAt"].as_str().and_then(|t| t.parse::<chrono::DateTime<chrono::Utc>>().ok());
     if at.is_some_and(|t| chrono::Utc::now() - t < chrono::TimeDelta::days(1)) {
         return Ok(false);
@@ -111,7 +111,7 @@ async fn fetch_cloudflare(app: &crate::App) -> anyhow::Result<bool> {
     anyhow::ensure!(said["success"] == true && !v4.is_empty() && !v6.is_empty(), "Cloudflare returned an unexpected list of IP ranges");
     let new: Vec<String> = v4.into_iter().chain(v6).map(|r| r.to_string()).collect();
     let before: std::collections::BTreeSet<String> = cloudflare_ranges(app).await?.into_iter().collect();
-    crate::settings::save(&app.db, "cloudflareRanges", Some(&serde_json::json!({ "ranges": new, "checkedAt": crate::instance::now_iso() }))).await?;
+    crate::common::settings::save(&app.db, "cloudflareRanges", Some(&serde_json::json!({ "ranges": new, "checkedAt": crate::instance::now_iso() }))).await?;
     Ok(before != new.into_iter().collect())
 }
 

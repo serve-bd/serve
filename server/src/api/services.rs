@@ -11,9 +11,8 @@ use sqlx::{FromRow, PgPool};
 use super::{Page, Query, iso};
 use crate::{
     Shared,
-    auth::Auth,
-    error::{Answer, Error, Result},
-    permissions::Permission,
+    access::{auth::Auth, permissions::Permission},
+    common::error::{Answer, Error, Result},
 };
 
 /// What the API shows of a service: never stored secrets.

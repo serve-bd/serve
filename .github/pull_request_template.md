@@ -9,7 +9,7 @@
 ## Checklist
 
 - [ ] For `web/`: `pnpm lint`, `pnpm typecheck` and `pnpm test` pass
-- [ ] For `server/`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
+- [ ] For Rust (`server/`, `metrics-agent/`, `cli/`): `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace` pass
 - [ ] A database change comes with its migration (the next file in `server/migrations/`)
 - [ ] A new or changed template passes `pnpm templates:build`
 - [ ] Screenshots for visible changes, light and dark

@@ -11,9 +11,11 @@ use sqlx::{FromRow, PgPool};
 use super::{iso, iso_opt};
 use crate::{
     Shared,
-    auth::{Auth, is_instance_admin},
-    error::{Answer, Error, Result},
-    permissions::Permission,
+    access::{
+        auth::{Auth, is_instance_admin},
+        permissions::Permission,
+    },
+    common::error::{Answer, Error, Result},
 };
 
 #[derive(FromRow, Serialize)]

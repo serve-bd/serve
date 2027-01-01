@@ -1,0 +1,28 @@
+[workspace]
+members = ["server", "metrics-agent", "cli"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.lints.clippy]
+# A row of a query that is read once, a job with many parts.
+type_complexity = "allow"
+too_many_arguments = "allow"
+large_enum_variant = "allow"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Small matters more than fast on a server that only looks at itself.
+[profile.release.package.serve-agent]
+opt-level = "s"
+
+# Checking a password takes seconds without this.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false

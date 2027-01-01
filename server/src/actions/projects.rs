@@ -7,13 +7,10 @@ use serde_json::{Map, Value, json};
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
+    access::{limits::require_room, permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id},
     dashboard::{Project, Service},
-    deploys,
-    ids::new_id,
-    limits::require_room,
-    permissions::Permission,
-    session::Member,
+    deploy::queue as deploys,
 };
 
 const COLORS: [&str; 8] = ["amber", "blue", "green", "violet", "pink", "teal", "red", "slate"];

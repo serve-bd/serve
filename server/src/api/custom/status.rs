@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 use super::over;
 use crate::{
     api::router::{Done, Req, bad, status},
-    error::{Error, Result},
+    common::error::{Error, Result},
     status::{Page, design},
 };
 

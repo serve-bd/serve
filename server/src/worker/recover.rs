@@ -11,8 +11,8 @@ use crate::{
     databases::copy,
     deploy::Cancel,
     instance,
-    jobs::{Job, enqueue},
     servers::{rotate, updates},
+    worker::queue::{Job, enqueue},
 };
 
 #[derive(FromRow)]

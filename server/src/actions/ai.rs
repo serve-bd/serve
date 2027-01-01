@@ -5,17 +5,14 @@ use url::Url;
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
+    access::{permissions::Permission, session::Member},
     ai::{
         Long, Model, Price, Rates,
         chats::{self, Chat, Provider, Settings},
         first_models, hub, own_address,
         providers::Connection,
     },
-    ids::new_id,
-    net,
-    permissions::Permission,
-    session::Member,
+    common::{activity::Entry, ids::new_id, net},
 };
 
 /// Keys and the bill are the whole organization's.

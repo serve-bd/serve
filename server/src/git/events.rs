@@ -16,9 +16,9 @@ use tokio::sync::OnceCell;
 use super::pulls::Pull;
 use crate::{
     Shared,
-    crypto::{same, sha256_hex},
+    common::crypto::{same, sha256_hex},
     dashboard::Service,
-    deploys::{self, New},
+    deploy::queue::{self as deploys, New},
     services::previews::{self, Say},
 };
 
@@ -63,7 +63,7 @@ pub async fn once(endpoint: &str, raw: &[u8], handle: impl Future<Output = Deliv
     const MOST: usize = 5000;
     const HOUR: Duration = Duration::from_secs(3600);
     static ALL: LazyLock<Mutex<HashMap<String, (Instant, Seen)>>> = LazyLock::new(Mutex::default);
-    let id = sha256_hex(&format!("{endpoint}\0{}", crate::crypto::sha256_hex_of(raw)));
+    let id = sha256_hex(&format!("{endpoint}\0{}", crate::common::crypto::sha256_hex_of(raw)));
     let (cell, first) = {
         let mut all = ALL.lock().expect("nothing panics while it is held");
         if all.len() >= MOST {

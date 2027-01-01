@@ -14,7 +14,7 @@ use super::{
     webhooks::path_of,
     with_token,
 };
-use crate::{App, dashboard::Service, net::component};
+use crate::{App, common::net::component, dashboard::Service};
 
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]

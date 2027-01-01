@@ -15,13 +15,13 @@ use tokio::sync::{Mutex, OwnedMutexGuard};
 
 use crate::{
     App, Shared,
+    common::settings,
     deploy::{Program, Run, args, network},
     docker::{self, label},
     instance::now_iso,
     machine::{LOCAL, Machine},
-    metrics,
+    monitoring::metrics,
     notify::{Event, notify_later},
-    settings,
 };
 
 /// Bytes from "Total reclaimed space: 1.2GB" or "Total: 1.2GB".

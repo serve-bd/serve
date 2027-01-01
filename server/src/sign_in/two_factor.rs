@@ -16,7 +16,7 @@ use super::{
     sessions::{self, New, Session, User, kept},
     sso,
 };
-use crate::{ids, vars::encoded};
+use crate::{common::ids, variables::vars::encoded};
 
 /// A sign-in that waits for a code.
 const PENDING: &str = "two_factor";

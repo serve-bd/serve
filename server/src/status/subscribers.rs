@@ -20,11 +20,16 @@ use super::{
 use crate::{
     App,
     actions::is_email,
-    email::{self, Content},
-    ids::new_id,
-    net::{self, component},
-    notify::{Event, To, notify},
-    settings,
+    common::{
+        ids::new_id,
+        net::{self, component},
+        settings,
+    },
+    notify::{
+        Event, To,
+        email::{self, Content},
+        notify,
+    },
 };
 
 /// A webhook that fails so often in a row is gone: whoever had it took it away.

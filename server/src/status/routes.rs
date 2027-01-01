@@ -24,7 +24,11 @@ use super::{
     usual_word,
     view::{NoticeView, View, view},
 };
-use crate::{App, Shared, error::Result, gateway::host_name, net::component, settings};
+use crate::{
+    App, Shared,
+    common::{error::Result, net::component, settings},
+    gateway::host_name,
+};
 
 pub fn routes(html: String) -> Router<Shared> {
     let html: Arc<str> = html.into();
@@ -53,7 +57,7 @@ fn missing() -> Response {
 }
 
 fn escaped(s: &str) -> String {
-    crate::email::escaped(s)
+    crate::notify::email::escaped(s)
 }
 
 const NOSNIFF: (HeaderName, &str) = (header::X_CONTENT_TYPE_OPTIONS, "nosniff");

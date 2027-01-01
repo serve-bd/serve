@@ -3,7 +3,7 @@ import { RadioTower } from "lucide-react";
 import { NewStatusPageButton, StatusPageList } from "@/screens/status-pages/status-page-list";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Card, EmptyState } from "@/components/ui/misc";
-import { usePage } from "@/use-page";
+import { usePage } from "@/lib/page/use-page";
 
 /** `add` is there for those who may make one; `list` when there are any. */
 type Data = { list: React.ComponentProps<typeof StatusPageList> | null; add: object | null };

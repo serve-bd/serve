@@ -8,10 +8,13 @@ use sqlx::FromRow;
 
 use super::{Call, Done, Failure, Result, sized, told};
 use crate::{
-    activity::{self, Entry},
+    access::session,
+    common::{
+        activity::{self, Entry},
+        ids::{new_id, token},
+        settings,
+    },
     dashboard::Layout,
-    ids::{new_id, token},
-    session, settings,
     sign_in::{self, Ctx, Refused},
 };
 

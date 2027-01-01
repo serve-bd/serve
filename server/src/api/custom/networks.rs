@@ -9,9 +9,11 @@ use crate::{
         org::by_name,
         router::{Done, Req, bad, status},
     },
-    dashboard,
-    error::{Error, Result},
-    settings, tailscale,
+    common::{
+        error::{Error, Result},
+        settings,
+    },
+    dashboard, tailscale,
 };
 
 const TAILNET: &str = "select id, name, tailnet, auth_type as \"authType\", client_id as \"clientId\", tag, dns_suffix as \"dnsSuffix\", error, checked_at as \"checkedAt\", created_at as \"createdAt\"

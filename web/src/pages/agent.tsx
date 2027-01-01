@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { AgentApp } from "@/components/agent/agent-app";
-import { usePage } from "@/use-page";
+import { usePage } from "@/lib/page/use-page";
 
 /** Every chat: the screen reads the open one from the address, and stays when a new chat gets its own. */
 export default function Page() {

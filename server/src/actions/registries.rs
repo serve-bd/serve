@@ -5,11 +5,11 @@ use serde_json::{Value, json};
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
-    docker, images, net,
-    permissions::Permission,
-    registries::{self, Registry, host, login_address},
-    session::Member,
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, net},
+    docker,
+    docker::registries::{self, Registry, host, login_address},
+    images,
 };
 
 #[derive(Deserialize)]
@@ -72,7 +72,7 @@ pub async fn add(call: &Call) -> Done {
         return Err(told("Enter a password or access token."));
     }
     try_login(&me, &r.host, &r.username, &input.password).await?;
-    let id = crate::ids::new_id();
+    let id = crate::common::ids::new_id();
     sqlx::query("insert into container_registry (id, organization_id, kind, name, host, username, password, namespace) values ($1, $2, $3, $4, $5, $6, $7, $8)")
         .bind(&id)
         .bind(&me.org.id)

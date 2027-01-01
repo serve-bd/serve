@@ -23,15 +23,19 @@ use url::form_urlencoded;
 use super::{custom, table};
 use crate::{
     App, Shared,
+    access::{
+        auth::{Auth, is_instance_admin, token_auth},
+        permissions::Permission,
+        session::{self, Member},
+    },
     actions::{self, Call, Failure},
-    auth::{Auth, is_instance_admin, token_auth},
+    common::{
+        error::{Error, Result},
+        schema::Schema,
+        settings,
+    },
     dashboard::Service,
-    error::{Error, Result},
     instance,
-    permissions::Permission,
-    schema::Schema,
-    session::{self, Member},
-    settings,
 };
 
 const SPEC: &str = include_str!("../../data/api/openapi.json");
@@ -551,7 +555,7 @@ async fn member(app: &App, auth: &Auth, session_id: String) -> Result<Member> {
     .fetch_optional(&app.db)
     .await?;
     let row = row.ok_or_else(|| status(403, "The owner of this token is no longer a member of the organization."))?;
-    let role_id = crate::permissions::effective_role_id(&row.role, row.role_id.as_deref()).to_owned();
+    let role_id = crate::access::permissions::effective_role_id(&row.role, row.role_id.as_deref()).to_owned();
     Ok(Member {
         session_id,
         user: row.user,

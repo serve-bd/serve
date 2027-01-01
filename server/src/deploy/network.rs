@@ -10,7 +10,7 @@ use std::{
 use regex::Regex;
 
 use super::{Program, Run, args, log::Log};
-use crate::{docker, machine::Machine, vars::Vars};
+use crate::{docker, machine::Machine, variables::vars::Vars};
 
 const IMAGE: &str = "moby/buildkit:v0.29.0";
 const PREFIX: &str = "serve-build-";
@@ -169,7 +169,7 @@ mod tests {
 
     #[test]
     fn names() {
-        assert_eq!(builder_of("serve-env-e1"), format!("serve-build-e1-{}", &crate::crypto::sha256_hex("local")[..6]));
+        assert_eq!(builder_of("serve-env-e1"), format!("serve-build-e1-{}", &crate::common::crypto::sha256_hex("local")[..6]));
         let hosts = BTreeMap::from([("db-x1".to_owned(), "10.0.0.2".to_owned())]);
         let used = |v: &str| is_used(&Vars::from_iter([("A".to_owned(), v.to_owned())]), &hosts);
         assert!(used("postgres://u:p@db-x1:5432/a") && used("db-x1") && !used("my-db-x1") && !used("db-x12") && !used("x"));

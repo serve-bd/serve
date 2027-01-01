@@ -10,11 +10,10 @@ use url::Url;
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
+    access::{gate, visitor},
     api::org::organization_roles,
-    gate, net, settings,
+    common::{activity::Entry, net, settings},
     sign_in::{PROVIDERS, active_providers, is_single_tenant},
-    visitor,
 };
 
 fn name(id: &str) -> &'static str {

@@ -12,12 +12,11 @@ use super::{build_note, is_moving, newer, newest, numbers, replace, small_update
 use crate::{
     Shared,
     dashboard::Service,
-    databases::plan,
+    databases::{engines::engine, plan},
     deploy::{Run, image::pull_login},
     docker,
-    engines::engine,
+    docker::registries::{self, Registry},
     notify::{Event, notify_later},
-    registries::{self, Registry},
 };
 
 struct Image {
@@ -126,7 +125,7 @@ pub async fn check(app: &Shared, id: &str) -> anyhow::Result<()> {
         Some(id) => Registry::find(&app.db, &s.organization_id, id).await?,
         None => None,
     };
-    let is_root = crate::settings::root_organization(&app.db).await?.as_ref() == Some(&s.organization_id);
+    let is_root = crate::common::settings::root_organization(&app.db).await?.as_ref() == Some(&s.organization_id);
     let mut found: Vec<Value> = Vec::new();
     let mut tags_of: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for i in &images {

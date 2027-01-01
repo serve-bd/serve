@@ -11,12 +11,14 @@ use super::{free_name, free_slug, without_host_access, without_outside};
 use crate::{
     App, Shared,
     actions::services::random_secret,
-    activity::{self, Entry},
+    common::{
+        activity::{self, Entry},
+        ids::new_id,
+    },
     dashboard::Service,
     databases::copy::settings_of_copy,
     domains,
-    ids::new_id,
-    jobs::{Job, enqueue},
+    worker::queue::{Job, enqueue},
 };
 
 /// Who copies, and what they may take along.

@@ -8,14 +8,15 @@ use sqlx::PgConnection;
 
 use super::{Call, Done, Failure, Result, told};
 use crate::{
-    activity::Entry,
+    access::{
+        host_access::{Scope, Values, shared_use},
+        permissions::Permission,
+        session::Member,
+    },
+    common::{activity::Entry, ids::new_id},
     dashboard::Project,
-    deploys,
-    host_access::{Scope, Values, shared_use},
-    ids::new_id,
-    permissions::Permission,
-    refs,
-    session::Member,
+    deploy::queue as deploys,
+    variables::refs,
 };
 
 #[derive(Deserialize)]

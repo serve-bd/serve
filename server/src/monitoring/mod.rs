@@ -1,6 +1,12 @@
 //! Whether services answer, containers run and servers have room.
 
+pub mod agent;
 pub mod containers;
+pub mod incidents;
+pub mod log_drains;
+pub mod metrics;
+pub mod metrics_export;
+pub mod request_log;
 pub mod resources;
 
 use std::time::{Duration, Instant};
@@ -13,14 +19,13 @@ use sqlx::FromRow;
 
 use crate::{
     App, Shared,
+    access::gate,
+    common::{ids::new_id, net},
     dashboard::Service,
     docker::{self, label},
-    gate,
-    ids::new_id,
-    incidents::{self, Recovered},
-    jobs::{Job, enqueue},
-    net,
-    vars::{self, Domain},
+    monitoring::incidents::Recovered,
+    variables::vars::{self, Domain},
+    worker::queue::{Job, enqueue},
 };
 
 /// What is read of a page when it has to hold a word.

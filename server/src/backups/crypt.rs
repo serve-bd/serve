@@ -13,7 +13,7 @@ use aes::cipher::{BlockModeDecrypt, BlockModeEncrypt, KeyIvInit, block_padding::
 use anyhow::bail;
 use sha2::Sha256;
 
-use crate::crypto::Cipher;
+use crate::common::crypto::Cipher;
 
 const MAGIC: &[u8] = b"Salted__";
 const ROUNDS: u32 = 600_000;
@@ -157,7 +157,7 @@ mod tests {
 
     #[test]
     fn openssl_reads_it_and_the_other_way() {
-        let dir = std::env::temp_dir().join(crate::ids::new_id());
+        let dir = std::env::temp_dir().join(crate::common::ids::new_id());
         std::fs::create_dir(&dir).unwrap();
         let at = |n: &str| dir.join(n);
         let openssl = |args: &str| {

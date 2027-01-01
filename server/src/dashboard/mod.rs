@@ -1,6 +1,7 @@
 //! The dashboard: its pages (built by Vite from web/) and the data they load, under /api/app.
 
 mod cards;
+pub mod connection;
 mod data;
 pub mod distribution;
 mod instance;
@@ -48,7 +49,7 @@ pub use self::{
 
 use axum::{Router, middleware, routing::get};
 
-use crate::{Shared, session};
+use crate::{Shared, access::session};
 
 /// Data of the dashboard's pages. Shaped for the pages and free to change with them: other clients use /api/v1.
 pub fn routes(app: Shared) -> Router<Shared> {

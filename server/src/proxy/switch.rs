@@ -7,7 +7,12 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 
 use super::{Kind, State, apply, render};
-use crate::{App, crypto::sha256_hex, docker, ids::new_id, machine::Machine};
+use crate::{
+    App,
+    common::{crypto::sha256_hex, ids::new_id},
+    docker,
+    machine::Machine,
+};
 
 /// Changes kept for each server.
 const KEEP: i64 = 50;

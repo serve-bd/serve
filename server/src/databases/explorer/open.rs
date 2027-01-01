@@ -16,7 +16,7 @@ use crate::{
     actions::{Failure, told},
     dashboard::Service,
     databases::{commands::Creds, container},
-    exec::{How, run_with},
+    docker::exec::{How, run_with},
 };
 
 type Result<T> = std::result::Result<T, Failure>;

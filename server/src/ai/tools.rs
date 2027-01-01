@@ -22,12 +22,16 @@ use super::{
 };
 use crate::{
     Shared,
-    api::router::{As, Operation, operation},
-    auth::{Auth, role_permissions},
-    mcp::{self, Call},
-    net,
-    permissions::{self, Permission},
-    session,
+    access::{
+        auth::{Auth, role_permissions},
+        permissions::{self, Permission},
+        session,
+    },
+    api::{
+        mcp::{self, Call},
+        router::{As, Operation, operation},
+    },
+    common::net,
 };
 
 /* Who it works for */

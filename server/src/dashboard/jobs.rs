@@ -10,8 +10,7 @@ use super::instance::InstanceAdmin;
 use crate::{
     Shared,
     api::{iso, iso_opt},
-    error::Answer,
-    settings,
+    common::{error::Answer, settings},
 };
 
 pub async fn jobs(State(app): State<Shared>, _: InstanceAdmin) -> Answer {

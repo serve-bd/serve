@@ -12,20 +12,24 @@ use serde_json::json;
 use super::Query;
 use crate::{
     App, Shared,
-    activity::{self, Entry},
-    auth::role_permissions,
+    access::{
+        auth::role_permissions,
+        permissions::{self, Permission},
+        session,
+    },
     cloudflare,
-    error::Result,
+    common::{
+        activity::{self, Entry},
+        error::Result,
+        ids::new_id,
+        net, settings,
+    },
     git::{
         self, Login, OauthApp,
         github::{self, Secret, Setup},
         providers::Access,
         status,
     },
-    ids::new_id,
-    net,
-    permissions::{self, Permission},
-    session, settings,
 };
 
 type Params = Query<HashMap<String, String>>;

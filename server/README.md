@@ -19,14 +19,14 @@ What it is asked to be is its first word, or `SERVE_ROLE`:
 
 ## Run
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md). In short: `cargo run` here, and `pnpm dev` for the dashboard. Without an installed
+See [CONTRIBUTING.md](../CONTRIBUTING.md). In short: `cargo run -p serve-server`, and `pnpm dev` for the dashboard. Without an installed
 Rust: `docker build -t serve .` and the stack in `deploy/compose.yml`.
 
 | Variable | Default | |
 | --- | --- | --- |
 | `PORT`, `SERVE_BIND` | `3000`, `0.0.0.0` | Where it listens |
 | `SERVE_WEB_DIR` | | Folder of the built dashboard. Without it there is only the API |
-| `SERVE_AGENT_DIR` | `agent/dist` | The metrics agent for other servers (`agent/build.sh`) |
+| `SERVE_AGENT_DIR` | `metrics-agent/dist` | The metrics agent for other servers (`metrics-agent/build.sh`) |
 | `DATABASE_POOL_SIZE` | `10` | Database connections |
 
 A debug build (`cargo run`) is `all` on port 3001, and reads `.env` of the repository.
@@ -35,11 +35,13 @@ A debug build (`cargo run`) is `all` on port 3001, and reads `.env` of the repos
 
 | | |
 | --- | --- |
-| `gateway.rs`, `dashboard/`, `actions/` | The front door, the data of each page (`/api/app`), what its buttons do |
-| `api/`, `mcp.rs`, `ai/` | The public API (`/api/v1`), the same for AI tools, the agent |
-| `sign_in/`, `session.rs`, `permissions.rs`, `oauth.rs` | Who somebody is and what they may do |
-| `machine/`, `docker.rs` | Commands, files and Docker, here (`bollard`) or over SSH (`russh`) |
-| `deploy/`, `databases/`, `stacks/`, `backups/`, `proxy/`, `mesh/` | The engines |
+| `gateway.rs`, `dashboard/`, `actions/`, `routes/` | The front door, the data of each page (`/api/app`), what its buttons do, live logs and downloads |
+| `api/`, `ai/` | The public API (`/api/v1`) and the same for AI tools (MCP), the agent |
+| `sign_in/`, `access/` | Signing in; who somebody is and what they may do |
+| `machine/`, `docker/` | Commands, files and Docker, here (`bollard`) or over SSH (`russh`) |
+| `deploy/`, `databases/`, `stacks/`, `backups/`, `proxy/`, `domains/`, `mesh/` | The engines |
+| `services/`, `variables/`, `monitoring/`, `notify/` | Services as a whole, their variables, how they are doing, who hears of it |
+| `common/` | What every part uses: errors, requests to others, settings |
 | `worker/` | The queue, the clock and what starts again after a restart |
 
 Data that is not code sits in `data/`, and the tables of the database in `migrations/`.
@@ -66,7 +68,10 @@ Dockerfile, a domain, replicas, a rollback, a database with a backup and its res
 npx tsx server/tests/whole.mts http://127.0.0.1:8000 http://127.0.0.1:80
 ```
 
-Never run it on an install with data you want to keep.
+It also holds each answer next to the type the dashboard has for it (`web/scripts/answers.ts`), so a field that only one
+side renamed is found. After it, `pnpm test:pages http://127.0.0.1:8000` in `web/` opens every page in a browser.
+
+Never run them on an install with data you want to keep.
 
 ## Moved from Node: what to know
 

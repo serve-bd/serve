@@ -23,14 +23,16 @@ use super::{
     plan::{self, Address, Server, Service, allocate, changes, config, names_host, needed, sticky},
 };
 use crate::{
-    App, dashboard,
+    App,
+    common::ids::new_id,
+    dashboard,
     deploy::{Run, args, container::aliases},
-    docker::{self, label},
-    ids::new_id,
+    docker::{self, label, networks},
     machine::Machine,
-    networks,
-    refs::{self, Named},
-    vars::{Source, compose_alias},
+    variables::{
+        refs::{self, Named},
+        vars::{Source, compose_alias},
+    },
 };
 
 const FILES: [(&str, &str); 5] = [

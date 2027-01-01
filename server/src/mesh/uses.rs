@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use super::sync::Row;
 use crate::{
     App,
-    refs::{referenced, services_in},
+    variables::refs::{referenced, services_in},
 };
 
 struct Var {

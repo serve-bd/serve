@@ -17,12 +17,16 @@ use super::{
 };
 use crate::{
     App,
-    activity::{self, Entry},
-    auth::role_permissions,
-    crypto::sha256_hex,
-    ids::new_id,
-    oauth::with_values,
-    permissions::{Permissions, effective_role_id},
+    access::{
+        auth::role_permissions,
+        oauth::with_values,
+        permissions::{Permissions, effective_role_id},
+    },
+    common::{
+        activity::{self, Entry},
+        crypto::sha256_hex,
+        ids::new_id,
+    },
 };
 
 /// What someone may do in one organization.
@@ -34,7 +38,7 @@ pub struct Access {
 }
 
 /// None: they are no member there.
-pub async fn access(app: &App, organization_id: &str, user_id: &str) -> crate::error::Result<Option<Access>> {
+pub async fn access(app: &App, organization_id: &str, user_id: &str) -> crate::common::error::Result<Option<Access>> {
     let row: Option<(String, Option<String>, Option<Vec<String>>)> = sqlx::query_as("select role, role_id, project_ids from member where organization_id = $1 and user_id = $2")
         .bind(organization_id)
         .bind(user_id)

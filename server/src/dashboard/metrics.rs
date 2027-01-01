@@ -7,7 +7,7 @@ use serde::Serialize;
 use sqlx::{FromRow, PgPool};
 
 use super::organization::number;
-use crate::{api::iso, error::Result};
+use crate::{api::iso, common::error::Result};
 
 /// Above this many hours the averages per bucket are read instead of the raw samples.
 const ROLLUP_ABOVE_HOURS: i64 = 24;
@@ -53,7 +53,7 @@ struct Sample {
     disk_total: Option<f64>,
 }
 
-pub use crate::metrics::server_scope;
+pub use crate::monitoring::metrics::server_scope;
 
 /// Averages per bucket over the last `hours`, over all the servers a service runs on.
 pub async fn series(db: &PgPool, scope: &str, hours: i64, buckets: i64) -> Result<Vec<Point>> {

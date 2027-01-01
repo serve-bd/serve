@@ -19,12 +19,12 @@ use sqlx::PgPool;
 
 use crate::{
     App, Shared,
+    common::ids::new_id,
     dashboard::Service,
     docker::{self, label},
-    ids::new_id,
-    jobs::{Job, enqueue},
     machine::{Machine, Options, sh},
     notify::{Event, notify_later},
+    worker::queue::{Job, enqueue},
 };
 
 const SCANNER: &str = "anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77";

@@ -23,10 +23,10 @@ use tokio::{
 
 use super::{Journal, filter::Filter};
 use crate::{
+    databases::engines::sh,
     deploy::Cancel,
     docker,
-    engines::sh,
-    exec::{self, Marked},
+    docker::exec::{self, Marked},
 };
 
 const BUFFER: usize = 256 * 1024;

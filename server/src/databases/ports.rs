@@ -6,7 +6,7 @@ use anyhow::bail;
 use bollard::query_parameters::ListContainersOptions;
 use serde_json::Value;
 
-use crate::{App, docker::label, machine::Machine, vars};
+use crate::{App, docker::label, machine::Machine, variables::vars};
 
 /// Whose port it is: the database's own, its pooler's or that of its replicas.
 #[derive(Debug, Clone, Copy, PartialEq)]

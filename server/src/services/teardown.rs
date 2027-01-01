@@ -12,18 +12,18 @@ use tokio::time::timeout;
 use super::lifecycle::{self, Gone};
 use crate::{
     App, Shared,
-    activity::Entry,
-    certificates,
     cloudflare::tunnels,
+    common::{activity::Entry, ids::new_id},
     dashboard::Service,
     databases::{addons, branches},
-    deploy::volumes,
-    deploys,
-    dns::{self, Client},
+    deploy::{queue as deploys, volumes},
+    domains::{
+        certificates,
+        dns::{self, Client},
+    },
     git::{status, webhooks},
-    ids::new_id,
-    jobs::{Job, enqueue},
-    leftovers::Leftovers,
+    services::leftovers::Leftovers,
+    worker::queue::{Job, enqueue},
 };
 
 /// Marks the DNS records Serve made for a database's own name.

@@ -11,7 +11,7 @@ use regex::Regex;
 use serde_json::Value;
 use tokio::fs;
 
-use crate::crypto::Cipher;
+use crate::common::crypto::Cipher;
 
 /// A path with its `.` and `..` taken away, without looking at the disk.
 pub fn normal(path: &Path) -> PathBuf {
@@ -59,7 +59,7 @@ pub async fn outside(root: &Path, paths: &[PathBuf]) -> anyhow::Result<Vec<PathB
 /// Writes a file in one step. A link at its place is replaced, never written through.
 pub async fn write(path: &Path, content: impl AsRef<[u8]>, mode: u32) -> anyhow::Result<()> {
     use tokio::io::AsyncWriteExt;
-    let part = PathBuf::from(format!("{}.{}.tmp", path.display(), crate::ids::new_id()));
+    let part = PathBuf::from(format!("{}.{}.tmp", path.display(), crate::common::ids::new_id()));
     let done = async {
         let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(mode).open(&part).await?;
         file.write_all(content.as_ref()).await?;

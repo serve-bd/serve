@@ -14,14 +14,17 @@ use serde_json::{Value, json};
 use super::{Query, refused, service};
 use crate::{
     Shared,
-    activity::{self, Entry},
-    console::{self, HOST_SHELL, Target},
+    access::{permissions::Permission, session::Member},
+    common::{
+        activity::{self, Entry},
+        error::{Error, Result},
+    },
     dashboard::Service,
-    error::{Error, Result},
-    permissions::Permission,
+    docker::{
+        console::{self, HOST_SHELL, Target},
+        terminal::{self, Session},
+    },
     servers,
-    session::Member,
-    terminal::{self, Session},
 };
 
 async fn log(app: &Shared, me: &Member, s: &Service, action: &str, message: String) {

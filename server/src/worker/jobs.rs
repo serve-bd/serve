@@ -16,11 +16,12 @@ use tokio_util::sync::CancellationToken;
 
 use super::tasks;
 use crate::{
-    App, Shared, backups, certificates, cloudflare,
+    App, Shared, backups, cloudflare,
     dashboard::Service,
     databases::{branches, copy},
-    deploy::{self, Cancel},
-    deploys, git, images, instance, mesh, notify, proxy,
+    deploy::{self, Cancel, queue as deploys},
+    domains::certificates,
+    git, images, instance, mesh, notify, proxy,
     servers::{relay, rotate, setup, updates},
     services::lifecycle::{self, Gone},
     stacks, status,

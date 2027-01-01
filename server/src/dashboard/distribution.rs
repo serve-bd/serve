@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use sqlx::{FromRow, PgPool};
 
 use super::service::Service;
-use crate::{error::Result, mesh::Mesh};
+use crate::{common::error::Result, mesh::Mesh};
 
 /// Where an app is built, stored and run, with every field.
 pub fn normalized(s: &Service) -> Value {

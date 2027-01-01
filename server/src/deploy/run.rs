@@ -17,13 +17,15 @@ use super::{
 };
 use crate::{
     App, Shared,
-    activity::{self, Entry},
-    certificates,
+    common::activity::{self, Entry},
     dashboard::{Service, effective_limits},
-    deploys::report_commit,
-    docker, fingerprint, git, images, incidents,
-    jobs::{Job, enqueue},
+    deploy::{fingerprint, queue::report_commit},
+    docker,
+    domains::certificates,
+    git, images,
+    monitoring::incidents,
     notify::{Event, notify_later},
+    worker::queue::{Job, enqueue},
 };
 
 /// A service's state. What says whether it ran during a deploy goes with the end of one.
@@ -368,7 +370,7 @@ pub async fn recover(app: &App, id: &str) -> anyhow::Result<bool> {
         for c in docker::of_service(d, &r.service_id, true).await? {
             let container = c.id.as_deref().unwrap_or_default();
             if c.labels.as_ref().and_then(|l| l.get(docker::label::DEPLOYMENT)).is_some_and(|v| v == id) {
-                crate::removed::remove(&app.db, d, container, 0).await?;
+                crate::docker::removed::remove(&app.db, d, container, 0).await?;
                 continue;
             }
             let ended = d.inspect_container(container, None).await?.state.filter(|s| s.running != Some(true)).and_then(|s| s.finished_at?.parse::<chrono::DateTime<Utc>>().ok());

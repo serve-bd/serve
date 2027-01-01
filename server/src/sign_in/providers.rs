@@ -15,7 +15,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use url::Url;
 
-use crate::{App, dashboard::prefer_https, instance, settings, vars::encoded};
+use crate::{App, common::settings, dashboard::prefer_https, instance, variables::vars::encoded};
 
 pub const ALL: [&str; 6] = ["github", "google", "microsoft", "gitlab", "bitbucket", "oidc"];
 /// Providers that check email addresses themselves; an admin cannot make them say someone else's.

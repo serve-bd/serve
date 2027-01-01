@@ -5,11 +5,9 @@ use url::Url;
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
-    ids::new_id,
-    permissions::Permission,
-    secrets::{CREDENTIALS, Client, KINDS, needed},
-    session::Member,
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id},
+    variables::secrets::{CREDENTIALS, Client, KINDS, needed},
 };
 
 #[derive(Deserialize)]

@@ -13,9 +13,9 @@ use super::{
 };
 use crate::{
     App, compose,
-    engines::engine,
+    databases::engines::engine,
     git::access::{self, Listed},
-    refs::{self, Named},
+    variables::refs::{self, Named},
 };
 
 /// What comes with a file: values for `${VAR}`, the files that it names, and its folder's name.

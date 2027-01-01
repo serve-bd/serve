@@ -4,7 +4,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::json;
 
 use super::commands::{Creds, pg_name};
-use crate::engines::sh;
+use crate::databases::engines::sh;
 
 /// A branch's own login. Its names are made of small letters, digits and underscores (`copy_name`), so plain
 /// quotes hold them.

@@ -7,7 +7,11 @@ use serde_json::json;
 use sqlx::FromRow;
 
 use super::{projects, servers, services};
-use crate::{App, Shared, auth::Auth, error::Answer, permissions::Permission};
+use crate::{
+    App, Shared,
+    access::{auth::Auth, permissions::Permission},
+    common::error::Answer,
+};
 
 /// A shared variable; its value only with variables.view-secrets.
 #[derive(FromRow, Serialize)]

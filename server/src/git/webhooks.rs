@@ -13,7 +13,7 @@ use super::{
     providers::{api, data_center_path, token_header},
     webhook_base, with_token,
 };
-use crate::{App, email, instance::now_iso, net::component};
+use crate::{App, common::net::component, instance::now_iso, notify::email};
 
 fn label(provider: &str) -> Option<&'static str> {
     Some(match provider {

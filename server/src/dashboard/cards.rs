@@ -21,11 +21,11 @@ use super::{
 };
 use crate::{
     App, Shared,
+    access::session::Member,
     api::{Query, iso},
-    error::{Answer, Error, Result},
+    common::error::{Answer, Error, Result},
     mesh::Mesh,
-    refs::{self, Named},
-    session::Member,
+    variables::refs::{self, Named},
 };
 
 #[derive(Deserialize)]

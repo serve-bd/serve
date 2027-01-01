@@ -1,6 +1,6 @@
 import { type ActivityRow, ActivityRows } from "@/screens/activity/activity-rows";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { usePage } from "@/use-page";
+import { usePage } from "@/lib/page/use-page";
 
 export default function Activity() {
   const page = usePage<{ items: ActivityRow[] }>("/api/app/activity", "Activity");

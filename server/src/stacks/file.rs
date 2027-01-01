@@ -9,9 +9,9 @@ use serde_json::{Map, Value, json};
 
 use super::FILE;
 use crate::{
+    common::schema::{STACK, place},
     compose::yaml::{self, Unreadable},
-    refs::REF,
-    schema::{STACK, place},
+    variables::refs::REF,
 };
 
 /// It is settings, not data.
@@ -175,7 +175,7 @@ fn more_problems(doc: &Value) -> Wrong {
         let at = format!("services.{key}");
         if !is_name(key) {
             out.push(format!("{at}: Use letters, numbers and dashes (it becomes the service's name)"));
-        } else if crate::refs::is_scope(key) {
+        } else if crate::variables::refs::is_scope(key) {
             out.push(format!("{at}: This name means shared variables in ${{{{ }}}} links. Pick another."));
         }
         let has = |k: &str| s.get(k).is_some_and(|v| !v.is_null());
@@ -438,7 +438,7 @@ impl Stack {
                 }
             }
             for v in s.get("env").and_then(Value::as_object).into_iter().flat_map(Map::values).filter_map(Value::as_str) {
-                for name in crate::refs::names(v).filter_map(|r| r.split_once('.')).map(|(name, _)| name.to_lowercase()) {
+                for name in crate::variables::refs::names(v).filter_map(|r| r.split_once('.')).map(|(name, _)| name.to_lowercase()) {
                     if let Some(on) = keys.get(&name).filter(|on| **on != key) {
                         own.entry((*on).clone()).or_insert_with(|| Need { on: (*on).clone(), condition: "healthy".into() });
                     }

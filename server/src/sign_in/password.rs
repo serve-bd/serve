@@ -16,7 +16,7 @@ use super::{
     sessions::{self, New, User, kept},
     two_factor,
 };
-use crate::{email, ids, vars::encoded};
+use crate::{common::ids, notify::email, variables::vars::encoded};
 
 const MIN: usize = 8;
 const MAX: usize = 128;

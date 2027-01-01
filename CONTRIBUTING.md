@@ -8,7 +8,7 @@ time on it.
 
 - `server/`: the server and the worker, in Rust. See [server/README.md](server/README.md).
 - `web/`: the dashboard, in React. Vite builds it to static files that the server sends.
-- `agent/` and `cli/`: the metrics agent and the command line tool, in Go.
+- `metrics-agent/` and `cli/`: the metrics agent of other servers and the command line tool `serve`, in Rust.
 - `templates/`: the one-click services.
 - `deploy/`: the compose file of an install, and the script that restores one.
 - `dev/`: a database and a test server for your machine.
@@ -37,7 +37,7 @@ SERVE_DASHBOARD_UPSTREAM=host.docker.internal:3000
 Run the server with the worker, and the dashboard, in two terminals:
 
 ```sh
-cd server && cargo run               # the server and the worker, on port 3001. It brings the database up to date first
+cargo run -p serve-server             # the server and the worker, on port 3001. It brings the database up to date first
 cd web && pnpm install && pnpm dev   # the dashboard with live reload: http://localhost:3000
 ```
 
@@ -45,10 +45,11 @@ cd web && pnpm install && pnpm dev   # the dashboard with live reload: http://lo
 
 ```sh
 (cd web && pnpm lint && pnpm typecheck && pnpm test)
-cd server && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
 ```
 
-CI runs the same checks. Also:
+CI runs the same checks. For a change of what the server answers or of many pages, also use a whole install: see "Test" in
+[server/README.md](server/README.md). Also:
 
 - **Database changes:** add the next file to `server/migrations/`, like `0113_my_change.sql`. Never change one that
   was in a release.

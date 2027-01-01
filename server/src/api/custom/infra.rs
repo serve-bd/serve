@@ -6,15 +6,19 @@ use serde_json::{Value, json};
 
 use super::{or_ok, over};
 use crate::{
+    access::permissions::Permission,
     api::router::{Done, Req, status},
-    dashboard, dns,
-    error::{Error, Result},
+    common::{
+        error::{Error, Result},
+        settings,
+    },
+    dashboard,
+    domains::dns,
     instance,
     machine::Row,
-    metrics_export::{self, Scope},
+    monitoring::metrics_export::{self, Scope},
     notify::Channel,
-    permissions::Permission,
-    proxy, servers, settings,
+    proxy, servers,
 };
 
 /// The organization's own, by name.
@@ -324,7 +328,7 @@ pub async fn metrics(c: &Req) -> Done {
         organization_id: &c.auth.organization_id,
         project_ids: projects,
         requests: c.auth.can(Permission::LogsView),
-        hosts: projects.is_none() && c.me.is_root && crate::auth::is_instance_admin(&c.app.db, &c.auth.user_id).await?,
+        hosts: projects.is_none() && c.me.is_root && crate::access::auth::is_instance_admin(&c.app.db, &c.auth.user_id).await?,
     };
     let text = metrics_export::text(&c.app, &scope).await?;
     let headers = [(header::CONTENT_TYPE, HeaderValue::from_static(metrics_export::CONTENT_TYPE)), (header::CACHE_CONTROL, HeaderValue::from_static("no-store"))];

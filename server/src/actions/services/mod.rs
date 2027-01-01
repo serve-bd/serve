@@ -15,10 +15,10 @@ use serde_json::Value;
 
 use super::{Call, Result, told};
 use crate::{
+    access::session::Member,
     compose::{security, yaml},
+    docker::registries::{self, Registry},
     git::{self, Login, clone},
-    registries::{self, Registry},
-    session::Member,
 };
 
 /// What reaches the machine itself is for Root's admins, and for Root's own services.

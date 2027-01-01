@@ -14,7 +14,7 @@ use self::api::{Client, Device, Login};
 use crate::{
     App,
     instance::now_iso,
-    jobs::{Job, enqueue},
+    worker::queue::{Job, enqueue},
 };
 
 #[derive(Debug, Clone, FromRow)]

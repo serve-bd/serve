@@ -14,15 +14,17 @@ use super::{
 };
 use crate::{
     App, Shared,
-    activity::{self, Entry},
-    crypto::{Cipher, sha256_hex},
+    common::{
+        activity::{self, Entry},
+        crypto::{Cipher, sha256_hex},
+        ids::new_id,
+    },
     dashboard::Service,
-    deploys::{self, New},
-    engines::engine,
-    exec::{self, How},
-    ids::new_id,
-    jobs::{Job, enqueue},
-    vars::{self, Login, Reach, Vars, database_url, encoded},
+    databases::engines::engine,
+    deploy::queue::{self as deploys, New},
+    docker::exec::{self, How},
+    variables::vars::{self, Login, Reach, Vars, database_url, encoded},
+    worker::queue::{Job, enqueue},
 };
 
 #[derive(Debug, Clone, FromRow)]

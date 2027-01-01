@@ -22,9 +22,9 @@ use url::{Url, form_urlencoded};
 
 use crate::{
     App,
-    dns::{self, Client, Kind},
-    ids::new_id,
-    instance, net,
+    common::{ids::new_id, net},
+    domains::dns::{self, Client, Kind},
+    instance,
 };
 
 const AUTHORIZE: &str = "https://dash.cloudflare.com/oauth2/auth";

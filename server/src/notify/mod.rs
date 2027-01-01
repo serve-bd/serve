@@ -1,6 +1,7 @@
 //! Tells an organization's channels what happened. Every message is kept as a
 //! delivery; a failed one is tried again later by the worker.
 
+pub mod email;
 mod payloads;
 mod rules;
 mod validate;
@@ -31,12 +32,11 @@ pub use self::{
 };
 use crate::{
     App,
+    common::{ids::new_id, net, settings},
     dashboard::prefer_https,
-    email::{self, Content},
-    ids::new_id,
     instance::now_iso,
-    jobs::{Job, enqueue},
-    net, settings,
+    notify::email::Content,
+    worker::queue::{Job, enqueue},
 };
 
 /// Events and kinds of channel, as the web app shows them.

@@ -11,11 +11,11 @@ use tokio::sync::mpsc;
 use super::host::{self, LATE};
 use crate::{
     App,
+    common::settings,
     instance::now_iso,
-    jobs::{Job, enqueue},
     machine::{Machine, sh},
     notify::{Event, To, notify},
-    settings,
+    worker::queue::{Job, enqueue},
 };
 
 const CHECK: &str = include_str!("../../data/servers/package-updates.sh");

@@ -23,16 +23,16 @@ use super::{
     rules::{self, default_build, default_runtime},
 };
 use crate::{
-    activity::Entry,
-    deploys::{self, New},
+    access::{limits, permissions::Permission, session::Member},
+    common::{
+        activity::Entry,
+        ids::{new_id, random_of},
+    },
+    databases::engines::engine,
+    deploy::queue::{self as deploys, New},
     docker, domains,
-    engines::engine,
     git::webhooks,
-    ids::{new_id, random_of},
-    images, limits,
-    permissions::Permission,
-    servers,
-    session::Member,
+    images, servers,
 };
 
 #[derive(Deserialize)]
@@ -418,10 +418,10 @@ pub fn template_value(v: &Value, has_domain: bool) -> String {
         return reference("SERVE_PUBLIC_DOMAIN".into(), "localhost");
     }
     if let Some(service) = of("serviceUrl") {
-        return reference(format!("SERVE_PUBLIC_URL_{}", crate::vars::suffix(service)), "http://localhost");
+        return reference(format!("SERVE_PUBLIC_URL_{}", crate::variables::vars::suffix(service)), "http://localhost");
     }
     if let Some(service) = of("serviceHost") {
-        return reference(format!("SERVE_PUBLIC_DOMAIN_{}", crate::vars::suffix(service)), "localhost");
+        return reference(format!("SERVE_PUBLIC_DOMAIN_{}", crate::variables::vars::suffix(service)), "localhost");
     }
     match of("generate") {
         Some(kind) => format!("{}{}", of("prefix").unwrap_or_default(), generated(kind)),
@@ -446,7 +446,7 @@ async fn add_name(call: &Call, me: &Member, id: &str, slug: &str, server_id: &st
     .execute(call.db())
     .await?;
     if done.rows_affected() > 0 {
-        crate::certificates::ensure_for(&call.app, &domain, &me.org.id, false).await?;
+        crate::domains::certificates::ensure_for(&call.app, &domain, &me.org.id, false).await?;
     }
     Ok(true)
 }

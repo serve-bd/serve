@@ -10,11 +10,15 @@ use sqlx::{FromRow, PgPool};
 
 use crate::{
     Shared,
+    access::{
+        permissions::{self, Permission},
+        session::Member,
+    },
     api::{iso, iso_opt, org::organization_roles},
-    error::{Answer, Result},
-    permissions::{self, Permission},
-    session::Member,
-    settings,
+    common::{
+        error::{Answer, Result},
+        settings,
+    },
 };
 
 pub async fn activity(State(app): State<Shared>, me: Member) -> Answer {

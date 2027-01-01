@@ -7,8 +7,8 @@ use serde_json::Value;
 
 use crate::{
     App, Shared,
+    access::limits::{LIMITS, note_reached},
     dashboard::organization::{effective_limits, organization_usage},
-    limits::{LIMITS, note_reached},
     machine::Machine,
 };
 

@@ -56,6 +56,28 @@ async fn app_container(m: &Machine, name: &str, deployment: &str) {
     m.docker.start_container(name, None).await.unwrap();
 }
 
+/// Makes the proxy again with another mark of its settings. Gives its id.
+async fn of_another_version(m: &Machine) -> Option<String> {
+    let old = render::container(m).await.unwrap().unwrap();
+    let config = old.config.unwrap();
+    let mut labels = config.labels.unwrap();
+    labels.insert("serve.proxy-spec".into(), "of another version".into());
+    let body = ContainerCreateBody {
+        image: config.image,
+        cmd: config.cmd,
+        env: config.env,
+        labels: Some(labels),
+        exposed_ports: config.exposed_ports,
+        host_config: old.host_config,
+        ..ContainerCreateBody::default()
+    };
+    docker::remove_now(&m.docker, "serve-proxy").await.unwrap();
+    let made = m.docker.create_container(Some(CreateContainerOptionsBuilder::default().name("serve-proxy").build()), body).await.unwrap();
+    docker::join(&m.docker, "serve-proxy", "serve-env-e1").await.unwrap();
+    m.docker.start_container("serve-proxy", None).await.unwrap();
+    Some(made.id)
+}
+
 /// The throwaway server with an app `web` that has three names, saved in the database.
 pub async fn far_server(app: &App) -> Arc<Machine> {
     let place = std::env::var("SERVE_TEST_SSH").unwrap();
@@ -201,6 +223,11 @@ async fn every_proxy() {
         let began = render::container(&m).await.unwrap().unwrap().id;
         sync_server(&app, "far").await.unwrap();
         assert_eq!(render::container(&m).await.unwrap().unwrap().id, began, "{kind} was made again for nothing");
+
+        // Nor when another version of Serve made it, which counted its settings in another way.
+        let theirs = of_another_version(&m).await;
+        sync_server(&app, "far").await.unwrap();
+        assert_eq!(render::container(&m).await.unwrap().unwrap().id, theirs, "{kind} was made again after an update");
     }
 
     // A port of the machine in a file of one's own.

@@ -8,11 +8,14 @@ use serde_json::{Value, json};
 
 use super::tls;
 use crate::{
-    App, certificates,
+    App,
     cloudflare::tunnels,
     dashboard::Service,
-    dns::{self, Client},
     docker,
+    domains::{
+        certificates,
+        dns::{self, Client},
+    },
     services::teardown::{DATABASE_MARK, remove_database_records},
 };
 

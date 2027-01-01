@@ -25,10 +25,10 @@ use crate::{
         addons::{POOLER_ROLE, REPLICA_ROLE},
         commands::{Creds, Dump, my_ident, pg_ident, pg_name},
         container,
+        engines::sh,
     },
     deploy::Cancel,
     docker::{self, label},
-    engines::sh,
 };
 
 /// What a restore takes from a backup, and where it goes.

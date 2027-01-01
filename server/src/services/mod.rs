@@ -1,6 +1,8 @@
 //! Services as a whole: started, removed, copied, moved.
 
+pub mod catalog;
 pub mod copies;
+pub mod leftovers;
 pub mod lifecycle;
 pub mod moves;
 pub mod previews;
@@ -16,8 +18,8 @@ use sqlx::PgPool;
 use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
 
 use crate::{
-    ids::{new_id, slugify},
-    refs::reference_name,
+    common::ids::{new_id, slugify},
+    variables::refs::reference_name,
 };
 
 /// One after another for the same key: two pushes to a pull request must not both make its preview.

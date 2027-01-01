@@ -31,14 +31,16 @@ use super::{
 use crate::{
     App,
     dashboard::Service,
-    deploys::NO_UPLOAD,
+    deploy::queue::NO_UPLOAD,
     docker,
-    env::{self, Env},
+    docker::{
+        networks,
+        registries::{self, Registry},
+    },
     git::clone,
     instance::{self, data_dir},
     machine::Machine,
-    networks,
-    registries::{self, Registry},
+    variables::env::{self, Env},
 };
 
 /// Uploads per service whose files are kept.
@@ -84,7 +86,7 @@ impl Deployment {
             .bind(branch)
             .execute(&app.db)
             .await?;
-        crate::deploys::report_commit(&app.db, &self.id).await;
+        crate::deploy::queue::report_commit(&app.db, &self.id).await;
         Ok(())
     }
 
@@ -98,7 +100,7 @@ impl Deployment {
         .bind(of)
         .execute(&app.db)
         .await?;
-        crate::deploys::report_commit(&app.db, &self.id).await;
+        crate::deploy::queue::report_commit(&app.db, &self.id).await;
         Ok(())
     }
 }
@@ -168,10 +170,13 @@ fn passes(why: &str, just_pushed: bool) -> Option<&'static str> {
     static OVER: LazyLock<Regex> = LazyLock::new(|| Regex::new("(?i)denied|unauthorized|no matching manifest").expect("the pattern is valid"));
     static LATE: LazyLock<Regex> = LazyLock::new(|| Regex::new("(?i): not found|manifest unknown").expect("the pattern is valid"));
     static BUSY: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)too many requests|bad gateway|service unavailable|gateway time-?out|i/o timeout|handshake timeout|connection (reset|refused)|unexpected EOF|Client\.Timeout|deadline exceeded")
+        Regex::new(r"(?i)too many requests|server misbehaving|bad gateway|service unavailable|gateway time-?out|i/o timeout|handshake timeout|connection (reset|refused)|unexpected EOF|Client\.Timeout|deadline exceeded")
             .expect("the pattern is valid")
     });
-    if OVER.is_match(why) {
+    // Two fetches of the same layers at a time: the one that ends first can take them away from the other.
+    if ["lease does not exist", "content digest"].iter().any(|w| why.contains(w)) {
+        Some("another download took its layers")
+    } else if OVER.is_match(why) {
         None
     } else if LATE.is_match(why) {
         just_pushed.then_some("the registry may not show a new push yet")
@@ -190,7 +195,7 @@ pub async fn pull(run: &Run, d: &Docker, image: &str, login: Option<DockerCreden
     let mut waits = [5, 10, 15, 30].into_iter();
     loop {
         let login = login.clone();
-        let done = run.cancel.or(run.log.lines(|lines| async move { docker::pull(d, image, login, platform, Some(&lines)).await })).await;
+        let done = run.cancel.or(run.log.lines(|lines| async move { docker::pull_once(d, image, login, platform, Some(&lines)).await })).await;
         let Err(e) = done else { return Ok(()) };
         run.cancel.check()?;
         let said = format!("{e:#}");
@@ -498,7 +503,7 @@ async fn unpack(run: &Run, source: &Value, upload: &Value, _settings: &Value, wo
         log.line(format!("A one-off deploy of files uploaded from the CLI, {instead}."));
     }
     let archive = upload["archive"].as_str().unwrap_or_default();
-    if !crate::deploys::upload_exists(archive) {
+    if !crate::deploy::queue::upload_exists(archive) {
         bail!("The uploaded files were deleted (Serve keeps those of the last {KEPT_UPLOADS} uploads). Run serve deploy again.");
     }
     work.empty().await?;

@@ -10,7 +10,7 @@ use super::{
     sync::{ROWS, Row},
     uses::Written,
 };
-use crate::{App, api::org::by_name, refs::is_private, session::Member};
+use crate::{App, access::session::Member, api::org::by_name, variables::refs::is_private};
 
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase", rename_all_fields = "camelCase")]

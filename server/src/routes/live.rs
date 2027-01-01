@@ -33,7 +33,7 @@ impl Site {
         }
         let mut mac = Hmac::<Sha256>::new_from_slice(app.auth_secret.as_bytes()).unwrap();
         mac.update(b"tok");
-        let signed = crate::net::component(&format!("tok.{}", STANDARD.encode(mac.finalize().into_bytes())));
+        let signed = crate::common::net::component(&format!("tok.{}", STANDARD.encode(mac.finalize().into_bytes())));
         Self { router: super::routes(app.clone()).with_state(app.clone()), cookie: format!("better-auth.session_token={signed}") }
     }
 

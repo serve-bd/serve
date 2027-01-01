@@ -4,7 +4,7 @@ use serde::Serialize;
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 
-use crate::{error::Result, settings};
+use crate::common::{error::Result, settings};
 
 #[derive(FromRow, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]

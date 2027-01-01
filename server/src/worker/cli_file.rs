@@ -13,10 +13,12 @@ use tokio_util::sync::CancellationToken;
 use crate::{
     Shared,
     actions::tokens::new_token,
-    crypto::sha256_hex,
-    ids::{new_id, token},
+    common::{
+        crypto::sha256_hex,
+        ids::{new_id, token},
+        settings,
+    },
     instance::data_dir,
-    settings,
 };
 
 const NO_ADMIN: &str = "Server CLI: no admin yet, cli.json not written";

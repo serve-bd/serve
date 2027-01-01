@@ -8,8 +8,8 @@ use hmac::{Hmac, Mac};
 use sha2::Sha256;
 
 use crate::{
-    session::{is_https, open},
-    vars::encoded,
+    access::session::{is_https, open},
+    variables::vars::encoded,
 };
 
 pub const SESSION: &str = "session_token";

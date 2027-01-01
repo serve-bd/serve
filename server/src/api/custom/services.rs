@@ -4,13 +4,13 @@ use serde_json::{Map, Value, json};
 
 use super::{or_ok, over};
 use crate::{
+    access::permissions::Permission,
     api::router::{Done, Req, bad, status},
+    common::error::Result,
     compose::mounts as storage,
     dashboard::{self, prefer_https, request_log_config},
     deploy::config_file,
-    error::Result,
-    permissions::Permission,
-    request_log::{self as log, Filter},
+    monitoring::request_log::{self as log, Filter},
 };
 
 async fn view(c: &Req) -> Result<Value> {
@@ -209,7 +209,7 @@ pub async fn change_domain(c: &Req) -> Done {
     let sql = "select d.service_id as service, d.tunnel_id as tunnel from domain d join service s on s.id = d.service_id join project p on p.id = s.project_id where d.id = $1 and p.organization_id = $2";
     let was = c.row(sql, &[id, &c.auth.organization_id], "Domain").await?;
     let service = was["service"].as_str().unwrap_or_default().to_owned();
-    c.service_of(&service).await.map_err(|_| crate::error::Error::not_found("Domain"))?;
+    c.service_of(&service).await.map_err(|_| crate::common::error::Error::not_found("Domain"))?;
     let mut rest = c.body.as_object().cloned().unwrap_or_default();
     let (primary, tunnel) = (rest.shift_remove("primary"), rest.shift_remove("tunnelId"));
     if !rest.is_empty() {

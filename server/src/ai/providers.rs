@@ -10,7 +10,7 @@ use reqwest::{Method, RequestBuilder, Response, Url};
 use serde_json::{Map, Value, json};
 
 use super::{Model, Part, Tokens, Tool, describe};
-use crate::{ids::new_id, net};
+use crate::common::{ids::new_id, net};
 
 /// How to reach an AI company.
 #[derive(Debug, Clone)]
@@ -334,7 +334,7 @@ mod anthropic {
                 ));
             }
             match page["last_id"].as_str().filter(|_| page["has_more"] == true) {
-                Some(last) => after = format!("&after_id={}", crate::net::component(last)),
+                Some(last) => after = format!("&after_id={}", crate::common::net::component(last)),
                 None => return Ok(out),
             }
         }
@@ -688,7 +688,7 @@ mod compatible {
     async fn ollama_sees(c: &Connection, model: &str) -> Option<bool> {
         let ask = c.request(Method::POST, &format!("{}/api/show", c.base().trim_end_matches("/v1"))).ok()?;
         let res = ask.json(&json!({ "model": model })).timeout(Duration::from_secs(10)).send().await.ok()?;
-        let said: Value = serde_json::from_slice(&crate::net::read(res, 1 << 20).await.ok()?).ok()?;
+        let said: Value = serde_json::from_slice(&crate::common::net::read(res, 1 << 20).await.ok()?).ok()?;
         Some(said["capabilities"].as_array()?.iter().any(|c| c == "vision"))
     }
 

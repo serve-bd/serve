@@ -5,10 +5,9 @@ use serde_json::{Value, json};
 
 use super::{Call, Done, Result, services, told};
 use crate::{
-    activity::Entry,
-    permissions::Permission,
+    access::{permissions::Permission, session::Member},
+    common::activity::Entry,
     services::turn,
-    session::Member,
     stacks::{
         FILE,
         apply::{Place, apply},

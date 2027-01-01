@@ -2,6 +2,7 @@
 
 pub mod custom;
 mod deployments;
+pub mod mcp;
 pub mod org;
 mod projects;
 pub mod router;
@@ -16,7 +17,7 @@ use serde::Serializer;
 
 use crate::{
     Shared,
-    error::{Error, Result},
+    common::error::{Error, Result},
 };
 
 /// Routes that are handlers of their own; `router` checks who asks and runs them.

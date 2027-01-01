@@ -25,12 +25,17 @@ use serde::de::DeserializeOwned;
 use serde_json::json;
 
 use crate::{
-    App, Shared, ai,
+    App, Shared,
+    access::{
+        oauth,
+        permissions::Permission,
+        session::{Member, require_member},
+    },
+    ai,
+    api::mcp,
+    common::error::Result,
     dashboard::Service,
-    error::Result,
-    files, mcp, oauth,
-    permissions::Permission,
-    session::{Member, require_member},
+    files,
 };
 
 pub fn routes(app: Shared) -> Router<Shared> {
@@ -124,7 +129,7 @@ async fn health(axum::extract::State(app): axum::extract::State<Shared>) -> Resp
 
 /// The address the person comes from, to fill in lists of who may in. None on this machine itself.
 async fn visitor(axum::extract::State(app): axum::extract::State<Shared>, _: Member, headers: axum::http::HeaderMap) -> Result<Json<serde_json::Value>> {
-    let ip = crate::visitor::address(&app, &headers).await;
+    let ip = crate::access::visitor::address(&app, &headers).await;
     let is_here = |ip: &std::net::IpAddr| ip.to_canonical().is_loopback();
     Ok(Json(json!({ "ip": ip.filter(|ip| !is_here(ip)) })))
 }

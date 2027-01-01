@@ -19,9 +19,12 @@ use serde_json::{Value, json};
 
 use super::tunnels;
 use crate::{
-    App, certificates,
-    dns::{self, Client, Kind, MARK, Moved, Zone},
-    docker, proxy,
+    App, docker,
+    domains::{
+        certificates,
+        dns::{self, Client, Kind, MARK, Moved, Zone},
+    },
+    proxy,
 };
 
 /// Records by id, the last routes of a tunnel, and what was deleted.

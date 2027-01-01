@@ -30,10 +30,10 @@ use tokio::{
 use super::{join, setup};
 use crate::{
     App, Shared,
+    common::settings,
     docker::{self, label},
     instance::now_iso,
     machine::in_compose,
-    settings,
 };
 
 const GATEWAY: &str = "serve-tunnel-gateway";

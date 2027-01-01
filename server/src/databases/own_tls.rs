@@ -140,7 +140,7 @@ mod tests {
             let out = std::process::Command::new("sh").arg("-c").arg(args).output().unwrap();
             assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         };
-        let dir = std::env::temp_dir().join(crate::ids::new_id());
+        let dir = std::env::temp_dir().join(crate::common::ids::new_id());
         std::fs::create_dir(&dir).unwrap();
         run(&format!(
             "cd {} && openssl req -x509 -newkey rsa:2048 -nodes -days 9 -keyout ca.key -out ca.crt -subj '/CN=old CA' && openssl req -new -newkey rsa:2048 -nodes -keyout s.key -out s.csr -subj /CN=db && printf 'subjectAltName=DNS:db,IP:10.0.0.1\\nextendedKeyUsage=serverAuth\\n' > e && openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 9 -out s.crt -extfile e",

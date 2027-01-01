@@ -7,7 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::{Answer, Login, Rejected, Target, ask};
-use crate::{App, net::component};
+use crate::{App, common::net::component};
 
 /// The address of a provider's API; empty for one that needs a server and has none.
 pub fn api(provider: &str, base: Option<&str>) -> String {

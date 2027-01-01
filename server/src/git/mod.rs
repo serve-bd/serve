@@ -29,7 +29,12 @@ use sha2::{Digest, Sha256};
 use sqlx::FromRow;
 use url::{Url, form_urlencoded};
 
-use crate::{App, dashboard::prefer_https, instance, net, settings};
+use crate::{
+    App,
+    common::{net, settings},
+    dashboard::prefer_https,
+    instance,
+};
 
 /// A login to a git server: a token, an SSH key, a GitHub App, or a sign-in through an OAuth app.
 #[derive(Debug, Clone, FromRow)]

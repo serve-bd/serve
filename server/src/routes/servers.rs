@@ -22,17 +22,17 @@ use tokio::{sync::Mutex as AsyncMutex, time::timeout};
 use super::{Query, refused};
 use crate::{
     App, Shared,
+    access::session::Member,
     adopt::is_system,
     api::org::by_name,
+    common::{error::Result, settings},
     dashboard,
     docker::{self, label},
-    error::Result,
     machine::{Machine, Row},
     mesh,
-    metrics::{self, Use, server_scope},
+    monitoring::metrics::{self, Use, server_scope},
     proxy::{self, Kind},
-    session::Member,
-    settings, tailscale,
+    tailscale,
 };
 
 /// A server, for those who manage it, or with `view` also for those who only see it. And whether they manage it.

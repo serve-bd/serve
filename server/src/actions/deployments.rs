@@ -11,14 +11,13 @@ use sqlx::FromRow;
 use super::{Call, Done, Result, told};
 use crate::{
     Shared,
-    activity::{self, Entry},
+    access::{permissions::Permission, session::Member},
+    common::activity::{self, Entry},
     dashboard::Service,
-    deploys::{self, LastUpload, New},
+    deploy::queue::{self as deploys, LastUpload, New},
     docker::{self, label},
-    jobs::{self, Job},
     machine::LOCAL,
-    permissions::Permission,
-    session::Member,
+    worker::queue::{self as jobs, Job},
 };
 
 /// Uploads whose files are kept for each app.
@@ -147,7 +146,7 @@ async fn end(call: &Call, id: &str, status: &str, why: &str) -> Result<bool> {
 
 /// Tells the worker that runs it to stop.
 async fn stop_running(call: &Call, id: &str) -> sqlx::Result<()> {
-    crate::deploys::tell_to_stop(call.db(), id).await
+    crate::deploy::queue::tell_to_stop(call.db(), id).await
 }
 
 pub async fn cancel(call: &Call) -> Done {

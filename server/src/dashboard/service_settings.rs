@@ -26,16 +26,19 @@ use super::{
 };
 use crate::{
     App, Shared,
+    access::{permissions::Permission, session::Member},
     api::org::by_name,
-    engines::{engine, health_command},
-    error::{Answer, Error, Result},
+    common::{
+        error::{Answer, Error, Result},
+        settings,
+    },
+    databases::engines::{engine, health_command},
     instance,
     mesh::Mesh,
-    permissions::Permission,
-    refs::reference_name,
-    session::Member,
-    settings,
-    vars::{self, INFLUX_ORG, Login, Reach, database_url},
+    variables::{
+        refs::reference_name,
+        vars::{self, INFLUX_ORG, Login, Reach, database_url},
+    },
 };
 
 /// Whether a service has a section. As settings-nav.tsx of the dashboard, which the menu is made from.

@@ -7,7 +7,7 @@ import { TerminalPicker, TerminalSwitcher } from "@/screens/terminal/terminal-pi
 import { FileManager } from "@/components/files/file-manager";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { useSearchParams } from "@/lib/navigation";
-import { usePage } from "@/use-page";
+import { usePage } from "@/lib/page/use-page";
 
 /** /terminal and /files: one place to open a shell or the files of a server or of a service. */
 export default function Page() {

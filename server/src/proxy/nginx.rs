@@ -6,7 +6,7 @@ use serde::Deserialize;
 use url::Url;
 
 use super::{Defaults, Maintenance, STATIC_FILES, SiteOptions, Tls, Visitor, indented, literal, paths};
-use crate::net::component;
+use crate::common::net::component;
 
 /// Ports in the container for connections with PROXY protocol; the server's ports lead there. 80 and 443
 /// stay plain for tunnels and the proxy's own checks.

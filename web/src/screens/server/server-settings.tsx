@@ -18,7 +18,7 @@ import { useAction } from "@/hooks/use-action";
 import { deleteServer, resetHostKey, updateServer, validateServer } from "@/actions/servers";
 import type { ServerStatus } from "@/lib/api-types";
 import { SettingsCard } from "@/screens/settings/settings-card";
-import { ServerSetupProgress } from "@/screens/servers/new/add-server";
+import { ServerSetupProgress } from "@/screens/servers/new/setup-progress";
 
 export type ServerDetails = {
   id: string;

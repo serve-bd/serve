@@ -1090,7 +1090,7 @@ export type ServiceLive = {
           name: string;
           state: string;
           status: string;
-          deployment: string;
+          deployment: string | null;
         }[];
   }[];
   status: string;
@@ -1134,8 +1134,8 @@ export type ServiceLive = {
     state: string;
     status: string;
     image: string;
-    deployment: string;
-    composeService: string;
+    deployment: string | null;
+    composeService: string | null;
   }[];
 };
 

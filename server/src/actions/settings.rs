@@ -8,15 +8,17 @@ use serde_json::{Map, Value, json};
 use super::{Call, Done, Result, account::is_email, servers::is_domain, sized, told, whole};
 use crate::{
     App,
-    activity::Entry,
-    certificates,
     cloudflare::tunnels::{self, Tunnel},
-    dns::{self, Client, Kind, MARK},
+    common::{activity::Entry, settings},
+    domains::{
+        certificates,
+        dns::{self, Client, Kind, MARK},
+    },
     git::github,
     instance,
-    jobs::{Job, enqueue},
     machine::LOCAL,
-    proxy, settings,
+    proxy,
+    worker::queue::{Job, enqueue},
 };
 
 /// The ones that a proxy has in its files.

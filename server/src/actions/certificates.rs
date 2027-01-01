@@ -6,15 +6,15 @@ use serde_json::{Value, json};
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
-    certificates::{self, Certificate, Read},
-    dns, domains,
-    domains::Ownership,
-    ids::new_id,
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id, settings},
+    domains,
+    domains::{
+        Ownership,
+        certificates::{self, Certificate, Read},
+        dns,
+    },
     machine::LOCAL,
-    permissions::Permission,
-    session::Member,
-    settings,
 };
 
 /// A host name, or a wildcard one level below one.

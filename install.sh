@@ -168,6 +168,9 @@ data.setdefault("log-driver", "json-file")
 data.setdefault("log-opts", {"max-size": "20m", "max-file": "5"})
 json.dump(data, open(path, "w"), indent=2)
 PY
+  elif [ -f "$DAEMON" ]; then
+    # Settings that are there are not lost for this: it only helps servers with very many stacks.
+    warn "$DAEMON has settings already and python3 is not installed, so it is left as it is."
   else
     mkdir -p /etc/docker
     cat > "$DAEMON" <<'JSON'

@@ -10,9 +10,12 @@ use super::commands::Creds;
 use crate::{
     App,
     dashboard::Service,
-    docker::{self, label},
-    engines::sh,
-    exec::{self, How},
+    databases::engines::sh,
+    docker::{
+        self,
+        exec::{self, How},
+        label,
+    },
 };
 
 /// The container of a database, known by Serve's label too: a dump, a restore or a password must never reach

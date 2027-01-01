@@ -7,6 +7,7 @@ pub mod branches;
 pub mod commands;
 pub mod container;
 pub mod copy;
+pub mod engines;
 pub mod explorer;
 pub mod names;
 pub mod old_names;

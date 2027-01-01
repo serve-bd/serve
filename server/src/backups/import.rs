@@ -20,14 +20,16 @@ use super::{
 };
 use crate::{
     App, Shared,
-    activity::{self, Entry},
+    backups::storage::Storage,
+    common::{
+        activity::{self, Entry},
+        ids::new_id,
+        net,
+    },
     dashboard::Service,
     deploy::Cancel,
     docker,
-    ids::new_id,
-    jobs::{Job, enqueue},
-    net,
-    storage::Storage,
+    worker::queue::{Job, enqueue},
 };
 
 /// The largest file Serve takes.

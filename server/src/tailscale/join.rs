@@ -13,12 +13,12 @@ use super::{
 use crate::{
     App,
     instance::now_iso,
-    jobs::{Job, enqueue},
     machine::sh,
     servers::{
         host,
         join::{Refused, USED, hashed, server_of},
     },
+    worker::queue::{Job, enqueue},
 };
 
 /// A key is made when the command runs, so a short life is enough.

@@ -10,7 +10,10 @@ use serde_json::{Value, json};
 use sqlx::{FromRow, PgPool, types::Json};
 
 use super::{Model, Part, Tool, hub, providers::Connection, readable::readable, sees_pictures};
-use crate::{App, crypto::Cipher, ids::new_id};
+use crate::{
+    App,
+    common::{crypto::Cipher, ids::new_id},
+};
 
 pub fn seal(cipher: &Cipher, value: &impl Serialize) -> String {
     cipher.encrypt(&json!(value).to_string())

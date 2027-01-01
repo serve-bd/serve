@@ -3,87 +3,40 @@
 // Some answers are one large json!().
 #![recursion_limit = "512"]
 
+mod access;
 mod actions;
-mod activity;
 mod adopt;
-mod agent;
 mod ai;
 mod api;
-mod attempts;
-mod auth;
 mod backups;
-mod catalog;
-mod certificates;
-mod ci_login;
-mod cli_login;
 mod cloudflare;
+mod common;
 mod compose;
 mod config;
-mod connection;
-mod console;
-mod cron;
-mod crypto;
 mod dashboard;
 mod databases;
 mod deploy;
-mod deploys;
-mod dns;
 mod docker;
 mod domains;
-mod email;
-mod engines;
-mod env;
-mod error;
-mod exec;
 mod files;
-mod fingerprint;
-mod gate;
 mod gateway;
 mod git;
-mod host_access;
-mod ids;
 mod images;
-mod incidents;
 mod instance;
-mod jobs;
-mod leftovers;
-mod limits;
-mod log_drains;
 mod machine;
-mod mcp;
 mod mesh;
-mod metrics;
-mod metrics_export;
 mod migrate;
 mod monitoring;
-mod net;
-mod networks;
 mod notify;
-mod oauth;
-mod permissions;
 mod proxy;
-mod rate_limit;
-mod refs;
-mod registries;
-mod removed;
-mod request_log;
-mod retry;
 mod routes;
-mod schema;
-mod secrets;
 mod servers;
 mod services;
-mod session;
-mod settings;
 mod sign_in;
-mod sse;
 mod stacks;
 mod status;
-mod storage;
 mod tailscale;
-mod terminal;
-mod vars;
-mod visitor;
+mod variables;
 mod worker;
 
 use std::{net::SocketAddr, sync::Arc, time::Duration};
@@ -101,14 +54,14 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 pub struct App {
     pub db: PgPool,
-    pub cipher: crypto::Cipher,
+    pub cipher: common::crypto::Cipher,
     pub auth_secret: String,
-    pub limits: rate_limit::RateLimiter,
-    pub templates: Arc<catalog::Catalog>,
+    pub limits: common::rate_limit::RateLimiter,
+    pub templates: Arc<services::catalog::Catalog>,
     pub docker: LocalDocker,
     pub machines: machine::Machines,
-    pub visitors: visitor::Visitors,
-    pub attempts: attempts::Attempts,
+    pub visitors: access::visitor::Visitors,
+    pub attempts: common::attempts::Attempts,
 }
 
 pub type Shared = Arc<App>;
@@ -123,7 +76,7 @@ impl App {
     pub fn for_tests(database_url: &str) -> Self {
         Self {
             db: PgPoolOptions::new().max_connections(5).connect_lazy(database_url).expect("DATABASE_URL is valid"),
-            cipher: crypto::Cipher::new("test"),
+            cipher: common::crypto::Cipher::new("test"),
             auth_secret: "test".into(),
             limits: Default::default(),
             templates: Default::default(),
@@ -188,14 +141,14 @@ async fn start(role: &str) -> anyhow::Result<()> {
         .context("DATABASE_URL is not valid")?;
     let app = Arc::new(App {
         db,
-        cipher: crypto::Cipher::new(&config.encryption_key),
+        cipher: common::crypto::Cipher::new(&config.encryption_key),
         auth_secret: config.auth_secret.clone(),
-        limits: rate_limit::RateLimiter::default(),
+        limits: common::rate_limit::RateLimiter::default(),
         templates: Arc::default(),
         docker: LocalDocker::default(),
         machines: machine::Machines::default(),
-        visitors: visitor::Visitors::default(),
-        attempts: attempts::Attempts::default(),
+        visitors: access::visitor::Visitors::default(),
+        attempts: common::attempts::Attempts::default(),
     });
     let stop = CancellationToken::new();
     tokio::spawn({

@@ -20,7 +20,7 @@ use super::{
     take::branch_databases,
     tell, volumes,
 };
-use crate::{App, Shared, dashboard::Service, databases::addons, deploy::Cancel, notify::Event, storage::Storage};
+use crate::{App, Shared, backups::storage::Storage, dashboard::Service, databases::addons, deploy::Cancel, notify::Event};
 
 const DAMAGED: &str = "The backup file is damaged: its checksum does not match the one recorded when it was made. Nothing was restored.";
 

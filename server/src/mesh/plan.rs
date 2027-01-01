@@ -8,7 +8,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use sqlx::FromRow;
 
-use crate::{crypto::sha256_hex, networks::name_of};
+use crate::{common::crypto::sha256_hex, docker::networks::name_of};
 
 const MTU: u32 = 1420;
 /// WireGuard inside Tailscale.

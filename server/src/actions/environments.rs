@@ -13,20 +13,22 @@ use super::{
     told,
 };
 use crate::{
-    activity::Entry,
+    access::{
+        host_access::{self, Scope},
+        limits,
+        permissions::Permission,
+        session::Member,
+    },
+    common::activity::Entry,
     dashboard::{Project, Service},
     databases::{commands::Creds, copy::cleaner},
-    deploys::{self, New},
+    deploy::queue::{self as deploys, New},
     docker,
-    host_access::{self, Scope},
-    jobs::{Job, enqueue},
-    limits,
-    permissions::Permission,
     services::{
         copies, moves,
         teardown::{How, teardown},
     },
-    session::Member,
+    worker::queue::{Job, enqueue},
 };
 
 async fn services_of(call: &Call, column: &'static str, id: &str) -> Result<Vec<Service>> {

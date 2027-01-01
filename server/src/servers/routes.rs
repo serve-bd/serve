@@ -12,7 +12,7 @@ use axum::{
 };
 
 use super::join::{self, Refused, USED};
-use crate::{Shared, agent, error::Result, tailscale::join as tailnet};
+use crate::{Shared, common::error::Result, monitoring::agent, tailscale::join as tailnet};
 
 pub fn routes() -> Router<Shared> {
     Router::new()

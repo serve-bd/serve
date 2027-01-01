@@ -32,7 +32,12 @@ pub use self::{
     providers::{ALL as PROVIDERS, is_single_tenant},
     sessions::{Session, User, kept},
 };
-use crate::{App, Shared, session::is_https, settings, visitor};
+use crate::{
+    App, Shared,
+    access::{session::is_https, visitor},
+    common::settings,
+    gateway::is_own_page,
+};
 
 pub fn routes(app: Shared) -> Router<Shared> {
     Router::new()
@@ -168,7 +173,7 @@ pub struct Addresses {
 }
 
 impl Addresses {
-    pub async fn load(app: &App) -> crate::error::Result<Self> {
+    pub async fn load(app: &App) -> crate::common::error::Result<Self> {
         let own = std::env::var("BETTER_AUTH_URL").ok().and_then(|u| Url::parse(&u).ok()).unwrap_or_else(|| Url::parse("http://localhost:3000").expect("a valid address"));
         let port = own.port().map(|p| format!(":{p}")).unwrap_or_default();
         let host = |name: &str| format!("{name}{port}");
@@ -242,7 +247,7 @@ impl FromRequestParts<Shared> for Ctx {
 }
 
 impl Ctx {
-    pub async fn new(app: Shared, headers: HeaderMap, ip: Option<String>) -> crate::error::Result<Self> {
+    pub async fn new(app: Shared, headers: HeaderMap, ip: Option<String>) -> crate::common::error::Result<Self> {
         let addresses = Addresses::load(&app).await?;
         let jar = Jar::new(&headers, &app.auth_secret);
         Ok(Self { app, headers, jar, addresses, ip })
@@ -290,7 +295,7 @@ impl Ctx {
 }
 
 /// The same for an action that signs someone in or needs to know who does.
-pub async fn context(app: Shared, headers: HeaderMap) -> crate::error::Result<Ctx> {
+pub async fn context(app: Shared, headers: HeaderMap) -> crate::common::error::Result<Ctx> {
     let ip = visitor::address(&app, &headers).await.map(|ip| ip.to_string());
     Ctx::new(app, headers, ip).await
 }
@@ -309,7 +314,7 @@ pub fn active_providers(sign_in: &Value) -> Vec<Value> {
 }
 
 /// Email and password may be turned off in Settings → Sign-in; SERVE_ALLOW_PASSWORD_LOGIN=1 forces them back on.
-pub async fn password_allowed(app: &App) -> crate::error::Result<bool> {
+pub async fn password_allowed(app: &App) -> crate::common::error::Result<bool> {
     if std::env::var("SERVE_ALLOW_PASSWORD_LOGIN").is_ok_and(|v| v == "1") {
         return Ok(true);
     }
@@ -354,7 +359,8 @@ pub async fn check_origin(app: &App, headers: &HeaderMap) -> Result<()> {
     if headers.contains_key(header::COOKIE) || site.is_some() || from.is_some() {
         let origin = from.filter(|o| *o != "null").and_then(|o| Url::parse(o).ok()).map(|u| u.origin().ascii_serialization());
         let own = match origin {
-            Some(origin) => Addresses::load(app).await?.origins.contains(&origin),
+            // The address it came to may be one that Serve does not know: a tunnel, a router in front, another name.
+            Some(origin) => is_own_page(headers, &origin) || Addresses::load(app).await?.origins.contains(&origin),
             // Some browsers hide the origin of requests a page sends to its own site.
             None => site == Some("same-origin"),
         };

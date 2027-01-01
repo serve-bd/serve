@@ -8,7 +8,11 @@ use serde_json::{Map, Value, json};
 use url::Url;
 
 use super::{Call, Done, Result, sized, told, whole};
-use crate::{activity::Entry, compose, ids::new_id, net, permissions::Permission, session::Member};
+use crate::{
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id, net},
+    compose,
+};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

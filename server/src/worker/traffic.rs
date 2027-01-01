@@ -11,7 +11,7 @@ use crate::{
     Shared,
     machine::{Machine, sh},
     monitoring,
-    request_log::{self, Access, Keepers, kept, name_upstreams},
+    monitoring::request_log::{self, Access, Keepers, kept, name_upstreams},
 };
 
 const MOST_LOG: u64 = 64 << 20;

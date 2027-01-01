@@ -10,7 +10,7 @@ use super::{
     commands::{Creds, ch_ident, my_ident, pg_ident, pg_name},
     container,
 };
-use crate::{App, dashboard::Service, engines::sh};
+use crate::{App, dashboard::Service, databases::engines::sh};
 
 /// Engines with logins to manage.
 pub fn has_users(engine: &str) -> bool {

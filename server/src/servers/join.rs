@@ -13,9 +13,9 @@ use sqlx::FromRow;
 use super::keys;
 use crate::{
     App,
-    crypto::{same, sha256_hex},
-    jobs::{Job, enqueue},
+    common::crypto::{same, sha256_hex},
     machine::sh,
+    worker::queue::{Job, enqueue},
 };
 
 /// The listener's port, in the worker and on its machine.

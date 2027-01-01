@@ -7,8 +7,8 @@ use sqlx::{FromRow, types::Json};
 
 use crate::{
     App,
-    incidents::{self, Recovered},
-    settings,
+    common::settings,
+    monitoring::incidents::{self, Recovered},
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -86,7 +86,7 @@ pub async fn check(app: &App) -> anyhow::Result<()> {
         let since = Utc::now() - TimeDelta::minutes(alerts.cpu_minutes.max(3)) - TimeDelta::seconds(30);
         let samples: Vec<Sample> =
             sqlx::query_as("select cpu, memory, memory_limit, disk, disk_total, created_at from metric where scope = $1 and created_at >= $2 order by created_at desc")
-                .bind(crate::metrics::server_scope(&s.id))
+                .bind(crate::monitoring::metrics::server_scope(&s.id))
                 .bind(since)
                 .fetch_all(&app.db)
                 .await?;

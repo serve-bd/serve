@@ -15,7 +15,7 @@ use serde_json::json;
 use sqlx::postgres::PgListener;
 use tokio::sync::{OnceCell, broadcast};
 
-use crate::{Shared, session::Member, sse};
+use crate::{Shared, access::session::Member, common::sse};
 
 #[derive(Debug, Clone, Deserialize)]
 struct Change {

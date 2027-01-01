@@ -9,11 +9,12 @@ use sqlx::FromRow;
 use super::servers;
 use crate::{
     Shared,
+    access::{permissions::Permission, session::Member},
     api::{Query, iso, iso_opt},
-    error::{Answer, Error},
-    permissions::Permission,
-    session::Member,
-    settings,
+    common::{
+        error::{Answer, Error},
+        settings,
+    },
 };
 
 #[derive(FromRow, Serialize)]

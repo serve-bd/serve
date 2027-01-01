@@ -26,14 +26,18 @@ use tokio::{
 };
 
 use crate::{
-    activity::{self, Entry},
-    console::{self, HOST_SHELL},
-    crypto::sha256_hex_of,
+    access::{permissions::Permission, session::Member},
+    common::{
+        activity::{self, Entry},
+        crypto::sha256_hex_of,
+    },
     dashboard::Service,
-    docker::{self, label},
+    docker::{
+        self,
+        console::{self, HOST_SHELL},
+        label,
+    },
     machine::{Machine, Process, Reader, Row, sh},
-    permissions::Permission,
-    session::Member,
 };
 
 const SCRIPT: &str = include_str!("../../data/files/files.sh");
@@ -197,6 +201,14 @@ impl Target {
     }
 
     async fn start_helper(&self) -> anyhow::Result<()> {
+        match self.start_helper_with("/:/host:rslave").await {
+            // A system without systemd may not hand on mounts: what is mounted later is then not seen until the helper starts again.
+            Err(e) if matches!(self.place, Place::Host) && format!("{e:#}").contains("shared or slave mount") => self.start_helper_with("/:/host").await,
+            done => done,
+        }
+    }
+
+    async fn start_helper_with(&self, disk: &str) -> anyhow::Result<()> {
         let (d, name) = (&self.machine.docker, self.helper());
         if let Some(info) = docker::found(d.inspect_container(&name, None).await)? {
             if info.state.and_then(|s| s.running) == Some(true) {
@@ -206,7 +218,7 @@ impl Target {
         }
         docker::need_image(d, IMAGE).await?;
         let (binds, pid_mode) = match &self.place {
-            Place::Host => (Some(vec!["/:/host:rslave".to_owned()]), None),
+            Place::Host => (Some(vec![disk.to_owned()]), None),
             Place::Container(id) => (None, Some(format!("container:{id}"))),
         };
         let body = ContainerCreateBody {

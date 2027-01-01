@@ -20,7 +20,7 @@ whether there is one). After everyday commands it prints one line on stderr when
 version is out; it is never shown without a terminal, with `--json`, in CI or when
 `SERVE_NO_UPDATE_CHECK` is set.
 
-From source (Go 1.26 or newer): `go install github.com/serve-bd/serve/cli/cmd/serve@latest`.
+From source, with [Rust](https://rustup.rs): `cargo install --locked --git https://github.com/serve-bd/serve serve-cli`.
 
 ## Log in
 
@@ -114,20 +114,29 @@ Exit codes: 0 done, 1 error, 2 usage error, 3 the deployment failed or was cance
 | `serve cancel [id]`, `force-start [id]` | Cancel a deployment, or start a queued one now |
 | `serve start\|stop\|restart` | Control the service |
 | `serve env ls\|get\|set\|unset\|pull\|push` | Environment variables (values hidden unless `--reveal`) |
-| `serve domains ls\|add\|rm` | Domains of the service |
-| `serve db url [--public]` | The connection string of a database |
-| `serve projects`, `services`, `servers` | Browse |
+| `serve domains ls\|add\|rm\|set\|check` | Domains of the service |
+| `serve exec [-- command]`, `ssh <server>` | A command or a shell in the service's container, or on a server |
+| `serve ls`, `upload`, `download` | Files on a server (`web-1:/etc`) or in the service's container (`:/app`) |
+| `serve db url`, `create`, `query`, `backups`, `import`, `users`, `branches` | Databases |
+| `serve compose up\|ps\|down\|config\|export` | The services of a `serve-compose.yml` |
+| `serve config validate\|pull` | Check a `serve.json`, or write one from the service's settings |
+| `serve projects`, `environments`, `services`, `servers`, `templates` | Browse, create and change |
+| `serve members`, `roles`, `tokens`, `registries`, `notifications`, ... | Administration |
 | `serve version` | The version, and whether a newer one is out |
 | `serve upgrade` | Replace this serve with the newest version (`--check`, `--version v1.2.0`) |
 | `serve completion bash\|zsh\|fish\|powershell` | Shell completion script |
 
-Read commands take `--json` for scripts. Commands that work on a service use the linked one,
+`serve help` lists every command, and `serve <command> --help` explains one. Read commands take `--json` for scripts. Commands that work on a service use the linked one,
 or `--service <name or id>`.
 
 ## Develop
 
+It is a part of the repository's Cargo workspace:
+
 ```sh
-cd cli
-go test ./...
-go build -o serve ./cmd/serve
+cargo run -p serve-cli -- status   # runs it
+cargo test -p serve-cli
+cli/build.sh 1.3.0                 # the archives of a release, for every system (needs Docker)
 ```
+
+Each file in `src/commands/` has the commands of one subject. Answers of the server stay JSON, so that `--json` shows all it sent.

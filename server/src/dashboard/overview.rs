@@ -20,9 +20,8 @@ use super::{
 };
 use crate::{
     Shared,
-    error::{Answer, Error, Result},
-    permissions::Permission,
-    session::Member,
+    access::{permissions::Permission, session::Member},
+    common::error::{Answer, Error, Result},
 };
 
 pub async fn overview(State(app): State<Shared>, me: Member) -> Answer {

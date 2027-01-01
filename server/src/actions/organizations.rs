@@ -6,13 +6,14 @@ use url::Url;
 
 use super::{Call, Done, Failure, Result, account::context, sized, told};
 use crate::{
-    activity::{self, Entry},
-    auth::is_instance_admin,
+    access::{auth::is_instance_admin, limits::LIMITS, permissions::Permission},
+    common::{
+        activity::{self, Entry},
+        ids::{new_id, slugify},
+        settings,
+    },
     dashboard::number,
-    ids::{new_id, slugify},
-    limits::LIMITS,
-    permissions::Permission,
-    settings, sign_in,
+    sign_in,
 };
 
 /// Opens another organization the person is in.

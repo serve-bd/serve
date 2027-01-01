@@ -3,11 +3,11 @@ use serde_json::{Map, Value, json};
 
 use super::{or_ok, over};
 use crate::{
+    access::permissions::Permission,
     api::router::{Done, Req},
+    common::error::Result,
     databases::{addons, names},
-    error::Result,
-    permissions::Permission,
-    vars::{Login, Reach, database_url},
+    variables::vars::{Login, Reach, database_url},
 };
 
 pub async fn connection(c: &Req) -> Done {

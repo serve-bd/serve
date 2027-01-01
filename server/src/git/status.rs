@@ -15,10 +15,9 @@ use super::{
 };
 use crate::{
     App,
+    common::{net::component, settings},
     dashboard::{Service, prefer_https},
-    jobs::{Job, enqueue},
-    net::component,
-    settings,
+    worker::queue::{Job, enqueue},
 };
 
 /// A refusal is not asked again at each deploy: not for this long.
@@ -324,7 +323,7 @@ async fn report_status(app: &App, r: &Row, l: &Login, sha: &str, last: bool) -> 
     let page = page_of(app, r).await?;
     // Services, environments and previews of one repository each have a check of their own.
     let place = r.environment.as_deref().filter(|e| !e.is_empty() && *e != "production").map(|e| format!(" ({e})")).unwrap_or_default();
-    let context = format!("{} / {}{}", crate::email::brand(app).await, r.name, if r.is_preview { " (preview)" } else { &place });
+    let context = format!("{} / {}{}", crate::notify::email::brand(app).await, r.name, if r.is_preview { " (preview)" } else { &place });
     let key: String = format!("serve-{}", r.service_id).chars().take(40).collect();
     let (state, description) = said(&r.status, r.error.as_deref());
     let (url, body) = request(provider, &Place { api: api(provider, base), repo, sha: sha.into(), context: &context, key: &key, page: page.as_deref() }, state, &description);
@@ -381,7 +380,7 @@ async fn report_deployment(app: &App, r: &Row, l: &Login, sha: &str, last: bool)
             let environment = r.environment.as_deref().unwrap_or("production");
             let body = json!({
                 "ref": sha, "environment": format!("{} / {}", r.name, if r.is_preview { "preview" } else { environment }),
-                "description": format!("Deployed by {}", crate::email::brand(app).await), "auto_merge": false, "required_contexts": [],
+                "description": format!("Deployed by {}", crate::notify::email::brand(app).await), "auto_merge": false, "required_contexts": [],
                 "transient_environment": r.is_preview, "production_environment": !r.is_preview && environment == "production",
             });
             let Some(text) = tell_github(app, l, &at, &body, last).await? else { return Ok(()) };

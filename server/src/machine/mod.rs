@@ -23,7 +23,7 @@ pub use self::{
     process::{Input, Options, Output, Process, Reader, Writer, spawn},
     ssh::{KEY_CHANGED, Pool, Target},
 };
-use crate::{App, instance::data_dir, net, session::Member};
+use crate::{App, access::session::Member, common::net, instance::data_dir};
 
 pub const LOCAL: &str = "local";
 
@@ -215,7 +215,7 @@ impl Machine {
     /// None for this server: its Docker is there already.
     pub fn socket(&self) -> anyhow::Result<Option<Socket>> {
         let Some(ssh) = self.ssh.clone() else { return Ok(None) };
-        let path = std::env::temp_dir().join(format!("serve-docker-{}.sock", crate::ids::new_id()));
+        let path = std::env::temp_dir().join(format!("serve-docker-{}.sock", crate::common::ids::new_id()));
         let listener = tokio::net::UnixListener::bind(&path)?;
         std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
         let task = tokio::spawn(async move {
@@ -465,7 +465,7 @@ mod tests {
     #[tokio::test]
     async fn local_files() {
         let docker = docker_over(Pool::new(Target { host: "127.0.0.1".into(), port: 1, username: String::new(), private_key: String::new(), host_key: None })).unwrap();
-        let dir = std::env::temp_dir().join(format!("serve-test-{}", crate::ids::new_id()));
+        let dir = std::env::temp_dir().join(format!("serve-test-{}", crate::common::ids::new_id()));
         files(&Machine { row: row(), docker, ssh: None }, dir.to_str().unwrap()).await;
     }
 
@@ -522,7 +522,7 @@ mod tests {
             cmd: Some(["sh", "-c", "echo hello; sleep 60"].map(str::to_owned).into()),
             ..Default::default()
         };
-        let name = format!("t-{}", crate::ids::new_id());
+        let name = format!("t-{}", crate::common::ids::new_id());
         d.create_container(Some(CreateContainerOptionsBuilder::default().name(&name).build()), config).await.unwrap();
         d.start_container(&name, None).await.unwrap();
         let exec = CreateExecOptions { attach_stdin: Some(true), attach_stdout: Some(true), cmd: Some(vec!["cat"]), ..Default::default() };

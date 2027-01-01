@@ -2,10 +2,10 @@ use serde_json::{Value, json};
 
 use super::{or_ok, over};
 use crate::{
+    access::permissions::Permission,
     api::router::{Done, Req},
+    common::error::{Error, Result},
     dashboard,
-    error::{Error, Result},
-    permissions::Permission,
 };
 
 async fn view(c: &Req, id: &str) -> Result<Value> {

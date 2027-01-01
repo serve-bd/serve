@@ -8,6 +8,7 @@ pub mod import;
 pub mod outside;
 pub mod pipe;
 pub mod restore;
+pub mod storage;
 pub mod take;
 pub mod verify;
 pub mod volumes;
@@ -24,12 +25,12 @@ use tokio::io::AsyncReadExt;
 use self::database::Database;
 use crate::{
     App, Shared,
+    backups::storage::{Found, Storage},
+    common::ids::new_id,
     dashboard::Service,
     deploy::{Cancel, Run},
-    ids::new_id,
     instance::data_dir,
     notify::{Event, notify_later},
-    storage::{Found, Storage},
 };
 
 #[derive(Debug, Clone, FromRow)]
@@ -228,7 +229,7 @@ impl Part {
         };
         let label = format!("{} / {name}", s.name);
         // Names that look the same in a file name still get files of their own.
-        let stem = format!("{}-{}-{}", s.slug, file_safe(name), &crate::crypto::sha256_hex(target)[..6]);
+        let stem = format!("{}-{}-{}", s.slug, file_safe(name), &crate::common::crypto::sha256_hex(target)[..6]);
         if kind == "db" {
             if s.r#type != "compose" {
                 bail!("Database backups of containers are for compose stacks.");

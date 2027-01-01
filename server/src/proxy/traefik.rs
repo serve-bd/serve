@@ -5,7 +5,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use super::{Defaults, GENERATED, Host, STAGING, STATIC_FILES, Site, SiteOptions, bytes, literal, paths};
-use crate::net::component;
+use crate::common::net::component;
 
 const WANTS_HTML: &str = "HeaderRegexp(`Accept`, `(?i)text/html`)";
 

@@ -6,28 +6,26 @@ use sqlx::FromRow;
 
 use super::{super::account::prove, rules};
 use crate::{
+    access::{limits, permissions::Permission, session::Member},
     actions::{Call, Done, Result, deployments, told},
-    activity::Entry,
     cloudflare::tunnels::{self, Tunnel},
+    common::activity::Entry,
     dashboard::{Service, servers},
     databases::{addons, ports},
-    deploys::{self, New},
-    dns::{Client, MARK},
+    deploy::queue::{self as deploys, New},
     domains,
+    domains::dns::{Client, MARK},
     git::pulls,
     images::{self, scan, updates},
-    leftovers::Leftovers,
-    limits, mesh,
-    permissions::Permission,
-    proxy,
+    mesh, proxy,
     servers::for_deploys,
     services::{
         copies::{self, By, One},
+        leftovers::Leftovers,
         previews,
         teardown::{self, How, queue_removal, remove_database_records},
         uses_outside,
     },
-    session::Member,
 };
 
 async fn service(call: &Call, me: &Member) -> Result<Service> {
@@ -295,7 +293,7 @@ async fn move_addons(call: &Call, me: &Member, s: &Service, target: &str) -> Res
             left.note(format!("DNS record of {name}"), remove_database_records(&call.app, name, &me.org.id).await);
             let servers: std::collections::BTreeSet<&str> = before.iter().map(|r| r.server_id.as_str()).chain([s.server_id.as_str()]).collect();
             for server in servers {
-                left.note(format!("Certificate for {name}"), crate::certificates::retire_for(&call.app, name, server, &me.org.id).await.map_err(Into::into));
+                left.note(format!("Certificate for {name}"), crate::domains::certificates::retire_for(&call.app, name, server, &me.org.id).await.map_err(Into::into));
             }
         }
         if let Some(tunnel) = public["tunnelId"].as_str().filter(|t| !t.is_empty()) {

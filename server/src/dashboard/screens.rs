@@ -20,20 +20,22 @@ use std::sync::LazyLock;
 use super::{instance::InstanceAdmin, servers::for_organization};
 use crate::{
     Shared,
+    access::{permissions::Permission, session::Member, visitor},
     actions::settings::find_public_ip,
     ai,
     api::{iso_text, org::organization_roles},
-    dns::Client,
-    error::{Answer, Error, Result},
+    common::{
+        error::{Answer, Error, Result},
+        settings,
+    },
+    domains::dns::Client,
     git, instance,
     machine::LOCAL,
     mesh,
     notify::{self, Channel},
-    permissions::Permission,
     proxy,
     servers::join::port as tunnel_port,
-    session::Member,
-    settings, sign_in, tailscale, visitor,
+    sign_in, tailscale,
 };
 
 pub fn routes() -> Router<Shared> {
@@ -281,7 +283,7 @@ async fn cloudflare_zone(State(app): State<Shared>, me: Member, Path((id, zone_i
         .await?;
     let account = account.ok_or_else(not_found)?;
     let c = Client::of_account(&app, &id).await?;
-    let path = format!("/zones/{}", crate::net::component(&zone_id));
+    let path = format!("/zones/{}", crate::common::net::component(&zone_id));
     let shown = c.ask(reqwest::Method::GET, &path, None).await.map_err(|_| not_found())?;
     let zone = c.zone(&zone_id).await?.ok_or_else(not_found)?;
     let setting = async |name: &str| c.ask(reqwest::Method::GET, &format!("{path}/settings/{name}"), None).await.ok().map(|v| v["value"].clone());

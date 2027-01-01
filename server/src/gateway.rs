@@ -22,10 +22,12 @@ use tower::ServiceExt;
 use tower_http::{compression::CompressionLayer, set_header::SetResponseHeaderLayer};
 
 use crate::{
-    Shared, actions, api,
+    Shared,
+    access::gate,
+    actions, api,
     config::Config,
     dashboard::{self, pages},
-    gate, routes, servers, sign_in, status,
+    routes, servers, sign_in, status,
 };
 
 struct Gateway {
@@ -55,10 +57,16 @@ fn is_cross_site(method: &Method, path: &str, headers: &HeaderMap, own: Option<&
     if own.is_some_and(|o| o.trim_end_matches('/') == origin) {
         return false;
     }
-    let Some((_, from)) = origin.split_once("://") else { return true };
+    !is_own_page(headers, origin)
+}
+
+/// Whether a page is at the address it asks. A browser writes both, and a page cannot change them.
+pub fn is_own_page(headers: &HeaderMap, origin: &str) -> bool {
+    let Some((_, from)) = origin.split_once("://") else { return false };
     let host = |h: &str| h.trim().to_lowercase().trim_end_matches(":80").trim_end_matches(":443").to_owned();
     // The address that the browser asked: proxies and tunnels keep it in one of these.
-    ![text("x-forwarded-host"), text("host")].into_iter().flatten().flat_map(|h| h.split(',')).any(|h| host(h) == host(from))
+    let asked = ["x-forwarded-host", "host"].into_iter().filter_map(|name| headers.get(name)?.to_str().ok());
+    asked.flat_map(|h| h.split(',')).any(|h| host(h) == host(from))
 }
 
 /// Queries and values typed in a database's Data tab are in an action's body: room for a big migration or dump. A larger

@@ -16,7 +16,11 @@ use tower_http::{
     set_header::SetResponseHeaderLayer,
 };
 
-use crate::{Shared, net, session, settings};
+use crate::{
+    Shared,
+    access::session,
+    common::{net, settings},
+};
 
 /// The dashboard's pages, as in web/src/routes.tsx. Another address is answered with the same page and "not found".
 const KNOWN: &[&str] = &[
@@ -210,7 +214,7 @@ async fn page(State(p): State<Pages>, uri: Uri, headers: HeaderMap) -> Response 
     (status, [(header::CACHE_CONTROL, "no-cache")], Html(p.html.replacen(BOOT, &boot, 1))).into_response()
 }
 
-async fn brand(app: &Shared) -> crate::error::Result<Value> {
+async fn brand(app: &Shared) -> crate::common::error::Result<Value> {
     let s = settings::many(&app.db, &["instanceName", "branding"].map(str::to_owned)).await?;
     Ok(json!({ "name": s.get("instanceName"), "config": s.get("branding") }))
 }

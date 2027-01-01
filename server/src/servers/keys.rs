@@ -131,7 +131,7 @@ mod tests {
 
     #[test]
     fn allowed_keys() {
-        let home = std::env::temp_dir().join(crate::ids::new_id());
+        let home = std::env::temp_dir().join(crate::common::ids::new_id());
         std::fs::create_dir_all(home.join(".ssh")).unwrap();
         let file = home.join(".ssh/authorized_keys");
         let run = |script: &str| std::process::Command::new("sh").arg("-c").arg(script).env("HOME", &home).status().unwrap().success();

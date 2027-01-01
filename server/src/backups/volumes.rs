@@ -20,9 +20,9 @@ use super::{
     pipe::{Input, Inside, Saving},
 };
 use crate::{
+    common::ids::new_id,
     deploy::Cancel,
     docker::{self, label},
-    ids::new_id,
     instance::data_dir,
     machine::{Machine, sh},
 };

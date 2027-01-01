@@ -11,18 +11,19 @@ use super::{
     check_login, check_registry, check_stack, check_yaml, host_only, is_name_taken, password, rules,
 };
 use crate::{
+    access::{host_access, limits, permissions::Permission, session::Member},
     compose::{
         mounts::{self, Mount},
         security,
     },
     dashboard::Service,
-    databases::ports::{self, Holder},
-    engines::engine,
+    databases::{
+        engines::engine,
+        ports::{self, Holder},
+    },
+    docker::registries,
     git::webhooks,
-    host_access, limits,
-    permissions::Permission,
-    proxy, registries,
-    session::Member,
+    proxy,
 };
 
 #[derive(Deserialize)]

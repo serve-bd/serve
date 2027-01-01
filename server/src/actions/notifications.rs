@@ -3,13 +3,9 @@ use serde_json::{Value, json};
 
 use super::{Call, Done, Result, sized, told, whole};
 use crate::{
-    activity::Entry,
-    email,
-    ids::new_id,
-    notify::{self, Channel, Config, Named, catalog, checked_config, is_timezone, provider},
-    permissions::Permission,
-    session::Member,
-    settings,
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id, settings},
+    notify::{self, Channel, Config, Named, catalog, checked_config, email, is_timezone, provider},
 };
 
 /// Channels cover every project.

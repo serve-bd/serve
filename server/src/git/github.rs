@@ -11,7 +11,12 @@ use tokio::sync::Mutex;
 use url::Url;
 
 use super::{Login, is_public, providers::Repository};
-use crate::{App, dashboard::prefer_https, instance, net, retry::retry, settings};
+use crate::{
+    App,
+    common::{net, retry::retry, settings},
+    dashboard::prefer_https,
+    instance,
+};
 
 /// What `sign` and `signed` call the state of a setup.
 pub const STATE: &str = "github-app";

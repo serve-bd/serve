@@ -23,19 +23,23 @@ use super::{
 };
 use crate::{
     App,
-    auth::is_instance_admin,
+    access::auth::is_instance_admin,
+    common::{crypto::sha256_hex, settings},
     compose::{security, service_names, variables, yaml},
-    crypto::sha256_hex,
     dashboard::Service,
-    docker::{self, label},
-    env,
+    docker::{
+        self, label,
+        networks::{self, STACK_LABEL},
+        registries, removed,
+    },
     git::clone,
     instance::data_dir,
     machine::Machine,
-    mesh,
-    networks::{self, STACK_LABEL},
-    proxy, refs, registries, removed, settings,
-    vars::{self, Domain, Vars, compose_alias},
+    mesh, proxy,
+    variables::{
+        env, refs,
+        vars::{self, Domain, Vars, compose_alias},
+    },
 };
 
 const FILE: &str = ".serve-compose.yml";
@@ -625,7 +629,7 @@ pub async fn deploy(run: &Run, s: &mut Service, dep: &Deployment, m: &Arc<Machin
     files::write(&files.dir.join(FILE), text, 0o644).await?;
     files::write(&files.dir.join(".env"), env_file(&vars), 0o600).await?;
     sqlx::query("update deployment set status = 'deploying' where id = $1").bind(&dep.id).execute(&app.db).await?;
-    crate::deploys::report_commit(&app.db, &dep.id).await;
+    crate::deploy::queue::report_commit(&app.db, &dep.id).await;
     super::run::set_status(app, &s.id, "deploying").await?;
     let dir = if m.is_local() {
         files.dir.to_string_lossy().into_owned()

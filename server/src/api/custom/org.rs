@@ -3,8 +3,8 @@ use serde_json::json;
 
 use super::or_ok;
 use crate::{
+    access::permissions::Permission,
     api::router::{Done, Req, bad, status},
-    permissions::Permission,
 };
 
 pub async fn change_member(c: &Req) -> Done {
@@ -59,7 +59,7 @@ pub async fn create_token(c: &Req) -> Done {
 }
 
 /// A token may change itself; for others it needs more.
-fn may_change(c: &Req, what: &str) -> crate::error::Result<()> {
+fn may_change(c: &Req, what: &str) -> crate::common::error::Result<()> {
     if c.param("tokenId") == c.auth.token_id || c.auth.can(Permission::MembersManage) { Ok(()) } else { Err(status(403, what)) }
 }
 

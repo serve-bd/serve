@@ -15,34 +15,37 @@ use super::{
     told,
 };
 use crate::{
-    activity::Entry,
+    access::{host_access, permissions::Permission, session::Member},
     backups::{database::is_free_name, import},
-    certificates,
     cloudflare::tunnels,
+    common::{activity::Entry, ids::new_id, net},
     compose,
     dashboard::{Service, servers},
     databases::{
         addons, allowlist,
         commands::my_ident,
-        container, names,
+        container,
+        engines::{engine, sh},
+        names,
         plan::problems,
         ports::{self, Holder},
         tls, users,
     },
-    deploy::{Run, volumes},
-    deploys::{self, New},
-    dns::{self, Client},
+    deploy::{
+        Run,
+        queue::{self as deploys, New},
+        volumes,
+    },
     docker,
-    engines::{engine, sh},
-    host_access,
-    ids::new_id,
-    jobs::{Job, enqueue},
+    domains::{
+        certificates,
+        dns::{self, Client},
+    },
     machine::Machine,
-    mesh, net,
-    permissions::Permission,
-    refs::reference_name,
+    mesh,
     services::teardown::{DATABASE_MARK, remove_database_records},
-    session::Member,
+    variables::refs::reference_name,
+    worker::queue::{Job, enqueue},
 };
 
 /// A list of addresses that may connect, each written the one way it is kept.
@@ -203,7 +206,7 @@ pub async fn within(call: &Call, s: &Service, command: &str, hide: &[&str]) -> R
     let run = async {
         let m = call.app.machine(&s.server_id).await?;
         let id = container::of(&m.docker, s).await?;
-        crate::exec::run_with(&m.docker, &id, command, crate::exec::How { limit: Some(Duration::from_secs(120)), ..Default::default() }).await
+        crate::docker::exec::run_with(&m.docker, &id, command, crate::docker::exec::How { limit: Some(Duration::from_secs(120)), ..Default::default() }).await
     };
     let out = run.await.map_err(|e| told(format!("Could not reach the database container: {e:#}")))?;
     let text = hide.iter().filter(|h| !h.is_empty()).fold(out.text, |t, h| t.replace(h, "***"));

@@ -11,13 +11,12 @@ use sqlx::FromRow;
 use super::{Defaults, Host, Kind, Maintenance, Site, SiteOptions, State, Tls, Upstream, caddy, nginx, paths, traefik};
 use crate::{
     App,
-    crypto::sha256_hex,
+    common::{crypto::sha256_hex, settings},
     dashboard::{prefer_https, service_servers},
     docker::{self, label},
     machine::{LOCAL, Machine},
     mesh::Mesh,
-    settings,
-    vars::compose_alias,
+    variables::vars::compose_alias,
 };
 
 /// Seconds a proxy waits for a copy on another server before it tries the next.

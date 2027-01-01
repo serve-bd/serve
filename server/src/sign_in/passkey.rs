@@ -21,7 +21,7 @@ use super::{
     Ctx, Input, Refused, Reply, Result, cookies, password_allowed,
     sessions::{self, New, User, kept},
 };
-use crate::{api::iso_opt, ids};
+use crate::{api::iso_opt, common::ids};
 
 /// The cookie that ties an answer to its question, and how long that may take.
 const CHALLENGE: &str = "better-auth-passkey";

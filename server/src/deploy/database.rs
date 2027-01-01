@@ -12,9 +12,12 @@ use super::{
 };
 use crate::{
     backups,
+    common::settings,
     dashboard::Service,
     databases::{addons, allowlist, container::creds, old_names, own_tls, plan, tls, upgrade},
-    docker, mesh, networks, removed, settings,
+    docker,
+    docker::{networks, removed},
+    mesh,
 };
 
 pub use crate::databases::upgrade::undo as undo_upgrade;
@@ -96,7 +99,7 @@ pub async fn deploy(run: &Run, s: &mut Service, handoff: Option<&Handoff>, pull:
         // The data volume is Serve's; others someone added stay.
         let own = |v: &&Value| !(v["kind"] == "volume" && v["source"] == "data" && v["external"] != true);
         runtime["volumes"] = std::iter::once(&data).chain(extra.iter().filter(own)).cloned().collect();
-        runtime["port"] = json!(crate::engines::engine(&c.engine).map(|e| e.port));
+        runtime["port"] = json!(crate::databases::engines::engine(&c.engine).map(|e| e.port));
         runtime["command"] = Value::Null;
         runtime["ports"] = match cfg["publicPort"].as_i64().filter(|p| *p > 0) {
             Some(port) => json!([{ "host": port, "container": p.public_port, "protocol": "tcp", "bindAddress": cfg["publicBind"] }]),
@@ -132,7 +135,7 @@ pub async fn deploy(run: &Run, s: &mut Service, handoff: Option<&Handoff>, pull:
         // Docker asks the database itself; a port alone says little.
         let wait = json!({ "healthcheckTimeout": (p.timing.start_period + p.timing.interval * p.timing.retries + 30).max(180) });
         wait_healthy(run, &m, &id, &wait, &network).await?;
-        log.line(format!("{} is ready", crate::engines::engine(&c.engine).map_or("The database", |e| e.label.as_str())));
+        log.line(format!("{} is ready", crate::databases::engines::engine(&c.engine).map_or("The database", |e| e.label.as_str())));
         if let Some(from) = copied {
             log.step(format!("Copying the data of {}", from.name));
             backups::copy_outside(run, &m, s, from).await?;

@@ -5,8 +5,8 @@ import { visibilityBadge } from "@/screens/status-pages/badges";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/misc";
 import { useSearchParams } from "@/lib/navigation";
-import { useTitle } from "@/title";
-import { usePage } from "@/use-page";
+import { useTitle } from "@/lib/page/title";
+import { usePage } from "@/lib/page/use-page";
 
 type Props = React.ComponentProps<typeof StatusPageEditor>;
 

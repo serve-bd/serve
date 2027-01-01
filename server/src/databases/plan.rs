@@ -5,10 +5,10 @@ use serde_json::{Value, json};
 
 use super::{commands::Creds, tls::Mounted};
 use crate::{
-    crypto::sha256_hex,
+    common::crypto::sha256_hex,
+    databases::engines::{engine, health_command},
     deploy::{args, container::Timing},
-    engines::{engine, health_command},
-    vars::{INFLUX_ORG, Vars},
+    variables::vars::{INFLUX_ORG, Vars},
 };
 
 /// Where the TLS files are mounted, and where the first step copies them for the server's user.
@@ -527,7 +527,7 @@ pub fn data_mount(cfg: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::crypto::Cipher;
+    use crate::common::crypto::Cipher;
 
     /// What the Node version of Serve made from the same input.
     #[test]

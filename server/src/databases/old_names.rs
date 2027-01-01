@@ -9,10 +9,9 @@ use crate::{
     App,
     dashboard::Service,
     deploy::container::aliases,
-    docker::{self, label},
+    docker::{self, label, networks},
     machine::Machine,
     mesh::plan::names_host,
-    networks,
 };
 
 /// The old names that are used, each with the services that use it. Read before the old container leaves its

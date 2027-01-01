@@ -9,18 +9,22 @@ use super::{branches, commands::Creds, container};
 use crate::{
     App, Shared,
     actions::services::random_password,
-    activity::{self, Entry},
     backups::{
         Journal,
         database::{Database, Options, Touched, extension},
         pipe::Input,
     },
+    common::{
+        activity::{self, Entry},
+        ids::new_id,
+    },
     dashboard::Service,
-    deploy::Cancel,
-    deploys::{self, New},
+    databases::engines::{engine, sh},
+    deploy::{
+        Cancel,
+        queue::{self as deploys, New},
+    },
     docker,
-    engines::{engine, sh},
-    ids::new_id,
     services::{self, teardown},
 };
 

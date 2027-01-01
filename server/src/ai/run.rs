@@ -23,10 +23,12 @@ use super::{
 };
 use crate::{
     Shared,
-    activity::{self, Entry},
-    auth::Auth,
-    crypto::Cipher,
-    ids::new_id,
+    access::auth::Auth,
+    common::{
+        activity::{self, Entry},
+        crypto::Cipher,
+        ids::new_id,
+    },
 };
 
 /// Requests to the AI in one run. Then it waits for the person: a loop that finds no end costs money.

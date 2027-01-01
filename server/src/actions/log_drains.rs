@@ -14,14 +14,11 @@ use url::Url;
 
 use super::{Call, Done, Result, sized, told};
 use crate::{
-    activity::Entry,
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id, net},
     dashboard::Service,
-    ids::new_id,
-    log_drains::{self, DRAIN, Drain, Secrets, region_url, signing_region, splunk_base, syslog},
-    net,
-    permissions::Permission,
-    secrets::{AwsKey, sign_v4},
-    session::Member,
+    monitoring::log_drains::{self, DRAIN, Drain, Secrets, region_url, signing_region, splunk_base, syslog},
+    variables::secrets::{AwsKey, sign_v4},
 };
 
 /// A drain may get the logs of any project.

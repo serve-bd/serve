@@ -13,7 +13,16 @@ use super::{
     files::{inside, outside},
     volumes::list,
 };
-use crate::{App, actions::services::generated, dashboard::Service, env::Env, ids::new_id, incidents, limits, proxy, schema::SERVE_JSON};
+use crate::{
+    App,
+    access::limits,
+    actions::services::generated,
+    common::{ids::new_id, schema::SERVE_JSON},
+    dashboard::Service,
+    monitoring::incidents,
+    proxy,
+    variables::env::Env,
+};
 
 pub const NAME: &str = "serve.json";
 const MOST: u64 = 256_000;

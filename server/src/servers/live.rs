@@ -1,5 +1,5 @@
 //! Setting up a real server, a new key for it, and one that connects out. Needs what `proxy::live` needs, the metrics
-//! agent in agent/dist, and that the throwaway server reaches this machine.
+//! agent in metrics-agent/dist, and that the throwaway server reaches this machine.
 
 use std::{sync::Arc, time::Duration};
 
@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use sqlx::types::Json;
 
 use super::{join, join::Token, keys, relay, rotate, setup, updates};
-use crate::{App, Shared, agent, machine::Row, proxy::live::far_server};
+use crate::{App, Shared, machine::Row, monitoring::agent, proxy::live::far_server};
 
 async fn agent_of(app: &App, id: &str) -> Value {
     sqlx::query_scalar::<_, Option<Value>>("select agent from server where id = $1").bind(id).fetch_one(&app.db).await.unwrap().unwrap_or_default()

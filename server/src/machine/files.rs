@@ -5,7 +5,7 @@ use anyhow::{Context, bail};
 use chrono::{DateTime, Utc};
 
 use super::{Input, Machine, Options, sh};
-use crate::ids::new_id;
+use crate::common::ids::new_id;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Stat {

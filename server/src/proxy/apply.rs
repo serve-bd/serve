@@ -1,14 +1,14 @@
 //! The proxies' containers and files. A change is written, tested by the proxy itself and taken back when it refuses.
 
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     sync::{Arc, LazyLock, Mutex},
     time::{Duration, Instant},
 };
 
 use anyhow::{Context, bail};
 use bollard::{
-    models::{ContainerCreateBody, HostConfig, NetworkCreateRequest, PortBinding},
+    models::{ContainerCreateBody, ContainerInspectResponse, HostConfig, NetworkCreateRequest, PortBinding},
     query_parameters::{
         CreateContainerOptionsBuilder, ListContainersOptionsBuilder, ListNetworksOptionsBuilder, LogsOptionsBuilder, RenameContainerOptionsBuilder, RestartContainerOptionsBuilder,
         StopContainerOptionsBuilder,
@@ -21,12 +21,11 @@ use tokio::sync::Mutex as AsyncMutex;
 use super::{Defaults, Kind, State, Visitor, caddy, nginx, paths, relay, render, traefik};
 use crate::{
     App,
-    crypto::sha256_hex,
+    access::visitor::CLOUDFLARE,
+    common::{crypto::sha256_hex, settings},
     dashboard::service_servers,
     docker::{self, label},
     machine::{LOCAL, Machine, sh},
-    settings,
-    visitor::CLOUDFLARE,
 };
 
 const KIND_LABEL: &str = "serve.proxy-kind";
@@ -166,7 +165,7 @@ async fn write_pages(app: &App, m: &Machine) -> anyhow::Result<bool> {
     };
     let icon = icon.map(|i| format!("data:{};base64,{}", i["mime"].as_str().unwrap_or_default(), i["data"].as_str().unwrap_or_default()));
     let mut changed = false;
-    for (name, html) in nginx::error_pages(&crate::email::brand(app).await, icon.as_deref()) {
+    for (name, html) in nginx::error_pages(&crate::notify::email::brand(app).await, icon.as_deref()) {
         changed |= m.write(&m.path(&format!("proxy/pages/{name}")), html, None).await?;
     }
     Ok(changed)
@@ -251,7 +250,7 @@ struct Spec {
     command: Option<Vec<String>>,
     env: Vec<String>,
     /// "80/tcp" with the machine's address and port for it.
-    ports: std::collections::BTreeMap<String, Vec<(Option<String>, String)>>,
+    ports: BTreeMap<String, Vec<(Option<String>, String)>>,
     binds: Vec<String>,
 }
 
@@ -292,7 +291,7 @@ async fn spec(app: &App, m: &Machine, s: &State) -> anyhow::Result<Spec> {
     let p = |rest: &str| m.path(rest);
     let host = s.only_here.then(|| "127.0.0.1".to_owned());
     let (http, https) = m.proxy_ports();
-    let mut ports = std::collections::BTreeMap::new();
+    let mut ports = BTreeMap::new();
     let mut open = |inside: String, port: u16| {
         if port > 0 {
             ports.insert(inside, vec![(host.clone(), port.to_string())]);
@@ -592,6 +591,26 @@ async fn replace(m: &Machine, s: &State, spec: &Spec, tunnel: bool) -> anyhow::R
     Err(error)
 }
 
+/// Whether a container was made in this way, although its label does not say so: that of a proxy made by another version of Serve
+/// may be counted differently. To make it again without need would take every site away for a second.
+async fn is_made_so(m: &Machine, info: Option<&ContainerInspectResponse>, spec: &Spec) -> bool {
+    let Some((config, host)) = info.and_then(|i| Some((i.config.as_ref()?, i.host_config.as_ref()?))) else { return false };
+    let Ok(image) = m.docker.inspect_image(&spec.image).await else { return false };
+    let of_image = image.config.and_then(|c| c.env).unwrap_or_default();
+    let same_env = config.env.iter().flatten().all(|e| spec.env.contains(e) || of_image.contains(e)) && spec.env.iter().all(|e| config.env.iter().flatten().any(|c| c == e));
+    let ports: BTreeMap<String, Vec<(Option<String>, String)>> = host
+        .port_bindings
+        .iter()
+        .flatten()
+        .map(|(inside, at)| (inside.clone(), at.iter().flatten().map(|b| (b.host_ip.clone().filter(|ip| !ip.is_empty()), b.host_port.clone().unwrap_or_default())).collect()))
+        .collect();
+    config.image.as_ref() == Some(&spec.image)
+        && spec.command.as_ref().is_none_or(|c| config.cmd.as_ref() == Some(c))
+        && same_env
+        && ports == spec.ports
+        && host.binds.as_ref() == Some(&spec.binds)
+}
+
 /// Makes or mends the proxy's container of a server. One that was stopped stays stopped.
 pub async fn ensure(app: &App, m: &Machine) -> anyhow::Result<()> {
     let s = state(app, m).await?;
@@ -636,7 +655,8 @@ async fn ensure_container(app: &App, m: &Machine, s: &State) -> anyhow::Result<(
         check_ports(m, &spec.tcp_ports()).await?;
         return create(m, s, &spec, tunnel).await;
     }
-    if other_kind || labels.get(SPEC_LABEL) != Some(&spec.hash()) {
+    let is_current = labels.get(SPEC_LABEL) == Some(&spec.hash()) || is_made_so(m, info.as_ref(), &spec).await;
+    if other_kind || !is_current {
         check_ports(m, &spec.tcp_ports()).await?;
         docker::need_image(&m.docker, &spec.image).await?;
         return replace(m, s, &spec, tunnel).await;

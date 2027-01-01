@@ -3,7 +3,7 @@
 use serde::Deserialize;
 
 use super::{Defaults, GENERATED, Host, STAGING, STATIC_FILES, Site, SiteOptions, Upstream, Visitor, bytes, indented, literal, paths};
-use crate::net::component;
+use crate::common::net::component;
 
 fn tab(lines: &[String]) -> String {
     indented(lines, "\t")

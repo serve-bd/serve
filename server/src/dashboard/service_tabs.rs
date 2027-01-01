@@ -19,16 +19,16 @@ use super::{
 };
 use crate::{
     Shared,
+    access::{permissions::Permission, session::Member},
     api::{iso, iso_opt},
+    common::{
+        error::{Answer, Error},
+        settings,
+    },
     compose,
-    databases::branches::copy_name,
-    engines::engine,
-    error::{Answer, Error},
+    databases::{branches::copy_name, engines::engine},
     mesh::Mesh,
-    permissions::Permission,
-    refs::reference_name,
-    session::Member,
-    settings, vars,
+    variables::{refs::reference_name, vars},
 };
 
 type Of = Path<(String, String)>;
@@ -39,7 +39,7 @@ fn has_data_tools(s: &Service) -> bool {
 }
 
 /// What the scans of a service's images found.
-pub async fn scan(db: &sqlx::PgPool, s: &Service) -> crate::error::Result<Value> {
+pub async fn scan(db: &sqlx::PgPool, s: &Service) -> crate::common::error::Result<Value> {
     #[derive(FromRow, Serialize)]
     #[serde(rename_all = "camelCase")]
     struct Scan {

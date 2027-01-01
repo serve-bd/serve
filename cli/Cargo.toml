@@ -1,0 +1,43 @@
+[package]
+name = "serve-cli"
+# The version is the tag of its release (cli-v1.2.3).
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "serve"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
+cap-std = "4"
+clap = { version = "4", features = ["derive", "wrap_help"] }
+clap_complete = { version = "4", features = ["unstable-dynamic"] }
+crossterm = "0.29"
+ctrlc = { version = "3", features = ["termination"] }
+flate2 = "1"
+inquire = { version = "0.9", default-features = false, features = ["crossterm"] }
+percent-encoding = "2"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "gzip", "json", "rustls-tls-native-roots", "rustls-tls-webpki-roots", "stream"] }
+self-replace = "1"
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+strsim = "0.11"
+tar = "0.4"
+tempfile = "3"
+url = "2"
+yaml_serde = "0.10"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[lints]
+workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }

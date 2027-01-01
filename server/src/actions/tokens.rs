@@ -11,11 +11,11 @@ use strum::IntoEnumIterator;
 
 use super::{Call, Done, Result, given, members::own_projects, sized, told, whole};
 use crate::{
-    activity::Entry,
-    crypto::sha256_hex,
-    ids::new_id,
-    permissions::{Permission, Permissions, token_grants},
-    session::Member,
+    access::{
+        permissions::{Permission, Permissions, token_grants},
+        session::Member,
+    },
+    common::{activity::Entry, crypto::sha256_hex, ids::new_id},
 };
 
 /// `srv_` and 30 random bytes; with its hash and the start that is shown.

@@ -19,15 +19,19 @@ use tokio::sync::mpsc;
 use super::Query;
 use crate::{
     Shared,
+    access::{
+        permissions::Permission,
+        session::{self, Member},
+    },
     api::iso_opt,
+    common::{
+        error::{Error, Result},
+        sse,
+    },
     dashboard::Service,
     databases::addons,
     docker::label,
-    error::{Error, Result},
     machine::Machine,
-    permissions::Permission,
-    session::{self, Member},
-    sse,
 };
 
 const SOON: Duration = Duration::from_secs(10);

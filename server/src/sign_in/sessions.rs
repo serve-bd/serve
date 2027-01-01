@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use sqlx::{FromRow, PgPool};
 
 use super::{Ctx, Input, Refused, Reply, Result, cookies, providers};
-use crate::{api::iso, ids::token};
+use crate::{api::iso, common::ids::token};
 
 /// 30 days; one that ends with the browser lives a day.
 const LIFETIME: Duration = Duration::days(30);

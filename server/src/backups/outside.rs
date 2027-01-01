@@ -6,8 +6,10 @@ use regex::Regex;
 
 use crate::{
     compose::engine_of_image,
-    databases::commands::{Creds, Dump, pg_name},
-    engines::sh,
+    databases::{
+        commands::{Creds, Dump, pg_name},
+        engines::sh,
+    },
 };
 
 /// What a container's environment says of its login.

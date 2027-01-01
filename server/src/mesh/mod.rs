@@ -13,7 +13,7 @@ use std::collections::{HashMap, HashSet};
 use serde_json::Value;
 use sqlx::PgPool;
 
-use crate::error::Result;
+use crate::common::error::Result;
 
 /// A server that joined.
 #[derive(Clone)]

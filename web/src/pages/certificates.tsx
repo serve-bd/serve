@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { CertificatesView } from "@/screens/certificates/certificates-view";
-import { usePage } from "@/use-page";
+import { usePage } from "@/lib/page/use-page";
 
 export default function Certificates() {
   const page = usePage<React.ComponentProps<typeof CertificatesView>>("/api/app/certificates", "Certificates");

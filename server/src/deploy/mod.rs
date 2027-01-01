@@ -9,12 +9,14 @@ pub mod config_file;
 pub mod container;
 pub mod database;
 pub mod files;
+pub mod fingerprint;
 pub mod handoff;
 pub mod image;
 #[cfg(test)]
 pub mod live;
 pub mod log;
 pub mod network;
+pub mod queue;
 pub mod run;
 pub mod uploads;
 pub mod volumes;

@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-use crate::{App, ids::new_id, session::Member};
+use crate::{App, access::session::Member, common::ids::new_id};
 
 /* Shapes that the page, the tables and the providers share */
 

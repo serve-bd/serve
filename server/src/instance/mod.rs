@@ -15,7 +15,7 @@ use semver::Version;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-use crate::settings;
+use crate::common::settings;
 
 /// The release this image was built as, else the version in Cargo.toml.
 pub fn version() -> String {
@@ -58,7 +58,7 @@ pub fn is_compose_install() -> bool {
 }
 
 /// Asks GitHub for the newest release and remembers the answer.
-pub async fn check_for_updates(db: &PgPool) -> crate::error::Result<Value> {
+pub async fn check_for_updates(db: &PgPool) -> crate::common::error::Result<Value> {
     let beta = settings::get(db, "updateChannel").await?.is_some_and(|c| c == "beta");
     let mut check = json!({ "checkedAt": now_iso(), "latest": null, "url": null, "notes": null, "publishedAt": null, "error": null });
     match newest_release(beta).await {

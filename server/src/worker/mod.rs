@@ -6,6 +6,7 @@ mod cleanup;
 mod cli_file;
 mod clock;
 mod jobs;
+pub mod queue;
 mod recover;
 mod sizes;
 mod tasks;
@@ -25,13 +26,20 @@ use tokio_util::sync::CancellationToken;
 
 use self::clock::Clock;
 use crate::{
-    Shared, agent, backups, certificates, ci_login, cli_login, cloudflare, databases, docker, git, images, instance,
-    jobs::{Job, enqueue},
-    log_drains,
+    Shared,
+    access::{ci_login, cli_login},
+    backups, cloudflare,
+    common::settings,
+    databases, docker,
+    domains::certificates,
+    git, images, instance,
     machine::LOCAL,
-    mesh, metrics, monitoring, notify, proxy, request_log,
+    mesh, monitoring,
+    monitoring::{agent, log_drains, metrics, request_log},
+    notify, proxy,
     servers::{self, relay},
-    settings, status, tailscale,
+    status, tailscale,
+    worker::queue::{Job, enqueue},
 };
 
 pub use self::cleanup::clean;

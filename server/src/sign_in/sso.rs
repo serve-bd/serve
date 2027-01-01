@@ -19,7 +19,11 @@ use super::{
     sessions::{self, New, Session, User, kept},
     two_factor::{self, FromProvider},
 };
-use crate::{App, activity, api::iso, ids, settings};
+use crate::{
+    App,
+    api::iso,
+    common::{activity, ids, settings},
+};
 
 /// Ties the way back to the browser that left.
 const STATE: &str = "state";
@@ -86,7 +90,7 @@ pub async fn link(mut ctx: Ctx, Input(input): Input<Start>) -> Result<Reply> {
 /// A provider that answers with a form: the browser sends the same as an address, with its cookies.
 pub async fn posted_callback(ctx: Ctx, Path(id): Path<String>, Query(query): Query<HashMap<String, String>>, Form(form): Form<HashMap<String, String>>) -> Result<Reply> {
     let values: Vec<(&str, &str)> = form.iter().chain(&query).map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    let to = with_query(&ctx, &format!("/api/auth/callback/{}", crate::vars::encoded(&id)), &values);
+    let to = with_query(&ctx, &format!("/api/auth/callback/{}", crate::variables::vars::encoded(&id)), &values);
     Ok(ctx.redirect(to))
 }
 

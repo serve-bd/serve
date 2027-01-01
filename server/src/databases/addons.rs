@@ -17,16 +17,16 @@ use crate::{
     App,
     actions::services::rules::default_runtime,
     dashboard::Service,
+    databases::engines::{engine, sh},
     deploy::{
         Run, args,
         container::{Spec, Timing, start},
         volumes,
     },
-    docker::{self, label},
-    engines::{engine, sh},
+    docker::{self, label, networks, removed},
     machine::Machine,
-    mesh, networks, removed,
-    vars::Vars,
+    mesh,
+    variables::vars::Vars,
 };
 
 const POOLER_IMAGE: &str = "edoburu/pgbouncer:v1.25.2-p0";

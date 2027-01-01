@@ -14,9 +14,9 @@ use super::{Query, refused};
 use crate::{
     Shared,
     actions::deployments::deploy_tag,
-    crypto::same,
+    common::crypto::same,
     dashboard::Service,
-    deploys::{self, New},
+    deploy::queue::{self as deploys, New},
     git::{
         Login,
         events::{self, Delivered, Said},

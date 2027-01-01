@@ -7,14 +7,18 @@ use strum::IntoEnumIterator;
 
 use super::{Call, Done, Result, account::is_email, sized, told};
 use crate::{
-    activity::{self, Entry},
+    access::{
+        permissions::{self, BUILTIN_ROLES, Permission},
+        session::Member,
+    },
     api::org::{Role, organization_roles},
+    common::{
+        activity::{self, Entry},
+        ids::new_id,
+        settings,
+    },
     dashboard::prefer_https,
-    email::{self, Content},
-    ids::new_id,
-    permissions::{self, BUILTIN_ROLES, Permission},
-    session::Member,
-    settings,
+    notify::email::{self, Content},
 };
 
 /// What a member row keeps for a role: better-auth's own (owner, admin or member) and, for a member, the role's id.

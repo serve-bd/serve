@@ -15,12 +15,13 @@ use super::{
 };
 use crate::{
     App, Shared,
-    error::{Error, Result},
+    access::{permissions::Permission, session::Member},
+    common::{
+        error::{Error, Result},
+        settings,
+    },
     machine::LOCAL,
-    permissions::Permission,
     proxy::{best_certificate, covers},
-    session::Member,
-    settings,
 };
 
 /// A page covers services of any project: who sees only some does not manage it.

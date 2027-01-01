@@ -19,10 +19,10 @@ use crate::{
     dashboard::Service,
     databases::addons,
     deploy::{Run, compose, database, run::set_status, volumes},
-    docker::{self, label},
+    docker::{self, label, networks, removed},
     instance::data_dir,
     machine::Machine,
-    networks, proxy, removed,
+    proxy,
 };
 
 async fn load(app: &App, id: &str) -> anyhow::Result<Service> {

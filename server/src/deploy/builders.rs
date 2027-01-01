@@ -13,11 +13,10 @@ use super::{
     volumes::list,
 };
 use crate::{
-    crypto::sha256_hex_of,
-    ids::new_id,
+    common::{crypto::sha256_hex_of, ids::new_id},
     instance::data_dir,
     machine::{self, Input, Machine, Options, sh},
-    vars::Vars,
+    variables::vars::Vars,
 };
 
 pub struct Build<'a> {
@@ -620,11 +619,11 @@ async fn railpack_bin(run: &Run) -> anyhow::Result<PathBuf> {
     let (_, file, sum) = RAILPACK_FILES.iter().find(|f| f.0 == arch).with_context(|| format!("Railpack does not run on {arch}."))?;
     run.log.line(format!("Downloading Railpack {RAILPACK}"));
     let url = format!("https://github.com/railwayapp/railpack/releases/download/v{RAILPACK}/railpack-v{RAILPACK}-{file}.tar.gz");
-    let answer = crate::net::get(&url, reqwest::header::HeaderMap::new(), 5, std::time::Duration::from_secs(120)).await.context("Could not download Railpack")?;
+    let answer = crate::common::net::get(&url, reqwest::header::HeaderMap::new(), 5, std::time::Duration::from_secs(120)).await.context("Could not download Railpack")?;
     if !answer.status().is_success() {
         bail!("Could not download Railpack: HTTP {}", answer.status().as_u16());
     }
-    let packed = crate::net::read(answer, 200 * 1024 * 1024).await?;
+    let packed = crate::common::net::read(answer, 200 * 1024 * 1024).await?;
     if sha256_hex_of(&packed) != *sum {
         bail!("The Railpack download did not match its checksum.");
     }

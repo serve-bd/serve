@@ -16,8 +16,8 @@ use sqlx::{FromRow, types::Json};
 use super::{keys, setup::accepts};
 use crate::{
     App,
-    jobs::{Job, enqueue},
     machine::{self, Row, process::Options, sh},
+    worker::queue::{Job, enqueue},
 };
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

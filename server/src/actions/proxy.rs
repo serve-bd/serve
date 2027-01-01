@@ -14,13 +14,12 @@ use super::{
     is_email, told, whole,
 };
 use crate::{
-    activity::Entry,
+    access::session::Member,
+    common::{activity::Entry, settings},
     compose::yaml,
-    jobs::{self, Job},
     proxy::{self, Kind},
     servers::{self, Row},
-    session::Member,
-    settings,
+    worker::queue::{self as jobs, Job},
 };
 
 /// What the proxy said, in lines a person can use: without its own name, the time and the process.

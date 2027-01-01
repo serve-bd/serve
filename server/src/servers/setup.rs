@@ -8,12 +8,13 @@ use tokio::{sync::mpsc, time::timeout};
 
 use super::host;
 use crate::{
-    App, agent, docker,
+    App, docker,
     machine::{
         self, KEY_CHANGED, LOCAL, Pool, Row, Target,
         process::{Options, Output},
         sh,
     },
+    monitoring::agent,
     proxy, tailscale,
 };
 
@@ -224,11 +225,12 @@ async fn docker_on(row: &Row, s: &Shell<'_>, can_sudo: bool, install: bool) -> a
         bail!("Docker is installed but not usable: {}", found.stderr.trim().lines().last().unwrap_or_default());
     }
     log.say("==> Installing Docker (this takes a few minutes)");
+    // First the settings: the installer starts Docker, which reads them only then.
+    let settings = format!("mkdir -p /etc/docker && {{ [ -f /etc/docker/daemon.json ] || printf '%s\\n' {} > /etc/docker/daemon.json; }}", sh(DAEMON_JSON));
+    s.run(&settings, true, 120, false).await?;
     if s.run("curl -fsSL https://get.docker.com | sh", true, 20 * 60, false).await?.code != 0 {
         bail!("Installing Docker failed. See the log above.");
     }
-    let settings = format!("mkdir -p /etc/docker && [ -f /etc/docker/daemon.json ] || printf '%s\\n' {} > /etc/docker/daemon.json", sh(DAEMON_JSON));
-    s.run(&settings, true, 120, false).await?;
     s.run("systemctl enable --now docker >/dev/null 2>&1 || service docker start", true, 120, false).await?;
     // One that was just started needs a moment.
     let mut asked = false;
@@ -340,7 +342,7 @@ pub async fn accepts(target: &Target, private_key: &str) -> anyhow::Result<bool>
 /// Queues it. One at a time for each server.
 pub async fn queue(app: &App, id: &str, install: bool) -> sqlx::Result<()> {
     let payload: Value = if install { json!({ "serverId": id, "installDocker": true }) } else { json!({ "serverId": id }) };
-    crate::jobs::enqueue(&app.db, crate::jobs::Job { kind: "server.setup", payload, key: Some(&format!("server:{id}")), ..Default::default() }).await.map(drop)
+    crate::worker::queue::enqueue(&app.db, crate::worker::queue::Job { kind: "server.setup", payload, key: Some(&format!("server:{id}")), ..Default::default() }).await.map(drop)
 }
 
 /// Serve's own containers on a server that is removed.

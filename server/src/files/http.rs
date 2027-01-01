@@ -17,12 +17,10 @@ use url::form_urlencoded;
 use super::{Failed, MOST_TEXT, Result, Target, clean, of_server, of_service, why};
 use crate::{
     Shared,
+    access::{permissions::Permission, session::Member},
+    common::{error::Error, sse},
     dashboard::Service,
-    error::Error,
     machine::{Process, Reader},
-    permissions::Permission,
-    session::Member,
-    sse,
 };
 
 impl IntoResponse for Failed {
@@ -35,7 +33,7 @@ impl IntoResponse for Failed {
 /// Content-Disposition for any name.
 pub fn attachment(name: &str) -> HeaderValue {
     let plain: String = name.chars().map(|c| if matches!(c, ' '..='~') && !matches!(c, '"' | '\\') { c } else { '_' }).collect();
-    HeaderValue::from_str(&format!("attachment; filename=\"{plain}\"; filename*=UTF-8''{}", crate::net::component(name))).unwrap_or(HeaderValue::from_static("attachment"))
+    HeaderValue::from_str(&format!("attachment; filename=\"{plain}\"; filename*=UTF-8''{}", crate::common::net::component(name))).unwrap_or(HeaderValue::from_static("attachment"))
 }
 
 /// A body as something to read.
@@ -153,7 +151,7 @@ impl Asked {
     }
 }
 
-async fn server(State(app): State<Shared>, me: Member, Path(id): Path<String>, req: Request) -> crate::error::Result<Response> {
+async fn server(State(app): State<Shared>, me: Member, Path(id): Path<String>, req: Request) -> crate::common::error::Result<Response> {
     Ok(match of_server(&app, &me, &id).await {
         Ok(t) => handle(&t, req).await.unwrap_or_else(IntoResponse::into_response),
         Err(e) => e.into_response(),
@@ -161,7 +159,7 @@ async fn server(State(app): State<Shared>, me: Member, Path(id): Path<String>, r
 }
 
 /// `container` picks one, as in the console.
-async fn service(State(app): State<Shared>, me: Member, Path(id): Path<String>, req: Request) -> crate::error::Result<Response> {
+async fn service(State(app): State<Shared>, me: Member, Path(id): Path<String>, req: Request) -> crate::common::error::Result<Response> {
     me.need(Permission::ConsoleAccess)?;
     let s = Service::find(&app.db, &me, &id).await.map_err(|_| Error::Status(StatusCode::NOT_FOUND, "Not found".into()))?;
     let asked = Asked::of(&req);

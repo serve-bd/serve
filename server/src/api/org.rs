@@ -11,10 +11,14 @@ use strum::IntoEnumIterator;
 use super::{Page, Query, iso, iso_opt};
 use crate::{
     Shared,
-    auth::Auth,
-    error::{Answer, Error, Result},
-    permissions::{self, BUILTIN_ROLES, Permission},
-    settings,
+    access::{
+        auth::Auth,
+        permissions::{self, BUILTIN_ROLES, Permission},
+    },
+    common::{
+        error::{Answer, Error, Result},
+        settings,
+    },
 };
 
 pub async fn me(State(app): State<Shared>, auth: Auth) -> Answer {

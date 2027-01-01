@@ -17,17 +17,15 @@ use sqlx::FromRow;
 use super::{Query, refused, service};
 use crate::{
     App, Shared,
+    access::{permissions::Permission, session::Member},
     api::{iso, iso_opt},
     backups::volumes,
+    common::error::Result,
     dashboard::{self, Service, shown_status},
-    docker::{self, label},
-    error::Result,
-    fingerprint::redeploy_needed,
-    metrics::Use,
-    permissions::Permission,
+    deploy::fingerprint::redeploy_needed,
+    docker::{self, label, removed},
+    monitoring::metrics::Use,
     proxy::{self, Kind},
-    removed,
-    session::Member,
 };
 
 /* Live */
@@ -247,7 +245,7 @@ pub async fn metrics(State(app): State<Shared>, me: Member, Query(q): Query<Char
     }
     let now = if is_host {
         match app.machine(crate::machine::LOCAL).await {
-            Ok(m) => crate::metrics::snapshot(&app, &m).await.ok().map(|s| s.view()),
+            Ok(m) => crate::monitoring::metrics::snapshot(&app, &m).await.ok().map(|s| s.view()),
             Err(_) => None,
         }
     } else {

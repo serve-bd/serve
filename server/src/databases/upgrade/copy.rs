@@ -14,12 +14,17 @@ use super::{
 };
 use crate::{
     dashboard::Service,
-    databases::{addons::instances, container::creds, plan::data_path, replicas::native_password_on},
+    databases::{
+        addons::instances,
+        container::creds,
+        engines::{engine, sh},
+        plan::data_path,
+        replicas::native_password_on,
+    },
     deploy::{Run, container::aliases, size, volumes},
     docker::{self, label},
-    engines::{engine, sh},
     machine::Machine,
-    vars::Vars,
+    variables::vars::Vars,
 };
 
 const MY_INVENTORY: &str = include_str!("../../../data/databases/inventory-mysql.sql");

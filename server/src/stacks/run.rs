@@ -10,9 +10,9 @@ use sqlx::{FromRow, PgConnection, types::Json};
 use super::file::Need;
 use crate::{
     App, Shared,
-    deploys::{self, New},
-    ids::new_id,
-    jobs::{Job, enqueue},
+    common::ids::new_id,
+    deploy::queue::{self as deploys, New},
+    worker::queue::{Job, enqueue},
 };
 
 /// How long a run waits for the CLI to send a folder.

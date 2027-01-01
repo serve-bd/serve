@@ -17,10 +17,12 @@ use url::Url;
 use super::{Login, github, origin, token};
 use crate::{
     App,
+    common::{
+        net,
+        retry::{passes, retry},
+        settings,
+    },
     machine::{Options, Process},
-    net,
-    retry::{passes, retry},
-    settings,
 };
 
 /// Lines for a deployment's log.
@@ -73,7 +75,7 @@ struct Folder(PathBuf);
 
 impl Folder {
     async fn new(name: &str) -> anyhow::Result<Self> {
-        let path = std::env::temp_dir().join(format!("serve-{name}-{}", crate::ids::new_id()));
+        let path = std::env::temp_dir().join(format!("serve-{name}-{}", crate::common::ids::new_id()));
         fs::create_dir(&path).await?;
         Ok(Self(path))
     }

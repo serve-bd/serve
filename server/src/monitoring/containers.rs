@@ -19,11 +19,11 @@ use tokio::{sync::OnceCell, time::timeout};
 use super::reachable;
 use crate::{
     App, Shared,
-    activity::{self, Entry},
+    common::activity::{self, Entry},
     dashboard::Service,
     deploy::run::set_status,
     docker::label,
-    incidents::{self, Recovered},
+    monitoring::incidents::{self, Recovered},
     notify::{Event, notify_later},
 };
 

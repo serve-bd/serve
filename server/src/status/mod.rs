@@ -16,7 +16,11 @@ use serde_json::{Map, Value, json};
 use sha2::Sha256;
 use sqlx::{FromRow, types::Json};
 
-use crate::{App, crypto::same, session, settings};
+use crate::{
+    App,
+    access::session,
+    common::{crypto::same, settings},
+};
 
 /* Levels */
 
@@ -235,7 +239,7 @@ impl Page {
     }
 
     /// Who sees it. A draft is there only for members, and one with a password asks for it.
-    async fn access(&self, app: &App, headers: &HeaderMap) -> crate::error::Result<Access> {
+    async fn access(&self, app: &App, headers: &HeaderMap) -> crate::common::error::Result<Access> {
         if self.visibility == "public" {
             return Ok(Access::Open { is_member: false });
         }
@@ -268,7 +272,7 @@ pub enum Access {
 
 /// The line at the end of a page.
 pub async fn powered_by(app: &App) -> Value {
-    match crate::email::brand(app).await {
+    match crate::notify::email::brand(app).await {
         name if name == "Serve" => json!({ "name": name, "url": "https://serve.bd" }),
         name => json!({ "name": name, "url": null }),
     }

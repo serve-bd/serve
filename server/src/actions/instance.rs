@@ -13,18 +13,14 @@ use serde_json::{Value, json};
 
 use super::{Call, Done, Result, account::is_email, is_cron, members::is_root_owner, sized, told, whole};
 use crate::{
-    activity::Entry,
-    auth::is_instance_admin,
-    connection,
-    crypto::sha256_hex_of,
-    dashboard::prefer_https,
-    email::{self, Content},
+    access::{auth::is_instance_admin, session::Member},
+    common::{activity::Entry, crypto::sha256_hex_of, settings},
+    dashboard::{connection, prefer_https},
     instance::{self, backups, updates},
-    jobs::{Job, enqueue},
+    notify::email::{self, Content},
     proxy,
-    session::Member,
-    settings,
     sign_in::kept,
+    worker::queue::{Job, enqueue},
 };
 
 /* Email */

@@ -6,12 +6,16 @@ use sqlx::{FromRow, PgPool};
 
 use crate::{
     Shared,
+    access::{
+        permissions::Permission,
+        session::{self, Member},
+    },
     api::iso,
-    error::{Answer, Error, Result},
+    common::{
+        error::{Answer, Error, Result},
+        settings,
+    },
     instance,
-    permissions::Permission,
-    session::{self, Member},
-    settings,
 };
 
 /// What the frame around every page needs: the person, their organizations and projects, and the state of the instance.

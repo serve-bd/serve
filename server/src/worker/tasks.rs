@@ -12,15 +12,17 @@ use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::{
-    App, Shared, console, cron,
+    App, Shared,
+    access::limits,
+    common::{cron, ids::new_id, settings},
     dashboard::Service,
-    exec::{self, How},
-    ids::new_id,
+    docker::{
+        console,
+        exec::{self, How},
+    },
     instance,
-    jobs::{Job, enqueue},
-    limits,
     notify::{Event, notify_later},
-    settings,
+    worker::queue::{Job, enqueue},
 };
 
 /// What is kept of an output.

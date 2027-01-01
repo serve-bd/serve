@@ -16,7 +16,7 @@ use super::{
     Run,
     volumes::{binds, list},
 };
-use crate::{docker, machine::Machine, networks, vars::Vars};
+use crate::{docker, docker::networks, machine::Machine, variables::vars::Vars};
 
 /// How Docker checks a container, in seconds.
 #[derive(Debug, Clone, Copy)]

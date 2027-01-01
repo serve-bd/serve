@@ -9,16 +9,18 @@ use serde_json::Value;
 use sqlx::FromRow;
 
 use crate::{
-    App, Shared, certificates,
+    App, Shared,
+    common::settings,
     dashboard::Service,
     databases::addons,
-    deploy::Run,
-    deploys::{self, New},
-    dns,
+    deploy::{
+        Run,
+        queue::{self as deploys, New},
+    },
     docker::label,
+    domains::{certificates, dns},
     machine::Machine,
     proxy::{covers, paths},
-    settings,
 };
 
 /// Where the files are inside the database's container.

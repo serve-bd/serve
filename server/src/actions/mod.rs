@@ -61,11 +61,15 @@ use sqlx::PgPool;
 
 use crate::{
     Shared,
-    activity::{self, Entry},
+    access::{
+        permissions::Permission,
+        session::{self, Member},
+    },
+    common::{
+        activity::{self, Entry},
+        error::Error,
+    },
     dashboard::Service,
-    error::Error,
-    permissions::Permission,
-    session::{self, Member},
     sign_in::{Ctx, check_origin},
 };
 

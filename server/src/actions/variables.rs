@@ -9,15 +9,16 @@ use sqlx::FromRow;
 
 use super::{Call, Done, Result, told};
 use crate::{
-    App, compose,
+    App,
+    access::{host_access::Stack, permissions::Permission, session::Member},
+    common::ids::new_id,
+    compose,
     dashboard::Service,
-    deploys::{self, New},
-    host_access::Stack,
-    ids::new_id,
-    permissions::Permission,
-    refs::{self, Named},
-    session::Member,
-    vars,
+    deploy::queue::{self as deploys, New},
+    variables::{
+        refs::{self, Named},
+        vars,
+    },
 };
 
 fn on() -> bool {
@@ -266,7 +267,7 @@ pub async fn save(call: &Call) -> Done {
     let service = Service::find(call.db(), &me, &call.text(0)?).await?;
     let root = me.is_instance_admin && me.is_root;
     // A container with access to the host runs with what these say.
-    if crate::host_access::in_runtime(&service.runtime) && !root {
+    if crate::access::host_access::in_runtime(&service.runtime) && !root {
         return Err(told("Changing the variables of a service that has host-level access is only available to admins of the Root organization, for its own services."));
     }
     let mut saved: Vec<Saved> = sqlx::query_as("select id, key, value, borrows, literal from env_var where service_id = $1").bind(&service.id).fetch_all(call.db()).await?;

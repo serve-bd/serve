@@ -7,9 +7,9 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::{
-    crypto::Cipher,
-    engines::{needs_tls, sh},
-    vars::INFLUX_ORG,
+    common::crypto::Cipher,
+    databases::engines::{needs_tls, sh},
+    variables::vars::INFLUX_ORG,
 };
 
 /// MySQL's tables with users and their rights.

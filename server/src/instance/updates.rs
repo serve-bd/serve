@@ -13,14 +13,13 @@ use tokio::sync::{Mutex, mpsc};
 
 use super::{backups, check_for_updates, data_dir, is_compose_install, is_newer, now_iso, update_repository, version};
 use crate::{
-    App, cron,
+    App,
+    common::{cron, ids::new_id, settings},
+    databases::engines::sh,
     docker::{self, label},
-    engines::sh,
-    ids::new_id,
-    jobs::{Job, enqueue},
     machine::LOCAL,
     notify::{Event, To, notify},
-    settings,
+    worker::queue::{Job, enqueue},
 };
 
 const CONTAINER: &str = "serve-updater";

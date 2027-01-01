@@ -5,17 +5,14 @@ use serde_json::{Value, json};
 
 use super::{Call, Done, Result, sized, told, whole};
 use crate::{
-    activity::Entry,
+    access::{permissions::Permission, session::Member},
+    common::{activity::Entry, ids::new_id},
     dashboard::{Service, request_log_config},
-    ids::new_id,
-    incidents,
     monitoring::{
-        self, Monitor, accepts,
+        self, Monitor, accepts, incidents,
         resources::{self, Alerts},
     },
-    permissions::Permission,
     servers,
-    session::Member,
 };
 
 const INTERVALS: [i64; 5] = [30, 60, 120, 300, 600];

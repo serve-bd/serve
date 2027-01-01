@@ -19,11 +19,12 @@ use serde_json::{Value, json};
 use super::refused;
 use crate::{
     Shared,
-    ci_login::{self, Refused},
-    cli_login::{self, EVERY, LASTS},
-    crypto::sha256_hex,
-    error::Result,
-    settings, visitor,
+    access::{
+        ci_login::{self, Refused},
+        cli_login::{self, EVERY, LASTS},
+        visitor,
+    },
+    common::{crypto::sha256_hex, error::Result, settings},
 };
 
 const NO_STORE: [(header::HeaderName, &str); 1] = [(header::CACHE_CONTROL, "no-store")];

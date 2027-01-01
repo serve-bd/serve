@@ -1,14 +1,17 @@
 # Only what the image is built from.
 *
-!agent
+!Cargo.lock
+!Cargo.toml
+!cli/Cargo.toml
 !deploy
+!metrics-agent
 !server
 !templates/index.json
 !web
-agent/dist
-server/target
+metrics-agent/dist
 server/tests
 web/dist
 web/node_modules
 web/scripts
 web/tests
+**/target

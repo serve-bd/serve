@@ -16,12 +16,11 @@ use super::{
     told, whole,
 };
 use crate::{
-    activity::Entry,
+    access::{permissions::Permission, session::Member},
+    common::activity::Entry,
     compose::yaml,
     dashboard::Service,
-    permissions::Permission,
     proxy::{self, Kind},
-    session::Member,
 };
 
 /// Whether every brace that opens also closes: then text stays inside the block it is put in.

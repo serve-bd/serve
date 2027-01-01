@@ -9,15 +9,19 @@ use futures_util::StreamExt;
 use serde_json::{Value, json};
 
 use crate::{
-    activity::{self, Entry},
     api::router::{Done, Req, bad, status},
-    console::{self, HOST_SHELL, Target},
+    common::{
+        activity::{self, Entry},
+        error::{Error, Result},
+    },
     dashboard::Service,
-    docker::{self, label},
-    error::{Error, Result},
+    docker::{
+        self,
+        console::{self, HOST_SHELL, Target},
+        label, removed, terminal,
+    },
     files,
     machine::Row,
-    removed, terminal,
 };
 
 /// A service that this token may run commands in.

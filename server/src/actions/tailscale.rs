@@ -13,12 +13,10 @@ use super::{
     sized, told,
 };
 use crate::{
-    activity::Entry,
-    ids::new_id,
-    limits,
+    access::{limits, session::Member},
+    common::{activity::Entry, ids::new_id},
     machine::Row,
     servers::{self, join::Token, setup},
-    session::Member,
     tailscale::{
         self, Tailnet,
         api::{Client, Device, Login, status_of},

@@ -23,15 +23,15 @@ use tokio::{sync::Mutex, time::timeout};
 use super::account_number;
 use crate::{
     App,
+    common::{ids::new_id, settings},
     dashboard::service_servers,
-    dns::{Client, MARK},
+    databases::engines::engine,
     docker::{self, label},
-    engines::engine,
-    ids::new_id,
+    domains::dns::{Client, MARK},
     instance,
-    jobs::{self, Job},
     machine::{LOCAL, Machine},
-    proxy, settings,
+    proxy,
+    worker::queue::{self as jobs, Job},
 };
 
 const INSTANCE: &str = "serve.instance";

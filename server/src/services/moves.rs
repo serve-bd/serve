@@ -17,9 +17,10 @@ use crate::{
     dashboard::Service,
     deploy::container::aliases,
     docker,
-    jobs::{Job, enqueue},
-    networks, proxy,
-    refs::reference_name,
+    docker::networks,
+    proxy,
+    variables::refs::reference_name,
+    worker::queue::{Job, enqueue},
 };
 
 type Result<T> = std::result::Result<T, crate::actions::Failure>;

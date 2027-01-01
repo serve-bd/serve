@@ -4,7 +4,11 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::{Call, Done, Failure, Result, told};
-use crate::{dashboard::Service, ids::new_id, permissions::Permission, session::Member};
+use crate::{
+    access::{permissions::Permission, session::Member},
+    common::ids::new_id,
+    dashboard::Service,
+};
 
 const COLORS: [&str; 6] = ["gray", "red", "orange", "green", "blue", "purple"];
 

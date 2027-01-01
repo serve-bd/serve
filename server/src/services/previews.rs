@@ -9,18 +9,22 @@ use sqlx::FromRow;
 use super::{teardown, turn, without_host_access};
 use crate::{
     App, Shared,
+    access::limits,
     actions::services::random_secret,
-    activity::{self, Entry},
-    certificates,
     cloudflare::tunnels::{self, Tunnel},
+    common::{
+        activity::{self, Entry},
+        ids::new_id,
+    },
     dashboard::Service,
     databases::{branches, copy},
-    deploys::{self, New},
-    dns::{Client, MARK},
+    deploy::queue::{self as deploys, New},
     domains,
+    domains::{
+        certificates,
+        dns::{Client, MARK},
+    },
     git::{self, pulls::Pull},
-    ids::new_id,
-    limits,
 };
 
 /// An image with another tag or digest. None: that is neither.
@@ -238,7 +242,11 @@ pub async fn deploy(app: &Shared, parent: &Service, pr: &Pull) -> anyhow::Result
         branches::queue(app, &branch, if was_there { "reset" } else { "create" }, &service, Some(preview)).await?;
     } else if let Some(database) = database {
         let payload = json!({ "previewId": id, "databaseId": database, "parentId": parent.id, "deployment": deployment });
-        crate::jobs::enqueue(&app.db, crate::jobs::Job { kind: "preview.database", payload, key: Some(&format!("service:{database}:copy")), ..Default::default() }).await?;
+        crate::worker::queue::enqueue(
+            &app.db,
+            crate::worker::queue::Job { kind: "preview.database", payload, key: Some(&format!("service:{database}:copy")), ..Default::default() },
+        )
+        .await?;
     } else {
         let new = New { commit_sha: pr.sha.clone(), commit_message: pr.title.clone(), branch: branch_name, ..New::default() };
         let made = deploys::queue(app, &id, "webhook", new).await?;

@@ -11,7 +11,11 @@ use sqlx::FromRow;
 use super::super::{Call, Done, Result, given, sized, told};
 use crate::{
     App,
-    certificates::{self, Certificate},
+    access::{
+        limits::{require_change, require_servers},
+        permissions::Permission,
+        session::Member,
+    },
     cloudflare::{
         self,
         tunnels::{self, SETTLE, Shared, Tunnel},
@@ -21,21 +25,25 @@ use crate::{
         distribution::{Apart, balances, entry_domains, entry_servers, normal, normalized},
         service_servers,
     },
-    deploys::{self, New},
-    dns::{Client, MARK, Moved, Record, Zone},
-    docker, domains, fingerprint,
-    jobs::{Job, enqueue},
-    limits::{require_change, require_servers},
+    deploy::{
+        fingerprint,
+        queue::{self as deploys, New},
+    },
+    docker,
+    docker::registries::{self, Registry},
+    domains,
+    domains::{
+        certificates::{self, Certificate},
+        dns::{Client, MARK, Moved, Record, Zone},
+    },
     mesh::{
         Mesh,
         sync::{self as mesh, Scope},
     },
-    permissions::Permission,
     proxy::{self, covers},
-    registries::{self, Registry},
     servers::for_deploys,
     services::lifecycle::Gone,
-    session::Member,
+    worker::queue::{Job, enqueue},
 };
 
 /* Where visitors can enter */

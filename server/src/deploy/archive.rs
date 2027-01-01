@@ -170,7 +170,7 @@ mod tests {
     #[test]
     fn unpacks_only_inside() {
         use EntryType::{Directory, Fifo, Link, Regular, Symlink};
-        let dir = std::env::temp_dir().join(crate::ids::new_id());
+        let dir = std::env::temp_dir().join(crate::common::ids::new_id());
         std::fs::create_dir(&dir).unwrap();
         let good = pack(&[("./", Directory, ""), ("src/a.js", Regular, "hi"), ("b", Link, "src/a.js"), ("src/l", Symlink, "../b")]);
         assert_eq!(read(good.as_slice(), Some(&dir), &|| true).unwrap(), Summary { files: 2, bytes: 2 });

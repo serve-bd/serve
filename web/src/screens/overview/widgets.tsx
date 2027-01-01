@@ -73,7 +73,7 @@ function Glance({ data }: { data: DashboardData }) {
   );
 }
 
-function Attention({ widget, data }: { widget: Widget; data: DashboardData }) {
+function attention(widget: Widget, data: DashboardData) {
   const items = [
     ...data.projects.flatMap((p) => p.services.filter((s) => BROKEN.has(s.status)).map((s) => ({ kind: "service" as const, s, p }))),
     ...data.servers.filter((s) => !serverReachable(s)).map((s) => ({ kind: "server" as const, s })),
@@ -131,7 +131,8 @@ export function renderWidget(widget: Widget, data: DashboardData): React.ReactNo
         </Frame>
       );
     case "attention":
-      return <Attention widget={widget} data={data} />;
+      // Called, not drawn as a component: one that draws nothing still counts as something, and leaves a gap.
+      return attention(widget, data);
     case "deploys": {
       const rows = data.deployments.slice(0, limit);
       return (

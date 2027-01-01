@@ -4520,7 +4520,7 @@ dependencies = [
 
 [[package]]
 name = "serve-server"
-version = "0.6.26"
+version = "0.6.27"
 dependencies = [
  "aes",
  "aes-gcm",

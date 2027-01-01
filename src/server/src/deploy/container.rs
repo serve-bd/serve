@@ -16,7 +16,7 @@ use super::{
     Run,
     volumes::{binds, list},
 };
-use crate::{docker, docker::networks, machine::Machine, variables::vars::Vars};
+use crate::{common::net, docker, docker::networks, machine::Machine, variables::vars::Vars};
 
 /// How Docker checks a container, in seconds.
 #[derive(Debug, Clone, Copy)]
@@ -261,9 +261,8 @@ async fn through_proxy(m: &Machine, ip: &str, port: i64, path: Option<&str>, spe
 }
 
 async fn directly(ip: &str, port: i64, path: Option<&str>, spec: &str) -> bool {
-    static HTTP: LazyLock<reqwest::Client> = LazyLock::new(|| {
-        reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).no_proxy().timeout(Duration::from_secs(4)).build().expect("the client has no odd settings")
-    });
+    static HTTP: LazyLock<reqwest::Client> =
+        LazyLock::new(|| net::builder().redirect(reqwest::redirect::Policy::none()).no_proxy().timeout(Duration::from_secs(4)).build().expect("the client has no odd settings"));
     match path {
         Some(path) => HTTP.get(format!("http://{ip}:{port}{path}")).send().await.is_ok_and(|a| accepts(spec, a.status().as_u16())),
         None => matches!(timeout(Duration::from_secs(2), tokio::net::TcpStream::connect(format!("{ip}:{port}"))).await, Ok(Ok(_))),

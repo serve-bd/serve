@@ -11,7 +11,7 @@ use anyhow::{Context, anyhow, bail};
 use ipnet::IpNet;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use reqwest::{
-    Client, Method, Response, StatusCode, Url,
+    Client, ClientBuilder, Method, Response, StatusCode, Url,
     dns::{Addrs, Name, Resolve, Resolving},
     header::{HeaderMap, LOCATION},
     redirect::Policy,
@@ -89,10 +89,16 @@ impl Resolve for PublicOnly {
     }
 }
 
+/// Every client starts here. It says who asks: GitHub refuses a request that does not, and so do firewalls such as
+/// Cloudflare's. reqwest does not say it by itself.
+#[expect(clippy::disallowed_methods, reason = "this is the one place")]
+pub fn builder() -> ClientBuilder {
+    Client::builder().user_agent("serve")
+}
+
 /// No redirects and no proxy: each would lead past the check.
 fn client() -> &'static Client {
-    static CLIENT: LazyLock<Client> =
-        LazyLock::new(|| Client::builder().dns_resolver(Arc::new(PublicOnly)).redirect(Policy::none()).no_proxy().build().expect("the TLS library starts"));
+    static CLIENT: LazyLock<Client> = LazyLock::new(|| builder().dns_resolver(Arc::new(PublicOnly)).redirect(Policy::none()).no_proxy().build().expect("the TLS library starts"));
     &CLIENT
 }
 
@@ -108,7 +114,7 @@ pub enum Trust {
 
 /// A client that waits long for an answer: an AI can think for minutes before it says a word.
 pub fn patient_client(private: bool) -> anyhow::Result<Client> {
-    let make = Client::builder().redirect(Policy::none()).no_proxy().connect_timeout(Duration::from_secs(20)).read_timeout(Duration::from_secs(600));
+    let make = builder().redirect(Policy::none()).no_proxy().connect_timeout(Duration::from_secs(20)).read_timeout(Duration::from_secs(600));
     Ok(if private { make } else { make.dns_resolver(Arc::new(PublicOnly)) }.build()?)
 }
 
@@ -119,7 +125,7 @@ pub fn client_for(private: bool, insecure: bool) -> anyhow::Result<Client> {
 }
 
 pub fn client_with(private: bool, trust: Trust) -> anyhow::Result<Client> {
-    let make = Client::builder().redirect(Policy::none()).connect_timeout(Duration::from_secs(20)).read_timeout(Duration::from_secs(120));
+    let make = builder().redirect(Policy::none()).connect_timeout(Duration::from_secs(20)).read_timeout(Duration::from_secs(120));
     let make = if matches!(trust, Trust::Public) { make } else { make.use_preconfigured_tls(tls_with(trust)?) };
     Ok(if private { make } else { make.dns_resolver(Arc::new(PublicOnly)).no_proxy() }.build()?)
 }
@@ -257,6 +263,33 @@ pub async fn read(mut res: Response, limit: usize) -> anyhow::Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every kind of client says who asks, and a request may still say something else.
+    #[tokio::test]
+    async fn says_who_asks() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let server = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", server.local_addr().unwrap());
+        let heard = async || {
+            let (mut c, _) = server.accept().await.unwrap();
+            let mut said = vec![0; 4096];
+            let n = c.read(&mut said).await.unwrap();
+            c.write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 0\r\nconnection: close\r\n\r\n").await.unwrap();
+            String::from_utf8_lossy(&said[..n]).to_lowercase()
+        };
+        for client in [
+            crate::instance::http().clone(),
+            crate::instance::http_direct().clone(),
+            patient_client(true).unwrap(),
+            client_for(true, false).unwrap(),
+            client_for(true, true).unwrap(),
+        ] {
+            let (said, _) = tokio::join!(heard(), client.get(&url).send());
+            assert!(said.contains("\r\nuser-agent: serve\r\n"), "{said}");
+            let (said, _) = tokio::join!(heard(), client.get(&url).header("user-agent", "other").send());
+            assert!(said.contains("\r\nuser-agent: other\r\n") && !said.contains("serve"), "{said}");
+        }
+    }
 
     #[test]
     fn private_addresses() {

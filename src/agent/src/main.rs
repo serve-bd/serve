@@ -128,7 +128,7 @@ impl Agent {
         Ok(Self {
             config,
             boot: boot.iter().map(|b| format!("{b:02x}")).collect(),
-            web: reqwest::Client::builder().timeout(Duration::from_secs(15)).build().context("The TLS library did not start")?,
+            web: reqwest::Client::builder().user_agent("serve-agent").timeout(Duration::from_secs(15)).build().context("The TLS library did not start")?,
             kept: RefCell::default(),
             changed: Notify::new(),
         })

@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use crate::{
     App,
     cloudflare::tunnels::{self, Tunnel},
-    common::settings,
+    common::{net, settings},
     docker,
     domains::dns::{self, Client, MARK},
     instance::now_iso,
@@ -245,7 +245,7 @@ pub async fn through_proxy(domain: &str, secure: bool, m: &Machine) -> bool {
     let mut targets: Vec<SocketAddr> = tokio::net::lookup_host((m.proxy_container(), port)).await.map(Iterator::collect).unwrap_or_default();
     targets.push(([127, 0, 0, 1], if secure { https } else { http }).into());
     for at in targets {
-        let Ok(client) = reqwest::Client::builder().resolve(domain, at).redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(4)).build() else { continue };
+        let Ok(client) = net::builder().resolve(domain, at).redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(4)).build() else { continue };
         let url = format!("{}://{domain}:{}/api/health", if secure { "https" } else { "http" }, at.port());
         if client.get(url).header("host", domain).send().await.is_ok_and(|r| r.status().is_success()) {
             return true;

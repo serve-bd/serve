@@ -229,7 +229,7 @@ async fn whole() {
     let ask = async {
         loop {
             tokio::time::sleep(Duration::from_secs(1)).await;
-            let _ = reqwest::Client::new().get("http://127.0.0.1:12280/some/path?x=1").header("host", "a.test").send().await;
+            let _ = crate::common::net::builder().build().unwrap().get("http://127.0.0.1:12280/some/path?x=1").header("host", "a.test").send().await;
         }
     };
     let seen = tokio::select! {

@@ -69,7 +69,7 @@ async fn whole_life() {
     let used = json!([{ "id": "web", "cpu": 1, "memory": 2, "memoryLimit": 3, "rx": 4, "tx": 5 }, { "id": "other", "cpu": 1, "memory": 2, "memoryLimit": 3, "rx": 4, "tx": 5 }]);
     let batch = json!({ "boot": "b2", "version": "1", "samples": [{ "seq": 1, "t": now - 3_600_000, "host": host, "services": used }, { "seq": 2, "t": now, "host": host, "services": used }] });
     let push = async |token: &str, body: String| {
-        let res = reqwest::Client::new().post("http://127.0.0.1:17800/api/agent/metrics").bearer_auth(token).body(body).send().await.unwrap();
+        let res = crate::common::net::builder().build().unwrap().post("http://127.0.0.1:17800/api/agent/metrics").bearer_auth(token).body(body).send().await.unwrap();
         (res.status().as_u16(), res.json::<Value>().await.unwrap_or_default())
     };
     let before = count(&app, "select count(*) from metric").await;

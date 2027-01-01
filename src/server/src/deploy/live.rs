@@ -81,7 +81,7 @@ pub async fn running(m: &Machine, service: &str) -> Vec<(String, Vec<String>)> {
 
 /// A site behind the proxy. The proxy's old workers answer for a moment after a change.
 async fn ask(host: &str) -> String {
-    let client = reqwest::Client::builder().pool_max_idle_per_host(0).build().unwrap();
+    let client = crate::common::net::builder().pool_max_idle_per_host(0).build().unwrap();
     let mut said = String::new();
     for _ in 0..20 {
         said = client.get("http://127.0.0.1:12280/").header("host", host).send().await.unwrap().text().await.unwrap();

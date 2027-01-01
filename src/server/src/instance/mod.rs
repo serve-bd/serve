@@ -15,7 +15,7 @@ use semver::Version;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-use crate::common::settings;
+use crate::common::{net, settings};
 
 /// The release this image was built as, else the version in Cargo.toml.
 pub fn version() -> String {
@@ -35,13 +35,13 @@ pub fn data_dir() -> PathBuf {
 
 /// For requests to other services: one client, so connections are used again.
 pub fn http() -> &'static reqwest::Client {
-    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(reqwest::Client::new);
+    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| net::builder().build().expect("the TLS library starts"));
     &CLIENT
 }
 
 /// The same, but a redirect is an answer of its own.
 pub fn http_direct() -> &'static reqwest::Client {
-    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).build().expect("the TLS library starts"));
+    static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| net::builder().redirect(reqwest::redirect::Policy::none()).build().expect("the TLS library starts"));
     &CLIENT
 }
 

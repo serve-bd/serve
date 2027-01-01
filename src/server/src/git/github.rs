@@ -236,6 +236,15 @@ pub async fn sync_webhooks(app: &App) -> anyhow::Result<()> {
 mod tests {
     use super::*;
 
+    /// A code that does not exist: GitHub looks for it. It refuses (403) a request that it does not like.
+    #[tokio::test]
+    #[ignore = "asks GitHub"]
+    async fn github_takes_our_requests() {
+        assert_eq!(convert("not-a-code").await.unwrap_err().to_string(), "GitHub rejected the app setup (HTTP 404). Start again from the dashboard.");
+        // Not "Request forbidden by administrative rules".
+        assert_eq!(ask(Method::GET, "/app", "nothing", None).await.unwrap_err().to_string(), "GitHub: Bad credentials");
+    }
+
     #[test]
     fn names() {
         for url in ["https://github.com/A/b.git", "git@github.com:a/B.git", " http://www.github.com/a/b/ ", "a/b"] {

@@ -1,0 +1,5 @@
+disallowed-methods = [
+  { path = "reqwest::Client::new", reason = "it does not say who asks, and GitHub refuses that: use common::net::builder()" },
+  { path = "reqwest::Client::builder", reason = "it does not say who asks, and GitHub refuses that: use common::net::builder()" },
+  { path = "reqwest::ClientBuilder::new", reason = "it does not say who asks, and GitHub refuses that: use common::net::builder()" },
+]

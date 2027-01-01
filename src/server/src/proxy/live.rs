@@ -16,7 +16,7 @@ use crate::{App, docker, machine::Machine};
 
 /// Asks the server's proxy for a page of a site: (code, body, headers).
 async fn ask(host: &str, path: &str, headers: &[(&str, &str)]) -> (StatusCode, String, reqwest::header::HeaderMap) {
-    let client = reqwest::Client::builder().redirect(Policy::none()).timeout(Duration::from_secs(5)).build().unwrap();
+    let client = crate::common::net::builder().redirect(Policy::none()).timeout(Duration::from_secs(5)).build().unwrap();
     // Traefik reads its files a moment after they are written.
     for i in 0.. {
         let mut ask = client.get(format!("http://127.0.0.1:12280{path}")).header("host", host);

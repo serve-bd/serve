@@ -199,7 +199,7 @@ impl Machine {
         let over = self.socket()?;
         let own = || std::env::var("DOCKER_SOCKET").unwrap_or_else(|_| "/var/run/docker.sock".into()).into();
         let socket = over.as_ref().map_or_else(own, |s| s.path.clone());
-        let client = reqwest::Client::builder().unix_socket(socket).build()?;
+        let client = net::builder().unix_socket(socket).build()?;
         Ok(client.get(format!("http://docker{path}")).send().await?.error_for_status()?.json().await?)
     }
 

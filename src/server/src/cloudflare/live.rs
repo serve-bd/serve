@@ -177,7 +177,7 @@ async fn tunnels_and_certificates() {
     // nginx lets its old workers go a moment after a reload.
     tokio::time::sleep(Duration::from_millis(800)).await;
     // Past the tunnel nobody reaches a name that wants it.
-    let direct = reqwest::Client::new().get("http://127.0.0.1:12280/").header("host", "a.test").send().await.unwrap();
+    let direct = crate::common::net::builder().build().unwrap().get("http://127.0.0.1:12280/").header("host", "a.test").send().await.unwrap();
     assert_eq!(direct.status(), 403);
     docker::remove_now(&m.docker, &t.container()).await.unwrap();
     tunnels::connect_all(&app, &t).await.unwrap();
@@ -201,7 +201,8 @@ async fn tunnels_and_certificates() {
     let (cert, key) = certificates::files(&app, &c).await.unwrap();
     assert!(cert.starts_with("-----BEGIN CERTIFICATE") && key.contains("PRIVATE KEY"));
     // The proxy answers with it.
-    let web = reqwest::Client::builder().danger_accept_invalid_certs(true).resolve("b.test", "127.0.0.1:12243".parse().unwrap()).timeout(Duration::from_secs(5)).build().unwrap();
+    let web =
+        crate::common::net::builder().danger_accept_invalid_certs(true).resolve("b.test", "127.0.0.1:12243".parse().unwrap()).timeout(Duration::from_secs(5)).build().unwrap();
     let answer = web.get("https://b.test:12243/").send().await.unwrap();
     assert_eq!(answer.status(), 200);
 

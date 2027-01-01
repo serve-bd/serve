@@ -19,7 +19,7 @@ use tokio::sync::Mutex;
 
 use crate::{common::crypto::sha256_hex, compose::security, instance};
 
-const BUNDLED: &str = include_str!("../../../templates/index.json");
+const BUNDLED: &str = include_str!("../../../../templates/index.json");
 /// Bumped when the file changes in a way older versions cannot read.
 const SCHEMA: i64 = 1;
 /// A copy younger than this is used as is.

@@ -469,7 +469,7 @@ mod tests {
         files(&Machine { row: row(), docker, ssh: None }, dir.to_str().unwrap()).await;
     }
 
-    /// Needs a server: SERVE_TEST_SSH=user@host:port and SERVE_TEST_KEY=<key file>. See server/tests/host.sh.
+    /// Needs a server: SERVE_TEST_SSH=user@host:port and SERVE_TEST_KEY=<key file>. See src/server/tests/host.sh.
     #[tokio::test]
     #[ignore = "needs a server to sign in to"]
     async fn another_server() {

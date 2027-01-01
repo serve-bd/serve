@@ -92,7 +92,7 @@ const MONITOR = { up: "Up", down: "Down", pending: "Checking", paused: "Paused" 
 const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const DAY = 86_400_000;
 
-/** The widgets that read their own data (see server/dashboard-widgets.ts). */
+/** The widgets that read their own data (see src/server/src/dashboard/widgets.rs). */
 export function renderMore(widget: Widget, data: WidgetData, limit: number): React.ReactNode {
   switch (widget.type) {
     case "progress": {

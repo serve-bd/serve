@@ -21,7 +21,7 @@ async function formValues(form: FormData) {
   return values;
 }
 
-/** Does something on the server: "module/name" is one of the actions in server/src/actions. */
+/** Does something on the server: "module/name" is one of the actions in src/server/src/actions. */
 export async function callAction<T>(name: string, args: unknown[]): Promise<T> {
   const res = await fetch(`/api/app/actions/${name}`, {
     method: "POST",

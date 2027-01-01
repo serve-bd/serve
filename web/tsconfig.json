@@ -17,6 +17,6 @@
     },
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "tests", "scripts", "vite.config.ts", "../server/tests/whole.mts"],
+  "include": ["src", "tests", "scripts", "vite.config.ts", "../src/server/tests/whole.mts"],
   "exclude": ["node_modules", "dist"]
 }

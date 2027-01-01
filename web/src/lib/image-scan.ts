@@ -1,4 +1,4 @@
-/** Known security holes in the images a service runs, as Grype reports them (see server/images/scan.ts). */
+/** Known security holes in the images a service runs, as Grype reports them (see src/server/src/images/scan.rs). */
 
 export const SEVERITIES = ["critical", "high", "medium", "low", "unknown"] as const;
 export type ScanSeverity = (typeof SEVERITIES)[number];

@@ -1,12 +1,12 @@
 /**
  * Uses a fresh install like a person does, over HTTP: the first account, apps, a database with a backup, a stack, a task, a
- * domain and the CLI's token. See "Test" in server/README.md.
+ * domain and the CLI's token. See "Test" in src/server/README.md.
  *
- *   npx tsx server/tests/whole.mts http://127.0.0.1:18000 http://127.0.0.1:18080
+ *   npx tsx src/server/tests/whole.mts http://127.0.0.1:18000 http://127.0.0.1:18080
  *
  * Each answer is held next to the type the dashboard has for it (web/scripts/answers.ts).
  */
-import { actions, check, pageOf, pages, problems } from "../../web/scripts/answers.ts";
+import { actions, check, pageOf, pages, problems } from "../../../web/scripts/answers.ts";
 
 const [BASE, SITES, ONLY] = process.argv.slice(2);
 if (!BASE || !SITES) throw new Error("Usage: whole.mts <dashboard> <proxy>");

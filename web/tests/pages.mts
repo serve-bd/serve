@@ -1,5 +1,5 @@
 /**
- * Opens every page of the dashboard in a real browser, on an install that server/tests/whole.mts used before, and fails
+ * Opens every page of the dashboard in a real browser, on an install that src/server/tests/whole.mts used before, and fails
  * when one is broken or empty. CHROME: the browser, when it is not at /usr/bin/chromium.
  *
  *   pnpm test:pages http://127.0.0.1:18000
@@ -17,7 +17,7 @@ await first.fill("input[type=email]", "ann@example.test");
 await first.fill("input[type=password]", "correct horse battery");
 const answer = first.waitForResponse((r) => r.url().includes("/api/auth/sign-in/"));
 await first.keyboard.press("Enter");
-if (!(await answer).ok()) throw new Error("The sign-in did not work: run server/tests/whole.mts first.");
+if (!(await answer).ok()) throw new Error("The sign-in did not work: run src/server/tests/whole.mts first.");
 await first.waitForTimeout(1500);
 const get = async (path: string) => (await context.request.get(`${base}${path}`)).json();
 

@@ -1,6 +1,6 @@
 /**
  * What the dashboard thinks each answer of the server looks like, read from its own TypeScript: the type of every
- * usePage<T>(address), useSWR<T>(address), load<T>(address) and callAction<T>(name). server/tests/whole.mts holds it
+ * usePage<T>(address), useSWR<T>(address), load<T>(address) and callAction<T>(name). src/server/tests/whole.mts holds it
  * next to what the server really answers, so a field that one side renamed is found.
  */
 import path from "node:path";

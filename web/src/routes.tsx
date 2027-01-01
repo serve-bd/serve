@@ -168,7 +168,7 @@ const inside: RouteObject[] = [
   { path: "*", element: React.createElement(NothingHere) },
 ];
 
-/** Keep in step with KNOWN in server/src/dashboard/pages.rs. */
+/** Keep in step with KNOWN in src/server/src/dashboard/pages.rs. */
 export const routes: RouteObject[] = [
   { path: "/login", element: page(() => import("./pages/auth/login")) },
   { path: "/setup", element: page(() => import("./pages/auth/setup")) },

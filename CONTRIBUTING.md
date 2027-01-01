@@ -6,9 +6,9 @@ time on it.
 
 ## What is where
 
-- `server/`: the server and the worker, in Rust. See [server/README.md](server/README.md).
+- `src/server/`: the server and the worker, in Rust. See [src/server/README.md](src/server/README.md).
 - `web/`: the dashboard, in React. Vite builds it to static files that the server sends.
-- `metrics-agent/` and `cli/`: the metrics agent of other servers and the command line tool `serve`, in Rust.
+- `src/agent/` and `src/cli/`: the metrics agent of other servers and the command line tool `serve`, in Rust.
 - `templates/`: the one-click services.
 - `deploy/`: the compose file of an install, and the script that restores one.
 - `dev/`: a database and a test server for your machine.
@@ -49,9 +49,9 @@ cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && ca
 ```
 
 CI runs the same checks. For a change of what the server answers or of many pages, also use a whole install: see "Test" in
-[server/README.md](server/README.md). Also:
+[src/server/README.md](src/server/README.md). Also:
 
-- **Database changes:** add the next file to `server/migrations/`, like `0113_my_change.sql`. Never change one that
+- **Database changes:** add the next file to `src/server/migrations/`, like `0113_my_change.sql`. Never change one that
   was in a release.
 - **Templates:** see [templates/README.md](templates/README.md). In `web/`, run `pnpm templates:build`, and
   commit `templates/index.json` with the template folder. A new template needs no release.

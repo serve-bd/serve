@@ -1,4 +1,4 @@
-/** What the server (server/) answers with. */
+/** What the server (src/server/) answers with. */
 import type { DayBar } from "@/lib/uptime";
 import type { SeriesPoint } from "@/lib/metric-combine";
 import type { AiKind, AiMessageView, AiModel, AiStatus } from "@/lib/ai";

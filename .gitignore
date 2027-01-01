@@ -1,6 +1,6 @@
 # What is built
-/cli/dist/
-/metrics-agent/dist/
+/src/cli/dist/
+/src/agent/dist/
 /target/
 /web/dist/
 /web/node_modules/

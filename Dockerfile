@@ -15,11 +15,11 @@ RUN pnpm build
 # The manifests on their own. The version of a release must not make the libraries below miss the build cache.
 FROM --platform=$BUILDPLATFORM alpine:3.22 AS manifests
 COPY Cargo.toml Cargo.lock /app/
-COPY server/Cargo.toml /app/server/
-COPY metrics-agent/Cargo.toml /app/metrics-agent/
-COPY cli/Cargo.toml /app/cli/
-RUN sed -i '/^name = "serve-server"$/{n;s/.*/version = "0.0.0"/}' /app/server/Cargo.toml /app/Cargo.lock \
-  && for d in server metrics-agent cli; do mkdir "/app/$d/src" && echo 'fn main() {}' > "/app/$d/src/main.rs"; done
+COPY src/server/Cargo.toml /app/src/server/
+COPY src/agent/Cargo.toml /app/src/agent/
+COPY src/cli/Cargo.toml /app/src/cli/
+RUN sed -i '/^name = "serve-server"$/{n;s/.*/version = "0.0.0"/}' /app/src/server/Cargo.toml /app/Cargo.lock \
+  && for d in server agent cli; do mkdir "/app/src/$d/src" && echo 'fn main() {}' > "/app/src/$d/src/main.rs"; done
 
 FROM --platform=$BUILDPLATFORM ghcr.io/rust-cross/cargo-zigbuild:0.25.1 AS rust
 WORKDIR /app
@@ -35,16 +35,16 @@ RUN case "$TARGETARCH" in amd64) a=x86_64 ;; arm64) a=aarch64 ;; *) exit 1 ;; es
 RUN cargo zigbuild --release --locked -p serve-server --target "$(cat /target)"
 COPY templates/index.json templates/
 COPY Cargo.toml Cargo.lock ./
-COPY server server/
-RUN touch server/src/main.rs && cargo zigbuild --release --locked -p serve-server --target "$(cat /target)" \
+COPY src/server src/server/
+RUN touch src/server/src/main.rs && cargo zigbuild --release --locked -p serve-server --target "$(cat /target)" \
   && cp "target/$(cat /target)/release/serve-server" /serve-server
 
 # The metrics agent remote servers run, for both server architectures. Serve copies the right one
 # to each server, so no separate image is published.
 FROM rust AS agent
 ARG SERVE_VERSION=""
-COPY metrics-agent metrics-agent/
-RUN touch metrics-agent/src/main.rs && SERVE_VERSION="${SERVE_VERSION#v}" cargo zigbuild --release --locked -p serve-agent \
+COPY src/agent src/agent/
+RUN touch src/agent/src/main.rs && SERVE_VERSION="${SERVE_VERSION#v}" cargo zigbuild --release --locked -p serve-agent \
     --target x86_64-unknown-linux-musl --target aarch64-unknown-linux-musl \
   && mkdir /out && cp target/x86_64-unknown-linux-musl/release/serve-agent /out/serve-agent-linux-amd64 \
   && cp target/aarch64-unknown-linux-musl/release/serve-agent /out/serve-agent-linux-arm64

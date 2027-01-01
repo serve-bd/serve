@@ -291,7 +291,7 @@ mod tests {
         }
         let cases: Vec<Case> = serde_json::from_str(include_str!("../../tests/compose-cases.json")).unwrap();
         assert!(cases.len() > 700);
-        let templates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../templates");
+        let templates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../templates");
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|c| {

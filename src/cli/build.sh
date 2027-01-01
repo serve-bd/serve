@@ -1,13 +1,13 @@
 #!/bin/sh
-# Builds serve for every system into cli/dist/, as the archives of a release: serve_<version>_<os>_<arch>.tar.gz (.zip for
+# Builds serve for every system into src/cli/dist/, as the archives of a release: serve_<version>_<os>_<arch>.tar.gz (.zip for
 # Windows) and checksums.txt. Needs Docker.
-#   cli/build.sh 1.2.0 [target...]     targets are like linux/amd64; all of them when none is named
+#   src/cli/build.sh 1.2.0 [target...]     targets are like linux/amd64; all of them when none is named
 set -eu
-[ $# -ge 1 ] || { echo "say the version: cli/build.sh 1.2.0" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "say the version: src/cli/build.sh 1.2.0" >&2; exit 2; }
 version="$1"
 shift
 targets="${*:-linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64}"
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 triple() {
   case "$1" in
@@ -30,22 +30,22 @@ docker run --rm -v "$PWD:/src:ro" -v serve-build-cargo:/usr/local/cargo/registry
   rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal $(printf " -t %s" $TRIPLES) >/dev/null 2>&1
   cargo zigbuild --release --locked -p serve-cli $(printf " --target %s" $TRIPLES)'
 
-rm -rf cli/dist
-mkdir -p cli/dist/build
+rm -rf src/cli/dist
+mkdir -p src/cli/dist/build
 for t in $targets; do
   os="${t%/*}"
   exe=serve
   [ "$os" = windows ] && exe=serve.exe
   name="serve_${version}_${os}_${t#*/}"
-  mkdir "cli/dist/build/$name"
-  cp cli/README.md LICENSE "cli/dist/build/$name/"
-  docker run --rm -v serve-build-target:/target:ro alpine:3.22 cat "/target/$(triple "$t")/release/$exe" > "cli/dist/build/$name/$exe"
-  chmod 755 "cli/dist/build/$name/$exe"
+  mkdir "src/cli/dist/build/$name"
+  cp src/cli/README.md LICENSE "src/cli/dist/build/$name/"
+  docker run --rm -v serve-build-target:/target:ro alpine:3.22 cat "/target/$(triple "$t")/release/$exe" > "src/cli/dist/build/$name/$exe"
+  chmod 755 "src/cli/dist/build/$name/$exe"
   if [ "$os" = windows ]; then
-    (cd cli/dist/build && zip -qr "../$name.zip" "$name")
+    (cd src/cli/dist/build && zip -qr "../$name.zip" "$name")
   else
-    tar -C cli/dist/build --owner=0 --group=0 -czf "cli/dist/$name.tar.gz" "$name"
+    tar -C src/cli/dist/build --owner=0 --group=0 -czf "src/cli/dist/$name.tar.gz" "$name"
   fi
 done
-rm -r cli/dist/build
-(cd cli/dist && sha256sum -- serve_* > checksums.txt && cat checksums.txt)
+rm -r src/cli/dist/build
+(cd src/cli/dist && sha256sum -- serve_* > checksums.txt && cat checksums.txt)

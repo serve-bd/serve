@@ -19,14 +19,14 @@ What it is asked to be is its first word, or `SERVE_ROLE`:
 
 ## Run
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md). In short: `cargo run -p serve-server`, and `pnpm dev` for the dashboard. Without an installed
+See [CONTRIBUTING.md](../../CONTRIBUTING.md). In short: `cargo run -p serve-server`, and `pnpm dev` for the dashboard. Without an installed
 Rust: `docker build -t serve .` and the stack in `deploy/compose.yml`.
 
 | Variable | Default | |
 | --- | --- | --- |
 | `PORT`, `SERVE_BIND` | `3000`, `0.0.0.0` | Where it listens |
 | `SERVE_WEB_DIR` | | Folder of the built dashboard. Without it there is only the API |
-| `SERVE_AGENT_DIR` | `metrics-agent/dist` | The metrics agent for other servers (`metrics-agent/build.sh`) |
+| `SERVE_AGENT_DIR` | `src/agent/dist` | The metrics agent for other servers (`src/agent/build.sh`) |
 | `DATABASE_POOL_SIZE` | `10` | Database connections |
 
 A debug build (`cargo run`) is `all` on port 3001, and reads `.env` of the repository.
@@ -65,7 +65,7 @@ cargo test deploy::live -- --ignored
 Dockerfile, a domain, replicas, a rollback, a database with a backup and its restore, a stack, a task, cleanup.
 
 ```sh
-npx tsx server/tests/whole.mts http://127.0.0.1:8000 http://127.0.0.1:80
+npx tsx src/server/tests/whole.mts http://127.0.0.1:8000 http://127.0.0.1:80
 ```
 
 It also holds each answer next to the type the dashboard has for it (`web/scripts/answers.ts`), so a field that only one

@@ -30,7 +30,7 @@ export default defineConfig({
     // The dashboard, and the public status pages.
     rollupOptions: { input: [path.resolve(here, "index.html"), path.resolve(here, "status.html")] },
   },
-  // `pnpm dev`: the dashboard with live reload. Everything else comes from the server (`cargo run` in server/).
+  // `pnpm dev`: the dashboard with live reload. Everything else comes from the server (`cargo run` at the top).
   server: {
     port: 3000,
     strictPort: true,

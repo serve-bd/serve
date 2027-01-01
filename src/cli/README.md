@@ -136,7 +136,7 @@ It is a part of the repository's Cargo workspace:
 ```sh
 cargo run -p serve-cli -- status   # runs it
 cargo test -p serve-cli
-cli/build.sh 1.3.0                 # the archives of a release, for every system (needs Docker)
+src/cli/build.sh 1.3.0             # the archives of a release, for every system (needs Docker)
 ```
 
 Each file in `src/commands/` has the commands of one subject. Answers of the server stay JSON, so that `--json` shows all it sent.

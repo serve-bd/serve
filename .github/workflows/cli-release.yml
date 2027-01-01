@@ -41,7 +41,7 @@ jobs:
       - name: Test
         run: cargo test -p serve-cli --locked
       - name: Build
-        run: cli/build.sh "$VERSION"
+        run: src/cli/build.sh "$VERSION"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -49,7 +49,7 @@ jobs:
           prerelease=
           case "$VERSION" in *-*) prerelease=--prerelease ;; esac
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" cli/dist/* --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" src/cli/dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             printf '%s\n' \
               "The serve command line tool, version $VERSION. It works with any recent Serve." \
@@ -58,6 +58,6 @@ jobs:
               "" \
               "Pick the archive for your system below. checksums.txt has their SHA-256." > notes.md
             # --latest=false: Serve instances check /releases/latest for their own updates.
-            gh release create "$TAG" cli/dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            gh release create "$TAG" src/cli/dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
               --title "Serve CLI v$VERSION" --notes-file notes.md --latest=false $prerelease
           fi

@@ -13,8 +13,14 @@ permissions:
   id-token: write
 
 jobs:
+  # Each platform on a machine of its own kind, at the same time.
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Tag matches the version
@@ -22,7 +28,63 @@ jobs:
         run: |
           want="v$(sed -n 's/^version = "\(.*\)"$/\1/p' src/server/Cargo.toml | head -1)"
           [ "$GITHUB_REF_NAME" = "$want" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match the version in src/server/Cargo.toml ($want). Change that first."; exit 1; }
-      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+      # No cache between releases: GitHub keeps one for its tag only, and to save it took longer than it could save.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: serve:test
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: &args |
+            SERVE_COMMIT=${{ github.sha }}
+            SERVE_VERSION=${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      - name: It starts
+        run: |
+          docker network create test
+          docker run -d --name db --network test -e POSTGRES_USER=serve -e POSTGRES_PASSWORD=serve postgres:18-alpine
+          timeout 60 sh -c 'until docker exec db pg_isready -h 127.0.0.1 -U serve; do sleep 1; done'
+          docker run -d --name serve --network test -e DATABASE_URL=postgres://serve:serve@db:5432/serve \
+            -e SERVE_ENCRYPTION_KEY=test -e BETTER_AUTH_SECRET=test -e BETTER_AUTH_URL=http://localhost:3000 serve:test
+          timeout 60 sh -c 'until docker exec serve curl -fsS http://127.0.0.1:3000/api/health; do sleep 1; done' || { docker logs serve; exit 1; }
+          docker exec serve curl -fsS http://127.0.0.1:3000/login | grep -q '<div id="root"'
+          docker exec serve sh -c 'docker --version && docker compose version && git --version && cosign version >/dev/null'
+      # The same build, from what is there already. The next job gives the two their name.
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=ghcr.io/${{ github.repository }},push-by-digest=true,name-canonical=true,push=true
+          build-args: *args
+      - run: mkdir digests && touch "digests/${DIGEST#sha256:}"
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/*
+          retention-days: 1
+
+  # One image for both platforms, signed.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: digests
+          pattern: digest-*
+          merge-multiple: true
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -40,28 +102,27 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ github.ref_type == 'tag' && !contains(github.ref_name, '-') }}
             type=sha,format=short
-      - id: push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            SERVE_COMMIT=${{ github.sha }}
-            SERVE_VERSION=${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - id: image
+        working-directory: digests
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -- *
+          [ $# = 2 ] || { echo "::error::There have to be two platforms."; exit 1; }
+          # shellcheck disable=SC2046,SC2086
+          docker buildx imagetools create $(printf -- '-t %s ' $TAGS) $(printf "$IMAGE@sha256:%s " "$@")
+          echo "digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' | jq -r .digest)" >> "$GITHUB_OUTPUT"
       # Instances install an update only when this signature checks out.
       - uses: sigstore/cosign-installer@v4.1.2
       - name: Sign the image
-        run: cosign sign --yes "ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }}"
+        run: cosign sign --yes "ghcr.io/${{ github.repository }}@${{ steps.image.outputs.digest }}"
 
   release:
     # A tag like v0.2.0 publishes a GitHub release once its image is pushed; instances find updates through it.
     if: github.ref_type == 'tag'
-    needs: build
+    needs: publish
     runs-on: ubuntu-latest
     steps:
       - uses: softprops/action-gh-release@v2

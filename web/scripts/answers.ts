@@ -1,6 +1,6 @@
 /**
  * What the dashboard thinks each answer of the server looks like, read from its own TypeScript: the type of every
- * usePage<T>(address), useSWR<T>(address), load<T>(address) and callAction<T>(name). src/server/tests/whole.mts holds it
+ * usePage<T>(address), useData<T>(address), useSWR<T>(address), load<T>(address) and callAction<T>(name). src/server/tests/whole.mts holds it
  * next to what the server really answers, so a field that one side renamed is found.
  */
 import path from "node:path";
@@ -59,7 +59,10 @@ function addresses(node: ts.Node | undefined, env: Env = new Map()): string[] {
   if (!node) return [];
   if (ts.isStringLiteralLike(node)) return [node.text];
   if (ts.isParenthesizedExpression(node)) return addresses(node.expression, env);
-  if (ts.isConditionalExpression(node)) return [...addresses(node.whenTrue, env), ...addresses(node.whenFalse, env)];
+  if (ts.isConditionalExpression(node)) {
+    const both = [addresses(node.whenTrue, env), addresses(node.whenFalse, env)];
+    return both.some((b) => b.length) ? both.flatMap((b) => (b.length ? b : [ANY])) : [];
+  }
   if (ts.isBinaryExpression(node)) return addresses(node.right, env);
   if (ts.isTemplateExpression(node)) {
     let all = [node.head.text];
@@ -193,6 +196,9 @@ export const actions = new Map<string, Shape>();
 /** Addresses this script could not read. */
 export const unread: string[] = [];
 
+/** The addresses each file gives usePage or useData, with * for an open part. By its path in src. */
+export const pageData = new Map<string, string[]>();
+
 const words = (address: string) => [...new URLSearchParams(address.split("?")[1]?.replaceAll(ANY, ""))].map(([k]) => k).join();
 
 const byAddress = new Map<string, Page>();
@@ -207,9 +213,11 @@ for (const file of program.getSourceFiles().filter((f) => f.fileName.startsWith(
       if (data && ts.isStringLiteral(node.arguments[0])) actions.set(node.arguments[0].text, shape(data));
       return;
     }
-    if (!["usePage", "useSWR", "load"].includes(name)) return;
+    if (!["usePage", "useData", "useSWR", "load"].includes(name)) return;
     const found = addresses(node.arguments[0]).filter((a) => a.startsWith("/api/"));
     if (!found.length) unread.push(`${path.relative(SRC, file.fileName)}: ${node.arguments[0].getText().slice(0, 80)}`);
+    const own = path.relative(SRC, file.fileName);
+    if (name !== "useSWR" && name !== "load") pageData.set(own, [...(pageData.get(own) ?? []), ...found.map((a) => a.replaceAll(ANY, "*"))]);
     for (const a of found) {
       const address = a.split("?")[0].replaceAll(ANY, "*");
       let page = byAddress.get(address);

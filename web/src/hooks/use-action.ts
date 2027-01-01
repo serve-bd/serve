@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/navigation";
 import { toast } from "@/components/ui/toast";
+import { outdate } from "@/lib/page/load";
 import type { ActionResult } from "@/lib/call-action";
 import { useLatest } from "./use-client";
 
@@ -96,6 +97,7 @@ export function useAction<A extends unknown[], T>(action: (...args: A) => Promis
           showError(res.error);
           return undefined;
         }
+        outdate(true);
         const { result, onSuccess, refresh = true } = optsRef.current;
         // An empty message: nothing to say past what the page now shows.
         const message = typeof result === "function" ? result(res.data) : result;

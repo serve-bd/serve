@@ -1,7 +1,7 @@
 import { showError } from "@/hooks/use-action";
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "@/lib/navigation";
+import { leaveTo, useRouter } from "@/lib/navigation";
 import { Check, Loader2, Plus, Settings } from "lucide-react";
 import { MenuItem, MenuLabel } from "@/components/ui/menu";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogClose } from "@/components/ui/dialog";
@@ -20,19 +20,7 @@ export function useOrgSwitch({ current, orgs, canCreate }: { current: OrgItem; o
   const [pending, setPending] = React.useState(false);
   // The org being opened. The overlay stays until the shell shows it, so nothing is clicked in the old one meanwhile.
   const [switching, setSwitching] = React.useState<OrgItem | null>(null);
-  const [navigating, startNavigation] = React.useTransition();
-  const busy = !!switching && (navigating || switching.id !== current.id);
-  // Set once the navigation to the other organization has begun.
-  const navStarted = React.useRef(false);
-
-  // The switch ends when the shell shows the new organization: the next switch can start. If the
-  // navigation finished but the shell still shows the old one, a full load shows the right one.
-  React.useEffect(() => {
-    if (!switching || navigating || !navStarted.current) return;
-    navStarted.current = false;
-    if (switching.id === current.id) setSwitching(null);
-    else window.location.assign("/");
-  }, [switching, navigating, current.id]);
+  const busy = !!switching;
 
   async function switchTo(org: OrgItem) {
     if (org.id === current.id || switching) return;
@@ -42,11 +30,8 @@ export function useOrgSwitch({ current, orgs, canCreate }: { current: OrgItem; o
       setSwitching(null);
       return showError(res.error);
     }
-    navStarted.current = true;
-    startNavigation(() => {
-      router.push("/");
-      router.refresh();
-    });
+    // A full load: nothing that this tab knows of the other organization stays.
+    leaveTo("/");
   }
 
   const items = (
@@ -85,9 +70,7 @@ export function useOrgSwitch({ current, orgs, canCreate }: { current: OrgItem; o
               setPending(true);
               const res = await createOrg(name).finally(() => setPending(false));
               if (!res.ok) return showError(res.error);
-              setCreateOpen(false);
-              router.push("/");
-              router.refresh();
+              leaveTo("/");
             }}
           >
             <DialogHeader title="Create organization" description="Organizations keep projects, integrations and members separate. You will be the owner." />

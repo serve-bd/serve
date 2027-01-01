@@ -38,8 +38,13 @@ it("says what does not fit, and where", () => {
 it("reads the addresses and types of the dashboard", () => {
   expect(pages.length).toBeGreaterThan(100);
   expect(actions.size).toBeGreaterThan(300);
-  // Only the two helpers that get their address from a caller.
-  expect(unread.map((u) => u.split(":")[0]).sort()).toEqual(["components/files/file-manager.tsx", "components/files/file-manager.tsx", "lib/page/use-page.tsx"]);
+  // Only the helpers that get their address from a caller.
+  expect(unread.map((u) => u.split(":")[0]).sort()).toEqual([
+    "components/files/file-manager.tsx",
+    "components/files/file-manager.tsx",
+    "lib/page/use-page.tsx",
+    "lib/page/use-page.tsx",
+  ]);
   expect(check("/api/app/me", { name: "Ann", email: 1 })).toEqual([".email is 1, and has to be a string"]);
   expect(check("/api/app/projects", { projects: [], canCreate: true })).toEqual([]);
   expect(check("/api/nothing", {})).toBeUndefined();

@@ -13,6 +13,7 @@ import { Logo, useBrand } from "@/components/brand";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Avatar } from "@/components/ui/misc";
 import { authClient } from "@/lib/auth-client";
+import { prepareCode } from "@/lib/page/early";
 import { cn } from "@/lib/utils";
 import { rememberPage } from "@/components/agent/handoff";
 import { SidebarNav, SidebarViewProvider, useSidebarView } from "./sidebar-view";
@@ -50,6 +51,7 @@ function isActive(pathname: string, item: NavItem) {
 function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate?: () => void }) {
   const active = isActive(pathname, item);
   const Icon = item.icon;
+  React.useEffect(() => prepareCode(item.href), [item.href]);
   return (
     <Link
       href={item.href}

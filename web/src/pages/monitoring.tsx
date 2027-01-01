@@ -3,7 +3,7 @@ import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { usePage } from "@/lib/page/use-page";
 
 export default function Monitoring() {
-  const page = usePage<MonitoringData>("/api/app/monitoring", "Monitoring");
+  const page = usePage<MonitoringData>("/api/app/monitoring", "Monitoring", { keep: true });
   if (!page.data) return page.state;
   return (
     <>

@@ -39,6 +39,7 @@ const KNOWN: &[&str] = &[
     "/projects/{project}/settings/variables",
     "/projects/{project}/settings/environments",
     "/projects/{project}/settings/deploys",
+    "/projects/{project}/settings/danger",
     "/projects/{project}/services/{id}/deployments",
     "/projects/{project}/services/{id}/deployments/{deployment}",
     "/projects/{project}/services/{id}/tasks",

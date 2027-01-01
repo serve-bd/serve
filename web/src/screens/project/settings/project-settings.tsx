@@ -16,7 +16,7 @@ import { useAction } from "@/hooks/use-action";
 import { deleteEnvironment, deleteProject, redeployEnvironment, saveSharedVars, updateProject } from "@/actions/projects";
 import { parseEnv } from "@/lib/env";
 
-export type ProjectSettingsSection = "general" | "variables" | "environments";
+export type ProjectSettingsSection = "general" | "variables" | "environments" | "danger";
 
 export function ProjectSettings({
   section,
@@ -219,7 +219,7 @@ export function ProjectSettings({
         </Card>
       )}
 
-      {section === "general" && canManage && (
+      {section === "danger" && canManage && (
         <Card className="border-bad/30">
           <CardHeader title="Delete project" description="Deletes every service, database, volume and domain in all environments." />
           <CardFooter className="justify-end">

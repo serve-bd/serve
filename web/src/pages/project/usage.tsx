@@ -6,7 +6,7 @@ import { projectNodes } from "@/pages/widgets";
 
 export default function Page() {
   const { projectId = "" } = useParams();
-  const page = usePage<{ project: ProjectName; data: WidgetData }>(`/api/app/projects/${encodeURIComponent(projectId)}/widgets/usage`, "Usage");
+  const page = usePage<{ project: ProjectName; data: WidgetData }>(`/api/app/projects/${encodeURIComponent(projectId)}/widgets/usage`, "Usage", { keep: true });
   if (!page.data) return page.state;
   const { traffic, busiest, storage, builds } = projectNodes(page.data.data, ["traffic", "busiest", "storage", "builds"]);
   return (

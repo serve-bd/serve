@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Providers } from "@/components/providers";
 import { brandFromConfig } from "@/lib/branding";
+import { prepare, setRoutes } from "./lib/page/early";
 import { routes } from "./routes";
 
 /** Name and look of this instance, put in the page by the server so they are right from the first paint. */
@@ -26,14 +27,9 @@ for (const [rel, href, type] of brand.faviconUrl
   document.head.append(Object.assign(document.createElement("link"), { rel, href, ...(type ? { type } : {}) }));
 }
 
-// A page's file is gone after an update: the new release has other names. Once, so a real failure shows.
-addEventListener("vite:preloadError", (event) => {
-  const last = Number(sessionStorage.getItem("serve-reloaded") ?? 0);
-  if (Date.now() - last < 30_000) return;
-  sessionStorage.setItem("serve-reloaded", String(Date.now()));
-  event.preventDefault();
-  location.reload();
-});
+setRoutes(routes);
+// The data of the first page, while the frame around it loads.
+prepare(location.pathname + location.search, true);
 
 const router = createBrowserRouter(routes);
 const root = document.getElementById("root");
@@ -42,7 +38,8 @@ if (root)
     <React.StrictMode>
       <Providers brand={brand}>
         <React.Suspense>
-          <RouterProvider router={router} />
+          {/* Without transitions: these keep the last page on the screen, as if the click did nothing, until the next one is ready. */}
+          <RouterProvider router={router} useTransitions={false} />
         </React.Suspense>
       </Providers>
     </React.StrictMode>,

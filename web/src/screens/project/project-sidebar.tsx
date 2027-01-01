@@ -1,6 +1,20 @@
 import type * as React from "react";
 import { usePathname, useSearchParams } from "@/lib/navigation";
-import { Activity, ArchiveRestore, CalendarClock, ChartLine, Globe, HeartPulse, Layers3, LayoutDashboard, Rocket, Settings2, ShieldCheck, Variable } from "lucide-react";
+import {
+  Activity,
+  ArchiveRestore,
+  CalendarClock,
+  ChartLine,
+  Globe,
+  HeartPulse,
+  Layers3,
+  LayoutDashboard,
+  Rocket,
+  Settings2,
+  ShieldCheck,
+  TriangleAlert,
+  Variable,
+} from "lucide-react";
 import { useCan } from "@/components/permissions";
 import { useSidebarView } from "@/components/shell/sidebar-view";
 
@@ -43,6 +57,7 @@ export function ProjectSidebar({ projectId }: { projectId: string }) {
                 page("/settings/variables", "Shared variables", <Variable />),
                 page("/settings/environments", "Environments", <Layers3 />),
                 page("/settings/deploys", "Deploy rules", <ShieldCheck />),
+                { ...page("/settings/danger", "Danger zone", <TriangleAlert />), danger: true },
               ],
             },
           ]

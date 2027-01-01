@@ -1,4 +1,5 @@
 import { leaveTo } from "./navigation";
+import { outdate } from "./page/load";
 
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -34,5 +35,6 @@ export async function callAction<T>(name: string, args: unknown[]): Promise<T> {
     return new Promise(() => {});
   }
   if (!res.ok) throw new Error(body.error ?? `Request failed (${res.status})`);
+  outdate();
   return body.result as T;
 }

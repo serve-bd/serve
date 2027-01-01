@@ -1,10 +1,9 @@
-import * as React from "react";
 import { Outlet, useParams } from "react-router";
 import { SectionNavPicker } from "@/components/shell/section-nav";
 import { PageHeader } from "@/components/shell/page-header";
 import { projectCrumbs } from "@/frames/project";
 import { useShell } from "@/frames/shell-data";
-import { Loading } from "@/lib/page/states";
+import { Framed } from "@/lib/page/states";
 
 /** The frame of a project's settings. */
 export default function ProjectSettingsLayout() {
@@ -24,15 +23,16 @@ export default function ProjectSettingsLayout() {
                 { href: `${base}/variables`, label: "Shared variables", icon: "Variable" },
                 { href: `${base}/environments`, label: "Environments", icon: "Layers3" },
                 { href: `${base}/deploys`, label: "Deploy rules", icon: "ShieldCheck" },
+                { href: `${base}/danger`, label: "Danger zone", icon: "TriangleAlert", danger: true },
               ],
             },
           ]}
         />
         {/* Sections size their columns by this area, not the window: the menu beside it takes room. */}
         <div className="@container/page flex min-w-0 flex-1 flex-col gap-6">
-          <React.Suspense fallback={<Loading />}>
+          <Framed>
             <Outlet context={shell} />
-          </React.Suspense>
+          </Framed>
         </div>
       </div>
     </>

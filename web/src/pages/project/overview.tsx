@@ -2,16 +2,13 @@ import * as React from "react";
 import { useParams } from "react-router";
 import { ProjectView } from "@/screens/project/project-view";
 import { useSearchParams } from "@/lib/navigation";
+import { environmentQuery } from "@/lib/page/queries";
 import { usePage } from "@/lib/page/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();
   const query = useSearchParams();
-  const env = query.get("env");
-  const page = usePage<Omit<React.ComponentProps<typeof ProjectView>, "view">>(
-    `/api/app/projects/${encodeURIComponent(projectId)}/view${env ? `?env=${encodeURIComponent(env)}` : ""}`,
-    "Project",
-  );
+  const page = usePage<Omit<React.ComponentProps<typeof ProjectView>, "view">>(`/api/app/projects/${encodeURIComponent(projectId)}/view${environmentQuery(query)}`, "Project");
   const name = page.data?.project.name;
   React.useEffect(() => {
     if (name) document.title = name;

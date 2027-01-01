@@ -2,7 +2,7 @@ import { type UsageData, UsageView } from "@/screens/organization/usage/usage-vi
 import { usePage } from "@/lib/page/use-page";
 
 export default function Usage() {
-  const page = usePage<UsageData>("/api/app/usage", "Usage");
+  const page = usePage<UsageData>("/api/app/usage", "Usage", { keep: true });
   if (!page.data) return page.state;
   return <UsageView {...page.data} />;
 }

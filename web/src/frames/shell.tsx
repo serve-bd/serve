@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Outlet } from "react-router";
 import useSWR from "swr";
 import { NewProjectDialog } from "@/components/new-project-dialog";
@@ -6,7 +5,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { type TemplateBrand, TemplateBrandsProvider } from "@/components/template-brands";
 import { load } from "@/lib/page/load";
 import type { ShellData } from "./shell-data";
-import { LoadError, Loading } from "@/lib/page/states";
+import { LoadError } from "@/lib/page/states";
 
 const none = {};
 
@@ -18,9 +17,7 @@ export function Shell() {
   return (
     <TemplateBrandsProvider brands={brands ?? none}>
       <AppShell {...data}>
-        <React.Suspense fallback={<Loading />}>
-          <Outlet context={data} />
-        </React.Suspense>
+        <Outlet context={data} />
         {data.access.permissions.includes("projects.manage") && <NewProjectDialog />}
       </AppShell>
     </TemplateBrandsProvider>

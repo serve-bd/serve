@@ -5,7 +5,7 @@ import { usePage } from "@/lib/page/use-page";
 
 export default function Page() {
   const { projectId = "" } = useParams();
-  const page = usePage<{ project: ProjectName } & { monitoring: MonitoringData }>(`/api/app/projects/${encodeURIComponent(projectId)}/uptime`, "Uptime");
+  const page = usePage<{ project: ProjectName } & { monitoring: MonitoringData }>(`/api/app/projects/${encodeURIComponent(projectId)}/uptime`, "Uptime", { keep: true });
   if (!page.data) return page.state;
   return (
     <ProjectFrame project={page.data.project} title="Uptime">

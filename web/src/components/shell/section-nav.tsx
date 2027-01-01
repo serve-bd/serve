@@ -109,7 +109,10 @@ export function SectionNavPicker({ groups }: { groups: SectionNavGroup[] }) {
   return (
     <SectionPicker
       className="lg:hidden"
-      groups={groups.map((g) => ({ title: g.title, items: g.items.map((item) => ({ href: item.href, label: item.label, warn: item.warn, active: isActive(item) })) }))}
+      groups={groups.map((g) => ({
+        title: g.title,
+        items: g.items.map((item) => ({ href: item.href, label: item.label, warn: item.warn, danger: item.danger, active: isActive(item) })),
+      }))}
     />
   );
 }

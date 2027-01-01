@@ -8,6 +8,8 @@
 - A dashboard page (`web/src/pages`) reads its data from `/api/app/…` (`src/server/src/dashboard`), draws a screen
   (`web/src/screens`) and changes things with actions: a function in `web/src/actions` calls its twin of the same name in
   `src/server/src/actions`.
+- `web/src/routes.tsx` also holds the address of each page's data, so that a link loads it before the click. A page that has
+  no form may open with what it showed last (`keep` in `usePage`); one with a form never, or saving puts an old value back.
 - The database's tables are the SQL files in `src/server/migrations/`, which are part of the program. Add the next number;
   never change a released one.
 - The server's answers have no types of their own. Change the type in `web/` with the answer, and run

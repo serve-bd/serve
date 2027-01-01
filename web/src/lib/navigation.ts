@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useLocation, useNavigate, useSearchParams as useRouterSearchParams } from "react-router";
 import { useSWRConfig } from "swr";
+import { prepare } from "./page/early";
+import { outdate } from "./page/load";
 
 export { useParams } from "react-router";
 
@@ -23,12 +25,22 @@ export function useRouter() {
   const { mutate } = useSWRConfig();
   return React.useMemo(
     () => ({
-      push: (to: string, o?: { scroll?: boolean }) => (staysInApp(to) ? void navigate(to, { preventScrollReset: o?.scroll === false }) : leaveTo(to)),
-      replace: (to: string, o?: { scroll?: boolean }) =>
-        staysInApp(to) ? void navigate(to, { replace: true, preventScrollReset: o?.scroll === false }) : window.location.replace(to),
+      push: (to: string, o?: { scroll?: boolean }) => {
+        if (!staysInApp(to)) return leaveTo(to);
+        prepare(to, true);
+        void navigate(to, { preventScrollReset: o?.scroll === false });
+      },
+      replace: (to: string, o?: { scroll?: boolean }) => {
+        if (!staysInApp(to)) return window.location.replace(to);
+        prepare(to, true);
+        void navigate(to, { replace: true, preventScrollReset: o?.scroll === false });
+      },
       back: () => void navigate(-1),
       forward: () => void navigate(1),
-      refresh: () => void mutate(() => true),
+      refresh: () => {
+        outdate();
+        void mutate(() => true);
+      },
     }),
     [navigate, mutate],
   );

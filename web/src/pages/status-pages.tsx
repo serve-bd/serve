@@ -9,7 +9,7 @@ import { usePage } from "@/lib/page/use-page";
 type Data = { list: React.ComponentProps<typeof StatusPageList> | null; add: object | null };
 
 export default function Page() {
-  const page = usePage<Data>("/api/app/page/status-pages", "Status pages");
+  const page = usePage<Data>("/api/app/page/status-pages", "Status pages", { keep: true });
   if (!page.data) return page.state;
   const { list, add } = page.data;
   return (

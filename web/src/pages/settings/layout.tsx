@@ -6,7 +6,7 @@ import { SectionNav } from "@/components/shell/section-nav";
 import { load } from "@/lib/page/load";
 import { useShell } from "@/frames/shell-data";
 import { useRouter } from "@/lib/navigation";
-import { Loading } from "@/lib/page/states";
+import { Framed } from "@/lib/page/states";
 
 /** The frame of the settings. */
 export default function SettingsLayout() {
@@ -46,9 +46,9 @@ export default function SettingsLayout() {
         />
         {/* Sections size their columns by this area, not the window: the menu beside it takes room. */}
         <div className="@container/page flex min-w-0 flex-1 flex-col gap-6">
-          <React.Suspense fallback={<Loading />}>
+          <Framed>
             <Outlet context={shell} />
-          </React.Suspense>
+          </Framed>
         </div>
       </div>
     </>

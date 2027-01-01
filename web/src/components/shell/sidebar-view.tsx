@@ -3,6 +3,7 @@ import Link from "@/components/link";
 import { usePathname } from "@/lib/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/misc";
+import { prepareCode } from "@/lib/page/early";
 import { cn } from "@/lib/utils";
 import { NeedsAttention } from "./section-picker";
 
@@ -179,6 +180,8 @@ function MenuSkeleton() {
 const rowClass = "flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors";
 
 function ViewMenu({ view, onNavigate }: { view: SidebarView; onNavigate?: () => void }) {
+  const pages = view.groups.flatMap((g) => g.items.map((i) => i.href)).join("\n");
+  React.useEffect(() => pages.split("\n").forEach(prepareCode), [pages]);
   return (
     <>
       {/* The way back, not an entry of the menu: smaller, and only as wide as its text. */}

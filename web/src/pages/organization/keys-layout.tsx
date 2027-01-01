@@ -2,6 +2,7 @@ import { Outlet } from "react-router";
 import { SectionNavPicker } from "@/components/shell/section-nav";
 import { PageHeader } from "@/components/shell/page-header";
 import { useShell } from "@/frames/shell-data";
+import { Framed } from "@/lib/page/states";
 
 /** The frame of the key pages. */
 export default function KeysLayout() {
@@ -22,7 +23,9 @@ export default function KeysLayout() {
         />
         {/* Sections size their columns by this area, not the window: the menu beside it takes room. */}
         <div className="@container/page flex min-w-0 flex-1 flex-col gap-6">
-          <Outlet context={shell} />
+          <Framed>
+            <Outlet context={shell} />
+          </Framed>
         </div>
       </div>
     </>

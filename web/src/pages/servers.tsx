@@ -7,7 +7,7 @@ import Link from "@/components/link";
 import { usePage } from "@/lib/page/use-page";
 
 export default function Page() {
-  const page = usePage<React.ComponentProps<typeof ServerList>>("/api/app/servers", "Servers");
+  const page = usePage<React.ComponentProps<typeof ServerList>>("/api/app/servers", "Servers", { keep: true });
   if (!page.data) return page.state;
   return (
     <>

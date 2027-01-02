@@ -22,7 +22,7 @@ const INVENTORY: &str = include_str!("../../../data/databases/inventory-postgres
 const READY: &str = "pg_isready -q -h 127.0.0.1";
 
 impl Side {
-    async fn query(&self, database: &str, sql: &str) -> anyhow::Result<String> {
+    pub async fn query(&self, database: &str, sql: &str) -> anyhow::Result<String> {
         let said = self.run(&format!("printf '%s' {} | psql -X -A -t -q -v ON_ERROR_STOP=1 -d {}", sh(sql), sh(&pg_name(database)))).await?;
         Ok(said.trim().to_owned())
     }

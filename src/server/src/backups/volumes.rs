@@ -139,27 +139,28 @@ pub async fn of_service(m: &Machine, service_id: &str) -> anyhow::Result<Vec<Mou
 }
 
 /// A container with the volume or folder in /mnt/data. It goes when this is dropped, and all that runs in it.
-struct Helper {
-    inside: Inside,
+pub struct Helper {
+    pub inside: Inside,
 }
 
 impl Helper {
     async fn start(d: &Docker, source: &str, read_only: bool) -> anyhow::Result<Self> {
         docker::need_image(d, HELPER).await?;
-        let name = format!("serve-once-{}", new_id());
+        let binds = vec![format!("{source}:/mnt/data{}", if read_only { ":ro" } else { "" })];
+        Self::of(d, format!("serve-once-{}", new_id()), HELPER, binds, "none").await
+    }
+
+    /// One of any image, on a network of its own.
+    pub async fn of(d: &Docker, name: String, image: &str, binds: Vec<String>, network: &str) -> anyhow::Result<Self> {
         let helper = Self { inside: Inside { docker: d.clone(), container: name.clone(), secrets: Vec::new() } };
         let labels = [(label::MANAGED, "true"), (label::KIND, "storage-backup")].map(|(k, v)| (k.to_owned(), v.to_owned()));
         let body = ContainerCreateBody {
-            image: Some(HELPER.into()),
+            image: Some(image.into()),
             // It ends itself when Serve is not there any more to do so.
-            cmd: Some(["sleep", "86400"].map(str::to_owned).into()),
+            entrypoint: Some(vec!["sleep".into()]),
+            cmd: Some(vec!["86400".into()]),
             labels: Some(labels.into()),
-            host_config: Some(HostConfig {
-                binds: Some(vec![format!("{source}:/mnt/data{}", if read_only { ":ro" } else { "" })]),
-                network_mode: Some("none".into()),
-                init: Some(true),
-                ..HostConfig::default()
-            }),
+            host_config: Some(HostConfig { binds: Some(binds), network_mode: Some(network.into()), init: Some(true), ..HostConfig::default() }),
             ..ContainerCreateBody::default()
         };
         d.create_container(Some(CreateContainerOptionsBuilder::default().name(&name).build()), body).await?;
@@ -167,7 +168,7 @@ impl Helper {
         Ok(helper)
     }
 
-    async fn end(self) {
+    pub async fn end(self) {
         let _ = docker::remove_now(&self.inside.docker, &self.inside.container).await;
     }
 }

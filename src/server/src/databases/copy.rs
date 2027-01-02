@@ -5,7 +5,7 @@ use std::time::Duration;
 use anyhow::{Context, bail};
 use serde_json::{Value, json};
 
-use super::{branches, commands::Creds, container};
+use super::{branches, commands::Creds, container, file_copy};
 use crate::{
     App, Shared,
     actions::services::random_password,
@@ -51,10 +51,18 @@ async fn ensure_running(app: &Shared, cancel: &Cancel, s: &Service, user_id: Opt
             }
         }
     }
+    healthy(app, cancel, s).await
+}
+
+/// Waits until a database that was started answers.
+pub(super) async fn healthy(app: &Shared, cancel: &Cancel, s: &Service) -> anyhow::Result<()> {
     let m = app.machine(&s.server_id).await?;
     for _ in 0..60 {
         let state = docker::found(m.docker.inspect_container(&s.slug, None).await)?.and_then(|i| i.state).unwrap_or_default();
         let health = state.health.and_then(|h| h.status).map(|h| h.to_string()).unwrap_or_default();
+        if state.restarting == Some(true) {
+            bail!("{} does not start.", s.name);
+        }
         if state.running == Some(true) && matches!(health.as_str(), "" | "none" | "healthy") {
             return Ok(());
         }
@@ -74,7 +82,8 @@ pub fn cleaner(c: &Creds) -> Option<String> {
     }
 }
 
-/// Dumps one database and restores it into another of the same engine, then runs the clean-up SQL there.
+/// Copies one database into another of the same engine, which was made for it, then runs the clean-up SQL there.
+/// By its files when that works, otherwise by a dump.
 pub async fn copy(app: &Shared, cancel: &Cancel, from: &str, to: &str, user_id: Option<&str>, clean: Option<&str>) -> anyhow::Result<()> {
     let (from, mut to) = (load(app, from).await?, load(app, to).await?);
     if from.database.is_none() || to.database.is_none() {
@@ -88,15 +97,27 @@ pub async fn copy(app: &Shared, cancel: &Cancel, from: &str, to: &str, user_id: 
     }
     ensure_running(app, cancel, &to, user_id).await?;
     to = load(app, &to.id).await?;
+    let mut copied = false;
+    if file_copy::can(&from) {
+        match file_copy::copy(app, cancel, &from, &to).await {
+            Ok(()) => copied = true,
+            Err(e) => {
+                cancel.check()?;
+                tracing::info!("{} is copied with a dump, not by its files: {e:#}", from.name);
+            }
+        }
+    }
     let source = Database::of_service(app, &from, None, false).await?;
     // Beside the backups: a system's folder for passing files is often in memory.
     let dir = crate::backups::folder().join(".copies");
     tokio::fs::create_dir_all(&dir).await?;
     let file = dir.join(format!("{}.{}", new_id(), extension(&source.creds.engine)));
     let work = async {
-        source.save(cancel, &file, None, false).await?;
         let target = Database::of_service(app, &to, None, false).await?;
-        target.restore(cancel, &file, &Journal::nowhere(app), &Options::default(), &Touched::new()).await?;
+        if !copied {
+            source.save(cancel, &file, None, false).await?;
+            target.restore(cancel, &file, &Journal::nowhere(app), &Options::default(), &Touched::new()).await?;
+        }
         if let Some(sql) = clean.filter(|c| !c.trim().is_empty()) {
             let c = container::creds(app, &to);
             let command = cleaner(&c).with_context(|| format!("Clean-up SQL is not supported for {}.", engine(&c.engine).map_or(c.engine.as_str(), |e| &e.label)))?;
@@ -150,6 +171,7 @@ pub async fn interrupted(app: &App, payload: &Value, why: &str) -> anyhow::Resul
             .await?;
     for (_, to) in pairs(payload).into_iter().filter(|(_, to)| !done.contains(to)) {
         let Some(target) = Service::load(&app.db, &to).await? else { continue };
+        file_copy::tidy_up(app, &target).await;
         let message = format!("The data copy of {} into {name} stopped: {why} It may hold only part of the data.", target.name);
         activity::log(&app.db, Entry { project_id: Some(&project), action: "environment.data-copy-failed", target: Some(("service", &to)), message, ..Entry::default() }).await;
     }
@@ -225,6 +247,9 @@ pub async fn prepare_preview(app: &Shared, cancel: &Cancel, payload: &Value, cut
         }
         copy(app, cancel, cfg["sourceServiceId"].as_str().unwrap_or_default(), id("databaseId"), None, clean.as_deref()).await
     };
+    if cut_off && let Some(copy) = Service::load(&app.db, id("databaseId")).await? {
+        file_copy::tidy_up(app, &copy).await;
+    }
     let log = async |action: &str, message: String| {
         activity::log(&app.db, Entry { project_id: Some(&preview.project_id), action, target: Some(("service", &preview.id)), message, ..Entry::default() }).await;
     };

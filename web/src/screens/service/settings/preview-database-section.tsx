@@ -61,7 +61,7 @@ export function PreviewDatabaseSection({
               title="Copy a database for each preview"
               description={
                 <>
-                  When a pull request opens, a temporary database is created, a fresh dump is restored into it and the preview is deployed against it. It is removed with the
+                  When a pull request opens, a temporary database is created, a fresh copy of the data goes into it and the preview is deployed against it. It is removed with the
                   preview.
                 </>
               }

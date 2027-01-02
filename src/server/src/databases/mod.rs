@@ -9,6 +9,7 @@ pub mod container;
 pub mod copy;
 pub mod engines;
 pub mod explorer;
+mod file_copy;
 pub mod names;
 pub mod old_names;
 pub mod own_tls;

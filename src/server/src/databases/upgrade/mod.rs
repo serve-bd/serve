@@ -136,20 +136,20 @@ struct CommandError(String);
 
 /// A version of the database, and how its admin signs in.
 #[derive(Clone)]
-struct Side {
-    docker: Docker,
-    container: String,
-    env: Vec<String>,
-    password: String,
-    cancel: Cancel,
+pub(super) struct Side {
+    pub docker: Docker,
+    pub container: String,
+    pub env: Vec<String>,
+    pub password: String,
+    pub cancel: Cancel,
 }
 
 impl Side {
-    async fn run(&self, command: &str) -> anyhow::Result<String> {
+    pub async fn run(&self, command: &str) -> anyhow::Result<String> {
         self.cancel.or(self.exchange(command, None, None)).await
     }
 
-    async fn feed(&self, command: &str, input: impl Into<Bytes>) -> anyhow::Result<String> {
+    pub async fn feed(&self, command: &str, input: impl Into<Bytes>) -> anyhow::Result<String> {
         let (send, got) = mpsc::channel(1);
         let _ = send.send(input.into()).await;
         drop(send);
@@ -278,7 +278,7 @@ impl Side {
     }
 
     /// Refuses a copy that does not fit on the disk that holds a folder.
-    async fn check_space(&self, dir: &str, bytes: u64) -> anyhow::Result<()> {
+    pub async fn check_space(&self, dir: &str, bytes: u64) -> anyhow::Result<()> {
         let free: u64 = self.run(&format!("df -Pk {} | awk 'NR == 2 {{ print $4 }}'", sh(dir))).await?.trim().parse::<u64>().unwrap_or(0) * 1024;
         let needed = bytes + bytes / 5 + 300 * 1024 * 1024;
         if free < needed {
